@@ -164,6 +164,7 @@ K: STORES. These two room are the ships’ stores.
 
 Both of them contain food, bed linens, medical stores, smaU equipment such as a communication packs. Also the ships weapons are kept here, they include. 
 
+<<<<<<< HEAD
 <<<<<<< HEAD:src/pages/blog/AndromedianRose.md
 * 9-Batts 
 * 3 - Laser pistols 
@@ -175,6 +176,12 @@ Both of them contain food, bed linens, medical stores, smaU equipment such as a 
 2 - Mazer pistols 
 3 - Bio-sensing Sphere guns stationary 
 >>>>>>> c30a42a19f151faabf300ff349b95fbc7bafe5c8:src/pages/blog/AndromedianRose.md
+=======
+* 9 - Batts 
+* 3 - Laser pistols 
+* 2 - Mazer pistols 
+* 3 - Bio-sensing Sphere guns stationary 
+>>>>>>> cdc7f5a4531ba4262808d8f807a705cc56ed2029
 
 L: SICK BAY. In this room there is one examination bed and various closets, along with a hand basin. The closets contain medical supplies, first-aid treatments, and bandages. It is intended only for temporary use and would prove insufficient for longer stays. 
 
