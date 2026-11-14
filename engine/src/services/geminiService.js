@@ -1,0 +1,82 @@
+import { GoogleGenAI } from '@google/genai';
+
+/**
+ * Service for interfacing with Google's official Gemini Nano Banana model family
+ * Supports gemini-nano-banana-2.1, gemini-2.5-flash-image, and gemini-3.1-flash-image.
+ */
+
+const LOCAL_STORAGE_KEY = 'genesis_gemini_api_key';
+// Default user provided key
+export const DEFAULT_GEMINI_KEY = '<REDACTED_API_KEY>';
+
+export function getStoredGeminiApiKey() {
+  const stored = localStorage.getItem(LOCAL_STORAGE_KEY);
+  if (stored !== null) return stored;
+  return DEFAULT_GEMINI_KEY;
+}
+
+export function setStoredGeminiApiKey(key) {
+  if (key) {
+    localStorage.setItem(LOCAL_STORAGE_KEY, key.trim());
+  } else {
+    localStorage.removeItem(LOCAL_STORAGE_KEY);
+  }
+}
+
+/**
+ * Generates a character portrait using Google's native Gemini Nano Banana model.
+ * If an API key is provided or stored, it calls Google Generative Language API directly.
+ * Returns a base64 data URL: data:image/png;base64,...
+ */
+export async function generateGeminiNanoBananaPortrait(prompt, customApiKey = null) {
+  const apiKey = (customApiKey || getStoredGeminiApiKey()).trim();
+
+  if (!apiKey) {
+    throw new Error('MISSING_KEY: No Google Gemini API key configured. Please provide a key in settings.');
+  }
+
+  const ai = new GoogleGenAI({ apiKey });
+
+  // Official Gemini Nano Banana model identifiers
+  const candidateModels = [
+    'gemini-nano-banana-2.1',
+    'gemini-2.5-flash-image',
+    'gemini-3.1-flash-image',
+    'nano-banana-pro-preview'
+  ];
+
+  let lastError = null;
+
+  for (const model of candidateModels) {
+    try {
+      const response = await ai.models.generateContent({
+        model,
+        contents: prompt
+      });
+
+      // Extract image payload from candidates
+      const candidates = response.candidates || [];
+      for (const cand of candidates) {
+        const parts = cand.content?.parts || [];
+        for (const part of parts) {
+          if (part.inlineData && part.inlineData.data) {
+            const mimeType = part.inlineData.mimeType || 'image/png';
+            return `data:${mimeType};base64,${part.inlineData.data}`;
+          }
+        }
+      }
+    } catch (err) {
+      lastError = err;
+      const msg = err.message || '';
+      // If billing error, break immediately rather than retry
+      if (msg.includes('402') || msg.includes('credits are depleted') || msg.includes('prepayment') || msg.includes('RESOURCE_EXHAUSTED')) {
+        throw new Error('BILLING_DEPLETED: Your Google AI Studio prepayment credits are depleted. Please check billing or top up credits at https://ai.studio/projects to use Gemini Nano Banana.');
+      }
+      if (msg.includes('API_KEY_INVALID') || msg.includes('403')) {
+        throw new Error('INVALID_KEY: The provided Google Gemini API Key is invalid or unauthorized.');
+      }
+    }
+  }
+
+  throw lastError || new Error('No image returned from Gemini Nano Banana model.');
+}

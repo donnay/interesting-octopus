@@ -24,7 +24,12 @@ import {
   buildCharacterPortraitPrompt, 
   generateAiPortraitUrl 
 } from '../data/raceVisuals';
-import { Dices, Save, RefreshCw, CheckCircle, Sparkles, User, Award, ShieldAlert, HeartPulse, BookOpen, Layers, Wand2, Image as ImageIcon, FileText } from 'lucide-react';
+import { 
+  generateGeminiNanoBananaPortrait, 
+  getStoredGeminiApiKey, 
+  setStoredGeminiApiKey 
+} from '../services/geminiService';
+import { Dices, Save, RefreshCw, CheckCircle, Sparkles, User, Award, ShieldAlert, HeartPulse, BookOpen, Layers, Wand2, Image as ImageIcon, FileText, Key, AlertCircle, ExternalLink } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { saveCharacter } from '../services/characterService';
 
@@ -68,6 +73,10 @@ export default function CharacterGenerator({ onSaveSuccess }) {
   const [imageUrl, setImageUrl] = useState('');
   const [portraitPrompt, setPortraitPrompt] = useState('');
   const [generatingImage, setGeneratingImage] = useState(false);
+  const [geminiApiKey, setGeminiApiKey] = useState(getStoredGeminiApiKey());
+  const [showKeyModal, setShowKeyModal] = useState(false);
+  const [geminiError, setGeminiError] = useState('');
+  const [generationSource, setGenerationSource] = useState('');
 
   const [saving, setSaving] = useState(false);
   const [saveStatus, setSaveStatus] = useState('');
@@ -210,9 +219,10 @@ export default function CharacterGenerator({ onSaveSuccess }) {
     rollAllAttributes(selectedRaceKey);
   };
 
-  // AI Character Portrait Generator
-  const handleGenerateAiPortrait = () => {
+  // AI Character Portrait Generator using official Google Gemini Nano Banana model
+  const handleGenerateAiPortrait = async () => {
     setGeneratingImage(true);
+    setGeminiError('');
     try {
       const raceName = ATTRIBUTE_BASES[selectedRaceKey]?.name || selectedRaceKey;
       const prompt = buildCharacterPortraitPrompt({
@@ -225,10 +235,26 @@ export default function CharacterGenerator({ onSaveSuccess }) {
         narrative
       });
       setPortraitPrompt(prompt);
-      const url = generateAiPortraitUrl(prompt);
-      setImageUrl(url);
+
+      // 1. Attempt official Google Gemini Nano Banana synthesis
+      try {
+        const base64DataUrl = await generateGeminiNanoBananaPortrait(prompt, geminiApiKey);
+        setImageUrl(base64DataUrl);
+        setGenerationSource('Google Gemini Nano Banana (Official Native API)');
+        setGeneratingImage(false);
+        return;
+      } catch (geminiErr) {
+        console.warn('Gemini Nano Banana direct generation notice:', geminiErr);
+        setGeminiError(geminiErr.message || 'Error generating with Gemini Nano Banana');
+
+        // 2. Fallback to resilient Nano-Banana pipeline if credits depleted or direct error
+        const fallbackUrl = generateAiPortraitUrl(prompt);
+        setImageUrl(fallbackUrl);
+        setGenerationSource('Nano Banana (Standby Mirror - Google credits depleted)');
+      }
     } catch (err) {
       console.error('Failed to generate portrait:', err);
+      setGeminiError(err.message || 'Unknown portrait generation error');
     } finally {
       setGeneratingImage(false);
     }
@@ -946,7 +972,7 @@ export default function CharacterGenerator({ onSaveSuccess }) {
                 );
               })()}
 
-              {/* Generate AI Portrait Action Button */}
+              {/* Generate AI Portrait Action Button & Key Settings */}
               <div className="flex flex-wrap items-center gap-3 pt-2">
                 <button
                   type="button"
@@ -968,7 +994,44 @@ export default function CharacterGenerator({ onSaveSuccess }) {
                     <span>Regenerate Variant</span>
                   </button>
                 )}
+
+                <button
+                  type="button"
+                  onClick={() => setShowKeyModal(true)}
+                  className="px-3.5 py-2.5 bg-[#0a0d14] hover:bg-slate-800 border border-slate-700 hover:border-amber-500/50 text-slate-300 hover:text-amber-300 font-mono text-xs rounded-xl transition flex items-center space-x-1.5 cursor-pointer ml-auto"
+                  title="Configure Gemini API Key"
+                >
+                  <Key className="w-3.5 h-3.5 text-amber-400" />
+                  <span>API Key Config</span>
+                </button>
               </div>
+
+              {/* Error / Depleted Credits Notice */}
+              {geminiError && (
+                <div className="p-3 bg-amber-950/40 border border-amber-500/40 rounded-xl text-left space-y-1.5">
+                  <div className="flex items-start space-x-2 text-amber-300 text-xs font-mono">
+                    <AlertCircle className="w-4 h-4 mt-0.5 shrink-0 text-amber-400" />
+                    <div>
+                      <span className="font-bold">Google Gemini Notice: </span>
+                      <span>{geminiError}</span>
+                    </div>
+                  </div>
+                  {geminiError.includes('BILLING_DEPLETED') && (
+                    <div className="pl-6 text-[11px] font-mono text-slate-400 flex items-center space-x-2">
+                      <span>Manage billing or recharge credits:</span>
+                      <a
+                        href="https://ai.studio/projects"
+                        target="_blank"
+                        rel="noreferrer"
+                        className="text-amber-400 hover:underline flex items-center space-x-1 inline-flex"
+                      >
+                        <span>Google AI Studio Projects</span>
+                        <ExternalLink className="w-3 h-3" />
+                      </a>
+                    </div>
+                  )}
+                </div>
+              )}
             </div>
 
             {/* Right Column: Visual Portrait Preview & Canonical Comparison */}
@@ -991,6 +1054,11 @@ export default function CharacterGenerator({ onSaveSuccess }) {
                       <span className="text-[9px] font-mono text-amber-400 block mt-0.5">
                         Alien World & Spaceport Scene • Nano Banana AI
                       </span>
+                      {generationSource && (
+                        <span className="text-[8px] font-mono text-slate-400 block mt-0.5 truncate" title={generationSource}>
+                          Source: {generationSource}
+                        </span>
+                      )}
                     </div>
                   </div>
 
@@ -1046,6 +1114,91 @@ export default function CharacterGenerator({ onSaveSuccess }) {
           <p className="text-sm text-slate-500 max-w-md mx-auto mt-1">
             Choose your race above or click &quot;Roll New Character&quot; to execute dice rolls according to Genesis RPG rules.
           </p>
+        </div>
+      )}
+
+      {/* Google Gemini API Key Settings Modal */}
+      {showKeyModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-200">
+          <div className="bg-[#0f1422] border border-amber-500/40 rounded-2xl max-w-md w-full p-6 shadow-2xl shadow-amber-950/40 space-y-4">
+            <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+              <div className="flex items-center space-x-2">
+                <Key className="w-5 h-5 text-amber-400" />
+                <h4 className="font-['Orbitron'] font-bold text-sm text-amber-300 uppercase tracking-wider">
+                  Gemini Nano Banana Config
+                </h4>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowKeyModal(false)}
+                className="text-slate-400 hover:text-white font-mono text-sm px-2 py-1 rounded"
+              >
+                ✕
+              </button>
+            </div>
+
+            <div className="space-y-3 text-xs text-slate-300 font-mono">
+              <p>
+                Configure your personal Google AI Studio API Key to generate character portraits natively using Google&apos;s <span className="text-amber-400 font-bold">gemini-nano-banana-2.1</span> / Gemini image models.
+              </p>
+
+              <div className="space-y-1.5">
+                <label className="text-[10px] uppercase text-slate-400 font-bold block">
+                  Google Gemini API Key
+                </label>
+                <input
+                  type="password"
+                  value={geminiApiKey}
+                  onChange={(e) => setGeminiApiKey(e.target.value)}
+                  placeholder="AIzaSy... or AQ.Ab8RN..."
+                  className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs font-mono text-white focus:outline-none focus:border-amber-400"
+                />
+              </div>
+
+              <div className="p-3 bg-slate-950/80 rounded-xl border border-slate-800 space-y-1.5 text-[11px] text-slate-400">
+                <div className="text-amber-300 font-bold flex items-center space-x-1">
+                  <AlertCircle className="w-3.5 h-3.5" />
+                  <span>Google Prepayment Credit Requirement</span>
+                </div>
+                <p>
+                  Official Gemini Image endpoints require active prepayment credits on Google AI Studio. If your credits are depleted (HTTP 402), you can check your balance or add credits:
+                </p>
+                <a
+                  href="https://ai.studio/projects"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-cyan-400 hover:underline flex items-center space-x-1 mt-1 inline-flex"
+                >
+                  <span>ai.studio/projects (Google AI Studio Billing)</span>
+                  <ExternalLink className="w-3 h-3" />
+                </a>
+              </div>
+            </div>
+
+            <div className="flex items-center justify-end space-x-2 pt-2 border-t border-slate-800">
+              <button
+                type="button"
+                onClick={() => {
+                  setGeminiApiKey('');
+                  setStoredGeminiApiKey('');
+                  setShowKeyModal(false);
+                }}
+                className="px-3 py-2 bg-slate-900 hover:bg-slate-800 border border-slate-700 rounded-xl text-xs font-mono text-slate-400 hover:text-white"
+              >
+                Clear Key
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setStoredGeminiApiKey(geminiApiKey);
+                  setShowKeyModal(false);
+                }}
+                className="px-4 py-2 bg-gradient-to-r from-amber-400 to-yellow-500 hover:from-amber-300 hover:to-yellow-400 text-black font-mono font-bold text-xs uppercase rounded-xl transition shadow-lg shadow-amber-500/20"
+              >
+                Save & Apply
+              </button>
+            </div>
+          </div>
         </div>
       )}
     </div>
