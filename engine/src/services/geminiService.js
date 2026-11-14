@@ -6,13 +6,14 @@ import { GoogleGenAI } from '@google/genai';
  */
 
 const LOCAL_STORAGE_KEY = 'genesis_gemini_api_key';
-// Default user provided key
-export const DEFAULT_GEMINI_KEY = '<REDACTED_API_KEY>';
 
 export function getStoredGeminiApiKey() {
   const stored = localStorage.getItem(LOCAL_STORAGE_KEY);
-  if (stored !== null) return stored;
-  return DEFAULT_GEMINI_KEY;
+  if (stored) return stored;
+  if (typeof window !== 'undefined' && window.__GENESIS_GEMINI_API_KEY__) {
+    return window.__GENESIS_GEMINI_API_KEY__;
+  }
+  return '';
 }
 
 export function setStoredGeminiApiKey(key) {

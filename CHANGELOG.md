@@ -13,8 +13,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
     - `gemini-2.5-flash-image`
     - `gemini-3.1-flash-image`
     - `nano-banana-pro-preview`
-  - Pre-configured the user's provided Google AI Studio API key (`<REDACTED_API_KEY>`) and saved it in localStorage (`genesis_gemini_api_key`).
-  - Added an in-app **API Key Config** modal in [CharacterGenerator.jsx](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/engine/src/components/CharacterGenerator.jsx) allowing users to inspect, update, or clear their Google Gemini API key at any time.
+  - Added in-app **API Key Config** modal in [CharacterGenerator.jsx](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/engine/src/components/CharacterGenerator.jsx) allowing users to inspect, update, or clear their Google Gemini API key at any time, persisted in local browser storage (`genesis_gemini_api_key`).
   - Added structured handling and user-facing notifications for Google AI Studio HTTP 402 ("Prepayment credits depleted") linking directly to [ai.studio/projects](https://ai.studio/projects) for billing management.
   - Included a seamless fallback to ensure characters can still be generated without breaking gameplay.
 
