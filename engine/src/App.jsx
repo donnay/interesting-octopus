@@ -5,8 +5,9 @@ import CharacterVault from './components/CharacterVault';
 import DiceRoller from './components/DiceRoller';
 import AuthModal from './components/AuthModal';
 import CharacterSheetView from './components/CharacterSheetView';
+import GeminiKeyModal from './components/GeminiKeyModal';
 import { getCharacterById } from './services/characterService';
-import { Shield, User, Dices, BookOpen, Layers, ExternalLink, Menu, X } from 'lucide-react';
+import { Shield, User, Dices, BookOpen, Layers, ExternalLink, Menu, X, Key } from 'lucide-react';
 
 function AppContent() {
   const { user } = useAuth();
@@ -16,6 +17,7 @@ function AppContent() {
   const [selectedCharacter, setSelectedCharacter] = useState(null);
   const [standaloneSheet, setStandaloneSheet] = useState(null);
   const [isStandaloneLoading, setIsStandaloneLoading] = useState(false);
+  const [isGeminiKeyOpen, setIsGeminiKeyOpen] = useState(false);
 
   // Check for standalone sheet view parameters in URL (e.g. ?sheetId=...&storageKey=...#sheet)
   useEffect(() => {
@@ -244,6 +246,21 @@ function AppContent() {
               <span className="text-[10px] font-mono text-cyan-400">DICE TRAY</span>
             </button>
 
+            {/* API Key Config in Mobile Menu */}
+            <button
+              onClick={() => {
+                setIsGeminiKeyOpen(true);
+                setMobileMenuOpen(false);
+              }}
+              className="w-full px-4 py-3 rounded-xl text-sm font-semibold transition flex items-center justify-between bg-[#0f1422] text-amber-300 hover:text-amber-200 border border-amber-500/40 hover:border-amber-400 cursor-pointer shadow-sm shadow-amber-950/30"
+            >
+              <div className="flex items-center space-x-3">
+                <Key className="w-4 h-4 text-amber-400" />
+                <span>Gemini API Key Config</span>
+              </div>
+              <span className="text-[10px] font-mono text-amber-400 uppercase">NANO BANANA</span>
+            </button>
+
             {/* Quick Links Section for Mobile */}
             <div className="pt-2 border-t border-slate-800/80 flex items-center justify-between text-xs font-mono text-slate-400">
               <a
@@ -300,6 +317,9 @@ function AppContent() {
 
       {/* Authentication Modal */}
       <AuthModal isOpen={isAuthOpen} onClose={() => setIsAuthOpen(false)} />
+
+      {/* Gemini Nano Banana API Key Configuration Modal */}
+      <GeminiKeyModal isOpen={isGeminiKeyOpen} onClose={() => setIsGeminiKeyOpen(false)} />
     </div>
   );
 }

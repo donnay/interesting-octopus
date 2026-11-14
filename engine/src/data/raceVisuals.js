@@ -327,6 +327,8 @@ export const OCCUPATION_VISUAL_PROFILES = {
 /**
  * Builds an AI image prompt combining canonical racial visual traits, race reference art,
  * physical characteristics, occupation, user narrative, and an alien spaceport world.
+ * Puts heavier emphasis on images with the race name in the file name for anatomy/face/posture,
+ * and restricts non-race images strictly to clothing, gear, and equipment styling.
  */
 export function buildCharacterPortraitPrompt({
   name,
@@ -335,7 +337,9 @@ export function buildCharacterPortraitPrompt({
   raceName,
   vitals,
   attributes,
-  narrative
+  narrative,
+  activeRaceGallery = null,
+  activeOccGallery = null
 }) {
   const normalizedRaceKey = (raceKey || 'human').toLowerCase().replace(/_.*$/, '');
   const raceProfile = RACE_VISUAL_PROFILES[normalizedRaceKey] || RACE_VISUAL_PROFILES.human;
@@ -375,10 +379,21 @@ export function buildCharacterPortraitPrompt({
     if (attributes.it > 70) details.push('Analytical, calculating expression, tactical scanner glance.');
   }
 
-  // Canonical Reference Art Grounding
-  const raceImgLabels = raceProfile.gallery ? raceProfile.gallery.map(g => g.label).join(', ') : '';
+  // Canonical Reference Art Grounding with Strict Race-Name / Non-Race-Name Separation
+  // 1. Race Gallery (contains race name in file name/label): Heavy emphasis on anatomy, facial morphology, skin texture, and alien physiology
+  const effectiveRacePics = activeRaceGallery || raceProfile.gallery || [{ url: raceProfile.image, label: raceProfile.name }];
+  const raceImgLabels = effectiveRacePics.map(g => g.label).join(', ');
   if (raceImgLabels) {
-    details.push(`Official canonical race reference art styles: [${raceImgLabels}].`);
+    details.push(`MANDATORY PRIMARY ANATOMICAL GROUNDING (Heaviest visual weight for face, species features, head structure, skin, posture): [${raceImgLabels}].`);
+  }
+
+  // 2. Non-Race / Occupation Gallery: STRICTLY clothes, equipment, weapons, and utility gear only
+  const effectiveOccPics = activeOccGallery !== null ? activeOccGallery : (occProfile?.gallery || []);
+  if (effectiveOccPics.length > 0) {
+    const occImgLabels = effectiveOccPics.map(g => g.label).join(', ');
+    details.push(`CLOTHING & GEAR ONLY (Do NOT use for facial or body morphology; only take clothing, armor, belts, weapons, and travel gear styles from): [${occImgLabels}].`);
+  } else {
+    details.push(`Clothing & gear: Standard sci-fi spacer travel attire suited to ${raceName || raceProfile.name}.`);
   }
 
   // User narrative

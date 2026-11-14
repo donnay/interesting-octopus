@@ -30,6 +30,7 @@ import {
   setStoredGeminiApiKey 
 } from '../services/geminiService';
 import { optimizeImageForStorage } from '../utils/imageOptimizer';
+import GeminiKeyModal from './GeminiKeyModal';
 import { Dices, Save, RefreshCw, CheckCircle, Sparkles, User, Award, ShieldAlert, HeartPulse, BookOpen, Layers, Wand2, Image as ImageIcon, FileText, Key, AlertCircle, ExternalLink } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { saveCharacter } from '../services/characterService';
@@ -78,6 +79,15 @@ export default function CharacterGenerator({ onSaveSuccess }) {
   const [showKeyModal, setShowKeyModal] = useState(false);
   const [geminiError, setGeminiError] = useState('');
   const [generationSource, setGenerationSource] = useState('');
+
+  // Excluded Non-Race Occupation Photos (User can remove non-race photos from Nano Banana prompt)
+  const [excludedOccPicUrls, setExcludedOccPicUrls] = useState([]);
+
+  const toggleOccPicExclusion = (url) => {
+    setExcludedOccPicUrls(prev => 
+      prev.includes(url) ? prev.filter(u => u !== url) : [...prev, url]
+    );
+  };
 
   const [saving, setSaving] = useState(false);
   const [saveStatus, setSaveStatus] = useState('');
@@ -226,6 +236,14 @@ export default function CharacterGenerator({ onSaveSuccess }) {
     setGeminiError('');
     try {
       const raceName = ATTRIBUTE_BASES[selectedRaceKey]?.name || selectedRaceKey;
+      const normRace = selectedRaceKey.toLowerCase().replace(/_.*$/, '');
+      const raceProf = RACE_VISUAL_PROFILES[normRace];
+      const occProf = OCCUPATION_VISUAL_PROFILES[selectedOccupation];
+
+      // Filter active occupation images based on user selection (excluding removed non-race photos)
+      const allOccPics = occProf?.gallery || [];
+      const activeOccPics = allOccPics.filter(p => !excludedOccPicUrls.includes(p.url));
+
       const prompt = buildCharacterPortraitPrompt({
         name,
         sex,
@@ -233,7 +251,9 @@ export default function CharacterGenerator({ onSaveSuccess }) {
         raceName,
         vitals,
         attributes,
-        narrative
+        narrative,
+        activeRaceGallery: raceProf?.gallery,
+        activeOccGallery: activeOccPics
       });
       setPortraitPrompt(prompt);
 
@@ -941,35 +961,75 @@ export default function CharacterGenerator({ onSaveSuccess }) {
 
                     {/* Canonical Reference Galleries */}
                     <div className="p-3.5 bg-[#0a0d14] border border-slate-800/90 rounded-xl space-y-3">
-                      <div className="flex items-center justify-between text-xs font-mono">
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between text-xs font-mono gap-1">
                         <span className="text-cyan-400 font-bold uppercase">
                           Official Reference Images: {raceProf?.name} & {occProf?.name || 'Occupation'}
                         </span>
-                        <span className="text-slate-500 text-[10px]">{allRacePics.length + allOccPics.length} Canonical Sources</span>
+                        <span className="text-slate-500 text-[10px]">
+                          {allRacePics.length} Racial (Primary) • {allOccPics.length - excludedOccPicUrls.length}/{allOccPics.length} Clothing Gear Active
+                        </span>
                       </div>
 
                       {/* Reference Thumbnails Grid */}
-                      <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
-                        {allRacePics.map((p, idx) => (
-                          <div key={`race-${idx}`} className="group relative rounded-lg overflow-hidden border border-slate-700 bg-slate-950 aspect-square">
-                            <img src={p.url} alt={p.label} className="w-full h-full object-cover group-hover:scale-110 transition" onError={(e) => { e.currentTarget.style.display = 'none'; }} />
-                            <div className="absolute inset-x-0 bottom-0 bg-black/80 p-1 text-[8px] font-mono text-slate-300 truncate" title={p.label}>
-                              {p.label}
+                      <div className="space-y-2">
+                        {/* 1. Race Gallery: Heavy emphasis on anatomical morphology */}
+                        <div>
+                          <div className="text-[10px] font-mono text-cyan-300 font-bold mb-1 flex items-center justify-between">
+                            <span>Primary Racial Morphology (Heavy Weight for Face & Body):</span>
+                            <span className="text-slate-500 text-[9px]">{raceProf?.name} Reference</span>
+                          </div>
+                          <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
+                            {allRacePics.map((p, idx) => (
+                              <div key={`race-${idx}`} className="group relative rounded-lg overflow-hidden border-2 border-cyan-500/60 bg-slate-950 aspect-square shadow-sm shadow-cyan-950">
+                                <img src={p.url} alt={p.label} className="w-full h-full object-cover group-hover:scale-110 transition" onError={(e) => { e.currentTarget.style.display = 'none'; }} />
+                                <div className="absolute inset-x-0 bottom-0 bg-black/85 p-1 text-[8px] font-mono text-cyan-300 truncate" title={p.label}>
+                                  {p.label}
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+
+                        {/* 2. Occupation Gallery: Clothes & Gear Only (Click to remove from AI prompt) */}
+                        {allOccPics.length > 0 && (
+                          <div className="pt-2 border-t border-slate-800/80">
+                            <div className="text-[10px] font-mono text-amber-300 font-bold mb-1 flex items-center justify-between">
+                              <span>Clothing & Gear Only (Click photo to exclude/include):</span>
+                              <span className="text-slate-500 text-[9px]">Toggle to Remove from AI</span>
+                            </div>
+                            <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
+                              {allOccPics.map((p, idx) => {
+                                const isExcluded = excludedOccPicUrls.includes(p.url);
+                                return (
+                                  <div 
+                                    key={`occ-${idx}`} 
+                                    onClick={() => toggleOccPicExclusion(p.url)}
+                                    className={`group relative rounded-lg overflow-hidden border cursor-pointer aspect-square transition ${
+                                      isExcluded 
+                                        ? 'border-red-900/60 bg-red-950/20 opacity-40 grayscale' 
+                                        : 'border-amber-500/50 bg-slate-950 hover:border-amber-400'
+                                    }`}
+                                    title={isExcluded ? `Excluded from prompt. Click to include: ${p.label}` : `Included for clothing only. Click to remove: ${p.label}`}
+                                  >
+                                    <img src={p.url} alt={p.label} className="w-full h-full object-cover group-hover:scale-110 transition" onError={(e) => { e.currentTarget.style.display = 'none'; }} />
+                                    <div className={`absolute inset-x-0 bottom-0 p-1 text-[8px] font-mono truncate ${isExcluded ? 'bg-red-950/90 text-red-300 line-through' : 'bg-black/85 text-amber-300'}`} title={p.label}>
+                                      {p.label}
+                                    </div>
+                                    {isExcluded && (
+                                      <div className="absolute top-1 right-1 bg-red-900/90 text-white text-[9px] font-mono font-bold px-1 rounded">
+                                        OFF
+                                      </div>
+                                    )}
+                                  </div>
+                                );
+                              })}
                             </div>
                           </div>
-                        ))}
-                        {allOccPics.map((p, idx) => (
-                          <div key={`occ-${idx}`} className="group relative rounded-lg overflow-hidden border border-amber-500/40 bg-slate-950 aspect-square">
-                            <img src={p.url} alt={p.label} className="w-full h-full object-cover group-hover:scale-110 transition" onError={(e) => { e.currentTarget.style.display = 'none'; }} />
-                            <div className="absolute inset-x-0 bottom-0 bg-black/80 p-1 text-[8px] font-mono text-amber-300 truncate" title={p.label}>
-                              {p.label}
-                            </div>
-                          </div>
-                        ))}
+                        )}
                       </div>
 
-                      <p className="text-xs text-slate-400 leading-normal">
-                        {raceProf?.visualDescription} {occProf?.visualDescription ? `Standard gear: ${occProf.visualDescription}` : ''}
+                      <p className="text-xs text-slate-400 leading-normal pt-1">
+                        <span className="text-cyan-300 font-bold">Anatomy:</span> {raceProf?.visualDescription} {occProf?.visualDescription ? <><br/><span className="text-amber-300 font-bold">Attire & Gear:</span> {occProf.visualDescription}</> : ''}
                       </p>
                     </div>
                   </div>
@@ -1121,90 +1181,8 @@ export default function CharacterGenerator({ onSaveSuccess }) {
         </div>
       )}
 
-      {/* Google Gemini API Key Settings Modal */}
-      {showKeyModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="bg-[#0f1422] border border-amber-500/40 rounded-2xl max-w-md w-full p-6 shadow-2xl shadow-amber-950/40 space-y-4">
-            <div className="flex items-center justify-between border-b border-slate-800 pb-3">
-              <div className="flex items-center space-x-2">
-                <Key className="w-5 h-5 text-amber-400" />
-                <h4 className="font-['Orbitron'] font-bold text-sm text-amber-300 uppercase tracking-wider">
-                  Gemini Nano Banana Config
-                </h4>
-              </div>
-              <button
-                type="button"
-                onClick={() => setShowKeyModal(false)}
-                className="text-slate-400 hover:text-white font-mono text-sm px-2 py-1 rounded"
-              >
-                ✕
-              </button>
-            </div>
-
-            <div className="space-y-3 text-xs text-slate-300 font-mono">
-              <p>
-                Configure your personal Google AI Studio API Key to generate character portraits natively using Google&apos;s <span className="text-amber-400 font-bold">gemini-nano-banana-2.1</span> / Gemini image models.
-              </p>
-
-              <div className="space-y-1.5">
-                <label className="text-[10px] uppercase text-slate-400 font-bold block">
-                  Google Gemini API Key
-                </label>
-                <input
-                  type="password"
-                  value={geminiApiKey}
-                  onChange={(e) => setGeminiApiKey(e.target.value)}
-                  placeholder="AIzaSy... or AQ.Ab8RN..."
-                  className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs font-mono text-white focus:outline-none focus:border-amber-400"
-                />
-              </div>
-
-              <div className="p-3 bg-slate-950/80 rounded-xl border border-slate-800 space-y-1.5 text-[11px] text-slate-400">
-                <div className="text-amber-300 font-bold flex items-center space-x-1">
-                  <AlertCircle className="w-3.5 h-3.5" />
-                  <span>Google Prepayment Credit Requirement</span>
-                </div>
-                <p>
-                  Official Gemini Image endpoints require active prepayment credits on Google AI Studio. If your credits are depleted (HTTP 402), you can check your balance or add credits:
-                </p>
-                <a
-                  href="https://ai.studio/projects"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="text-cyan-400 hover:underline flex items-center space-x-1 mt-1 inline-flex"
-                >
-                  <span>ai.studio/projects (Google AI Studio Billing)</span>
-                  <ExternalLink className="w-3 h-3" />
-                </a>
-              </div>
-            </div>
-
-            <div className="flex items-center justify-end space-x-2 pt-2 border-t border-slate-800">
-              <button
-                type="button"
-                onClick={() => {
-                  setGeminiApiKey('');
-                  setStoredGeminiApiKey('');
-                  setShowKeyModal(false);
-                }}
-                className="px-3 py-2 bg-slate-900 hover:bg-slate-800 border border-slate-700 rounded-xl text-xs font-mono text-slate-400 hover:text-white"
-              >
-                Clear Key
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setStoredGeminiApiKey(geminiApiKey);
-                  setShowKeyModal(false);
-                }}
-                className="px-4 py-2 bg-gradient-to-r from-amber-400 to-yellow-500 hover:from-amber-300 hover:to-yellow-400 text-black font-mono font-bold text-xs uppercase rounded-xl transition shadow-lg shadow-amber-500/20"
-              >
-                Save & Apply
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      {/* Google Gemini API Key Settings Modal (Anchored to bottom near buttons) */}
+      <GeminiKeyModal isOpen={showKeyModal} onClose={() => setShowKeyModal(false)} />
     </div>
   );
 }
