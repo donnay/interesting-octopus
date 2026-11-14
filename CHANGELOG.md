@@ -7,6 +7,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 ## [1.14.0] - 2026-11-14
 
 ### Added
+- **Caudex Centia Cross-Reference Links in Character Record**:
+  - Linked the character's **Species / Race** name in [CharacterSheetView.jsx](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/engine/src/components/CharacterSheetView.jsx) directly to its canonical lore and physiological sourcebook page in the Caudex Centia (e.g. `https://genesisrpg.com/docs/races/<race>/index.html`).
+  - Linked the character's **Occupation / Role** in [CharacterSheetView.jsx](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/engine/src/components/CharacterSheetView.jsx) directly to the corresponding career section in the Caudex Centia Occupations dossier (e.g. `https://genesisrpg.com/docs/characters/occupations/index.html#<occupation>`).
+  - Added anchor IDs (`#bounty-hunters`, `#chaendlers`, `#explorers`, `#investigators`, `#pirates`, `#specialists`) in [occupations/index.html](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/src/docs/characters/occupations/index.html) to smoothly deep-link to the relevant occupation guide.
+  - Linked the "Canonical Physiology" section header directly to the race's Caudex Centia guide.
 - **Interactive Non-Race Photo Exclusion for Nano Banana**:
   - Added interactive image toggling in [CharacterGenerator.jsx](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/engine/src/components/CharacterGenerator.jsx): players can now click any occupation/gear photo to exclude it from being sent to Gemini Nano Banana, with clear visual feedback (`border-red-900/60`, grayscale, `OFF` badge, line-through label).
 - **Gemini API Key Config in Mobile Navigation Drawer**:
