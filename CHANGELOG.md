@@ -7,6 +7,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 ## [1.13.0] - 2026-11-14
 
 ### Added
+- **High-Contrast White Background Print Theme**:
+  - Implemented `@media print` rules in [index.css](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/engine/src/index.css) to automatically switch the dark futuristic sci-fi terminal theme to a clean, crisp, high-contrast black-and-white theme when printing:
+    - Pure white page background (`#ffffff`) and solid black typography (`#000000` / `#111827`).
+    - Hides non-printable interactive elements (navigation bar, footer, buttons, tab switchers, and upload widgets).
+    - Renders tables, skill grids, attributes, and note cards with clean slate borders (`#475569`) and white card fills.
+    - Preserves character portrait images with crisp outlines and optimal physical page-break margins.
 - **Custom Character Portrait Upload in Character Sheet View**:
   - Added an **"Upload Custom Image"** button with file picker in [CharacterSheetView.jsx](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/engine/src/components/CharacterSheetView.jsx), allowing players to upload their own custom art or photos directly from their device.
   - Automatically optimizes and compresses custom uploads via [imageOptimizer.js](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/engine/src/utils/imageOptimizer.js) into lightweight, web-ready JPEG format fitting comfortably under Firestore document limits.

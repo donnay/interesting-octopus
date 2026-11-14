@@ -276,7 +276,7 @@ export default function CharacterSheetView({ character: initialChar, onClose, is
             </p>
 
             {/* Custom Image Upload Button & Hidden Input */}
-            <div className="w-full max-w-[320px] mt-3 space-y-1.5">
+            <div className="w-full max-w-[320px] mt-3 space-y-1.5 print:hidden">
               <input
                 type="file"
                 ref={fileInputRef}

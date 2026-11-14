@@ -24,3 +24,89 @@
   animation: fadeIn 0.25s ease-out forwards;
 }
 
+/* =========================================================================
+   High Contrast Print Media Theme
+   Transforms dark futuristic sci-fi UI into clean, crisp black-and-white
+   high-contrast layout for official tabletop RPG character sheet printouts.
+   ========================================================================= */
+@media print {
+  @page {
+    size: letter portrait;
+    margin: 10mm 12mm 10mm 12mm;
+  }
+
+  /* Reset body and app root to pure white background and solid black text */
+  html, body, #root, .min-h-screen {
+    background-color: #ffffff !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+    font-family: 'Rajdhani', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  /* Hide navigation, headers, footers, interactive buttons, tabs, upload widgets, and modals */
+  header,
+  footer,
+  nav,
+  button,
+  .print\:hidden,
+  input[type="file"],
+  [role="dialog"] {
+    display: none !important;
+  }
+
+  /* Remove dark card backgrounds and replace with white background and black text */
+  div, section, article, main, p, span, h1, h2, h3, h4, h5, h6, table, tr, th, td {
+    background-color: transparent !important;
+    text-shadow: none !important;
+    box-shadow: none !important;
+  }
+
+  /* Ensure text is dark and high-contrast */
+  h1, h2, h3, h4, h5, h6, b, strong, .font-bold, .font-black {
+    color: #000000 !important;
+  }
+
+  p, span, td, th, li, label {
+    color: #111827 !important;
+  }
+
+  /* Target all cards and boxes in print: crisp dark borders and pure white background */
+  [class*="bg-"],
+  [class*="border"] {
+    background-color: #ffffff !important;
+    background: #ffffff !important;
+    border-color: #475569 !important;
+    color: #000000 !important;
+  }
+
+  /* Subtle highlight for headers, badges, and table th */
+  th,
+  thead,
+  .font-mono.text-cyan-400,
+  .font-mono.text-amber-400 {
+    color: #0f172a !important;
+    font-weight: 700 !important;
+  }
+
+  /* Ensure character image displays cleanly with crisp outline */
+  img {
+    max-height: 250px !important;
+    border: 1px solid #475569 !important;
+    object-fit: contain !important;
+  }
+
+  /* Note areas & logs */
+  textarea, pre, .whitespace-pre-wrap {
+    background-color: #f8fafc !important;
+    color: #000000 !important;
+    border: 1px solid #94a3b8 !important;
+  }
+
+  /* Avoid unwanted page breaks */
+  .avoid-break {
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+  }
+}
