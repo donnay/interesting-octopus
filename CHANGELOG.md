@@ -8,14 +8,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### Added
 - **Official Google Gemini Nano Banana Image Model Integration**:
-  - Implemented [geminiService.js](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/engine/src/services/geminiService.js) using the official `@google/genai` SDK to interface directly with Google's native Gemini image models:
-    - `gemini-nano-banana-2.1`
-    - `gemini-2.5-flash-image`
-    - `gemini-3.1-flash-image`
-    - `nano-banana-pro-preview`
-  - Added in-app **API Key Config** modal in [CharacterGenerator.jsx](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/engine/src/components/CharacterGenerator.jsx) allowing users to inspect, update, or clear their Google Gemini API key at any time, persisted in local browser storage (`genesis_gemini_api_key`).
-  - Added structured handling and user-facing notifications for Google AI Studio HTTP 402 ("Prepayment credits depleted") linking directly to [ai.studio/projects](https://ai.studio/projects) for billing management.
-  - Included a seamless fallback to ensure characters can still be generated without breaking gameplay.
+  - Implemented [geminiService.js](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/engine/src/services/geminiService.js) using the official `@google/genai` SDK to interface directly with Google's native Gemini image models (`gemini-nano-banana-2.1`, `gemini-2.5-flash-image`, etc.).
+  - Added in-app **API Key Config** modal in [CharacterGenerator.jsx](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/engine/src/components/CharacterGenerator.jsx) allowing users to inspect, update, or clear their Google Gemini API key at any time.
+  - Added structured handling and user-facing notifications for Google AI Studio HTTP 402 ("Prepayment credits depleted") linking directly to [ai.studio/projects](https://ai.studio/projects).
+- **Client-Side Image Compression for Firestore Character Vault**:
+  - Implemented [imageOptimizer.js](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/engine/src/utils/imageOptimizer.js) to automatically compress generated high-resolution base64 portrait images down to lightweight JPEG data URLs (~100-250 KB).
+  - Eliminates Firestore error `"The value of property 'aiPortrait' is longer than 1048487 bytes"` caused by uncompressed raw base64 strings exceeding Firestore's 1,048,487 byte document property limit.
+
+### Changed
+- **Mobile Header Two-Line Brand Stacking**:
+  - Stacked the Genesis RPG Logo and `ENGINE v1.0` branding vertically onto two distinct lines on mobile devices in [App.jsx](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/engine/src/App.jsx).
+  - Prevents horizontal overflow, text clipping, and cramped headers on narrow mobile phone screens.
 
 ## [1.11.0] - 2026-11-14
 

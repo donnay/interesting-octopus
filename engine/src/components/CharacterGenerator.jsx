@@ -29,6 +29,7 @@ import {
   getStoredGeminiApiKey, 
   setStoredGeminiApiKey 
 } from '../services/geminiService';
+import { optimizeImageForStorage } from '../utils/imageOptimizer';
 import { Dices, Save, RefreshCw, CheckCircle, Sparkles, User, Award, ShieldAlert, HeartPulse, BookOpen, Layers, Wand2, Image as ImageIcon, FileText, Key, AlertCircle, ExternalLink } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { saveCharacter } from '../services/characterService';
@@ -273,6 +274,9 @@ export default function CharacterGenerator({ onSaveSuccess }) {
     setSaving(true);
     setSaveStatus('');
     try {
+      // Optimize image data URL if present to ensure it complies with Firestore's 1MB limit
+      const optimizedImageUrl = await optimizeImageForStorage(imageUrl);
+
       const charData = {
         name,
         sex,
@@ -287,8 +291,8 @@ export default function CharacterGenerator({ onSaveSuccess }) {
         sheetSkills,
         vitals,
         narrative: narrative || '',
-        imageUrl: imageUrl || '',
-        aiPortrait: imageUrl || '',
+        imageUrl: optimizedImageUrl || '',
+        aiPortrait: optimizedImageUrl || '',
         portraitPrompt: portraitPrompt || '',
         createdAtClient: new Date().toISOString()
       };
