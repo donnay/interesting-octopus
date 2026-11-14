@@ -63,6 +63,30 @@ export default function CharacterSheetView({ character: initialChar, onClose, is
   const raceProfile = RACE_VISUAL_PROFILES[normalizedRace] || RACE_VISUAL_PROFILES.human;
   const characterImageUrl = character.imageUrl || character.aiPortrait || raceProfile?.image || '/images/Genesislogo1.webp';
 
+  // Caudex Centia Documentation URLs
+  const raceCaudexUrl = `https://genesisrpg.com/docs/races/${normalizedRace}/index.html`;
+
+  const getOccupationCaudexUrl = (occId, occName) => {
+    const raw = `${occId || ''} ${occName || ''}`.toLowerCase();
+    let hash = '';
+    if (raw.includes('bounty') || raw.includes('assassin') || raw.includes('mercenary') || raw.includes('militia')) {
+      hash = '#bounty-hunters';
+    } else if (raw.includes('chaendler') || raw.includes('trader')) {
+      hash = '#chaendlers';
+    } else if (raw.includes('explorer') || raw.includes('scout') || raw.includes('prospector') || raw.includes('spacer')) {
+      hash = '#explorers';
+    } else if (raw.includes('investigator') || raw.includes('spy') || raw.includes('journo')) {
+      hash = '#investigators';
+    } else if (raw.includes('pirate') || raw.includes('smuggler')) {
+      hash = '#pirates';
+    } else if (raw.includes('specialist') || raw.includes('tech') || raw.includes('medic')) {
+      hash = '#specialists';
+    }
+    return `https://genesisrpg.com/docs/characters/occupations/index.html${hash}`;
+  };
+
+  const occCaudexUrl = getOccupationCaudexUrl(character.vitals?.occupationId, character.vitals?.occupationName);
+
   const handleOpenInNewTab = () => {
     try {
       const charKey = `genesis_sheet_${character.id || Date.now()}`;
@@ -204,9 +228,27 @@ export default function CharacterSheetView({ character: initialChar, onClose, is
               {character.name}
             </h1>
             <p className="text-xs sm:text-sm font-mono text-slate-400 mt-1">
-              Species: <span className="text-cyan-300 font-bold">{character.raceKey?.toUpperCase()}</span> • 
+              Species: <a 
+                href={raceCaudexUrl} 
+                target="_blank" 
+                rel="noreferrer"
+                className="text-cyan-300 font-bold hover:text-cyan-200 underline decoration-cyan-500/50 hover:decoration-cyan-300 transition inline-flex items-center space-x-0.5"
+                title={`Read about ${character.raceKey} in Caudex Centia`}
+              >
+                <span>{character.raceKey?.toUpperCase()}</span>
+                <ExternalLink className="w-2.5 h-2.5 inline-block opacity-70 ml-0.5" />
+              </a> • 
               Sex: <span className="text-white font-medium">{character.sex}</span> • 
-              Occupation: <span className="text-white font-medium">{character.vitals?.occupationName || 'Spacer'}</span> • 
+              Occupation: <a 
+                href={occCaudexUrl} 
+                target="_blank" 
+                rel="noreferrer"
+                className="text-white font-medium hover:text-amber-300 underline decoration-amber-500/50 hover:decoration-amber-300 transition inline-flex items-center space-x-0.5"
+                title={`Read about ${character.vitals?.occupationName || 'Spacer'} in Caudex Centia`}
+              >
+                <span>{character.vitals?.occupationName || 'Spacer'}</span>
+                <ExternalLink className="w-2.5 h-2.5 inline-block opacity-70 ml-0.5" />
+              </a> • 
               Age: <span className="text-white font-medium">{character.vitals?.age} yrs</span> • 
               Height: <span className="text-white font-medium">{character.vitals?.height} m</span> • 
               Mass: <span className="text-white font-medium">{character.vitals?.mass} kg</span> • 
@@ -322,10 +364,17 @@ export default function CharacterSheetView({ character: initialChar, onClose, is
             {/* Canonical Race Reference Profile */}
             <div className="bg-[#111726]/80 border border-slate-800 rounded-xl p-4 space-y-2 font-mono text-xs">
               <div className="flex items-center justify-between text-xs pb-1.5 border-b border-slate-800">
-                <span className="text-cyan-400 font-bold uppercase">
-                  Canonical Physiology: {raceProfile?.name || character.raceKey}
-                </span>
-                <span className="text-slate-500 text-[10px]">Official Genesis Sourcebook</span>
+                <a
+                  href={raceCaudexUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-cyan-400 hover:text-cyan-300 font-bold uppercase flex items-center space-x-1 transition group"
+                  title="View full species lore in Caudex Centia"
+                >
+                  <span>Canonical Physiology: {raceProfile?.name || character.raceKey}</span>
+                  <ExternalLink className="w-3 h-3 group-hover:translate-x-0.5 transition-transform" />
+                </a>
+                <span className="text-slate-500 text-[10px]">Caudex Centia Sourcebook</span>
               </div>
               <p className="text-slate-400 font-sans text-xs leading-normal">
                 {raceProfile?.visualDescription || "Official anatomical description and species notes."}
