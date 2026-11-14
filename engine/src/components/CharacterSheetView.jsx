@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { RACE_VISUAL_PROFILES } from '../data/raceVisuals';
-import { updateCharacterNotes } from '../services/characterService';
+import { updateCharacterNotes, updateCharacterImage } from '../services/characterService';
+import { optimizeImageForStorage } from '../utils/imageOptimizer';
 import { 
   X, 
   Sparkles, 
@@ -19,7 +20,9 @@ import {
   Crosshair, 
   Truck, 
   MessageSquare,
-  AlertCircle
+  AlertCircle,
+  Upload,
+  Camera
 } from 'lucide-react';
 
 export default function CharacterSheetView({ character: initialChar, onClose, isStandalone = true }) {
@@ -48,6 +51,11 @@ export default function CharacterSheetView({ character: initialChar, onClose, is
   const [activeNotesTab, setActiveNotesTab] = useState('equipment');
   const [isSavingNotes, setIsSavingNotes] = useState(false);
   const [notesSaveStatus, setNotesSaveStatus] = useState('');
+
+  // Custom Image Upload State
+  const fileInputRef = useRef(null);
+  const [isUploadingImage, setIsUploadingImage] = useState(false);
+  const [imageUploadStatus, setImageUploadStatus] = useState('');
 
   if (!character) return null;
 
@@ -116,6 +124,70 @@ export default function CharacterSheetView({ character: initialChar, onClose, is
 
     setIsSavingNotes(false);
     setTimeout(() => setNotesSaveStatus(''), 4000);
+  };
+
+  // Handle User Custom Image Upload
+  const handleImageFileSelect = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    // Check file type
+    if (!file.type.startsWith('image/')) {
+      setImageUploadStatus('Please select a valid image file (PNG, JPEG, WebP).');
+      return;
+    }
+
+    setIsUploadingImage(true);
+    setImageUploadStatus('Optimizing image...');
+
+    try {
+      // Read file as data URL
+      const rawDataUrl = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+
+      // Compress via off-screen canvas to safe JPEG format under Firestore's 1MB limit
+      const optimizedImageUrl = await optimizeImageForStorage(rawDataUrl, 1024, 0.84);
+
+      // Update state
+      const updatedChar = {
+        ...character,
+        imageUrl: optimizedImageUrl,
+        aiPortrait: optimizedImageUrl
+      };
+      setCharacter(updatedChar);
+
+      // Cache locally
+      const charKey = `genesis_sheet_${character.id}`;
+      try {
+        localStorage.setItem(charKey, JSON.stringify(updatedChar));
+      } catch (e) {
+        console.warn('Could not update localStorage with image:', e);
+      }
+
+      // Sync to Firestore if signed in
+      if (user && character.id) {
+        try {
+          await updateCharacterImage(user.uid, character.id, optimizedImageUrl);
+          setImageUploadStatus('Custom image saved to HoloNet cloud!');
+        } catch (err) {
+          console.error('Failed to sync image to Cloud:', err);
+          setImageUploadStatus(`Saved locally (Cloud: ${err.message})`);
+        }
+      } else {
+        setImageUploadStatus('Custom image saved to current sheet!');
+      }
+    } catch (err) {
+      console.error('Image upload failed:', err);
+      setImageUploadStatus(`Upload failed: ${err.message}`);
+    } finally {
+      setIsUploadingImage(false);
+      setTimeout(() => setImageUploadStatus(''), 5000);
+      if (fileInputRef.current) fileInputRef.current.value = '';
+    }
   };
 
   return (
@@ -202,6 +274,32 @@ export default function CharacterSheetView({ character: initialChar, onClose, is
             <p className="text-[11px] font-mono text-slate-500 mt-2 text-center">
               Click character image to open full-size high-resolution viewer
             </p>
+
+            {/* Custom Image Upload Button & Hidden Input */}
+            <div className="w-full max-w-[320px] mt-3 space-y-1.5">
+              <input
+                type="file"
+                ref={fileInputRef}
+                onChange={handleImageFileSelect}
+                accept="image/png, image/jpeg, image/webp"
+                className="hidden"
+              />
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                disabled={isUploadingImage}
+                className="w-full px-4 py-2.5 bg-[#121828] hover:bg-cyan-950/60 border border-cyan-500/40 hover:border-cyan-400 text-cyan-300 rounded-xl text-xs font-mono font-bold uppercase transition flex items-center justify-center space-x-2 cursor-pointer shadow-md disabled:opacity-50"
+              >
+                <Upload className="w-4 h-4 text-cyan-400" />
+                <span>{isUploadingImage ? 'Processing Image...' : 'Upload Custom Image'}</span>
+              </button>
+
+              {imageUploadStatus && (
+                <div className="text-[11px] font-mono text-center text-amber-300 animate-fadeIn bg-slate-950/80 p-1.5 rounded-lg border border-slate-800">
+                  {imageUploadStatus}
+                </div>
+              )}
+            </div>
           </div>
 
           {/* Narrative & Species Archetype Notes */}
@@ -661,45 +759,58 @@ export default function CharacterSheetView({ character: initialChar, onClose, is
         </div>
       )}
 
-      {/* Full-Size Character Image Modal Popup */}
+      {/* Full-Size Character Image Modal Popup (positioned at the top of the screen) */}
       {isFullImageOpen && (
         <div 
           onClick={() => setIsFullImageOpen(false)}
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90 backdrop-blur-md animate-fadeIn cursor-pointer"
+          className="fixed inset-0 z-50 flex items-start justify-center p-3 sm:p-6 pt-4 sm:pt-6 bg-black/90 backdrop-blur-md animate-fadeIn cursor-pointer overflow-y-auto"
         >
           <div 
             onClick={(e) => e.stopPropagation()}
-            className="relative max-w-4xl max-h-[92vh] flex flex-col items-center bg-[#070a12] border-2 border-cyan-500/60 rounded-3xl p-4 shadow-2xl overflow-hidden"
+            className="relative w-full max-w-4xl max-h-[94vh] flex flex-col items-center bg-[#070a12] border-2 border-cyan-500/60 rounded-2xl sm:rounded-3xl p-3 sm:p-5 shadow-2xl overflow-hidden mt-1 sm:mt-2"
           >
             {/* Close Button */}
             <button
               type="button"
               onClick={() => setIsFullImageOpen(false)}
-              className="absolute top-4 right-4 p-2 bg-black/80 hover:bg-slate-800 text-slate-300 hover:text-white rounded-full transition z-10 border border-slate-700 cursor-pointer"
+              className="absolute top-3 right-3 sm:top-4 sm:right-4 p-2 bg-black/80 hover:bg-slate-800 text-slate-300 hover:text-white rounded-full transition z-10 border border-slate-700 cursor-pointer"
               title="Close Full Image"
             >
-              <X className="w-6 h-6" />
+              <X className="w-5 h-5 sm:w-6 sm:h-6" />
             </button>
 
             {/* High-Resolution Portrait */}
-            <div className="relative rounded-2xl overflow-hidden max-h-[78vh] flex items-center justify-center bg-black">
+            <div className="relative rounded-xl sm:rounded-2xl overflow-hidden max-h-[78vh] flex items-center justify-center bg-black w-full">
               <img
                 src={characterImageUrl}
                 alt={`${character.name} Full Portrait`}
-                className="max-h-[78vh] w-auto object-contain rounded-2xl shadow-2xl"
+                className="max-h-[78vh] w-auto max-w-full object-contain rounded-xl sm:rounded-2xl shadow-2xl"
                 onError={(e) => { e.currentTarget.src = '/images/Genesislogo1.webp'; }}
               />
             </div>
 
-            {/* Bottom Caption */}
-            <div className="w-full pt-3 px-2 flex items-center justify-between font-mono text-xs text-slate-400">
+            {/* Bottom Caption & Upload Shortcut */}
+            <div className="w-full pt-3 px-1 sm:px-2 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 font-mono text-xs text-slate-400">
               <div>
                 <span className="text-white font-bold text-sm block font-['Orbitron']">{character.name}</span>
                 <span>{character.raceKey?.toUpperCase()} • {character.sex} • {character.vitals?.occupationName || 'Spacer'}</span>
               </div>
-              <span className="text-cyan-400 text-right">
-                {character.imageUrl || character.aiPortrait ? '🍌 Nano Banana AI Synthesis' : 'Canonical Genesis Race Archetype'}
-              </span>
+              <div className="flex items-center space-x-3 self-end sm:self-center">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsFullImageOpen(false);
+                    fileInputRef.current?.click();
+                  }}
+                  className="px-2.5 py-1 bg-cyan-950/70 hover:bg-cyan-900 border border-cyan-500/40 text-cyan-300 rounded-lg text-[11px] flex items-center space-x-1 cursor-pointer transition"
+                >
+                  <Upload className="w-3 h-3" />
+                  <span>Replace Image</span>
+                </button>
+                <span className="text-cyan-400 text-right">
+                  {character.imageUrl || character.aiPortrait ? '🍌 Character Portrait' : 'Canonical Genesis Race Archetype'}
+                </span>
+              </div>
             </div>
           </div>
         </div>
