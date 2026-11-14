@@ -60,6 +60,18 @@ export async function updateCharacterNotes(userId, characterId, notesData) {
   return true;
 }
 
+export async function updateCharacterImage(userId, characterId, imageUrl) {
+  if (!userId || !characterId) throw new Error("Authentication and character ID required to update image.");
+  const docRef = doc(db, 'users', userId, 'characters', characterId);
+  const payload = {
+    imageUrl,
+    aiPortrait: imageUrl,
+    updatedAt: serverTimestamp()
+  };
+  await setDoc(docRef, payload, { merge: true });
+  return true;
+}
+
 export async function deleteCharacter(userId, characterId) {
   if (!userId || !characterId) return;
   const docRef = doc(db, 'users', userId, 'characters', characterId);

@@ -4,6 +4,20 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [1.13.0] - 2026-11-14
+
+### Added
+- **Custom Character Portrait Upload in Character Sheet View**:
+  - Added an **"Upload Custom Image"** button with file picker in [CharacterSheetView.jsx](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/engine/src/components/CharacterSheetView.jsx), allowing players to upload their own custom art or photos directly from their device.
+  - Automatically optimizes and compresses custom uploads via [imageOptimizer.js](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/engine/src/utils/imageOptimizer.js) into lightweight, web-ready JPEG format fitting comfortably under Firestore document limits.
+  - Added `updateCharacterImage()` in [characterService.js](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/engine/src/services/characterService.js) to sync newly uploaded portraits directly to Cloud Firestore HoloNet accounts and local storage.
+  - Added a "Replace Image" action inside the enlarged image viewer for quick one-click art replacement.
+
+### Changed
+- **Top-Aligned Preview Pop-up Window**:
+  - Adjusted the full-size image viewer modal in [CharacterSheetView.jsx](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/engine/src/components/CharacterSheetView.jsx) to align to the **top of the screen** (`items-start pt-4 sm:pt-6`) with smooth scroll containment.
+  - Ensures the modal opens immediately visible at eye level near the top of the viewport on both desktop and mobile devices without requiring vertical centering offsets.
+
 ## [1.12.0] - 2026-11-14
 
 ### Added
