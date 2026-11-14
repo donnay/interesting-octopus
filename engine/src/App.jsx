@@ -87,25 +87,23 @@ function AppContent() {
     <div className="min-h-screen bg-[#070a12] text-slate-100 flex flex-col font-['Rajdhani'] selection:bg-cyan-500 selection:text-black">
       {/* Top Header / Navigation */}
       <header className="border-b border-cyan-950/80 bg-[#0a0e1a]/95 backdrop-blur-md sticky top-0 z-40 transition-all">
-        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-          <div className="flex items-center space-x-2 sm:space-x-3 shrink-0">
-            <a href="/" className="flex items-center space-x-2 group">
+        <div className="max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+          <div className="flex items-center shrink-0">
+            <a href="/" className="flex flex-col sm:flex-row sm:items-center sm:space-x-2 group py-1">
               <img 
                 src="/images/Genesislogo1.webp" 
                 alt="Genesis RPG Logo" 
-                className="h-8 sm:h-9 w-auto max-w-[120px] sm:max-w-[140px] object-contain drop-shadow-[0_0_8px_rgba(6,182,212,0.3)] transition transform group-hover:scale-105"
+                className="h-6 sm:h-9 w-auto max-w-[95px] sm:max-w-[140px] object-contain drop-shadow-[0_0_8px_rgba(6,182,212,0.3)] transition transform group-hover:scale-105"
               />
-              <div className="flex flex-col">
-                <div className="flex items-center space-x-1.5">
-                  <span className="font-['Orbitron'] font-black tracking-wider text-cyan-400 text-xs sm:text-base leading-none">
-                    ENGINE
-                  </span>
-                  <span className="px-1.5 py-0.2 text-[8px] sm:text-[9px] font-mono bg-cyan-950/80 text-cyan-300 border border-cyan-800/60 rounded">
-                    v1.0
-                  </span>
-                </div>
-                <span className="text-[8px] sm:text-[9px] font-mono text-slate-400 uppercase tracking-wider hidden sm:block">
-                  Sub-Domain Terminal
+              <div className="flex items-center space-x-1 sm:space-x-1.5 mt-0.5 sm:mt-0">
+                <span className="font-['Orbitron'] font-black tracking-wider text-cyan-400 text-[10px] sm:text-base leading-none">
+                  ENGINE
+                </span>
+                <span className="px-1 py-0.2 text-[7px] sm:text-[9px] font-mono bg-cyan-950/80 text-cyan-300 border border-cyan-800/60 rounded leading-tight">
+                  v1.0
+                </span>
+                <span className="text-[8px] sm:text-[9px] font-mono text-slate-400 uppercase tracking-wider hidden sm:inline ml-1">
+                  • Terminal
                 </span>
               </div>
             </a>
