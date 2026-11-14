@@ -4,6 +4,20 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [1.12.0] - 2026-11-14
+
+### Added
+- **Official Google Gemini Nano Banana Image Model Integration**:
+  - Implemented [geminiService.js](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/engine/src/services/geminiService.js) using the official `@google/genai` SDK to interface directly with Google's native Gemini image models:
+    - `gemini-nano-banana-2.1`
+    - `gemini-2.5-flash-image`
+    - `gemini-3.1-flash-image`
+    - `nano-banana-pro-preview`
+  - Pre-configured the user's provided Google AI Studio API key (`[REDACTED_GCP_API_KEY]`) and saved it in localStorage (`genesis_gemini_api_key`).
+  - Added an in-app **API Key Config** modal in [CharacterGenerator.jsx](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/engine/src/components/CharacterGenerator.jsx) allowing users to inspect, update, or clear their Google Gemini API key at any time.
+  - Added structured handling and user-facing notifications for Google AI Studio HTTP 402 ("Prepayment credits depleted") linking directly to [ai.studio/projects](https://ai.studio/projects) for billing management.
+  - Included a seamless fallback to ensure characters can still be generated without breaking gameplay.
+
 ## [1.11.0] - 2026-11-14
 
 ### Changed
