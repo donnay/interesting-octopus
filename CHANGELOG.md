@@ -4,6 +4,22 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [1.14.0] - 2026-11-14
+
+### Added
+- **Interactive Non-Race Photo Exclusion for Nano Banana**:
+  - Added interactive image toggling in [CharacterGenerator.jsx](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/engine/src/components/CharacterGenerator.jsx): players can now click any occupation/gear photo to exclude it from being sent to Gemini Nano Banana, with clear visual feedback (`border-red-900/60`, grayscale, `OFF` badge, line-through label).
+- **Gemini API Key Config in Mobile Navigation Drawer**:
+  - Added a dedicated "Gemini API Key Config" option to the mobile hamburger drawer menu in [App.jsx](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/engine/src/App.jsx), allowing mobile users to access their API key settings from any screen.
+- **Dedicated Bottom-Anchored Key Configuration Component**:
+  - Extracted [GeminiKeyModal.jsx](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/engine/src/components/GeminiKeyModal.jsx) as a reusable modal that opens conveniently anchored down near the bottom of the viewport close to the trigger buttons.
+
+### Changed
+- **Heavy Emphasis on Race-Name Images in AI Prompts**:
+  - Updated [raceVisuals.js](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/engine/src/data/raceVisuals.js) to enforce strict prompt separation:
+    - Primary morphology, racial anatomy, head/facial features, skin texture, and species structure are strictly anchored to images containing the race's name.
+    - Non-race photos are strictly constrained to provide clothing, armor, work gear, and tools only, preventing non-race images from diluting or distorting the character's species anatomy.
+
 ## [1.13.0] - 2026-11-14
 
 ### Added
