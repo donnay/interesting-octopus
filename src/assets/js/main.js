@@ -346,9 +346,60 @@ document.addEventListener('DOMContentLoaded', function() {
     });
   }
 
+  function initThemeToggle() {
+    const themeToggleBtn = document.getElementById('theme-toggle');
+    if (!themeToggleBtn) return;
+
+    function getCurrentTheme() {
+      if (document.documentElement.classList.contains('theme-dark')) {
+        return 'theme-dark';
+      }
+      if (document.documentElement.classList.contains('theme-light')) {
+        return 'theme-light';
+      }
+      return (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'theme-dark' : 'theme-light';
+    }
+
+    function applyTheme(theme) {
+      document.documentElement.classList.remove('theme-light', 'theme-dark');
+      document.documentElement.classList.add(theme);
+      try {
+        localStorage.setItem('genesis_theme', theme);
+      } catch (err) {}
+      
+      const isDark = theme === 'theme-dark';
+      themeToggleBtn.setAttribute('aria-pressed', isDark ? 'true' : 'false');
+      themeToggleBtn.setAttribute('title', isDark ? 'Switch to light theme' : 'Switch to dark theme');
+    }
+
+    // Set initial button state
+    const current = getCurrentTheme();
+    themeToggleBtn.setAttribute('aria-pressed', current === 'theme-dark' ? 'true' : 'false');
+    themeToggleBtn.setAttribute('title', current === 'theme-dark' ? 'Switch to light theme' : 'Switch to dark theme');
+
+    themeToggleBtn.addEventListener('click', function(e) {
+      e.preventDefault();
+      const current = getCurrentTheme();
+      const nextTheme = current === 'theme-dark' ? 'theme-light' : 'theme-dark';
+      applyTheme(nextTheme);
+    });
+
+    // Listen for system theme changes if user hasn't set an explicit preference
+    if (window.matchMedia) {
+      window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function(e) {
+        try {
+          if (!localStorage.getItem('genesis_theme')) {
+            applyTheme(e.matches ? 'theme-dark' : 'theme-light');
+          }
+        } catch (err) {}
+      });
+    }
+  }
+
   // Also actually call them on load!
   window.addMainNavigationHandlers();
   window.addDocsNavigationHandlers();
   window.addPageNavLinks();
   initActiveNavState();
+  initThemeToggle();
 });
