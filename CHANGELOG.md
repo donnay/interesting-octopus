@@ -4,6 +4,28 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [1.7.0] - 2026-11-15
+
+### Added
+- **Character Teams & Squad Registry (`TeamsDirectory.jsx`)**:
+  - Added dedicated Character Teams feature to Genesis Engine with full lifecycle support for operative teams, squads, and starfarer crews.
+  - Teams maintain structured database records in Cloud Firestore (`/teams/{teamId}`) with team name, purpose, formation date, Markdown notes, group portrait, roster of operative characters, member UIDs, and pending invitations.
+  - Integrated Gemini Nano Banana AI to generate photorealistic cinematic group portraits of the team in formation, with custom user image file upload and client-side optimization.
+  - Implemented team membership controls allowing users to add their saved characters to teams or voluntarily leave teams.
+  - Added team roster transparency allowing all team members to view character sheets of fellow operatives.
+  - Added 'Universal' public team sharing switch to list teams publicly in the Genesis Universe or share via direct link.
+  - Added Team Owner and Admin invitation action to invite other players to join a team by email.
+  - Added ownership transfer capability enabling team creators to hand over leadership to another operative.
+- **Strict Role-Based Access Control (RBAC) for Teams in `firestore.rules`**:
+  - Enforced strict security rules for `/teams/{teamId}`:
+    - Creation restricted to authenticated users.
+    - Public read allowed for universal teams; private teams restricted to team owner, roster members, or `@theengine.com` staff.
+    - Updates permitted by owners, roster members, or `@theengine.com` staff, with team ownership (`ownerId`) and public visibility (`isPublic`) strictly protected so only existing owners or `@theengine.com` staff can alter them.
+    - Deletion strictly restricted to team creators or `@theengine.com` staff.
+- **Engine Navigation & Deep Linking**:
+  - Added `TEAMS` tab in desktop and mobile header navigation in [App.jsx](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/engine/src/App.jsx).
+  - Integrated team registry deep links and squad badges in [CharacterSheetView.jsx](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/engine/src/components/CharacterSheetView.jsx).
+
 ## [1.6.0] - 2026-11-15
 
 ### Added

@@ -19,6 +19,15 @@ rules_version = '2';
 //              Deletable by the character owner/creator OR by users authenticated with an @theengine.com
 //              email address (Super Users/Admins).
 //
+// Collection: teams/{teamId}
+// Document ID: team UUID or alphanumeric string
+// Description: Operative teams consisting of one or more characters and participating users.
+//              Readable if public, or if caller is team owner, in userIds, or @theengine.com staff.
+//              Creatable by authenticated users where ownerId == request.auth.uid.
+//              Updatable by owner, staff, or team members (userIds), with ownership and visibility
+//              changes restricted to owner and staff only.
+//              Deletable only by the owner or @theengine.com staff.
+//
 // Common Character Fields:
 //   - id: string (optional on create, but if present must equal characterId; immutable on update if present)
 //   - name: string (required, 1 to 100 characters) - Character name
@@ -50,6 +59,23 @@ rules_version = '2';
 //
 // Additional Fields for public_characters:
 //   - authorId: string (required on public_characters, must match request.auth.uid on create, immutable on update)
+//
+// Fields for teams/{teamId}:
+//   - id: string (optional, must match teamId if present, immutable on update)
+//   - name: string (required, 1 to 100 characters)
+//   - purpose: string (optional, up to 5000 characters)
+//   - notes: string (optional, up to 10000 characters)
+//   - formationDate: string (optional, up to 50 characters)
+//   - imageUrl: string (optional, up to 500000 characters)
+//   - isPublic: bool (optional, defaults to false)
+//   - ownerId: string (required, user uid of creator)
+//   - ownerEmail: string (optional, email of creator, max 255 chars)
+//   - members: list of operative maps (optional, max 100 entries)
+//   - memberIds: list of character IDs (optional, max 100 entries)
+//   - userIds: list of user UIDs (optional, max 100 entries)
+//   - invitations: list of invitation maps (optional, max 100 entries)
+//   - createdAt: timestamp (optional/serverTimestamp on create; immutable on update if present)
+//   - updatedAt: timestamp (optional/serverTimestamp on create or update)
 //
 // ===============================================================
 
@@ -200,6 +226,55 @@ service cloud.firestore {
     }
 
     // ===============================================================
+    // Teams Domain Validators
+    // ===============================================================
+
+    function allowedTeamFields() {
+      return [
+        'id',
+        'name',
+        'purpose',
+        'notes',
+        'formationDate',
+        'imageUrl',
+        'isPublic',
+        'ownerId',
+        'ownerEmail',
+        'members',
+        'memberIds',
+        'userIds',
+        'invitations',
+        'createdAt',
+        'updatedAt'
+      ];
+    }
+
+    function isValidTeamPayload(data, teamId) {
+      return hasOnlyAllowedFields(allowedTeamFields()) &&
+        // Required fields
+        data.name is string && data.name.size() > 0 && data.name.size() <= 100 &&
+        data.ownerId is string && data.ownerId.size() > 0 && data.ownerId.size() <= 128 &&
+        // Optional id field
+        (!('id' in data) || (data.id is string && data.id == teamId)) &&
+        // Optional text fields
+        (!('purpose' in data) || data.purpose == null || (data.purpose is string && data.purpose.size() <= 5000)) &&
+        (!('notes' in data) || data.notes == null || (data.notes is string && data.notes.size() <= 10000)) &&
+        (!('formationDate' in data) || data.formationDate == null || (data.formationDate is string && data.formationDate.size() <= 50)) &&
+        (!('imageUrl' in data) || data.imageUrl == null || (data.imageUrl is string && data.imageUrl.size() <= 500000)) &&
+        (!('ownerEmail' in data) || data.ownerEmail == null || (data.ownerEmail is string && data.ownerEmail.size() <= 255)) &&
+        // Optional isPublic boolean
+        (!('isPublic' in data) || data.isPublic is bool) &&
+        // Optional lists (bounded to 100 items to prevent resource exhaustion)
+        (!('members' in data) || (data.members is list && data.members.size() <= 100)) &&
+        (!('memberIds' in data) || (data.memberIds is list && data.memberIds.size() <= 100)) &&
+        (!('userIds' in data) || (data.userIds is list && data.userIds.size() <= 100)) &&
+        (!('invitations' in data) || (data.invitations is list && data.invitations.size() <= 100)) &&
+        // Optional timestamps
+        (!('createdAt' in data) || data.createdAt is timestamp) &&
+        (!('updatedAt' in data) || data.updatedAt is timestamp);
+    }
+
+    // ===============================================================
     // Default Deny Rule
     // ===============================================================
     match /{document=**} {
@@ -250,6 +325,50 @@ service cloud.firestore {
 
       // Deletable by the author/creator OR by users logged in with emails ending in @theengine.com (Super Users/Admins)
       allow delete: if resource.data.authorId == request.auth.uid || isEngineStaff();
+    }
+
+    // ===============================================================
+    // Teams Collection
+    // ===============================================================
+    match /teams/{teamId} {
+      // Read allowed if:
+      // 1. Team is public (isPublic == true)
+      // 2. Authenticated user is the team owner
+      // 3. Authenticated user is a member in userIds
+      // 4. Authenticated user is staff with @theengine.com email
+      allow read: if (resource.data.isPublic == true) ||
+        (isAuthenticated() && (
+          resource.data.ownerId == request.auth.uid ||
+          ('userIds' in resource.data && request.auth.uid in resource.data.userIds) ||
+          isEngineStaff()
+        ));
+
+      // Create allowed if authenticated and ownerId matches auth uid
+      allow create: if isAuthenticated() &&
+        request.resource.data.ownerId == request.auth.uid &&
+        isValidTeamPayload(request.resource.data, teamId);
+
+      // Update allowed for owner, engine staff, or team member in userIds
+      // - Only owner or engine staff can change ownerId or isPublic
+      // - id and createdAt are immutable once set
+      allow update: if isAuthenticated() &&
+        (
+          resource.data.ownerId == request.auth.uid ||
+          isEngineStaff() ||
+          ('userIds' in resource.data && request.auth.uid in resource.data.userIds)
+        ) &&
+        isValidTeamPayload(request.resource.data, teamId) &&
+        // Only owner or engine staff can transfer ownership
+        ((resource.data.ownerId == request.auth.uid || isEngineStaff()) || request.resource.data.ownerId == resource.data.ownerId) &&
+        // Only owner or engine staff can change public visibility
+        ((resource.data.ownerId == request.auth.uid || isEngineStaff()) || request.resource.data.isPublic == resource.data.isPublic) &&
+        // Immutable field protection
+        (!('id' in resource.data) || request.resource.data.id == resource.data.id) &&
+        (!('createdAt' in resource.data) || request.resource.data.createdAt == resource.data.createdAt);
+
+      // Delete allowed only for creator/owner or engine staff
+      allow delete: if isAuthenticated() &&
+        (resource.data.ownerId == request.auth.uid || isEngineStaff());
     }
   }
 }

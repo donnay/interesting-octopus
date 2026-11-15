@@ -1,0 +1,312 @@
+import { db } from '../firebase';
+import {
+  collection,
+  doc,
+  getDoc,
+  getDocs,
+  setDoc,
+  updateDoc,
+  deleteDoc,
+  query,
+  where,
+  orderBy,
+  limit,
+  serverTimestamp
+} from 'firebase/firestore';
+
+/**
+ * Service for Genesis Character Teams
+ * Supports team creation, membership, group portraits, invitations, and universal sharing.
+ */
+
+export async function createTeam(user, { name, purpose, notes, formationDate, initialCharacter }) {
+  if (!user) throw new Error('Authentication required to form a character team.');
+  if (!name || !name.trim()) throw new Error('Team Name is required.');
+
+  const teamsRef = collection(db, 'teams');
+  const teamDoc = doc(teamsRef);
+
+  const initialMembers = [];
+  const memberIds = [];
+  const userIds = [user.uid];
+
+  if (initialCharacter) {
+    initialMembers.push({
+      characterId: initialCharacter.id,
+      userId: user.uid,
+      userEmail: user.email || '',
+      name: initialCharacter.name || 'Unnamed Operative',
+      raceKey: initialCharacter.raceKey || 'human',
+      sex: initialCharacter.sex || 'M',
+      occupationName: initialCharacter.vitals?.occupationName || initialCharacter.occupationName || 'Operative',
+      imageUrl: initialCharacter.imageUrl || initialCharacter.aiPortrait || '',
+      joinedAt: new Date().toISOString()
+    });
+    memberIds.push(initialCharacter.id);
+  }
+
+  const teamData = {
+    id: teamDoc.id,
+    name: name.trim(),
+    purpose: purpose?.trim() || '',
+    notes: notes?.trim() || '',
+    formationDate: formationDate?.trim() || new Date().toISOString().split('T')[0],
+    imageUrl: '',
+    isPublic: false,
+    ownerId: user.uid,
+    ownerEmail: user.email || '',
+    members: initialMembers,
+    memberIds,
+    userIds,
+    invitations: [], // [{ id, targetEmail, targetUserId, invitedBy, invitedAt, status: 'pending' }]
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp()
+  };
+
+  await setDoc(teamDoc, teamData);
+  return { ...teamData, id: teamDoc.id };
+}
+
+export async function getTeamById(teamId) {
+  if (!teamId) return null;
+  const docRef = doc(db, 'teams', teamId);
+  const snap = await getDoc(docRef);
+  if (!snap.exists()) return null;
+  return { id: snap.id, ...snap.data() };
+}
+
+export async function getUserTeams(userId) {
+  if (!userId) return [];
+  const teamsRef = collection(db, 'teams');
+
+  // Query teams where user is owner or a member
+  try {
+    const q1 = query(teamsRef, where('userIds', 'array-contains', userId));
+    const snap1 = await getDocs(q1);
+    const teams = snap1.docs.map(d => ({ id: d.id, ...d.data() }));
+
+    // Also get teams where user is owner (in case members array was empty)
+    const q2 = query(teamsRef, where('ownerId', '==', userId));
+    const snap2 = await getDocs(q2);
+    snap2.docs.forEach(d => {
+      if (!teams.some(t => t.id === d.id)) {
+        teams.push({ id: d.id, ...d.data() });
+      }
+    });
+
+    return teams.sort((a, b) => {
+      const timeA = a.updatedAt?.seconds || 0;
+      const timeB = b.updatedAt?.seconds || 0;
+      return timeB - timeA;
+    });
+  } catch (err) {
+    console.error('Error fetching user teams:', err);
+    return [];
+  }
+}
+
+export async function getPublicTeams(maxCount = 50) {
+  const teamsRef = collection(db, 'teams');
+  try {
+    const q = query(
+      teamsRef,
+      where('isPublic', '==', true),
+      limit(maxCount)
+    );
+    const snap = await getDocs(q);
+    return snap.docs.map(d => ({ id: d.id, ...d.data() }));
+  } catch (err) {
+    console.error('Error fetching public teams:', err);
+    return [];
+  }
+}
+
+export async function updateTeamDetails(teamId, details) {
+  if (!teamId) throw new Error('Team ID required.');
+  const docRef = doc(db, 'teams', teamId);
+  const payload = {
+    ...details,
+    updatedAt: serverTimestamp()
+  };
+  await updateDoc(docRef, payload);
+  return true;
+}
+
+export async function updateTeamImage(teamId, imageUrl) {
+  if (!teamId) throw new Error('Team ID required.');
+  const docRef = doc(db, 'teams', teamId);
+  await updateDoc(docRef, {
+    imageUrl: imageUrl || '',
+    updatedAt: serverTimestamp()
+  });
+  return true;
+}
+
+export async function addCharacterToTeam(teamId, user, character) {
+  if (!teamId || !user || !character) throw new Error('Team, User, and Character are required.');
+  const docRef = doc(db, 'teams', teamId);
+  const snap = await getDoc(docRef);
+  if (!snap.exists()) throw new Error('Team not found.');
+
+  const team = snap.data();
+  const existingMembers = team.members || [];
+  const existingMemberIds = team.memberIds || [];
+  const existingUserIds = team.userIds || [];
+
+  if (existingMemberIds.includes(character.id)) {
+    throw new Error('This character is already a member of this team.');
+  }
+
+  const newMember = {
+    characterId: character.id,
+    userId: user.uid,
+    userEmail: user.email || '',
+    name: character.name || 'Unnamed Operative',
+    raceKey: character.raceKey || 'human',
+    sex: character.sex || 'M',
+    occupationName: character.vitals?.occupationName || character.occupationName || 'Operative',
+    imageUrl: character.imageUrl || character.aiPortrait || '',
+    joinedAt: new Date().toISOString()
+  };
+
+  const updatedMembers = [...existingMembers, newMember];
+  const updatedMemberIds = [...existingMemberIds, character.id];
+  const updatedUserIds = Array.from(new Set([...existingUserIds, user.uid]));
+
+  await updateDoc(docRef, {
+    members: updatedMembers,
+    memberIds: updatedMemberIds,
+    userIds: updatedUserIds,
+    updatedAt: serverTimestamp()
+  });
+
+  return updatedMembers;
+}
+
+export async function removeCharacterFromTeam(teamId, characterId) {
+  if (!teamId || !characterId) throw new Error('Team ID and Character ID required.');
+  const docRef = doc(db, 'teams', teamId);
+  const snap = await getDoc(docRef);
+  if (!snap.exists()) throw new Error('Team not found.');
+
+  const team = snap.data();
+  const updatedMembers = (team.members || []).filter(m => m.characterId !== characterId);
+  const updatedMemberIds = (team.memberIds || []).filter(id => id !== characterId);
+  
+  // Recompute userIds remaining on team (always retain ownerId)
+  const remainingUserIds = Array.from(
+    new Set([team.ownerId, ...updatedMembers.map(m => m.userId)].filter(Boolean))
+  );
+
+  await updateDoc(docRef, {
+    members: updatedMembers,
+    memberIds: updatedMemberIds,
+    userIds: remainingUserIds,
+    updatedAt: serverTimestamp()
+  });
+
+  return updatedMembers;
+}
+
+/**
+ * Team Owner/Admin Action: Invite a User/Email to Join the Team
+ */
+export async function inviteUserToTeam(teamId, inviterUser, targetEmail) {
+  if (!teamId || !inviterUser || !targetEmail) throw new Error('Team ID, Inviter, and Target Email are required.');
+  const normalizedEmail = targetEmail.trim().toLowerCase();
+  
+  const docRef = doc(db, 'teams', teamId);
+  const snap = await getDoc(docRef);
+  if (!snap.exists()) throw new Error('Team not found.');
+
+  const team = snap.data();
+  const invitations = team.invitations || [];
+
+  // Check if invitation already exists
+  const existing = invitations.find(inv => inv.targetEmail?.toLowerCase() === normalizedEmail && inv.status === 'pending');
+  if (existing) {
+    throw new Error(`An active pending invitation for ${normalizedEmail} already exists.`);
+  }
+
+  const newInvitation = {
+    id: `inv_${Date.now()}_${Math.random().toString(36).substr(2, 6)}`,
+    targetEmail: normalizedEmail,
+    invitedBy: inviterUser.email || inviterUser.uid,
+    invitedAt: new Date().toISOString(),
+    status: 'pending'
+  };
+
+  const updatedInvitations = [...invitations, newInvitation];
+
+  await updateDoc(docRef, {
+    invitations: updatedInvitations,
+    updatedAt: serverTimestamp()
+  });
+
+  return newInvitation;
+}
+
+export async function cancelInvitation(teamId, invitationId) {
+  if (!teamId || !invitationId) throw new Error('Team ID and Invitation ID required.');
+  const docRef = doc(db, 'teams', teamId);
+  const snap = await getDoc(docRef);
+  if (!snap.exists()) throw new Error('Team not found.');
+
+  const team = snap.data();
+  const updatedInvitations = (team.invitations || []).filter(inv => inv.id !== invitationId);
+
+  await updateDoc(docRef, {
+    invitations: updatedInvitations,
+    updatedAt: serverTimestamp()
+  });
+
+  return true;
+}
+
+export async function transferTeamOwnership(teamId, currentOwnerUid, newOwnerUid, newOwnerEmail) {
+  if (!teamId || !currentOwnerUid || !newOwnerUid) throw new Error('Missing parameters for ownership transfer.');
+  const docRef = doc(db, 'teams', teamId);
+  const snap = await getDoc(docRef);
+  if (!snap.exists()) throw new Error('Team not found.');
+
+  const team = snap.data();
+  const updatedUserIds = Array.from(new Set([...(team.userIds || []), newOwnerUid]));
+
+  await updateDoc(docRef, {
+    ownerId: newOwnerUid,
+    ownerEmail: newOwnerEmail || '',
+    userIds: updatedUserIds,
+    updatedAt: serverTimestamp()
+  });
+
+  return true;
+}
+
+export async function deleteTeam(teamId) {
+  if (!teamId) throw new Error('Team ID required.');
+  const docRef = doc(db, 'teams', teamId);
+  await deleteDoc(docRef);
+  return true;
+}
+
+/**
+ * Builds a prompt for Gemini Nano Banana to generate a cinematic group team photo
+ */
+export function buildTeamGroupPhotoPrompt(team, members = []) {
+  const memberCount = members.length;
+  const teamName = team.name || 'Starfarer Unit';
+  const purpose = team.purpose ? `Mission Profile: ${team.purpose}.` : '';
+
+  if (memberCount === 0) {
+    return `Cinematic sci-fi team insignia and group headquarters portrait for "${teamName}", futuristic military cyberpunk space opera style, holographic ambient lighting, ultra-detailed 8k resolution.`;
+  }
+
+  const descriptions = members.slice(0, 6).map((m, idx) => {
+    const race = (m.raceKey || 'Human').toUpperCase();
+    const sex = m.sex === 'F' ? 'female' : 'male';
+    const occ = m.occupationName || 'Operative';
+    return `Operative #${idx + 1}: a ${sex} ${race} ${occ}`;
+  }).join('; ');
+
+  return `Cinematic photorealistic sci-fi group portrait of a ${memberCount}-person operative team called "${teamName}". Standing together in heroic dynamic formation inside a starship hangar bay with atmospheric volumetric lighting and holographic tactical displays. Members include: ${descriptions}. ${purpose} Grounded retro-futuristic aesthetic inspired by 1980s hard sci-fi, detailed textures, cohesive equipment, 8k resolution.`;
+}
