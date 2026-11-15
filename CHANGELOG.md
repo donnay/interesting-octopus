@@ -34,6 +34,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
   - Preserved all header anchors and deep-links (`#2_attributes`, `#1_random_race`, etc.) for seamless table-of-contents navigation.
 
 ### Added
+- **Caudex Regulum Sourcebook Links for Character Sheet Tables**:
+  - Linked all table citations on the character record view and generator directly to their canonical sections in Caudex Regulum ([char-gen-tables](https://genesisrpg.com/docs/characters/char-gen-tables/index.html)):
+    - **Table #1-1 (Race Determination)**: Deep-linked to `#1_random_race`.
+    - **Table #1-5 (Damage Points)**: Deep-linked to `#5_damage_points`.
+    - **Table #1-6 (Background Skills)**: Deep-linked to `#6_background_skills`.
+    - **Table #1-7 (Encultured Skills)**: Deep-linked to `#7_encultured_skills`.
+  - Added clean IDs and table labels (`#1_random_race`, `#2_attributes`, ..., `#15_starting_wealth`) across all 15 tables in [char-gen-tables/index.html](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/src/docs/characters/char-gen-tables/index.html).
 - **Social Media Meta Data & Rich Open Graph Previews**:
   - Generated and deployed a standardized 1200x630 social preview card (`og-image.jpg`) across both the main site and the Genesis Engine.
   - Added comprehensive Open Graph (`og:title`, `og:description`, `og:image`, `og:url`, `og:site_name`, `og:type`) and Twitter Cards (`twitter:card="summary_large_image"`, `twitter:title`, `twitter:description`, `twitter:image`) to [base.njk](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/src/_includes/layouts/base.njk) and [engine/index.html](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/engine/index.html).

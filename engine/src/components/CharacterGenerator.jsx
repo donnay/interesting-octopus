@@ -458,7 +458,17 @@ export default function CharacterGenerator({ onSaveSuccess }) {
           <div className="flex items-center justify-between pb-2 border-b border-slate-800">
             <div className="flex items-center space-x-2 text-cyan-400 font-mono text-xs uppercase tracking-wider">
               <ShieldAlert className="w-4 h-4" />
-              <span>Table #1-1: Race Determination</span>
+              <span>Race Determination</span>
+              <a
+                href="https://genesisrpg.com/docs/characters/char-gen-tables/index.html#1_random_race"
+                target="_blank"
+                rel="noreferrer"
+                className="text-cyan-300 hover:text-cyan-100 underline decoration-cyan-500/50 hover:decoration-cyan-200 transition inline-flex items-center space-x-0.5 ml-1 normal-case tracking-normal"
+                title="View Table #1-1 (Random Race) in Caudex Regulum"
+              >
+                <span>(Table #1-1)</span>
+                <ExternalLink className="w-2.5 h-2.5 inline-block opacity-70 ml-0.5" />
+              </a>
             </div>
             <button
               onClick={rollRandomRace}
@@ -653,7 +663,16 @@ export default function CharacterGenerator({ onSaveSuccess }) {
                   <span className="font-['Orbitron'] text-sm tracking-wide text-white font-bold">
                     BACKGROUND SKILLS
                   </span>
-                  <span className="text-xs font-mono text-cyan-400">Table #1-6</span>
+                  <a
+                    href="https://genesisrpg.com/docs/characters/char-gen-tables/index.html#6_background_skills"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-xs font-mono text-cyan-400 hover:text-cyan-200 underline decoration-cyan-500/50 hover:decoration-cyan-200 transition inline-flex items-center space-x-0.5"
+                    title="View Table #1-6 (Background Skills) in Caudex Regulum"
+                  >
+                    <span>Table #1-6</span>
+                    <ExternalLink className="w-2.5 h-2.5 inline-block opacity-70 ml-0.5" />
+                  </a>
                 </div>
                 <div className="grid grid-cols-3 gap-2 pt-3 text-xs font-mono">
                   <div className="p-2 bg-[#0a0d14] border border-slate-800 rounded-lg flex justify-between">
@@ -722,7 +741,16 @@ export default function CharacterGenerator({ onSaveSuccess }) {
                 <HeartPulse className="w-4 h-4" />
                 <span>Damage Record</span>
               </div>
-              <span className="text-xs font-mono text-slate-400">Table #1-5</span>
+              <a
+                href="https://genesisrpg.com/docs/characters/char-gen-tables/index.html#5_damage_points"
+                target="_blank"
+                rel="noreferrer"
+                className="text-xs font-mono text-cyan-400 hover:text-cyan-200 underline decoration-cyan-500/50 hover:decoration-cyan-200 transition inline-flex items-center space-x-0.5"
+                title="View Table #1-5 (Damage Points) in Caudex Regulum"
+              >
+                <span>Table #1-5</span>
+                <ExternalLink className="w-2.5 h-2.5 inline-block opacity-70 ml-0.5" />
+              </a>
             </div>
 
             <p className="text-xs text-slate-400">
@@ -777,7 +805,17 @@ export default function CharacterGenerator({ onSaveSuccess }) {
               <div className="flex items-center justify-between">
                 <h4 className="text-xs font-mono font-bold tracking-wider uppercase text-cyan-400 flex items-center space-x-1.5">
                   <Sparkles className="w-3.5 h-3.5" />
-                  <span>Encultured Skills (Table #1-7 — Immediate Post-Generation Baseline)</span>
+                  <span>Encultured Skills</span>
+                  <a
+                    href="https://genesisrpg.com/docs/characters/char-gen-tables/index.html#7_encultured_skills"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-cyan-300 hover:text-cyan-100 underline decoration-cyan-500/50 hover:decoration-cyan-200 transition inline-flex items-center space-x-0.5 ml-1 normal-case tracking-normal"
+                    title="View Table #1-7 (Encultured Skills) in Caudex Regulum"
+                  >
+                    <span>(Table #1-7 — Immediate Post-Generation Baseline)</span>
+                    <ExternalLink className="w-2.5 h-2.5 inline-block opacity-70 ml-0.5" />
+                  </a>
                 </h4>
                 <span className="text-[10px] font-mono text-slate-500">Learned during cultural upbringing</span>
               </div>
