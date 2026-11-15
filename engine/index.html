@@ -5,6 +5,22 @@
     <link rel="icon" type="image/x-icon" href="/favicon.ico" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Genesis Engine — Game Master & Player Tools</title>
+    <script>
+      (function() {
+        try {
+          var stored = localStorage.getItem('genesis_theme');
+          var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = stored || (prefersDark ? 'theme-dark' : 'theme-light');
+          if (theme === 'theme-light') {
+            document.documentElement.classList.add('theme-light', 'light');
+            document.documentElement.classList.remove('theme-dark', 'dark');
+          } else {
+            document.documentElement.classList.add('theme-dark', 'dark');
+            document.documentElement.classList.remove('theme-light', 'light');
+          }
+        } catch (e) {}
+      })();
+    </script>
     <meta name="description" content="Genesis RPG Engine — Interactive Character Generator, Official Character Sheet Vault, Dice Rolling, AI Portrait Generation, and Game Master narration tools." />
 
     <!-- Open Graph / Facebook / Discord / LinkedIn -->
@@ -28,7 +44,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
   </head>
-  <body class="bg-[#070a12] text-slate-100 min-h-screen antialiased selection:bg-cyan-500 selection:text-black">
+  <body class="min-h-screen antialiased selection:bg-cyan-500 selection:text-black">
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
