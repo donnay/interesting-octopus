@@ -10,7 +10,7 @@ import GeminiKeyModal from './components/GeminiKeyModal';
 import { getCharacterById, getPublicCharacterById } from './services/characterService';
 import { hydrateCharacter } from './data/chargenRules';
 import { updateCharacterShareMeta } from './utils/seoMeta';
-import { Shield, User, Dices, BookOpen, Layers, ExternalLink, Menu, X, Key, Globe } from 'lucide-react';
+import { Shield, User, Dices, BookOpen, Layers, ExternalLink, Menu, X, Key, Globe, Sun, Moon } from 'lucide-react';
 
 function AppContent() {
   const { user } = useAuth();
@@ -21,6 +21,43 @@ function AppContent() {
   const [standaloneSheet, setStandaloneSheet] = useState(null);
   const [isStandaloneLoading, setIsStandaloneLoading] = useState(false);
   const [isGeminiKeyOpen, setIsGeminiKeyOpen] = useState(false);
+  const [theme, setTheme] = useState(() => {
+    try {
+      const stored = localStorage.getItem('genesis_theme');
+      if (stored) return stored;
+      if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        return 'theme-dark';
+      }
+    } catch (e) {}
+    return 'theme-dark';
+  });
+
+  // Sync theme with document class and localStorage
+  useEffect(() => {
+    const isDark = theme === 'theme-dark';
+    if (isDark) {
+      document.documentElement.classList.add('theme-dark', 'dark');
+      document.documentElement.classList.remove('theme-light', 'light');
+      if (document.body) {
+        document.body.classList.add('theme-dark', 'dark');
+        document.body.classList.remove('theme-light', 'light');
+      }
+    } else {
+      document.documentElement.classList.add('theme-light', 'light');
+      document.documentElement.classList.remove('theme-dark', 'dark');
+      if (document.body) {
+        document.body.classList.add('theme-light', 'light');
+        document.body.classList.remove('theme-dark', 'dark');
+      }
+    }
+    try {
+      localStorage.setItem('genesis_theme', theme);
+    } catch (e) {}
+  }, [theme]);
+
+  const toggleTheme = () => {
+    setTheme((prev) => (prev === 'theme-dark' ? 'theme-light' : 'theme-dark'));
+  };
 
   // Check for standalone sheet view parameters in URL (e.g. ?sheetId=...&storageKey=...#sheet)
   useEffect(() => {
@@ -200,8 +237,22 @@ function AppContent() {
             </button>
           </nav>
 
-          {/* User Auth Action, Main Site Link & Mobile Menu Toggle */}
-          <div className="flex items-center space-x-2 sm:space-x-3">
+          {/* User Auth Action, Theme Toggle, Main Site Link & Mobile Menu Toggle */}
+          <div className="flex items-center space-x-2 sm:space-x-2.5">
+            {/* Desktop Theme Toggle Button */}
+            <button
+              onClick={toggleTheme}
+              className="p-1.5 sm:p-2 rounded-xl bg-[#121828] hover:bg-cyan-950/50 border border-cyan-500/40 text-cyan-300 hover:text-white transition cursor-pointer flex items-center justify-center"
+              aria-label={theme === 'theme-dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+              title={theme === 'theme-dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+            >
+              {theme === 'theme-dark' ? (
+                <Sun className="w-4 h-4 text-amber-400" />
+              ) : (
+                <Moon className="w-4 h-4 text-cyan-500" />
+              )}
+            </button>
+
             <a
               href="https://genesisrpg.com"
               target="_blank"
@@ -312,6 +363,26 @@ function AppContent() {
                 <span>Dice Roller Tray</span>
               </div>
               <span className="text-[10px] font-mono text-cyan-400">DICE TRAY</span>
+            </button>
+
+            {/* Theme Toggle in Mobile Menu */}
+            <button
+              onClick={() => {
+                toggleTheme();
+              }}
+              className="w-full px-4 py-3 rounded-xl text-sm font-semibold transition flex items-center justify-between bg-[#0f1422] text-slate-200 hover:text-white border border-slate-800 cursor-pointer shadow-sm"
+            >
+              <div className="flex items-center space-x-3">
+                {theme === 'theme-dark' ? (
+                  <Sun className="w-4 h-4 text-amber-400" />
+                ) : (
+                  <Moon className="w-4 h-4 text-cyan-500" />
+                )}
+                <span>Theme Mode</span>
+              </div>
+              <span className="text-[10px] font-mono text-cyan-400 uppercase">
+                {theme === 'theme-dark' ? 'DARK (TAP FOR LIGHT)' : 'LIGHT (TAP FOR DARK)'}
+              </span>
             </button>
 
             {/* API Key Config in Mobile Menu */}

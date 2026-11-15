@@ -363,6 +363,10 @@ document.addEventListener('DOMContentLoaded', function() {
     function applyTheme(theme) {
       document.documentElement.classList.remove('theme-light', 'theme-dark');
       document.documentElement.classList.add(theme);
+      if (document.body) {
+        document.body.classList.remove('theme-light', 'theme-dark');
+        document.body.classList.add(theme);
+      }
       try {
         localStorage.setItem('genesis_theme', theme);
       } catch (err) {}
@@ -377,12 +381,17 @@ document.addEventListener('DOMContentLoaded', function() {
     themeToggleBtn.setAttribute('aria-pressed', current === 'theme-dark' ? 'true' : 'false');
     themeToggleBtn.setAttribute('title', current === 'theme-dark' ? 'Switch to light theme' : 'Switch to dark theme');
 
-    themeToggleBtn.addEventListener('click', function(e) {
-      e.preventDefault();
-      const current = getCurrentTheme();
-      const nextTheme = current === 'theme-dark' ? 'theme-light' : 'theme-dark';
+    function toggleThemeAction(e) {
+      if (e) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+      const active = getCurrentTheme();
+      const nextTheme = active === 'theme-dark' ? 'theme-light' : 'theme-dark';
       applyTheme(nextTheme);
-    });
+    }
+
+    themeToggleBtn.addEventListener('click', toggleThemeAction, false);
 
     // Listen for system theme changes if user hasn't set an explicit preference
     if (window.matchMedia) {

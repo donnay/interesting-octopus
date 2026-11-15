@@ -299,14 +299,25 @@ html {
   color: #fdc71c;
 }
 
-/* Site Header Logo Sizing */
+/* Site Header Logo Sizing & Safari Aspect Ratio Protection */
+.site-branding {
+  flex: 0 0 auto;
+}
+
+.site-logo {
+  margin: 0;
+  line-height: 1;
+}
+
 .site-logo img {
   max-width: 135px;
   max-height: 36px;
   width: auto;
   height: auto;
+  aspect-ratio: 670 / 170;
   object-fit: contain;
   display: block;
+  flex-shrink: 0;
 }
 
 @media only screen and (min-width: 641px) {
@@ -401,6 +412,12 @@ html {
   padding: 0;
   transition: all 0.25s ease;
   flex-shrink: 0;
+  -webkit-appearance: none;
+  appearance: none;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  outline: none;
 }
 
 .theme-toggle-btn:hover {
@@ -409,6 +426,11 @@ html {
   color: #fff;
   transform: translateY(-1px);
   box-shadow: 0 0 10px rgba(253, 199, 28, 0.25);
+}
+
+.theme-toggle-btn svg,
+.theme-toggle-btn span {
+  pointer-events: none;
 }
 
 .theme-toggle-btn svg {
