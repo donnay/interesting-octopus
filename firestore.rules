@@ -46,6 +46,7 @@ rules_version = '2';
 //   - imageUrl: string (optional, max 500000 characters) - portrait image URL or data URI
 //   - aiPortrait: string (optional, max 500000 characters) - alias for portrait image
 //   - portraitPrompt: string (optional, max 2000 characters) - AI prompt used for portrait generation
+//   - portraitSeed: number (optional, random seed used by Gemini / Imagen for character portrait generation)
 //   - equipmentNotes: string (optional, max 5000 characters or null) - Player notes for equipment
 //   - weaponsNotes: string (optional, max 5000 characters or null) - Player notes for weapons
 //   - vehiclesNotes: string (optional, max 5000 characters or null) - Player notes for vehicles
@@ -147,6 +148,7 @@ service cloud.firestore {
         'imageUrl',
         'aiPortrait',
         'portraitPrompt',
+        'portraitSeed',
         'equipmentNotes',
         'weaponsNotes',
         'vehiclesNotes',
@@ -187,6 +189,7 @@ service cloud.firestore {
         (!('imageUrl' in data) || data.imageUrl == null || (data.imageUrl is string && data.imageUrl.size() <= 500000)) &&
         (!('aiPortrait' in data) || data.aiPortrait == null || (data.aiPortrait is string && data.aiPortrait.size() <= 500000)) &&
         (!('portraitPrompt' in data) || data.portraitPrompt == null || (data.portraitPrompt is string && data.portraitPrompt.size() <= 2000)) &&
+        (!('portraitSeed' in data) || data.portraitSeed == null || data.portraitSeed is number) &&
         // Optional top-level note fields (max 5000 chars or null)
         (!('equipmentNotes' in data) || isValidOptionalNoteString(data.equipmentNotes)) &&
         (!('weaponsNotes' in data) || isValidOptionalNoteString(data.weaponsNotes)) &&

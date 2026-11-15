@@ -44,6 +44,7 @@ export async function createTeam(user, { name, purpose, notes, formationDate, in
       sex: initialCharacter.sex || 'M',
       occupationName: initialCharacter.vitals?.occupationName || initialCharacter.occupationName || 'Operative',
       imageUrl: thumbImg,
+      portraitSeed: initialCharacter.portraitSeed || null,
       joinedAt: new Date().toISOString()
     });
     memberIds.push(initialCharacter.id);
@@ -190,6 +191,7 @@ export async function addCharacterToTeam(teamId, user, character) {
     sex: character.sex || 'M',
     occupationName: character.vitals?.occupationName || character.occupationName || 'Operative',
     imageUrl: thumbImg,
+    portraitSeed: character.portraitSeed || null,
     joinedAt: new Date().toISOString()
   };
 
@@ -367,7 +369,8 @@ export function buildTeamGroupPhotoPrompt(team, members = []) {
     const occ = m.occupationName || 'Operative';
     const lore = CAUDEX_RACE_LORE[rawRace];
     const physSummary = lore?.summary ? ` (${lore.summary})` : '';
-    return `Operative #${idx + 1}: a ${sex} ${raceName} ${occ}${physSummary}`;
+    const seedInfo = m.portraitSeed ? ` [visual character reference seed: ${m.portraitSeed}]` : '';
+    return `Operative #${idx + 1}: a ${sex} ${raceName} ${occ}${physSummary}${seedInfo}`;
   }).join('; ');
 
   return `Cinematic photorealistic sci-fi group portrait of a ${memberCount}-person operative team called "${teamName}". Standing together in heroic dynamic formation inside a starship hangar bay with atmospheric volumetric lighting and holographic tactical displays. Members include: ${descriptions}. ${purpose} Grounded retro-futuristic aesthetic inspired by 1980s hard sci-fi, detailed textures, cohesive equipment, canonical species anatomy, 8k resolution.`;

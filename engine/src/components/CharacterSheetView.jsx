@@ -596,10 +596,15 @@ export default function CharacterSheetView({ character: initialChar, onClose, is
 
     try {
       let finalDataUrl = null;
+      let generatedSeed = character.portraitSeed || null;
 
       if (activeApiKey) {
-        // Direct call with user's configured Google AI Studio API key
-        finalDataUrl = await generateGeminiNanoBananaPortrait(prompt, activeApiKey);
+        // Direct call with user's configured Google AI Studio API key (preserve seed or generate new)
+        const result = await generateGeminiNanoBananaPortrait(prompt, activeApiKey);
+        finalDataUrl = typeof result === 'object' && result.imageUrl ? result.imageUrl : result;
+        if (typeof result === 'object' && result.seed != null) {
+          generatedSeed = result.seed;
+        }
       } else {
         // Fallback to high-quality procedural seed url
         const seedUrl = generateAiPortraitUrl(character.raceKey, character.sex, character.vitals?.occupationName);
@@ -620,7 +625,8 @@ export default function CharacterSheetView({ character: initialChar, onClose, is
       const updatedChar = {
         ...character,
         imageUrl: optimizedImageUrl,
-        aiPortrait: optimizedImageUrl
+        aiPortrait: optimizedImageUrl,
+        ...(generatedSeed != null ? { portraitSeed: generatedSeed } : {})
       };
       setCharacter(updatedChar);
 
@@ -635,7 +641,7 @@ export default function CharacterSheetView({ character: initialChar, onClose, is
       // Sync to Cloud if signed in
       if (user && character.id) {
         try {
-          await updateCharacterImage(user.uid, character.id, optimizedImageUrl);
+          await updateCharacterImage(user.uid, character.id, optimizedImageUrl, generatedSeed);
           setPortraitRegenStatus('🍌 Nano Banana portrait synced to Cloud!');
         } catch (cloudErr) {
           console.error('Failed to sync portrait to cloud:', cloudErr);

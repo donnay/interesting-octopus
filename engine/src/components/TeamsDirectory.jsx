@@ -421,8 +421,18 @@ export default function TeamsDirectory({ onSelectCharacter, initialTeamId }) {
     setPhotoStatus('Synthesizing cinematic group photo with Gemini Nano Banana...');
 
     try {
-      const prompt = buildTeamGroupPhotoPrompt(selectedTeam, selectedTeam.members || []);
-      const rawBase64 = await generateGeminiNanoBananaPortrait(prompt, storedKey);
+      const members = selectedTeam.members || [];
+      const prompt = buildTeamGroupPhotoPrompt(selectedTeam, members);
+
+      // Derive deterministic seed from member portrait seeds if available for group consistency
+      const memberSeeds = members.map(m => m.portraitSeed).filter(s => typeof s === 'number');
+      let teamSeed = null;
+      if (memberSeeds.length > 0) {
+        teamSeed = memberSeeds.reduce((acc, curr) => (acc ^ curr) >>> 0, 0) || memberSeeds[0];
+      }
+
+      const result = await generateGeminiNanoBananaPortrait(prompt, storedKey, teamSeed);
+      const rawBase64 = typeof result === 'object' && result.imageUrl ? result.imageUrl : result;
       const optimized = await optimizeImageForStorage(rawBase64);
 
       await updateTeamImage(selectedTeam.id, optimized);

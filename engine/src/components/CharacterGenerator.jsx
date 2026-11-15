@@ -73,6 +73,7 @@ export default function CharacterGenerator({ onSaveSuccess }) {
   const [narrative, setNarrative] = useState('');
   const [imageUrl, setImageUrl] = useState('');
   const [portraitPrompt, setPortraitPrompt] = useState('');
+  const [portraitSeed, setPortraitSeed] = useState(null);
   const [generatingImage, setGeneratingImage] = useState(false);
   const [geminiApiKey, setGeminiApiKey] = useState(getStoredGeminiApiKey());
   const [showKeyModal, setShowKeyModal] = useState(false);
@@ -303,8 +304,14 @@ export default function CharacterGenerator({ onSaveSuccess }) {
       setPortraitPrompt(prompt);
 
       // Attempt official Google Gemini Nano Banana synthesis
-      const base64DataUrl = await generateGeminiNanoBananaPortrait(prompt, activeKey);
+      const result = await generateGeminiNanoBananaPortrait(prompt, activeKey);
+      const base64DataUrl = typeof result === 'object' && result.imageUrl ? result.imageUrl : result;
+      const seedVal = typeof result === 'object' && result.seed != null ? result.seed : null;
+
       setImageUrl(base64DataUrl);
+      if (seedVal != null) {
+        setPortraitSeed(seedVal);
+      }
       setGenerationSource('Google Gemini Nano Banana (Official Native API)');
     } catch (err) {
       console.error('Failed to generate portrait:', err);
@@ -347,6 +354,7 @@ export default function CharacterGenerator({ onSaveSuccess }) {
         imageUrl: optimizedImageUrl || '',
         aiPortrait: optimizedImageUrl || '',
         portraitPrompt: portraitPrompt || '',
+        portraitSeed: portraitSeed != null ? portraitSeed : null,
         createdAtClient: new Date().toISOString()
       };
 
