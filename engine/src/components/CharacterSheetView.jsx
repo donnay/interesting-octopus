@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { useAuth } from '../context/AuthContext';
 import { RACE_VISUAL_PROFILES, buildCharacterPortraitPrompt, generateAiPortraitUrl } from '../data/raceVisuals';
 import { hydrateCharacter, rollDie, rollDice } from '../data/chargenRules';
@@ -2203,15 +2204,15 @@ export default function CharacterSheetView({ character: initialChar, onClose, is
         </button>
       </div>
 
-      {/* Floating Dice Roller Palette Slide-Over Overlay */}
-      {isDicePaletteOpen && (
+      {/* Floating Dice Roller Palette Slide-Over Overlay (Mounted at document.body via Portal to guarantee viewport positioning) */}
+      {isDicePaletteOpen && typeof document !== 'undefined' && createPortal(
         <div
           onClick={() => setIsDicePaletteOpen(false)}
-          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center sm:items-end justify-center sm:justify-end p-3 sm:p-6 print:hidden cursor-pointer overflow-hidden"
+          className="fixed inset-0 z-[100] bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6 print:hidden cursor-pointer overflow-hidden"
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-sm sm:max-w-md max-h-[calc(100dvh-1.5rem)] sm:max-h-[calc(100dvh-3rem)] overflow-y-auto bg-[#0a0f1d] border-2 border-cyan-500/60 rounded-3xl p-4 sm:p-5 shadow-2xl shadow-cyan-950/80 space-y-3 sm:space-y-4 cursor-default animate-fadeIn"
+            className="w-full max-w-sm sm:max-w-md max-h-[calc(100dvh-1.5rem)] sm:max-h-[calc(100dvh-3rem)] overflow-y-auto bg-[#0a0f1d] border-2 border-cyan-500/60 rounded-3xl p-4 sm:p-5 shadow-2xl shadow-cyan-950/80 space-y-3 sm:space-y-4 cursor-default animate-fadeIn my-auto"
           >
             {/* Header */}
             <div className="flex items-center justify-between pb-3 border-b border-slate-800">
@@ -2387,7 +2388,8 @@ export default function CharacterSheetView({ character: initialChar, onClose, is
               </div>
             )}
           </div>
-        </div>
+        </div>,
+        document.body
       )}
 
       {/* Google Gemini API Key Modal for Nano Banana Portrait Synthesis */}
