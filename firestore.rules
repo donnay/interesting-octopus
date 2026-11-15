@@ -7,16 +7,17 @@ rules_version = '2';
 // Collection: users/{userId}/characters/{characterId}
 // Document ID: auto-generated or client-generated character UUID/alphanumeric string
 // Description: Player character sheets saved by authenticated users in their personal vault.
-//              Readable, creatable, updatable, and deletable ONLY by the owner (userId).
+//              Readable and creatable by the owner (userId).
+//              Updatable and deletable by the owner (userId) OR by users with @theengine.com login (Super Users/Admins).
 //
 // Collection: public_characters/{characterId}
 // Document ID: character UUID/alphanumeric string
 // Description: Universal / Public character sheets readable by all visitors.
 //              Creatable by authenticated users (setting themselves as authorId).
-//              Updatable/Editable ONLY by users authenticated with an @theengine.com
-//              email address who are also the owner/creator of the character.
-//              Deletable ONLY by users authenticated with an @theengine.com
-//              email address who are also the owner/creator of the character.
+//              Updatable by the character owner/creator OR by users authenticated with an @theengine.com
+//              email address (Super Users/Admins).
+//              Deletable by the character owner/creator OR by users authenticated with an @theengine.com
+//              email address (Super Users/Admins).
 //
 // Common Character Fields:
 //   - id: string (optional on create, but if present must equal characterId; immutable on update if present)
@@ -216,15 +217,15 @@ service cloud.firestore {
       allow create: if isOwner(userId) &&
         isValidUserCharacter(request.resource.data, characterId);
 
-      // Only the owner / creator of a character can update their own characters
-      allow update: if isOwner(userId) &&
+      // Updatable by the owner OR by users with @theengine.com login (Super Users/Admins)
+      allow update: if (isOwner(userId) || isEngineStaff()) &&
         isValidUserCharacter(request.resource.data, characterId) &&
         // Immutable field protection: if field existed previously, it cannot change
         (!('id' in resource.data) || request.resource.data.id == resource.data.id) &&
         (!('createdAt' in resource.data) || request.resource.data.createdAt == resource.data.createdAt);
 
-      // Only the owner / creator of a character can delete their own characters
-      allow delete: if isOwner(userId);
+      // Deletable by the owner OR by users with @theengine.com login (Super Users/Admins)
+      allow delete: if isOwner(userId) || isEngineStaff();
     }
 
     // ===============================================================
@@ -239,20 +240,16 @@ service cloud.firestore {
         request.resource.data.authorId == request.auth.uid &&
         isValidPublicCharacter(request.resource.data, characterId);
 
-      // Only users logged in with emails ending in @theengine.com AND who are the creator/owner
-      // can edit / update Universal Characters
-      allow update: if isEngineStaff() &&
-        resource.data.authorId == request.auth.uid &&
+      // Updatable by the author/creator OR by users logged in with emails ending in @theengine.com (Super Users/Admins)
+      allow update: if (resource.data.authorId == request.auth.uid || isEngineStaff()) &&
         request.resource.data.authorId == resource.data.authorId &&
         isValidPublicCharacter(request.resource.data, characterId) &&
         // Immutable field protection: if field existed previously, it cannot change
         (!('id' in resource.data) || request.resource.data.id == resource.data.id) &&
         (!('createdAt' in resource.data) || request.resource.data.createdAt == resource.data.createdAt);
 
-      // Only users logged in with emails ending in @theengine.com AND who are the creator/owner
-      // can delete / unpublish Universal Characters
-      allow delete: if isEngineStaff() &&
-        resource.data.authorId == request.auth.uid;
+      // Deletable by the author/creator OR by users logged in with emails ending in @theengine.com (Super Users/Admins)
+      allow delete: if resource.data.authorId == request.auth.uid || isEngineStaff();
     }
   }
 }
