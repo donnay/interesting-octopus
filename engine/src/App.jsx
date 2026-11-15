@@ -24,10 +24,19 @@ function AppContent() {
   useEffect(() => {
     const urlParams = new URLSearchParams(window.location.search);
     const hash = window.location.hash;
+    const pathname = window.location.pathname;
     const storageKey = urlParams.get('storageKey');
-    const sheetId = urlParams.get('sheetId');
+    let sheetId = urlParams.get('sheetId');
 
-    if (hash === '#sheet' || storageKey || sheetId) {
+    // Also parse /share/:sheetId if reached via direct link or pushState
+    if (!sheetId && pathname.startsWith('/share/')) {
+      const parts = pathname.split('/').filter(Boolean);
+      if (parts.length >= 2 && parts[0] === 'share') {
+        sheetId = parts[1];
+      }
+    }
+
+    if (hash === '#sheet' || storageKey || sheetId || pathname.startsWith('/share/')) {
       if (storageKey) {
         try {
           const stored = localStorage.getItem(storageKey);

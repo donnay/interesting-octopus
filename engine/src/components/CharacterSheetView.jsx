@@ -4,22 +4,22 @@ import { RACE_VISUAL_PROFILES } from '../data/raceVisuals';
 import { updateCharacterNotes, updateCharacterSkills, updateCharacterImage, publishCharacterToPublic } from '../services/characterService';
 import { optimizeImageForStorage } from '../utils/imageOptimizer';
 import { updateCharacterShareMeta } from '../utils/seoMeta';
-import { 
-  X, 
-  Sparkles, 
-  BookOpen, 
-  ExternalLink, 
-  Printer, 
-  Shield, 
-  FileText, 
-  HeartPulse, 
-  Dices, 
-  Save, 
-  Check, 
-  Maximize2, 
-  Package, 
-  Crosshair, 
-  Truck, 
+import {
+  X,
+  Sparkles,
+  BookOpen,
+  ExternalLink,
+  Printer,
+  Shield,
+  FileText,
+  HeartPulse,
+  Dices,
+  Save,
+  Check,
+  Maximize2,
+  Package,
+  Crosshair,
+  Truck,
   MessageSquare,
   AlertCircle,
   Upload,
@@ -137,12 +137,13 @@ export default function CharacterSheetView({ character: initialChar, onClose, is
       let sheetId = character.id;
 
       // If user is authenticated, publish/sync to public_characters collection
+      let shareUrl;
       if (user) {
         sheetId = await publishCharacterToPublic(user.uid, character, character.id);
+        shareUrl = `${window.location.origin}/share/${sheetId}`;
+      } else {
+        shareUrl = `${window.location.origin}${window.location.pathname}?sheetId=${sheetId}#sheet`;
       }
-
-      // Construct universal shareable URL
-      const shareUrl = `${window.location.origin}${window.location.pathname}?sheetId=${sheetId}#sheet`;
 
       // Update meta tags for rich social previews
       updateCharacterShareMeta(character, shareUrl);
@@ -372,30 +373,30 @@ export default function CharacterSheetView({ character: initialChar, onClose, is
               {character.name}
             </h1>
             <p className="text-xs sm:text-sm font-mono text-slate-400 mt-1">
-              Species: <a 
-                href={raceCaudexUrl} 
-                target="_blank" 
+              Species: <a
+                href={raceCaudexUrl}
+                target="_blank"
                 rel="noreferrer"
                 className="text-cyan-300 font-bold hover:text-cyan-200 underline decoration-cyan-500/50 hover:decoration-cyan-300 transition inline-flex items-center space-x-0.5"
                 title={`Read about ${character.raceKey} in Caudex Centia`}
               >
                 <span>{character.raceKey?.toUpperCase()}</span>
                 <ExternalLink className="w-2.5 h-2.5 inline-block opacity-70 ml-0.5" />
-              </a> • 
-              Sex: <span className="text-white font-medium">{character.sex}</span> • 
-              Occupation: <a 
-                href={occCaudexUrl} 
-                target="_blank" 
+              </a> •
+              Sex: <span className="text-white font-medium">{character.sex}</span> •
+              Occupation: <a
+                href={occCaudexUrl}
+                target="_blank"
                 rel="noreferrer"
                 className="text-white font-medium hover:text-amber-300 underline decoration-amber-500/50 hover:decoration-amber-300 transition inline-flex items-center space-x-0.5"
                 title={`Read about ${character.vitals?.occupationName || 'Spacer'} in Caudex Centia`}
               >
                 <span>{character.vitals?.occupationName || 'Spacer'}</span>
                 <ExternalLink className="w-2.5 h-2.5 inline-block opacity-70 ml-0.5" />
-              </a> • 
-              Age: <span className="text-white font-medium">{character.vitals?.age} yrs</span> • 
-              Height: <span className="text-white font-medium">{character.vitals?.height} m</span> • 
-              Mass: <span className="text-white font-medium">{character.vitals?.mass} kg</span> • 
+              </a> •
+              Age: <span className="text-white font-medium">{character.vitals?.age} yrs</span> •
+              Height: <span className="text-white font-medium">{character.vitals?.height} m</span> •
+              Mass: <span className="text-white font-medium">{character.vitals?.mass} kg</span> •
               Wealth: <span className="text-amber-400 font-bold">{character.vitals?.wealth?.toLocaleString() ?? 0} Đ</span>
             </p>
           </div>
@@ -442,7 +443,7 @@ export default function CharacterSheetView({ character: initialChar, onClose, is
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 pt-6 items-start">
           {/* Larger Character Image with Click-to-Enlarge */}
           <div className="lg:col-span-4 flex flex-col items-center">
-            <div 
+            <div
               onClick={() => setIsFullImageOpen(true)}
               className="group relative w-full max-w-[320px] aspect-square rounded-2xl overflow-hidden border-2 border-cyan-500/50 bg-black cursor-pointer shadow-2xl shadow-cyan-950/60 transition-transform duration-300 hover:scale-[1.02] hover:border-cyan-400"
               title="Click to view full-size character portrait"
@@ -788,11 +789,10 @@ export default function CharacterSheetView({ character: initialChar, onClose, is
           <button
             type="button"
             onClick={() => setActiveNotesTab('equipment')}
-            className={`px-3.5 py-1.5 rounded-xl text-xs font-mono flex items-center space-x-2 transition ${
-              activeNotesTab === 'equipment'
+            className={`px-3.5 py-1.5 rounded-xl text-xs font-mono flex items-center space-x-2 transition ${activeNotesTab === 'equipment'
                 ? 'bg-cyan-950/80 text-cyan-300 border border-cyan-500/50 shadow-sm'
                 : 'bg-[#111726] text-slate-400 hover:text-white border border-slate-800'
-            }`}
+              }`}
           >
             <Package className="w-3.5 h-3.5 text-cyan-400" />
             <span>Equipment & Inventory</span>
@@ -802,11 +802,10 @@ export default function CharacterSheetView({ character: initialChar, onClose, is
           <button
             type="button"
             onClick={() => setActiveNotesTab('weapons')}
-            className={`px-3.5 py-1.5 rounded-xl text-xs font-mono flex items-center space-x-2 transition ${
-              activeNotesTab === 'weapons'
+            className={`px-3.5 py-1.5 rounded-xl text-xs font-mono flex items-center space-x-2 transition ${activeNotesTab === 'weapons'
                 ? 'bg-cyan-950/80 text-cyan-300 border border-cyan-500/50 shadow-sm'
                 : 'bg-[#111726] text-slate-400 hover:text-white border border-slate-800'
-            }`}
+              }`}
           >
             <Crosshair className="w-3.5 h-3.5 text-amber-400" />
             <span>Weapons & Armaments</span>
@@ -816,11 +815,10 @@ export default function CharacterSheetView({ character: initialChar, onClose, is
           <button
             type="button"
             onClick={() => setActiveNotesTab('vehicles')}
-            className={`px-3.5 py-1.5 rounded-xl text-xs font-mono flex items-center space-x-2 transition ${
-              activeNotesTab === 'vehicles'
+            className={`px-3.5 py-1.5 rounded-xl text-xs font-mono flex items-center space-x-2 transition ${activeNotesTab === 'vehicles'
                 ? 'bg-cyan-950/80 text-cyan-300 border border-cyan-500/50 shadow-sm'
                 : 'bg-[#111726] text-slate-400 hover:text-white border border-slate-800'
-            }`}
+              }`}
           >
             <Truck className="w-3.5 h-3.5 text-emerald-400" />
             <span>Vehicles & Starships</span>
@@ -830,11 +828,10 @@ export default function CharacterSheetView({ character: initialChar, onClose, is
           <button
             type="button"
             onClick={() => setActiveNotesTab('comments')}
-            className={`px-3.5 py-1.5 rounded-xl text-xs font-mono flex items-center space-x-2 transition ${
-              activeNotesTab === 'comments'
+            className={`px-3.5 py-1.5 rounded-xl text-xs font-mono flex items-center space-x-2 transition ${activeNotesTab === 'comments'
                 ? 'bg-cyan-950/80 text-cyan-300 border border-cyan-500/50 shadow-sm'
                 : 'bg-[#111726] text-slate-400 hover:text-white border border-slate-800'
-            }`}
+              }`}
           >
             <MessageSquare className="w-3.5 h-3.5 text-violet-400" />
             <span>Comments & Campaign Notes</span>
@@ -998,11 +995,10 @@ export default function CharacterSheetView({ character: initialChar, onClose, is
                   key={cat}
                   type="button"
                   onClick={() => setActiveSkillCategory(cat)}
-                  className={`px-2.5 py-1 rounded-lg text-[11px] transition ${
-                    activeSkillCategory === cat
+                  className={`px-2.5 py-1 rounded-lg text-[11px] transition ${activeSkillCategory === cat
                       ? 'bg-cyan-500 text-black font-bold shadow-md shadow-cyan-500/20'
                       : 'bg-[#111726] text-slate-400 border border-slate-800 hover:text-white'
-                  }`}
+                    }`}
                 >
                   {cat}
                 </button>
@@ -1054,11 +1050,10 @@ export default function CharacterSheetView({ character: initialChar, onClose, is
                 return (
                   <div
                     key={sk.id}
-                    className={`p-2.5 rounded-xl border text-xs font-mono flex items-center justify-between transition ${
-                      sk.isEncultured
+                    className={`p-2.5 rounded-xl border text-xs font-mono flex items-center justify-between transition ${sk.isEncultured
                         ? 'bg-cyan-950/30 border-cyan-500/40 text-cyan-200 shadow-sm shadow-cyan-950/60'
                         : 'bg-[#111726] border-slate-800 text-slate-300'
-                    }`}
+                      }`}
                   >
                     <div className="min-w-0 pr-2 truncate">
                       <span className="text-[10px] text-slate-500 mr-1.5">#{sk.id}</span>
@@ -1085,11 +1080,11 @@ export default function CharacterSheetView({ character: initialChar, onClose, is
 
       {/* Full-Size Character Image Modal Popup (positioned at the top of the screen) */}
       {isFullImageOpen && (
-        <div 
+        <div
           onClick={() => setIsFullImageOpen(false)}
           className="fixed inset-0 z-50 flex items-start justify-center p-3 sm:p-6 pt-4 sm:pt-6 bg-black/90 backdrop-blur-md animate-fadeIn cursor-pointer overflow-y-auto"
         >
-          <div 
+          <div
             onClick={(e) => e.stopPropagation()}
             className="relative w-full max-w-4xl max-h-[94vh] flex flex-col items-center bg-[#070a12] border-2 border-cyan-500/60 rounded-2xl sm:rounded-3xl p-3 sm:p-5 shadow-2xl overflow-hidden mt-1 sm:mt-2"
           >
