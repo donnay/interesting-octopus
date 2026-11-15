@@ -21,8 +21,7 @@ import {
 import { 
   RACE_VISUAL_PROFILES, 
   OCCUPATION_VISUAL_PROFILES,
-  buildCharacterPortraitPrompt, 
-  generateAiPortraitUrl 
+  buildCharacterPortraitPrompt
 } from '../data/raceVisuals';
 import { 
   generateGeminiNanoBananaPortrait, 
@@ -232,6 +231,13 @@ export default function CharacterGenerator({ onSaveSuccess }) {
 
   // AI Character Portrait Generator using official Google Gemini Nano Banana model
   const handleGenerateAiPortrait = async () => {
+    const activeKey = (geminiApiKey || getStoredGeminiApiKey()).trim();
+    if (!activeKey) {
+      setGeminiError('A Google AI Studio API Key is required to generate character portraits. Please configure your API key below.');
+      setShowKeyModal(true);
+      return;
+    }
+
     setGeneratingImage(true);
     setGeminiError('');
     try {
@@ -257,25 +263,13 @@ export default function CharacterGenerator({ onSaveSuccess }) {
       });
       setPortraitPrompt(prompt);
 
-      // 1. Attempt official Google Gemini Nano Banana synthesis
-      try {
-        const base64DataUrl = await generateGeminiNanoBananaPortrait(prompt, geminiApiKey);
-        setImageUrl(base64DataUrl);
-        setGenerationSource('Google Gemini Nano Banana (Official Native API)');
-        setGeneratingImage(false);
-        return;
-      } catch (geminiErr) {
-        console.warn('Gemini Nano Banana direct generation notice:', geminiErr);
-        setGeminiError(geminiErr.message || 'Error generating with Gemini Nano Banana');
-
-        // 2. Fallback to resilient Nano-Banana pipeline if credits depleted or direct error
-        const fallbackUrl = generateAiPortraitUrl(prompt);
-        setImageUrl(fallbackUrl);
-        setGenerationSource('Nano Banana (Standby Mirror - Google credits depleted)');
-      }
+      // Attempt official Google Gemini Nano Banana synthesis
+      const base64DataUrl = await generateGeminiNanoBananaPortrait(prompt, activeKey);
+      setImageUrl(base64DataUrl);
+      setGenerationSource('Google Gemini Nano Banana (Official Native API)');
     } catch (err) {
       console.error('Failed to generate portrait:', err);
-      setGeminiError(err.message || 'Unknown portrait generation error');
+      setGeminiError(err.message || 'Error generating portrait with Google Gemini');
     } finally {
       setGeneratingImage(false);
     }
@@ -1090,7 +1084,8 @@ export default function CharacterGenerator({ onSaveSuccess }) {
                   <button
                     type="button"
                     onClick={handleGenerateAiPortrait}
-                    className="px-4 py-2.5 bg-[#0a0d14] hover:bg-slate-800 border border-slate-700 text-slate-300 font-mono text-xs rounded-xl transition flex items-center space-x-1.5 cursor-pointer"
+                    disabled={generatingImage}
+                    className="px-4 py-2.5 bg-[#0a0d14] hover:bg-slate-800 border border-slate-700 text-slate-300 font-mono text-xs rounded-xl transition flex items-center space-x-1.5 cursor-pointer disabled:opacity-50"
                   >
                     <RefreshCw className="w-3.5 h-3.5" />
                     <span>Regenerate Variant</span>
@@ -1100,13 +1095,29 @@ export default function CharacterGenerator({ onSaveSuccess }) {
                 <button
                   type="button"
                   onClick={() => setShowKeyModal(true)}
-                  className="px-3.5 py-2.5 bg-[#0a0d14] hover:bg-slate-800 border border-slate-700 hover:border-amber-500/50 text-slate-300 hover:text-amber-300 font-mono text-xs rounded-xl transition flex items-center space-x-1.5 cursor-pointer ml-auto"
-                  title="Configure Gemini API Key"
+                  className={`px-3.5 py-2.5 bg-[#0a0d14] hover:bg-slate-800 border font-mono text-xs rounded-xl transition flex items-center space-x-1.5 cursor-pointer ml-auto ${
+                    (geminiApiKey || getStoredGeminiApiKey()) 
+                      ? 'border-emerald-500/40 text-emerald-300 hover:border-emerald-400' 
+                      : 'border-amber-500/60 text-amber-300 hover:border-amber-400 animate-pulse'
+                  }`}
+                  title="Configure Google Gemini API Key"
                 >
                   <Key className="w-3.5 h-3.5 text-amber-400" />
-                  <span>API Key Config</span>
+                  <span>{(geminiApiKey || getStoredGeminiApiKey()) ? 'Google API Key (Configured)' : 'Google API Key (Required)'}</span>
                 </button>
               </div>
+
+              {!(geminiApiKey || getStoredGeminiApiKey()) && (
+                <div className="p-3 bg-slate-900/80 border border-amber-500/30 rounded-xl text-left flex items-start space-x-2.5 text-xs font-mono text-slate-300">
+                  <Key className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+                  <div className="space-y-1">
+                    <p className="text-amber-300 font-bold">Google API Key Required</p>
+                    <p className="text-[11px] text-slate-400">
+                      Portrait generation requires your personal Google AI Studio API Key. Click &quot;Google API Key (Required)&quot; above to configure your key.
+                    </p>
+                  </div>
+                </div>
+              )}
 
               {/* Error / Depleted Credits Notice */}
               {geminiError && (
@@ -1220,7 +1231,11 @@ export default function CharacterGenerator({ onSaveSuccess }) {
       )}
 
       {/* Google Gemini API Key Settings Modal (Anchored to bottom near buttons) */}
-      <GeminiKeyModal isOpen={showKeyModal} onClose={() => setShowKeyModal(false)} />
+      <GeminiKeyModal 
+        isOpen={showKeyModal} 
+        onClose={() => setShowKeyModal(false)} 
+        onKeyChange={(k) => setGeminiApiKey(k)}
+      />
     </div>
   );
 }
