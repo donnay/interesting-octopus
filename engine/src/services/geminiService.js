@@ -27,14 +27,20 @@ export function setStoredGeminiApiKey(key) {
 /**
  * Generates a character portrait using Google's native Gemini Nano Banana model.
  * If an API key is provided or stored, it calls Google Generative Language API directly.
- * Returns a base64 data URL: data:image/png;base64,...
+ * Returns { imageUrl: string, seed: number } where imageUrl is a base64 data URL: data:image/png;base64,...
+ * Also supports passing customSeed to maintain visual consistency across generations.
  */
-export async function generateGeminiNanoBananaPortrait(prompt, customApiKey = null) {
+export async function generateGeminiNanoBananaPortrait(prompt, customApiKey = null, customSeed = null) {
   const apiKey = (customApiKey || getStoredGeminiApiKey()).trim();
 
   if (!apiKey) {
     throw new Error('MISSING_KEY: No Google Gemini API key configured. Please provide a key in settings.');
   }
+
+  // Generate or use existing 32-bit positive integer seed
+  const seed = (typeof customSeed === 'number' && Number.isFinite(customSeed))
+    ? Math.abs(Math.floor(customSeed)) % 2147483647
+    : Math.floor(Math.random() * 2147483647);
 
   const ai = new GoogleGenAI({ apiKey });
 
@@ -53,7 +59,10 @@ export async function generateGeminiNanoBananaPortrait(prompt, customApiKey = nu
     try {
       const response = await ai.models.generateContent({
         model,
-        contents: prompt
+        contents: prompt,
+        config: {
+          seed
+        }
       });
 
       // Extract image payload from candidates
@@ -63,7 +72,11 @@ export async function generateGeminiNanoBananaPortrait(prompt, customApiKey = nu
         for (const part of parts) {
           if (part.inlineData && part.inlineData.data) {
             const mimeType = part.inlineData.mimeType || 'image/png';
-            return `data:${mimeType};base64,${part.inlineData.data}`;
+            const imageUrl = `data:${mimeType};base64,${part.inlineData.data}`;
+            return {
+              imageUrl,
+              seed
+            };
           }
         }
       }

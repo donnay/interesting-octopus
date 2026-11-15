@@ -118,12 +118,13 @@ export async function updateCharacterSkills(userId, characterId, sheetSkills) {
   return true;
 }
 
-export async function updateCharacterImage(userId, characterId, imageUrl) {
+export async function updateCharacterImage(userId, characterId, imageUrl, portraitSeed = null) {
   if (!userId || !characterId) throw new Error("Authentication and character ID required to update image.");
   const docRef = doc(db, 'users', userId, 'characters', characterId);
   const payload = {
     imageUrl,
     aiPortrait: imageUrl,
+    ...(portraitSeed != null ? { portraitSeed } : {}),
     updatedAt: serverTimestamp()
   };
   await setDoc(docRef, payload, { merge: true });
@@ -133,7 +134,12 @@ export async function updateCharacterImage(userId, characterId, imageUrl) {
     const publicRef = doc(db, 'public_characters', characterId);
     const snap = await getDoc(publicRef);
     if (snap.exists()) {
-      await setDoc(publicRef, { imageUrl, aiPortrait: imageUrl, updatedAt: serverTimestamp() }, { merge: true });
+      await setDoc(publicRef, { 
+        imageUrl, 
+        aiPortrait: imageUrl, 
+        ...(portraitSeed != null ? { portraitSeed } : {}),
+        updatedAt: serverTimestamp() 
+      }, { merge: true });
     }
   } catch (err) {
     console.warn("Could not sync updated image to public record:", err);
