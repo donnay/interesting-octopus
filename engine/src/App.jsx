@@ -7,6 +7,7 @@ import AuthModal from './components/AuthModal';
 import CharacterSheetView from './components/CharacterSheetView';
 import GeminiKeyModal from './components/GeminiKeyModal';
 import { getCharacterById, getPublicCharacterById } from './services/characterService';
+import { updateCharacterShareMeta } from './utils/seoMeta';
 import { Shield, User, Dices, BookOpen, Layers, ExternalLink, Menu, X, Key } from 'lucide-react';
 
 function AppContent() {
@@ -31,7 +32,9 @@ function AppContent() {
         try {
           const stored = localStorage.getItem(storageKey);
           if (stored) {
-            setStandaloneSheet(JSON.parse(stored));
+            const parsedChar = JSON.parse(stored);
+            setStandaloneSheet(parsedChar);
+            updateCharacterShareMeta(parsedChar, window.location.href);
             return;
           }
         } catch (err) {
@@ -49,17 +52,23 @@ function AppContent() {
           .then((pubChar) => {
             if (pubChar) {
               setStandaloneSheet(pubChar);
+              updateCharacterShareMeta(pubChar, window.location.href);
               return;
             }
             if (user) {
               return getCharacterById(user.uid, sheetId).then((userChar) => {
-                if (userChar) setStandaloneSheet(userChar);
+                if (userChar) {
+                  setStandaloneSheet(userChar);
+                  updateCharacterShareMeta(userChar, window.location.href);
+                }
               });
             }
           })
           .catch((err) => console.error('Error fetching character for standalone sheet:', err))
           .finally(() => setIsStandaloneLoading(false));
       }
+    } else {
+      updateCharacterShareMeta(null);
     }
   }, [user]);
 
@@ -78,7 +87,12 @@ function AppContent() {
         </div>
         <CharacterSheetView
           character={standaloneSheet}
-          onClose={() => setStandaloneSheet(null)}
+          onClose={() => {
+            setStandaloneSheet(null);
+            updateCharacterShareMeta(null);
+            // Clean URL query params if returning
+            window.history.pushState({}, '', window.location.pathname);
+          }}
           isStandalone={true}
         />
       </div>
