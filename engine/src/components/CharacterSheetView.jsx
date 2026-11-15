@@ -2207,11 +2207,11 @@ export default function CharacterSheetView({ character: initialChar, onClose, is
       {isDicePaletteOpen && (
         <div
           onClick={() => setIsDicePaletteOpen(false)}
-          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-end sm:items-end justify-center sm:justify-end p-3 sm:p-6 print:hidden cursor-pointer"
+          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center sm:items-end justify-center sm:justify-end p-3 sm:p-6 print:hidden cursor-pointer overflow-hidden"
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-sm sm:max-w-md bg-[#0a0f1d] border-2 border-cyan-500/60 rounded-3xl p-5 shadow-2xl shadow-cyan-950/80 space-y-4 cursor-default animate-fadeIn"
+            className="w-full max-w-sm sm:max-w-md max-h-[calc(100dvh-1.5rem)] sm:max-h-[calc(100dvh-3rem)] overflow-y-auto bg-[#0a0f1d] border-2 border-cyan-500/60 rounded-3xl p-4 sm:p-5 shadow-2xl shadow-cyan-950/80 space-y-3 sm:space-y-4 cursor-default animate-fadeIn"
           >
             {/* Header */}
             <div className="flex items-center justify-between pb-3 border-b border-slate-800">

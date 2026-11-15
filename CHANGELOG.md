@@ -35,6 +35,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **GitLab CI/CD Automated Deployments (`.gitlab-ci.yml`)**:
   - Updated deploy pipeline step to package Cloud Functions (`cd functions && npm ci && cd ..`) and deploy hosting, Firestore rules, and Cloud Functions (`npx firebase-tools deploy --only hosting,firestore:rules,functions`).
 
+### Fixed
+- **Dice Roller Modal Viewport Positioning (`CharacterSheetView.jsx`)**:
+  - Fixed an issue where the GENESIS TTRPG ROLLER pop-up displayed off-screen at the bottom of the window when rolling from a Character Sheet.
+  - Constrained roller modal height with dynamic viewport bounds (`max-h-[calc(100dvh-1.5rem)] sm:max-h-[calc(100dvh-3rem)]`) and internal `overflow-y-auto`, ensuring all controls, quick dice checks, and roll results fit completely within the visible screen without requiring page scrolling.
+
 ## [1.6.0] - 2026-11-15
 
 ### Added
