@@ -1,7 +1,7 @@
 ---
 layout: layouts/doc.njk
 title: "Methods"
-description: "This pages describes the methods used to create v1 and v2 of the game"
+description: "This page describes the methods and technologies used to create versions 1 through 5 of the Genesis Role Playing Game and its interactive Game Engine."
 ---
 <h2>Version History</h2>
                       <h3>Version 1</h3>
@@ -170,5 +170,39 @@ description: "This pages describes the methods used to create v1 and v2 of the g
                         documentation search and secure mail integration via
                         Mailgun.
                       </p>
+                      <h3>Version 5</h3>
+                      <p>
+                        Version 5 marks the launch of the interactive Genesis digital ecosystem, introducing the dedicated web application <a href="https://engine.genesisrpg.com"><strong>Genesis Engine</strong></a> (<code>engine.genesisrpg.com</code>) alongside the documentation portal. Maintained and version-controlled in the <a href="https://gitlab.com/theEngine/interesting-octopus"><strong>GitLab Repository (theEngine/interesting-octopus)</strong></a>, Version 5 expands Genesis into a modern digital tabletop companion and game master suite.
+                      </p>
+                      <h4>The Genesis Game Engine</h4>
+                      <p>
+                        Currently under active development, the Genesis Engine is a responsive single-page application built on <strong>Vite</strong>, <strong>React</strong>, and <strong>Tailwind CSS</strong>, backed by <strong>Firebase Authentication</strong> and <strong>Cloud Firestore</strong>. Key features include:
+                      </p>
+                      <ul>
+                        <li>
+                          <strong>Interactive Character Generator (Char-Gen):</strong> Full implementation of canonical Caudex Regulum rules, automating characteristic point allocation, race selection with attribute modifiers, percentile skill calculations, and background career paths.
+                        </li>
+                        <li>
+                          <strong>Official Digital Character Sheet &amp; Dossier:</strong> Real-time editable character records featuring live combat specifications (AIM, BRAWL, MOVE, DODGE), wound and trauma tracking, equipment inventory, and an in-sheet markdown-enabled Character Dossier for narrative backstories.
+                        </li>
+                        <li>
+                          <strong>Universe Public Archive:</strong> A shared repository where players and Game Masters can discover and review public character builds created by the Genesis community. Built-in granular security permissions ensure only verified authors (and engine administrators) can manage universal entries.
+                        </li>
+                        <li>
+                          <strong>Private Character Vault:</strong> Encrypted cloud storage for player rosters, supporting offline caching, local JSON backups, and seamless character restoration.
+                        </li>
+                        <li>
+                          <strong>Rich Social Sharing &amp; Deep Linking:</strong> Dynamic Open Graph and Twitter Card metadata generation providing rich previews with custom character names, occupations, races, and portrait cards when shared on iMessage, Threads, Discord, and social networks.
+                        </li>
+                        <li>
+                          <strong>Integrated Dice Tray &amp; Resolution Engine:</strong> Multi-dice polyhedral rolling with percentile d100 checks and combat hit-location trauma resolution.
+                        </li>
+                        <li>
+                          <strong>AI Character Portrait Generation:</strong> Optional integration with Google Gemini Nano Banana image generation models, allowing players to generate authentic sci-fi portraits directly from their character's biographical prompts.
+                        </li>
+                        <li>
+                          <strong>Dual Theme Architecture &amp; Print Engine:</strong> Cross-platform Dark and Light terminal modes synchronized across the portal and engine, plus high-contrast CSS print stylesheets formatted specifically for official US Letter character sheet printing.
+                        </li>
+                      </ul>
                       <hr>
                       <hr>
