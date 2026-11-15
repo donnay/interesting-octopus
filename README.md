@@ -15,6 +15,15 @@ The rules and universe of Genesis are organized into books or "caudex":
 
 ## 🚀 Recent Updates & Remaster Highlights
 
+### Version 1.6.0 (2026-11-15) — Engine RBAC, Markdown Dossier, Standardized Rule Tables & Methods v5
+- **Editable Character Dossier Narrative**: Players can write, format, and preview character backstories using full Markdown formatting with persistent synchronization to Cloud Firestore.
+- **Engine Sub-domain Dark/Light Theme Control**: Added instant theme toggle to `engine.genesisrpg.com` sharing `localStorage` preferences with the main website.
+- **Public Universe Directory & Role-Based Access Control**: Added universal character curation where editing Universal Characters is strictly restricted to authenticated `@theengine.com` accounts.
+- **Rule Table Numbering Standardization**: Standardized all Caudex Regulum table headers and text cross-references across Chapter 1 (Character Generation), Chapter 2 (Character Life), and Chapter 3 (Combat) to uniform `Table #<Chapter>.<TableNum> - <Title>` formatting.
+- **Methods Page Version 5 Documentation**: Documented Version 5 Jamstack & Genesis Engine architecture with live links to [engine.genesisrpg.com](https://engine.genesisrpg.com) and the [GitLab repository](https://gitlab.com/theEngine/interesting-octopus).
+- **Repository License & Copyright Alignment**: Updated `LICENSE.md` with explicit CC BY-NC-ND 4.0 terms, badges, and cross-references matching the website copyright documentation.
+- **Safari Display & Theme Fixes**: Corrected logo aspect ratio constraints and theme persistence quirks on Safari.
+
 ### Version 1.5.0 (2026-11-14) — Dynamic Social Meta Previews, Engine Enhancements & Dark Theme
 - **Serverless Dynamic Social Previews (`characterShareMeta`)**:
   - Implemented and deployed an HTTPS Cloud Function (`characterShareMeta`) with Firebase Hosting rewrites for `/share/:sheetId`.
