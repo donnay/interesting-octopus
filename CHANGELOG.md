@@ -19,7 +19,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **Dedicated Bottom-Anchored Key Configuration Component**:
   - Extracted [GeminiKeyModal.jsx](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/engine/src/components/GeminiKeyModal.jsx) as a reusable modal that opens conveniently anchored down near the bottom of the viewport close to the trigger buttons.
 
-### Changed
+### Fixed
+- **Cloud Firestore Persistence & Mobile Transport Hardening**:
+  - Configured Firestore with `experimentalAutoDetectLongPolling: true` and `persistentLocalCache` with `persistentMultipleTabManager` in [firebase.js](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/engine/src/firebase.js) to resolve mobile WebSocket and proxy stream blocking (which led to database operation timeouts).
+  - Extended the save operation timeout safeguard from 10s to 30s in [characterService.js](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/engine/src/services/characterService.js) to accommodate high-latency mobile uplinks.
 - **Header Logo Sizing Optimization**:
   - Restricted the site logo size in [main.css](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/src/assets/css/main.css) so it is no longer too wide on the main site header. Constrained width to `max-width: 135px; max-height: 36px;` on mobile and `max-width: 155px; max-height: 40px;` on larger viewports while maintaining aspect ratio and visual crispness.
 - **Heavy Emphasis on Race-Name Images in AI Prompts**:
@@ -37,7 +40,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **Dedicated Bottom-Anchored Key Configuration Component**:
   - Extracted [GeminiKeyModal.jsx](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/engine/src/components/GeminiKeyModal.jsx) as a reusable modal that opens conveniently anchored down near the bottom of the viewport close to the trigger buttons.
 
-### Changed
+### Fixed
+- **Cloud Firestore Persistence & Mobile Transport Hardening**:
+  - Configured Firestore with `experimentalAutoDetectLongPolling: true` and `persistentLocalCache` with `persistentMultipleTabManager` in [firebase.js](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/engine/src/firebase.js) to resolve mobile WebSocket and proxy stream blocking (which led to database operation timeouts).
+  - Extended the save operation timeout safeguard from 10s to 30s in [characterService.js](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/engine/src/services/characterService.js) to accommodate high-latency mobile uplinks.
 - **Header Logo Sizing Optimization**:
   - Restricted the site logo size in [main.css](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/src/assets/css/main.css) so it is no longer too wide on the main site header. Constrained width to `max-width: 135px; max-height: 36px;` on mobile and `max-width: 155px; max-height: 40px;` on larger viewports while maintaining aspect ratio and visual crispness.
 - **Heavy Emphasis on Race-Name Images in AI Prompts**:
