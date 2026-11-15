@@ -60,6 +60,29 @@ export async function updateCharacterNotes(userId, characterId, notesData) {
   return true;
 }
 
+export async function updateCharacterSkills(userId, characterId, sheetSkills) {
+  if (!userId || !characterId) throw new Error("Authentication and character ID required to update skills.");
+  const docRef = doc(db, 'users', userId, 'characters', characterId);
+  const payload = {
+    sheetSkills,
+    updatedAt: serverTimestamp()
+  };
+  await setDoc(docRef, payload, { merge: true });
+
+  // If public mirror exists, keep it in sync
+  try {
+    const publicRef = doc(db, 'public_characters', characterId);
+    const snap = await getDoc(publicRef);
+    if (snap.exists()) {
+      await setDoc(publicRef, { sheetSkills, updatedAt: serverTimestamp() }, { merge: true });
+    }
+  } catch (err) {
+    console.warn("Could not sync updated skills to public record:", err);
+  }
+
+  return true;
+}
+
 export async function updateCharacterImage(userId, characterId, imageUrl) {
   if (!userId || !characterId) throw new Error("Authentication and character ID required to update image.");
   const docRef = doc(db, 'users', userId, 'characters', characterId);
