@@ -55,7 +55,7 @@ export default function CharacterSheetView({ character: initialChar, onClose, is
   const [isSavingNotes, setIsSavingNotes] = useState(false);
   const [notesSaveStatus, setNotesSaveStatus] = useState('');
 
-  // Editable Sheet Skills (specifically for Additional Skills #61 - #69)
+  // Editable Sheet Skills (specifically for Languages #9-#13 and Additional Skills #61-#69)
   const [sheetSkills, setSheetSkills] = useState(character?.sheetSkills || []);
   const [isSavingSkills, setIsSavingSkills] = useState(false);
   const [skillsSaveStatus, setSkillsSaveStatus] = useState('');
@@ -967,7 +967,7 @@ export default function CharacterSheetView({ character: initialChar, onClose, is
             </div>
             <div className="text-[11px] font-mono text-slate-400 flex items-center space-x-1.5">
               <Edit3 className="w-3 h-3 text-cyan-400" />
-              <span>Skills #61–69 are custom editable</span>
+              <span>Languages (#9–13) & Additional Skills (#61–69) are custom editable</span>
             </div>
           </div>
 
@@ -975,7 +975,7 @@ export default function CharacterSheetView({ character: initialChar, onClose, is
             {sheetSkills
               .filter(sk => activeSkillCategory === 'ALL' || sk.area === activeSkillCategory || sk.category === activeSkillCategory)
               .map(sk => {
-                const isAdditionalEditable = sk.id >= 61 && sk.id <= 69;
+                const isAdditionalEditable = (sk.id >= 61 && sk.id <= 69) || (sk.id >= 9 && sk.id <= 13);
 
                 if (isAdditionalEditable) {
                   return (
@@ -988,7 +988,7 @@ export default function CharacterSheetView({ character: initialChar, onClose, is
                         <input
                           type="text"
                           value={sk.name || ''}
-                          placeholder={`Custom Skill #${sk.id}`}
+                          placeholder={sk.id >= 9 && sk.id <= 13 ? `Language ${sk.id - 7}` : `Custom Skill #${sk.id}`}
                           onChange={(e) => handleSkillNameChange(sk.id, e.target.value)}
                           className="w-full bg-[#0a0e1a] border border-cyan-500/30 rounded px-2 py-1 text-xs text-cyan-200 placeholder-slate-500 focus:outline-none focus:border-cyan-400"
                         />

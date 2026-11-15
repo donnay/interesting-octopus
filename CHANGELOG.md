@@ -34,6 +34,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
   - Preserved all header anchors and deep-links (`#2_attributes`, `#1_random_race`, etc.) for seamless table-of-contents navigation.
 
 ### Added
+- **Editable & Saveable Language Skills (#9–13) & Additional Skills (#61–69)**:
+  - Made Language slots (#9–13, e.g. Language 2, Language 3, etc.) and Additional Skills (#61–69) fully interactive and customizable in [CharacterSheetView.jsx](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/engine/src/components/CharacterSheetView.jsx):
+    - Players can customize the language name (e.g., entering "Bekian Script", "Draelsik", or trade pidgins) and rating directly on the character sheet.
+    - Added input clamping (0–100%) and persistence via `updateCharacterSkills` to Firestore, public shared records, and local storage.
 - **Clean Taxonomy Headers on Character Sheet & Generator**:
   - Removed outdated physical paper labels ("Page 1" and "Page 2") across the interactive Character Sheet and Character Generator in favor of clean digital taxonomy headers ("SKILL TAXONOMY" and "SKILLS ROSTER").
 - **Editable & Saveable Additional Skills (#61–69) on Character Sheet**:
