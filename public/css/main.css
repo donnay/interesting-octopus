@@ -299,5 +299,23 @@ html {
   color: #fdc71c;
 }
 
+/* Site Header Logo Sizing */
+.site-logo img {
+  max-width: 135px;
+  max-height: 36px;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  display: block;
+}
+
+@media only screen and (min-width: 641px) {
+  .site-logo img {
+    max-width: 155px;
+    max-height: 40px;
+  }
+}
+
+
 
 
