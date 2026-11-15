@@ -101,7 +101,7 @@ export default function CharacterVault({ onSelectCharacter }) {
   if (loading) {
     return (
       <div className="p-12 text-center font-mono text-cyan-400 animate-pulse">
-        ACCESSING HOLONET CLOUD ARCHIVES...
+        ACCESSING FOUNDATION DATABASE CLOUD ARCHIVES...
       </div>
     );
   }

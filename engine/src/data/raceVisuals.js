@@ -251,9 +251,9 @@ export const OCCUPATION_VISUAL_PROFILES = {
   investigator_journo: {
     name: 'Investigator (Journalist)',
     gallery: [
-      { url: '/images/BusinessWoman.webp', label: 'HoloNet Investigative Journalist' }
+      { url: '/images/BusinessWoman.webp', label: 'Foundation Database Investigative Journalist' }
     ],
-    visualDescription: 'HoloNet press credentials, miniature drone camera collar, press satchel, voice-recorder stylus, light protective vest.'
+    visualDescription: 'Foundation Database press credentials, miniature drone camera collar, press satchel, voice-recorder stylus, light protective vest.'
   },
   mercenary: {
     name: 'Mercenary',

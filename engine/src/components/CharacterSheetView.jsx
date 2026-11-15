@@ -196,13 +196,13 @@ export default function CharacterSheetView({ character: initialChar, onClose, is
           await updateCharacterSkills(user.uid, character.id, sheetSkills);
           setIsSkillsDirty(false);
         }
-        setNotesSaveStatus('Saved to HoloNet cloud!');
+        setNotesSaveStatus('Saved to Foundation Database cloud!');
       } catch (err) {
         console.error('Failed to save notes to Firestore:', err);
         setNotesSaveStatus(`Saved locally (Cloud sync: ${err.message})`);
       }
     } else {
-      setNotesSaveStatus('Saved to local session (sign in to persist to Cloud HoloNet).');
+      setNotesSaveStatus('Saved to local session (sign in to persist to Cloud Foundation Database).');
     }
 
     setIsSavingNotes(false);
@@ -262,14 +262,14 @@ export default function CharacterSheetView({ character: initialChar, onClose, is
       try {
         await updateCharacterSkills(user.uid, character.id, sheetSkills);
         setIsSkillsDirty(false);
-        setSkillsSaveStatus('Skills saved to HoloNet cloud!');
+        setSkillsSaveStatus('Skills saved to Foundation Database cloud!');
       } catch (err) {
         console.error('Failed to save skills to Firestore:', err);
         setSkillsSaveStatus(`Saved locally (Cloud sync: ${err.message})`);
       }
     } else {
       setIsSkillsDirty(false);
-      setSkillsSaveStatus('Saved to local session (sign in to persist to Cloud HoloNet).');
+      setSkillsSaveStatus('Saved to local session (sign in to persist to Cloud Foundation Database).');
     }
 
     setIsSavingSkills(false);
@@ -322,7 +322,7 @@ export default function CharacterSheetView({ character: initialChar, onClose, is
       if (user && character.id) {
         try {
           await updateCharacterImage(user.uid, character.id, optimizedImageUrl);
-          setImageUploadStatus('Custom image saved to HoloNet cloud!');
+          setImageUploadStatus('Custom image saved to Foundation Database cloud!');
         } catch (err) {
           console.error('Failed to sync image to Cloud:', err);
           setImageUploadStatus(`Saved locally (Cloud: ${err.message})`);

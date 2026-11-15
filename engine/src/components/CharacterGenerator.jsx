@@ -283,7 +283,7 @@ export default function CharacterGenerator({ onSaveSuccess }) {
 
   const handleSaveToCloud = async () => {
     if (!user) {
-      setSaveStatus('Please log in via the top-right button to save characters to your HoloNet account.');
+      setSaveStatus('Please log in via the top-right button to save characters to your Foundation Database account.');
       return;
     }
     if (!attributes) {
@@ -318,7 +318,7 @@ export default function CharacterGenerator({ onSaveSuccess }) {
       };
 
       await saveCharacter(user.uid, charData);
-      setSaveStatus('Character successfully stored in your Cloud HoloNet!');
+      setSaveStatus('Character successfully stored in your Cloud Foundation Database!');
       if (onSaveSuccess) onSaveSuccess();
     } catch (err) {
       console.error(err);
