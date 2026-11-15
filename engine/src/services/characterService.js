@@ -127,6 +127,41 @@ export async function updateCharacterImage(userId, characterId, imageUrl) {
     updatedAt: serverTimestamp()
   };
   await setDoc(docRef, payload, { merge: true });
+
+  // If public mirror exists, keep it in sync
+  try {
+    const publicRef = doc(db, 'public_characters', characterId);
+    const snap = await getDoc(publicRef);
+    if (snap.exists()) {
+      await setDoc(publicRef, { imageUrl, aiPortrait: imageUrl, updatedAt: serverTimestamp() }, { merge: true });
+    }
+  } catch (err) {
+    console.warn("Could not sync updated image to public record:", err);
+  }
+
+  return true;
+}
+
+export async function updateCharacterDamage(userId, characterId, damagePoints) {
+  if (!userId || !characterId) throw new Error("Authentication and character ID required to update damage.");
+  const docRef = doc(db, 'users', userId, 'characters', characterId);
+  const payload = {
+    damagePoints,
+    updatedAt: serverTimestamp()
+  };
+  await setDoc(docRef, payload, { merge: true });
+
+  // If public mirror exists, keep it in sync
+  try {
+    const publicRef = doc(db, 'public_characters', characterId);
+    const snap = await getDoc(publicRef);
+    if (snap.exists()) {
+      await setDoc(publicRef, { damagePoints, updatedAt: serverTimestamp() }, { merge: true });
+    }
+  } catch (err) {
+    console.warn("Could not sync updated damage points to public record:", err);
+  }
+
   return true;
 }
 

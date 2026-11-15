@@ -1,11 +1,13 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
-import { RACE_VISUAL_PROFILES } from '../data/raceVisuals';
-import { hydrateCharacter } from '../data/chargenRules';
-import { updateCharacterNotes, updateCharacterSkills, updateCharacterImage, updateCharacterNarrative, publishCharacterToPublic, unpublishCharacterFromPublic } from '../services/characterService';
+import { RACE_VISUAL_PROFILES, buildCharacterPortraitPrompt, generateAiPortraitUrl } from '../data/raceVisuals';
+import { hydrateCharacter, rollDie, rollDice } from '../data/chargenRules';
+import { updateCharacterNotes, updateCharacterSkills, updateCharacterImage, updateCharacterDamage, updateCharacterNarrative, publishCharacterToPublic, unpublishCharacterFromPublic } from '../services/characterService';
+import { generateGeminiNanoBananaPortrait, getStoredGeminiApiKey, setStoredGeminiApiKey } from '../services/geminiService';
 import { optimizeImageForStorage } from '../utils/imageOptimizer';
 import { updateCharacterShareMeta } from '../utils/seoMeta';
 import { MarkdownRenderer } from './MarkdownRenderer';
+import GeminiKeyModal from './GeminiKeyModal';
 import {
   X,
   Sparkles,
@@ -30,7 +32,13 @@ import {
   Copy,
   Edit3,
   Globe,
-  Lock
+  Lock,
+  RefreshCw,
+  Key,
+  Plus,
+  Minus,
+  RotateCcw,
+  Zap
 } from 'lucide-react';
 
 export default function CharacterSheetView({ character: initialChar, onClose, isStandalone = true }) {
@@ -90,6 +98,27 @@ export default function CharacterSheetView({ character: initialChar, onClose, is
   const fileInputRef = useRef(null);
   const [isUploadingImage, setIsUploadingImage] = useState(false);
   const [imageUploadStatus, setImageUploadStatus] = useState('');
+
+  // AI Portrait Regeneration State (Nano Banana / Gemini)
+  const [isRegeneratingPortrait, setIsRegeneratingPortrait] = useState(false);
+  const [portraitRegenStatus, setPortraitRegenStatus] = useState('');
+  const [isKeyModalOpen, setIsKeyModalOpen] = useState(false);
+
+  // Anatomical Visual Health & Damage Tracking State
+  const [damagePoints, setDamagePoints] = useState(() => {
+    const hydrated = hydrateCharacter(initialChar);
+    return hydrated?.damagePoints || {};
+  });
+  const [isSavingDamage, setIsSavingDamage] = useState(false);
+  const [damageSaveStatus, setDamageSaveStatus] = useState('');
+  const [isDamageDirty, setIsDamageDirty] = useState(false);
+  const [isAnatomicalModalOpen, setIsAnatomicalModalOpen] = useState(false);
+
+  // Floating Dice Roller Palette State
+  const [isDicePaletteOpen, setIsDicePaletteOpen] = useState(false);
+  const [activeRollTarget, setActiveRollTarget] = useState(null); // { name: 'PS', value: 75, type: 'Attribute' }
+  const [diceRollResult, setDiceRollResult] = useState(null); // { roll, target, success, margin, statName, diceType, timestamp }
+  const [rollHistory, setRollHistory] = useState([]);
 
   // Share URL state
   const [isSharing, setIsSharing] = useState(false);
@@ -469,6 +498,220 @@ export default function CharacterSheetView({ character: initialChar, onClose, is
     }
   };
 
+  // Handler: Re-generate AI Profile Portrait using Nano Banana / Gemini
+  const handleRegeneratePortrait = async () => {
+    setIsRegeneratingPortrait(true);
+    setPortraitRegenStatus('Synthesizing portrait with Gemini Nano Banana...');
+
+    const activeApiKey = getStoredGeminiApiKey();
+    const prompt = buildCharacterPortraitPrompt(character);
+
+    try {
+      let finalDataUrl = null;
+
+      if (activeApiKey) {
+        // Direct call with user's configured Google AI Studio API key
+        finalDataUrl = await generateGeminiNanoBananaPortrait(prompt, activeApiKey);
+      } else {
+        // Fallback to high-quality procedural seed url
+        const seedUrl = generateAiPortraitUrl(character.raceKey, character.sex, character.vitals?.occupationName);
+        finalDataUrl = seedUrl;
+      }
+
+      if (!finalDataUrl) {
+        throw new Error('Image generator returned empty result.');
+      }
+
+      // Optimize image format and dimensions for responsive UI & database persistence
+      let optimizedImageUrl = finalDataUrl;
+      if (finalDataUrl.startsWith('data:image')) {
+        setPortraitRegenStatus('Optimizing portrait data...');
+        optimizedImageUrl = await optimizeImageForStorage(finalDataUrl, 1024, 0.85);
+      }
+
+      const updatedChar = {
+        ...character,
+        imageUrl: optimizedImageUrl,
+        aiPortrait: optimizedImageUrl
+      };
+      setCharacter(updatedChar);
+
+      // Save locally
+      const charKey = `genesis_sheet_${character.id}`;
+      try {
+        localStorage.setItem(charKey, JSON.stringify(updatedChar));
+      } catch (e) {
+        console.warn('Could not update localStorage with new portrait:', e);
+      }
+
+      // Sync to Cloud if signed in
+      if (user && character.id) {
+        try {
+          await updateCharacterImage(user.uid, character.id, optimizedImageUrl);
+          setPortraitRegenStatus('🍌 Nano Banana portrait synced to Cloud!');
+        } catch (cloudErr) {
+          console.error('Failed to sync portrait to cloud:', cloudErr);
+          setPortraitRegenStatus('Saved locally (Cloud sync failed).');
+        }
+      } else {
+        setPortraitRegenStatus('🍌 Nano Banana portrait updated!');
+      }
+    } catch (err) {
+      console.error('Portrait regeneration failed:', err);
+      if (err.message && (err.message.includes('402') || err.message.includes('Prepayment') || err.message.includes('credits') || err.message.includes('API key'))) {
+        setPortraitRegenStatus(`API Key notice: ${err.message}`);
+        setIsKeyModalOpen(true);
+      } else {
+        setPortraitRegenStatus(`Generation notice: ${err.message || 'Error occurred'}`);
+      }
+    } finally {
+      setIsRegeneratingPortrait(false);
+      setTimeout(() => setPortraitRegenStatus(''), 6000);
+    }
+  };
+
+  // Handler: Health & Damage Points Adjustment
+  const handleAdjustSegmentDamage = (segmentKey, delta) => {
+    setDamagePoints(prev => {
+      const seg = prev[segmentKey];
+      if (!seg) return prev;
+      const currentVal = seg.current !== undefined ? seg.current : seg.max;
+      const nextVal = Math.max(0, Math.min(seg.max, currentVal + delta));
+      return {
+        ...prev,
+        [segmentKey]: {
+          ...seg,
+          current: nextVal
+        }
+      };
+    });
+    setIsDamageDirty(true);
+  };
+
+  const handleResetSegmentDamage = (segmentKey) => {
+    setDamagePoints(prev => {
+      const seg = prev[segmentKey];
+      if (!seg) return prev;
+      return {
+        ...prev,
+        [segmentKey]: {
+          ...seg,
+          current: seg.max
+        }
+      };
+    });
+    setIsDamageDirty(true);
+  };
+
+  const handleResetAllDamage = () => {
+    setDamagePoints(prev => {
+      const reset = {};
+      Object.entries(prev).forEach(([key, seg]) => {
+        reset[key] = {
+          ...seg,
+          current: seg.max
+        };
+      });
+      return reset;
+    });
+    setIsDamageDirty(true);
+  };
+
+  const handleSaveDamage = async () => {
+    setIsSavingDamage(true);
+    setDamageSaveStatus('');
+
+    const updatedChar = {
+      ...character,
+      damagePoints
+    };
+    setCharacter(updatedChar);
+
+    const charKey = `genesis_sheet_${character.id}`;
+    try {
+      localStorage.setItem(charKey, JSON.stringify(updatedChar));
+    } catch (e) {
+      console.warn('Could not update localStorage damage copy:', e);
+    }
+
+    if (user && character.id) {
+      try {
+        await updateCharacterDamage(user.uid, character.id, damagePoints);
+        setIsDamageDirty(false);
+        setDamageSaveStatus('Health record saved to Foundation Database cloud!');
+      } catch (err) {
+        console.error('Failed to save damage to Firestore:', err);
+        setDamageSaveStatus(`Saved locally (Cloud: ${err.message})`);
+      }
+    } else {
+      setIsDamageDirty(false);
+      setDamageSaveStatus('Health record saved locally.');
+    }
+
+    setIsSavingDamage(false);
+    setTimeout(() => setDamageSaveStatus(''), 4000);
+  };
+
+  // Handler: Dice Rolling Engine against character sheet stats
+  const handleRollDice = (diceType = '1:100sd', targetOverride = null) => {
+    let rollValue = 0;
+    let rollDetail = '';
+
+    if (diceType === '1:100sd') {
+      rollValue = rollDie(100);
+      rollDetail = `d100 = ${rollValue}`;
+    } else if (diceType === '1:10sd') {
+      rollValue = rollDie(10);
+      rollDetail = `d10 = ${rollValue}`;
+    } else if (diceType === '3:10sd') {
+      const d1 = rollDie(10);
+      const d2 = rollDie(10);
+      const d3 = rollDie(10);
+      rollValue = d1 + d2 + d3;
+      rollDetail = `3d10 (${d1}+${d2}+${d3}) = ${rollValue}`;
+    } else if (diceType === '5:10sd') {
+      const dice = [rollDie(10), rollDie(10), rollDie(10), rollDie(10), rollDie(10)];
+      rollValue = dice.reduce((a, b) => a + b, 0);
+      rollDetail = `5d10 (${dice.join('+')}) = ${rollValue}`;
+    }
+
+    const target = targetOverride || activeRollTarget;
+    let isSuccess = null;
+    let margin = 0;
+    let isCritical = false;
+
+    if (target && target.value !== undefined && diceType === '1:100sd') {
+      // In Genesis RPG percentile tests: roll <= target is SUCCESS
+      isSuccess = rollValue <= target.value;
+      margin = target.value - rollValue; // positive = succeeded by X, negative = failed by X
+      if (rollValue <= 5) isCritical = 'Critical Success';
+      else if (rollValue >= 96) isCritical = 'Critical Failure';
+    }
+
+    const result = {
+      roll: rollValue,
+      rollDetail,
+      diceType,
+      target: target ? target.value : null,
+      statName: target ? target.name : null,
+      statType: target ? target.type : null,
+      isSuccess,
+      margin,
+      isCritical,
+      timestamp: new Date().toLocaleTimeString()
+    };
+
+    setDiceRollResult(result);
+    setRollHistory(prev => [result, ...prev.slice(0, 19)]);
+    setIsDicePaletteOpen(true);
+  };
+
+  const handleStatClickToRoll = (statName, statValue, statType = 'Attribute') => {
+    const targetObj = { name: statName, value: statValue, type: statType };
+    setActiveRollTarget(targetObj);
+    handleRollDice('1:100sd', targetObj);
+  };
+
   return (
     <div className="w-full max-w-6xl mx-auto space-y-6 text-slate-100 font-['Rajdhani'] animate-fadeIn pb-16">
       {/* Top Banner / Actions Bar */}
@@ -608,9 +851,9 @@ export default function CharacterSheetView({ character: initialChar, onClose, is
               Click character image to open full-size high-resolution viewer
             </p>
 
-            {/* Custom Image Upload Button & Hidden Input (Enabled only if user has edit permission) */}
+            {/* Custom Image Upload & Nano Banana Re-gen Buttons (Enabled only if user has edit permission) */}
             {canEdit && (
-              <div className="w-full max-w-[320px] mt-3 space-y-1.5 print:hidden">
+              <div className="w-full max-w-[320px] mt-3 space-y-2 print:hidden">
                 <input
                   type="file"
                   ref={fileInputRef}
@@ -618,18 +861,55 @@ export default function CharacterSheetView({ character: initialChar, onClose, is
                   accept="image/png, image/jpeg, image/webp"
                   className="hidden"
                 />
-                <button
-                  type="button"
-                  onClick={() => fileInputRef.current?.click()}
-                  disabled={isUploadingImage}
-                  className="w-full px-4 py-2.5 bg-[#121828] hover:bg-cyan-950/60 border border-cyan-500/40 hover:border-cyan-400 text-cyan-300 rounded-xl text-xs font-mono font-bold uppercase transition flex items-center justify-center space-x-2 cursor-pointer shadow-md disabled:opacity-50"
-                >
-                  <Upload className="w-4 h-4 text-cyan-400" />
-                  <span>{isUploadingImage ? 'Processing Image...' : 'Upload Custom Image'}</span>
-                </button>
+                
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => fileInputRef.current?.click()}
+                    disabled={isUploadingImage || isRegeneratingPortrait}
+                    className="px-3 py-2 bg-[#121828] hover:bg-cyan-950/60 border border-cyan-500/40 hover:border-cyan-400 text-cyan-300 rounded-xl text-[11px] font-mono font-bold uppercase transition flex items-center justify-center space-x-1.5 cursor-pointer shadow-md disabled:opacity-50"
+                    title="Upload your own character portrait image"
+                  >
+                    <Upload className="w-3.5 h-3.5 text-cyan-400" />
+                    <span>{isUploadingImage ? 'Uploading...' : 'Upload Image'}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={handleRegeneratePortrait}
+                    disabled={isUploadingImage || isRegeneratingPortrait}
+                    className="px-3 py-2 bg-gradient-to-r from-amber-950/80 to-[#121828] hover:from-amber-900/80 hover:to-slate-800 border border-amber-500/40 hover:border-amber-400 text-amber-300 rounded-xl text-[11px] font-mono font-bold uppercase transition flex items-center justify-center space-x-1.5 cursor-pointer shadow-md disabled:opacity-50"
+                    title="Regenerate character portrait using Google Gemini Nano Banana model"
+                  >
+                    <RefreshCw className={`w-3.5 h-3.5 text-amber-400 ${isRegeneratingPortrait ? 'animate-spin' : ''}`} />
+                    <span>{isRegeneratingPortrait ? 'Synthesizing...' : 'Re-Gen Portrait 🍌'}</span>
+                  </button>
+                </div>
+
+                <div className="flex items-center justify-between px-1 text-[10px] font-mono text-slate-400">
+                  <span className="flex items-center space-x-1">
+                    <Sparkles className="w-3 h-3 text-amber-400" />
+                    <span>Google AI Studio synthesis</span>
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setIsKeyModalOpen(true)}
+                    className="text-amber-400 hover:text-amber-300 underline flex items-center space-x-1 cursor-pointer"
+                    title="Configure personal Google Gemini API Key"
+                  >
+                    <Key className="w-2.5 h-2.5" />
+                    <span>API Key</span>
+                  </button>
+                </div>
+
+                {portraitRegenStatus && (
+                  <div className="text-[11px] font-mono text-center text-amber-300 animate-fadeIn bg-slate-950/90 p-2 rounded-lg border border-amber-500/40">
+                    {portraitRegenStatus}
+                  </div>
+                )}
 
                 {imageUploadStatus && (
-                  <div className="text-[11px] font-mono text-center text-amber-300 animate-fadeIn bg-slate-950/80 p-1.5 rounded-lg border border-slate-800">
+                  <div className="text-[11px] font-mono text-center text-cyan-300 animate-fadeIn bg-slate-950/90 p-1.5 rounded-lg border border-slate-800">
                     {imageUploadStatus}
                   </div>
                 )}
@@ -843,38 +1123,117 @@ export default function CharacterSheetView({ character: initialChar, onClose, is
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center font-mono">
-            <div className="p-3 bg-[#111726] border border-slate-800 rounded-xl">
-              <span className="text-xs text-slate-400 block">PS (Strength)</span>
-              <span className="text-2xl font-black text-white">{character.attributes?.ps}</span>
-            </div>
-            <div className="p-3 bg-[#111726] border border-slate-800 rounded-xl">
-              <span className="text-xs text-slate-400 block">AG (Agility)</span>
-              <span className="text-2xl font-black text-white">{character.attributes?.ag}</span>
-            </div>
-            <div className="p-3 bg-[#111726] border border-slate-800 rounded-xl">
-              <span className="text-xs text-slate-400 block">CO (Constitution)</span>
-              <span className="text-2xl font-black text-white">{character.attributes?.co}</span>
-            </div>
-            <div className="p-3 bg-[#111726] border border-slate-800 rounded-xl">
-              <span className="text-xs text-slate-400 block">PR (Perception)</span>
-              <span className="text-2xl font-black text-white">{character.attributes?.pr}</span>
-            </div>
-            <div className="p-3 bg-[#111726] border border-slate-800 rounded-xl">
-              <span className="text-xs text-slate-400 block">WS (Willpower)</span>
-              <span className="text-2xl font-black text-white">{character.attributes?.ws}</span>
-            </div>
-            <div className="p-3 bg-[#111726] border border-slate-800 rounded-xl">
-              <span className="text-xs text-slate-400 block">IT (Intellect)</span>
-              <span className="text-2xl font-black text-white">{character.attributes?.it}</span>
-            </div>
-            <div className="p-3 bg-[#111726] border border-slate-800 rounded-xl">
-              <span className="text-xs text-slate-400 block">MC (Mental Ctrl)</span>
-              <span className="text-2xl font-black text-white">{character.attributes?.mc}</span>
-            </div>
-            <div className="p-3 bg-[#111726] border border-slate-800 rounded-xl border-cyan-500/40">
-              <span className="text-xs text-slate-400 block">IN (Influence)</span>
-              <span className="text-2xl font-black text-cyan-400">{character.attributes?.in}</span>
-            </div>
+            <button
+              type="button"
+              onClick={() => handleStatClickToRoll('PS (Strength)', character.attributes?.ps, 'Primary Attribute')}
+              className="p-3 bg-[#111726] hover:bg-cyan-950/40 border border-slate-800 hover:border-cyan-500/50 rounded-xl transition cursor-pointer text-left group"
+              title="Click to Roll d100 against PS (Strength)"
+            >
+              <div className="flex items-center justify-between">
+                <span className="text-xs text-slate-400 group-hover:text-cyan-300">PS (Strength)</span>
+                <Dices className="w-3.5 h-3.5 text-slate-600 group-hover:text-cyan-400 opacity-60 group-hover:opacity-100 transition" />
+              </div>
+              <span className="text-2xl font-black text-white group-hover:text-cyan-200 block text-center mt-1">{character.attributes?.ps}</span>
+              <span className="text-[9px] text-slate-500 block text-center group-hover:text-cyan-400/80">Click to Roll</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => handleStatClickToRoll('AG (Agility)', character.attributes?.ag, 'Primary Attribute')}
+              className="p-3 bg-[#111726] hover:bg-cyan-950/40 border border-slate-800 hover:border-cyan-500/50 rounded-xl transition cursor-pointer text-left group"
+              title="Click to Roll d100 against AG (Agility)"
+            >
+              <div className="flex items-center justify-between">
+                <span className="text-xs text-slate-400 group-hover:text-cyan-300">AG (Agility)</span>
+                <Dices className="w-3.5 h-3.5 text-slate-600 group-hover:text-cyan-400 opacity-60 group-hover:opacity-100 transition" />
+              </div>
+              <span className="text-2xl font-black text-white group-hover:text-cyan-200 block text-center mt-1">{character.attributes?.ag}</span>
+              <span className="text-[9px] text-slate-500 block text-center group-hover:text-cyan-400/80">Click to Roll</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => handleStatClickToRoll('CO (Constitution)', character.attributes?.co, 'Primary Attribute')}
+              className="p-3 bg-[#111726] hover:bg-cyan-950/40 border border-slate-800 hover:border-cyan-500/50 rounded-xl transition cursor-pointer text-left group"
+              title="Click to Roll d100 against CO (Constitution)"
+            >
+              <div className="flex items-center justify-between">
+                <span className="text-xs text-slate-400 group-hover:text-cyan-300">CO (Constitution)</span>
+                <Dices className="w-3.5 h-3.5 text-slate-600 group-hover:text-cyan-400 opacity-60 group-hover:opacity-100 transition" />
+              </div>
+              <span className="text-2xl font-black text-white group-hover:text-cyan-200 block text-center mt-1">{character.attributes?.co}</span>
+              <span className="text-[9px] text-slate-500 block text-center group-hover:text-cyan-400/80">Click to Roll</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => handleStatClickToRoll('PR (Perception)', character.attributes?.pr, 'Primary Attribute')}
+              className="p-3 bg-[#111726] hover:bg-cyan-950/40 border border-slate-800 hover:border-cyan-500/50 rounded-xl transition cursor-pointer text-left group"
+              title="Click to Roll d100 against PR (Perception)"
+            >
+              <div className="flex items-center justify-between">
+                <span className="text-xs text-slate-400 group-hover:text-cyan-300">PR (Perception)</span>
+                <Dices className="w-3.5 h-3.5 text-slate-600 group-hover:text-cyan-400 opacity-60 group-hover:opacity-100 transition" />
+              </div>
+              <span className="text-2xl font-black text-white group-hover:text-cyan-200 block text-center mt-1">{character.attributes?.pr}</span>
+              <span className="text-[9px] text-slate-500 block text-center group-hover:text-cyan-400/80">Click to Roll</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => handleStatClickToRoll('WS (Willpower)', character.attributes?.ws, 'Primary Attribute')}
+              className="p-3 bg-[#111726] hover:bg-cyan-950/40 border border-slate-800 hover:border-cyan-500/50 rounded-xl transition cursor-pointer text-left group"
+              title="Click to Roll d100 against WS (Willpower)"
+            >
+              <div className="flex items-center justify-between">
+                <span className="text-xs text-slate-400 group-hover:text-cyan-300">WS (Willpower)</span>
+                <Dices className="w-3.5 h-3.5 text-slate-600 group-hover:text-cyan-400 opacity-60 group-hover:opacity-100 transition" />
+              </div>
+              <span className="text-2xl font-black text-white group-hover:text-cyan-200 block text-center mt-1">{character.attributes?.ws}</span>
+              <span className="text-[9px] text-slate-500 block text-center group-hover:text-cyan-400/80">Click to Roll</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => handleStatClickToRoll('IT (Intellect)', character.attributes?.it, 'Primary Attribute')}
+              className="p-3 bg-[#111726] hover:bg-cyan-950/40 border border-slate-800 hover:border-cyan-500/50 rounded-xl transition cursor-pointer text-left group"
+              title="Click to Roll d100 against IT (Intellect)"
+            >
+              <div className="flex items-center justify-between">
+                <span className="text-xs text-slate-400 group-hover:text-cyan-300">IT (Intellect)</span>
+                <Dices className="w-3.5 h-3.5 text-slate-600 group-hover:text-cyan-400 opacity-60 group-hover:opacity-100 transition" />
+              </div>
+              <span className="text-2xl font-black text-white group-hover:text-cyan-200 block text-center mt-1">{character.attributes?.it}</span>
+              <span className="text-[9px] text-slate-500 block text-center group-hover:text-cyan-400/80">Click to Roll</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => handleStatClickToRoll('MC (Mental Ctrl)', character.attributes?.mc, 'Primary Attribute')}
+              className="p-3 bg-[#111726] hover:bg-cyan-950/40 border border-slate-800 hover:border-cyan-500/50 rounded-xl transition cursor-pointer text-left group"
+              title="Click to Roll d100 against MC (Mental Ctrl)"
+            >
+              <div className="flex items-center justify-between">
+                <span className="text-xs text-slate-400 group-hover:text-cyan-300">MC (Mental Ctrl)</span>
+                <Dices className="w-3.5 h-3.5 text-slate-600 group-hover:text-cyan-400 opacity-60 group-hover:opacity-100 transition" />
+              </div>
+              <span className="text-2xl font-black text-white group-hover:text-cyan-200 block text-center mt-1">{character.attributes?.mc}</span>
+              <span className="text-[9px] text-slate-500 block text-center group-hover:text-cyan-400/80">Click to Roll</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => handleStatClickToRoll('IN (Influence)', character.attributes?.in, 'Primary Attribute')}
+              className="p-3 bg-[#111726] hover:bg-cyan-950/40 border border-cyan-500/40 hover:border-cyan-400 rounded-xl transition cursor-pointer text-left group"
+              title="Click to Roll d100 against IN (Influence)"
+            >
+              <div className="flex items-center justify-between">
+                <span className="text-xs text-slate-400 group-hover:text-cyan-300">IN (Influence)</span>
+                <Dices className="w-3.5 h-3.5 text-slate-600 group-hover:text-cyan-400 opacity-60 group-hover:opacity-100 transition" />
+              </div>
+              <span className="text-2xl font-black text-cyan-400 group-hover:text-cyan-300 block text-center mt-1">{character.attributes?.in}</span>
+              <span className="text-[9px] text-slate-500 block text-center group-hover:text-cyan-400/80">Click to Roll</span>
+            </button>
           </div>
         </div>
 
@@ -888,39 +1247,54 @@ export default function CharacterSheetView({ character: initialChar, onClose, is
           </div>
 
           <div className="grid grid-cols-3 gap-2 text-center font-mono">
-            <div className="p-3 bg-[#111726] border border-cyan-500/30 rounded-xl">
-              <span className="text-[10px] text-slate-400 block uppercase">AIM</span>
-              <span className="text-2xl font-black font-['Orbitron'] text-cyan-400">
+            <button
+              type="button"
+              onClick={() => handleStatClickToRoll('AIM', character.secondaryStats?.aim, 'Combat Spec')}
+              className="p-3 bg-[#111726] hover:bg-cyan-950/40 border border-cyan-500/30 hover:border-cyan-400 rounded-xl transition cursor-pointer text-center group"
+              title="Click to Roll d100 against AIM"
+            >
+              <span className="text-[10px] text-slate-400 group-hover:text-cyan-300 block uppercase">AIM</span>
+              <span className="text-2xl font-black font-['Orbitron'] text-cyan-400 group-hover:text-cyan-300">
                 {character.secondaryStats?.aim}
               </span>
-              <span className="text-[9px] text-slate-500 block">AM</span>
-            </div>
-            <div className="p-3 bg-[#111726] border border-amber-500/30 rounded-xl">
-              <span className="text-[10px] text-slate-400 block uppercase">BRAWL</span>
-              <span className="text-2xl font-black font-['Orbitron'] text-amber-400">
+              <span className="text-[9px] text-slate-500 block group-hover:text-cyan-400/80">Roll AM</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => handleStatClickToRoll('BRAWL', character.secondaryStats?.brawl, 'Combat Spec')}
+              className="p-3 bg-[#111726] hover:bg-amber-950/40 border border-amber-500/30 hover:border-amber-400 rounded-xl transition cursor-pointer text-center group"
+              title="Click to Roll d100 against BRAWL"
+            >
+              <span className="text-[10px] text-slate-400 group-hover:text-amber-300 block uppercase">BRAWL</span>
+              <span className="text-2xl font-black font-['Orbitron'] text-amber-400 group-hover:text-amber-300">
                 {character.secondaryStats?.brawl}
               </span>
-              <span className="text-[9px] text-slate-500 block">BR</span>
-            </div>
-            <div className="p-3 bg-[#111726] border border-emerald-500/30 rounded-xl">
-              <span className="text-[10px] text-slate-400 block uppercase">MOVE</span>
-              <span className="text-2xl font-black font-['Orbitron'] text-emerald-400">
+              <span className="text-[9px] text-slate-500 block group-hover:text-amber-400/80">Roll BR</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => handleStatClickToRoll('MOVE', character.secondaryStats?.move, 'Combat Spec')}
+              className="p-3 bg-[#111726] hover:bg-emerald-950/40 border border-emerald-500/30 hover:border-emerald-400 rounded-xl transition cursor-pointer text-center group"
+              title="Click to Roll d100 against MOVE"
+            >
+              <span className="text-[10px] text-slate-400 group-hover:text-emerald-300 block uppercase">MOVE</span>
+              <span className="text-2xl font-black font-['Orbitron'] text-emerald-400 group-hover:text-emerald-300">
                 {character.secondaryStats?.move}
               </span>
-              <span className="text-[9px] text-slate-500 block">MV</span>
-            </div>
+              <span className="text-[9px] text-slate-500 block group-hover:text-emerald-400/80">Roll MV</span>
+            </button>
           </div>
         </div>
       </div>
 
       {/* Grid: Damage Points & Background Skills Allocations */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        {/* Table #1-5: Damage Points per Segment */}
-        <div className="lg:col-span-6 bg-[#0b0f19] border border-cyan-500/30 rounded-2xl p-6 space-y-4 shadow-xl">
-          <div className="flex items-center justify-between pb-2 border-b border-slate-800">
+        {/* Table #1-5: Visual Damage Points & Anatomical Health Record */}
+        <div className="lg:col-span-12 bg-[#0b0f19] border border-cyan-500/30 rounded-2xl p-6 space-y-5 shadow-xl">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b border-slate-800 gap-2">
             <div className="flex items-center space-x-2 text-rose-400 font-mono text-xs uppercase tracking-wider">
-              <HeartPulse className="w-4 h-4" />
-              <span className="font-bold">Damage Record</span>
+              <HeartPulse className="w-5 h-5 text-rose-400" />
+              <span className="font-bold text-sm text-white font-['Orbitron']">Anatomical Health & Damage Record</span>
               <a
                 href="https://genesisrpg.com/docs/characters/char-gen-tables/index.html#5_damage_points"
                 target="_blank"
@@ -932,28 +1306,199 @@ export default function CharacterSheetView({ character: initialChar, onClose, is
                 <ExternalLink className="w-2.5 h-2.5 inline-block opacity-70 ml-0.5" />
               </a>
             </div>
-            <span className="text-xs font-mono text-slate-400">Max Points per Segment</span>
+
+            <div className="flex items-center space-x-2">
+              {damageSaveStatus && (
+                <span className="text-[11px] font-mono text-emerald-400 animate-fadeIn flex items-center space-x-1">
+                  <Check className="w-3 h-3" />
+                  <span>{damageSaveStatus}</span>
+                </span>
+              )}
+
+              {canEdit && (
+                <div className="flex items-center space-x-1.5 font-mono text-xs">
+                  <button
+                    type="button"
+                    onClick={handleResetAllDamage}
+                    className="px-2.5 py-1 bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 hover:text-white rounded-lg transition flex items-center space-x-1 cursor-pointer"
+                    title="Reset all damage segments back to max health"
+                  >
+                    <RotateCcw className="w-3 h-3 text-slate-400" />
+                    <span>Heal All</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={handleSaveDamage}
+                    disabled={isSavingDamage || !isDamageDirty}
+                    className={`px-3 py-1 rounded-lg transition flex items-center space-x-1 cursor-pointer font-bold ${
+                      isDamageDirty
+                        ? 'bg-gradient-to-r from-rose-600 to-amber-600 hover:from-rose-500 hover:to-amber-500 text-black shadow-md shadow-rose-950/40'
+                        : 'bg-[#121828] border border-slate-800 text-slate-500 cursor-not-allowed'
+                    }`}
+                    title="Save current health status to Character Record"
+                  >
+                    <Save className="w-3.5 h-3.5" />
+                    <span>{isSavingDamage ? 'Saving...' : 'Save Health'}</span>
+                  </button>
+                </div>
+              )}
+            </div>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs font-mono">
-            {character.damagePoints && Object.entries(character.damagePoints).map(([key, item]) => {
-              if (item.max === 0) return null;
-              return (
-                <div key={key} className="p-2.5 bg-[#111726] border border-slate-800 rounded-xl flex items-center justify-between">
-                  <span className="text-slate-300 truncate pr-1">{item.name}</span>
-                  <span className="text-cyan-400 font-bold shrink-0">{item.max} pts</span>
+          {/* Visual Health Grid: Canonical Anatomical Diagram + Interactive Segment Gauges */}
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
+            {/* Canonical Race Anatomical Diagram */}
+            <div className="md:col-span-4 flex flex-col items-center">
+              <div
+                onClick={() => setIsAnatomicalModalOpen(true)}
+                className="group relative w-full aspect-[4/5] max-w-[280px] rounded-2xl overflow-hidden border-2 border-rose-500/40 bg-black cursor-pointer shadow-xl shadow-rose-950/40 transition-transform duration-300 hover:scale-[1.02] hover:border-rose-400 flex items-center justify-center p-2"
+                title="Click to view high-resolution species anatomical layout"
+              >
+                <img
+                  src={raceProfile?.anatomicalImage || '/images/Genesislogo1.webp'}
+                  alt={`${character.raceKey} Anatomical Diagram`}
+                  className="w-full h-full object-contain filter contrast-110 group-hover:scale-105 transition-transform duration-500"
+                  onError={(e) => { e.currentTarget.src = characterImageUrl; }}
+                />
+
+                <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center text-rose-300 font-mono text-xs">
+                  <Maximize2 className="w-8 h-8 mb-1 drop-shadow-md" />
+                  <span className="font-bold tracking-wider">VIEW ANATOMY</span>
                 </div>
-              );
-            })}
+
+                <div className="absolute bottom-0 inset-x-0 p-2 bg-gradient-to-t from-black/95 via-black/70 to-transparent flex items-center justify-between font-mono text-[10px]">
+                  <span className="text-rose-300 font-bold uppercase truncate">
+                    {character.raceKey?.toUpperCase()} ANATOMY
+                  </span>
+                  <span className="text-slate-400 shrink-0 flex items-center space-x-1">
+                    <Maximize2 className="w-3 h-3" />
+                    <span>Enlarge</span>
+                  </span>
+                </div>
+              </div>
+
+              <span className="text-[11px] font-mono text-slate-500 mt-2 text-center">
+                Canonical biological internal segment layout
+              </span>
+            </div>
+
+            {/* Segment Damage Gauges & Live Tabletop HP Trackers */}
+            <div className="md:col-span-8 space-y-2.5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 font-mono text-xs">
+                {damagePoints && Object.entries(damagePoints).map(([key, item]) => {
+                  if (item.max === 0) return null;
+                  const currentHp = item.current !== undefined ? item.current : item.max;
+                  const pct = Math.max(0, Math.min(100, Math.round((currentHp / item.max) * 100)));
+
+                  // Health color tier
+                  let barColor = 'bg-emerald-500';
+                  let textColor = 'text-emerald-400';
+                  let borderColor = 'border-slate-800';
+
+                  if (pct <= 0) {
+                    barColor = 'bg-slate-700';
+                    textColor = 'text-slate-500';
+                    borderColor = 'border-rose-900/60 bg-rose-950/20';
+                  } else if (pct < 30) {
+                    barColor = 'bg-rose-500';
+                    textColor = 'text-rose-400';
+                    borderColor = 'border-rose-500/40 bg-rose-950/10';
+                  } else if (pct < 60) {
+                    barColor = 'bg-amber-500';
+                    textColor = 'text-amber-400';
+                    borderColor = 'border-amber-500/30';
+                  }
+
+                  return (
+                    <div
+                      key={key}
+                      className={`p-3 bg-[#111726] border ${borderColor} rounded-xl space-y-2 transition shadow-sm`}
+                    >
+                      <div className="flex items-center justify-between">
+                        <span className="text-white font-bold tracking-wide truncate">{item.name}</span>
+                        <div className="flex items-center space-x-1 font-bold">
+                          <span className={textColor}>{currentHp}</span>
+                          <span className="text-slate-500">/</span>
+                          <span className="text-slate-400">{item.max} pts</span>
+                        </div>
+                      </div>
+
+                      {/* Visual Health Gauge Bar */}
+                      <div className="w-full h-2.5 bg-slate-900 rounded-full overflow-hidden border border-slate-800 p-0.5">
+                        <div
+                          className={`h-full rounded-full transition-all duration-300 ${barColor}`}
+                          style={{ width: `${pct}%` }}
+                        />
+                      </div>
+
+                      {/* Interactive Damage Controls */}
+                      {canEdit && (
+                        <div className="flex items-center justify-between pt-1 border-t border-slate-800/80 text-[11px]">
+                          <div className="flex items-center space-x-1">
+                            <button
+                              type="button"
+                              onClick={() => handleAdjustSegmentDamage(key, -1)}
+                              disabled={currentHp <= 0}
+                              className="px-2 py-0.5 bg-slate-900 hover:bg-rose-950/70 border border-slate-700 hover:border-rose-500/50 text-rose-300 rounded transition cursor-pointer disabled:opacity-30"
+                              title="Take 1 point of damage"
+                            >
+                              -1 dmg
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleAdjustSegmentDamage(key, -5)}
+                              disabled={currentHp <= 0}
+                              className="px-1.5 py-0.5 bg-slate-900 hover:bg-rose-950/70 border border-slate-700 hover:border-rose-500/50 text-rose-300 rounded transition cursor-pointer disabled:opacity-30"
+                              title="Take 5 points of damage"
+                            >
+                              -5
+                            </button>
+                          </div>
+
+                          <div className="flex items-center space-x-1">
+                            <button
+                              type="button"
+                              onClick={() => handleAdjustSegmentDamage(key, +1)}
+                              disabled={currentHp >= item.max}
+                              className="px-2 py-0.5 bg-slate-900 hover:bg-emerald-950/70 border border-slate-700 hover:border-emerald-500/50 text-emerald-300 rounded transition cursor-pointer disabled:opacity-30"
+                              title="Heal 1 point"
+                            >
+                              +1 heal
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleResetSegmentDamage(key)}
+                              disabled={currentHp >= item.max}
+                              className="px-1.5 py-0.5 bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-400 hover:text-white rounded transition cursor-pointer disabled:opacity-30"
+                              title="Reset segment to max health"
+                            >
+                              Max
+                            </button>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+
+              <div className="p-3 bg-[#0a0e1a]/80 border border-slate-800 rounded-xl flex items-center justify-between text-xs font-mono text-slate-400">
+                <span className="flex items-center space-x-1.5">
+                  <Shield className="w-4 h-4 text-cyan-400" />
+                  <span>Combat Shock Threshold: Body segments reaching 0 HP cause segment incapacitation or trauma checks.</span>
+                </span>
+              </div>
+            </div>
           </div>
         </div>
 
         {/* Table #1-6: Background Skill Points Allocation */}
-        <div className="lg:col-span-6 bg-[#0b0f19] border border-cyan-500/30 rounded-2xl p-6 space-y-4 shadow-xl">
+        <div className="lg:col-span-12 bg-[#0b0f19] border border-cyan-500/30 rounded-2xl p-6 space-y-4 shadow-xl">
           <div className="flex items-center justify-between pb-2 border-b border-slate-800">
             <div className="flex items-center space-x-2 text-cyan-400 font-mono text-xs uppercase tracking-wider">
               <BookOpen className="w-4 h-4" />
-              <span className="font-bold">Background Skills</span>
+              <span className="font-bold">Background Skills Allocation</span>
               <a
                 href="https://genesisrpg.com/docs/characters/char-gen-tables/index.html#6_background_skills"
                 target="_blank"
@@ -1294,14 +1839,16 @@ export default function CharacterSheetView({ character: initialChar, onClose, is
                 return (
                   <div
                     key={sk.id}
-                    className={`p-2.5 rounded-xl border text-xs font-mono flex items-center justify-between transition ${sk.isEncultured
-                        ? 'bg-cyan-950/30 border-cyan-500/40 text-cyan-200 shadow-sm shadow-cyan-950/60'
-                        : 'bg-[#111726] border-slate-800 text-slate-300'
+                    onClick={() => handleStatClickToRoll(sk.name, sk.aptitude ?? 0, 'Skill')}
+                    className={`p-2.5 rounded-xl border text-xs font-mono flex items-center justify-between transition cursor-pointer hover:border-cyan-400 group ${sk.isEncultured
+                        ? 'bg-cyan-950/30 border-cyan-500/40 text-cyan-200 shadow-sm shadow-cyan-950/60 hover:bg-cyan-950/50'
+                        : 'bg-[#111726] border-slate-800 text-slate-300 hover:bg-[#161f33]'
                       }`}
+                    title={`Click to roll d100 against ${sk.name} (${sk.aptitude}%)`}
                   >
                     <div className="min-w-0 pr-2 truncate">
                       <span className="text-[10px] text-slate-500 mr-1.5">#{sk.id}</span>
-                      <span className={sk.isEncultured ? 'text-cyan-300 font-bold' : 'text-slate-300'}>
+                      <span className={sk.isEncultured ? 'text-cyan-300 font-bold group-hover:text-cyan-200' : 'text-slate-300 group-hover:text-white'}>
                         {sk.name}
                       </span>
                       {sk.isEncultured && (
@@ -1310,10 +1857,11 @@ export default function CharacterSheetView({ character: initialChar, onClose, is
                         </span>
                       )}
                     </div>
-                    <div className="text-right shrink-0">
-                      <span className={`text-sm font-black ${sk.isEncultured ? 'text-cyan-400' : 'text-slate-400'}`}>
+                    <div className="text-right shrink-0 flex items-center space-x-1.5">
+                      <span className={`text-sm font-black ${sk.isEncultured ? 'text-cyan-400' : 'text-slate-400 group-hover:text-cyan-300'}`}>
                         {sk.aptitude}%
                       </span>
+                      <Dices className="w-3 h-3 text-slate-600 group-hover:text-cyan-400 opacity-0 group-hover:opacity-100 transition" />
                     </div>
                   </div>
                 );
@@ -1380,6 +1928,271 @@ export default function CharacterSheetView({ character: initialChar, onClose, is
           </div>
         </div>
       )}
+      {/* High-Resolution Canonical Race Anatomical Layout Modal Popup */}
+      {isAnatomicalModalOpen && (
+        <div
+          onClick={() => setIsAnatomicalModalOpen(false)}
+          className="fixed inset-0 z-50 flex items-start justify-center p-3 sm:p-6 pt-4 sm:pt-6 bg-black/90 backdrop-blur-md animate-fadeIn cursor-pointer overflow-y-auto"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="relative w-full max-w-3xl max-h-[94vh] flex flex-col items-center bg-[#070a12] border-2 border-rose-500/60 rounded-2xl sm:rounded-3xl p-3 sm:p-5 shadow-2xl overflow-hidden mt-1 sm:mt-2"
+          >
+            <button
+              type="button"
+              onClick={() => setIsAnatomicalModalOpen(false)}
+              className="absolute top-3 right-3 sm:top-4 sm:right-4 p-2 bg-black/80 hover:bg-slate-800 text-slate-300 hover:text-white rounded-full transition z-10 border border-slate-700 cursor-pointer"
+              title="Close Anatomy Viewer"
+            >
+              <X className="w-5 h-5 sm:w-6 sm:h-6" />
+            </button>
+
+            <div className="relative rounded-xl sm:rounded-2xl overflow-hidden max-h-[78vh] flex items-center justify-center bg-black w-full p-2">
+              <img
+                src={raceProfile?.anatomicalImage || '/images/Genesislogo1.webp'}
+                alt={`${character.raceKey} Anatomical Diagram`}
+                className="max-h-[78vh] w-auto max-w-full object-contain rounded-xl shadow-2xl"
+                onError={(e) => { e.currentTarget.src = characterImageUrl; }}
+              />
+            </div>
+
+            <div className="w-full pt-3 px-2 flex items-center justify-between font-mono text-xs text-slate-400">
+              <div>
+                <span className="text-white font-bold text-sm block font-['Orbitron']">
+                  {character.raceKey?.toUpperCase()} — Biological Segment Anatomy
+                </span>
+                <span>Canonical internal physiological breakdown for {raceProfile?.name || character.raceKey}</span>
+              </div>
+              <a
+                href={raceCaudexUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="text-rose-400 hover:text-rose-300 underline flex items-center space-x-1"
+              >
+                <span>Read Caudex Centia Lore</span>
+                <ExternalLink className="w-3 h-3" />
+              </a>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Persistent Floating Dice Roller Launcher Button (Bottom Right) */}
+      <div className="fixed bottom-5 right-5 z-40 print:hidden animate-bounce-subtle">
+        <button
+          type="button"
+          onClick={() => setIsDicePaletteOpen(prev => !prev)}
+          className="px-4 py-3 bg-gradient-to-r from-cyan-600 via-blue-600 to-indigo-600 hover:from-cyan-500 hover:to-indigo-500 text-black font-black font-['Orbitron'] rounded-2xl shadow-2xl shadow-cyan-500/40 border border-cyan-300/60 flex items-center space-x-2.5 transition transform hover:scale-105 active:scale-95 cursor-pointer"
+          title="Toggle Sci-Fi Floating Dice Roller"
+        >
+          <Dices className="w-5 h-5 text-black" />
+          <span className="tracking-wider text-xs uppercase font-extrabold">Roll Dice</span>
+          {diceRollResult && (
+            <span className="px-2 py-0.5 bg-black/80 text-cyan-300 text-[10px] font-mono rounded-lg border border-cyan-500/40">
+              {diceRollResult.roll}
+            </span>
+          )}
+        </button>
+      </div>
+
+      {/* Floating Dice Roller Palette Slide-Over Overlay */}
+      {isDicePaletteOpen && (
+        <div
+          onClick={() => setIsDicePaletteOpen(false)}
+          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-end sm:items-end justify-center sm:justify-end p-3 sm:p-6 print:hidden cursor-pointer"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-sm sm:max-w-md bg-[#0a0f1d] border-2 border-cyan-500/60 rounded-3xl p-5 shadow-2xl shadow-cyan-950/80 space-y-4 cursor-default animate-fadeIn"
+          >
+            {/* Header */}
+            <div className="flex items-center justify-between pb-3 border-b border-slate-800">
+              <div className="flex items-center space-x-2">
+                <div className="p-1.5 bg-cyan-950/80 border border-cyan-500/50 rounded-lg text-cyan-400">
+                  <Dices className="w-5 h-5" />
+                </div>
+                <div>
+                  <h4 className="font-['Orbitron'] font-black text-sm text-white tracking-wider">
+                    GENESIS TTRPG ROLLER
+                  </h4>
+                  <p className="text-[10px] font-mono text-slate-400">
+                    Targeted Percentile & Variance Roll Engine
+                  </p>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setIsDicePaletteOpen(false)}
+                className="p-1.5 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800 transition cursor-pointer"
+                title="Close Roller"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {/* Active Target Banner */}
+            <div className="p-3 bg-[#111827] border border-slate-800 rounded-2xl flex items-center justify-between text-xs font-mono">
+              <div>
+                <span className="text-[10px] uppercase text-slate-500 block">Current Target Stat:</span>
+                <span className="text-white font-bold text-sm">
+                  {activeRollTarget ? `${activeRollTarget.name} (${activeRollTarget.value}%)` : 'None (Open d100 Roll)'}
+                </span>
+              </div>
+              {activeRollTarget && (
+                <button
+                  type="button"
+                  onClick={() => setActiveRollTarget(null)}
+                  className="text-[10px] text-slate-400 hover:text-rose-400 underline cursor-pointer"
+                >
+                  Clear Target
+                </button>
+              )}
+            </div>
+
+            {/* Quick Roll Triggers */}
+            <div className="space-y-1.5 font-mono text-xs">
+              <span className="text-[10px] uppercase text-cyan-400 font-bold tracking-wider block">
+                Quick Dice Checks:
+              </span>
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => handleRollDice('1:100sd')}
+                  className="p-2.5 bg-[#121a2e] hover:bg-cyan-950/80 border border-cyan-500/40 hover:border-cyan-400 rounded-xl text-left transition cursor-pointer group"
+                >
+                  <span className="text-cyan-300 font-bold block text-xs group-hover:text-cyan-200">1:100sd Percentile</span>
+                  <span className="text-[10px] text-slate-400">Standard Test (d100)</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => handleRollDice('1:10sd')}
+                  className="p-2.5 bg-[#121a2e] hover:bg-cyan-950/80 border border-slate-800 hover:border-cyan-500/40 rounded-xl text-left transition cursor-pointer group"
+                >
+                  <span className="text-white font-bold block text-xs group-hover:text-cyan-200">1:10sd (d10)</span>
+                  <span className="text-[10px] text-slate-400">Single Ten-Sided Die</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => handleRollDice('3:10sd')}
+                  className="p-2.5 bg-[#121a2e] hover:bg-cyan-950/80 border border-slate-800 hover:border-cyan-500/40 rounded-xl text-left transition cursor-pointer group"
+                >
+                  <span className="text-white font-bold block text-xs group-hover:text-cyan-200">3:10sd (3d10)</span>
+                  <span className="text-[10px] text-slate-400">Physical Variance</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => handleRollDice('5:10sd')}
+                  className="p-2.5 bg-[#121a2e] hover:bg-cyan-950/80 border border-slate-800 hover:border-cyan-500/40 rounded-xl text-left transition cursor-pointer group"
+                >
+                  <span className="text-white font-bold block text-xs group-hover:text-cyan-200">5:10sd (5d10)</span>
+                  <span className="text-[10px] text-slate-400">Mental Variance</span>
+                </button>
+              </div>
+            </div>
+
+            {/* Primary Result Display Screen */}
+            {diceRollResult && (
+              <div className="p-4 bg-[#050811] border-2 border-cyan-500/60 rounded-2xl space-y-2 text-center font-mono shadow-inner">
+                <div className="flex items-center justify-between text-[11px] text-slate-400 border-b border-slate-800/80 pb-1.5">
+                  <span className="text-cyan-400 font-bold">{diceRollResult.diceType}</span>
+                  <span>{diceRollResult.timestamp}</span>
+                </div>
+
+                <div className="py-2">
+                  <span className="text-4xl sm:text-5xl font-black font-['Orbitron'] text-white tracking-wider block">
+                    {diceRollResult.roll}
+                  </span>
+                  <span className="text-[11px] text-slate-400 block mt-1">
+                    {diceRollResult.rollDetail}
+                  </span>
+                </div>
+
+                {/* Success / Failure Assessment against Target */}
+                {diceRollResult.target !== null && diceRollResult.target !== undefined && (
+                  <div className={`p-2.5 rounded-xl border text-xs font-bold uppercase tracking-wider flex items-center justify-between ${
+                    diceRollResult.isSuccess
+                      ? 'bg-emerald-950/60 border-emerald-500/60 text-emerald-300'
+                      : 'bg-rose-950/60 border-rose-500/60 text-rose-300'
+                  }`}>
+                    <span>
+                      {diceRollResult.isCritical
+                        ? diceRollResult.isCritical
+                        : diceRollResult.isSuccess ? 'SUCCESS' : 'FAILURE'}
+                    </span>
+                    <span className="text-[11px] font-normal normal-case">
+                      {diceRollResult.isSuccess
+                        ? `Made by +${diceRollResult.margin}`
+                        : `Missed by ${diceRollResult.margin}`} (vs {diceRollResult.target}%)
+                    </span>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* Quick Click-to-Roll Attributes Selector Bar */}
+            <div className="space-y-1.5 font-mono text-[11px]">
+              <span className="text-[10px] uppercase text-slate-400 font-bold tracking-wider block">
+                Quick Attribute Tests (1:100sd):
+              </span>
+              <div className="flex flex-wrap gap-1.5">
+                {[
+                  { name: 'PS', val: character.attributes?.ps },
+                  { name: 'AG', val: character.attributes?.ag },
+                  { name: 'CO', val: character.attributes?.co },
+                  { name: 'PR', val: character.attributes?.pr },
+                  { name: 'WS', val: character.attributes?.ws },
+                  { name: 'IT', val: character.attributes?.it },
+                  { name: 'MC', val: character.attributes?.mc },
+                  { name: 'IN', val: character.attributes?.in },
+                  { name: 'AIM', val: character.secondaryStats?.aim },
+                  { name: 'BRAWL', val: character.secondaryStats?.brawl },
+                  { name: 'MOVE', val: character.secondaryStats?.move }
+                ].map(item => (
+                  <button
+                    key={item.name}
+                    type="button"
+                    onClick={() => handleStatClickToRoll(item.name, item.val, 'Quick Attribute')}
+                    className="px-2 py-1 bg-[#111827] hover:bg-cyan-950/80 border border-slate-800 hover:border-cyan-500/50 rounded-lg text-slate-300 hover:text-cyan-300 transition cursor-pointer"
+                  >
+                    <span className="font-bold">{item.name}</span> <span className="text-cyan-400">{item.val}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Roll History Tray */}
+            {rollHistory.length > 1 && (
+              <div className="space-y-1 pt-1 border-t border-slate-800/80 font-mono text-[10px] text-slate-400 max-h-24 overflow-y-auto">
+                <span className="text-[9px] uppercase text-slate-500 font-bold block">Previous Rolls:</span>
+                {rollHistory.slice(1, 6).map((h, i) => (
+                  <div key={i} className="flex items-center justify-between py-0.5 border-b border-slate-900">
+                    <span>{h.diceType} {h.statName ? `(${h.statName})` : ''}: <strong className="text-white">{h.roll}</strong></span>
+                    <span className={h.isSuccess ? 'text-emerald-400' : h.isSuccess === false ? 'text-rose-400' : 'text-slate-500'}>
+                      {h.isSuccess ? 'SUCCESS' : h.isSuccess === false ? 'FAIL' : h.timestamp}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Google Gemini API Key Modal for Nano Banana Portrait Synthesis */}
+      <GeminiKeyModal
+        isOpen={isKeyModalOpen}
+        onClose={() => setIsKeyModalOpen(false)}
+        onKeyChange={(key) => {
+          if (key) {
+            setPortraitRegenStatus('Gemini API key configured! Ready to generate portraits.');
+            setTimeout(() => setPortraitRegenStatus(''), 4000);
+          }
+        }}
+      />
     </div>
   );
 }
