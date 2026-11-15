@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { useAuth } from '../context/AuthContext';
 import {
   getTeamById,
@@ -45,7 +46,8 @@ import {
   Plus,
   Share2,
   Copy,
-  AlertCircle
+  AlertCircle,
+  Maximize2
 } from 'lucide-react';
 
 export default function TeamsDirectory({ onSelectCharacter, initialTeamId }) {
@@ -96,6 +98,7 @@ export default function TeamsDirectory({ onSelectCharacter, initialTeamId }) {
   const [isUploadingPhoto, setIsUploadingPhoto] = useState(false);
   const [photoStatus, setPhotoStatus] = useState('');
   const [isKeyModalOpen, setIsKeyModalOpen] = useState(false);
+  const [isFullImageOpen, setIsFullImageOpen] = useState(false);
 
   // Add Member Modal / Selection
   const [isAddMemberOpen, setIsAddMemberOpen] = useState(false);
@@ -667,7 +670,11 @@ export default function TeamsDirectory({ onSelectCharacter, initialTeamId }) {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             {/* Left Column: Group Picture & Synthesis Controls */}
             <div className="lg:col-span-5 flex flex-col items-center">
-              <div className="w-full max-w-sm aspect-[4/3] rounded-2xl overflow-hidden bg-slate-950 border-2 border-cyan-500/50 relative shadow-2xl group">
+              <div
+                onClick={() => setIsFullImageOpen(true)}
+                className="w-full max-w-sm aspect-[4/3] rounded-2xl overflow-hidden bg-slate-950 border-2 border-cyan-500/50 hover:border-cyan-400 relative shadow-2xl group cursor-pointer transition-all duration-300 hover:scale-[1.02]"
+                title="Click to view full size image"
+              >
                 <img
                   src={selectedTeam.imageUrl || '/images/Genesislogo1.webp'}
                   alt={selectedTeam.name}
@@ -677,7 +684,14 @@ export default function TeamsDirectory({ onSelectCharacter, initialTeamId }) {
                   }}
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent pointer-events-none" />
-                <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between text-[11px] font-mono text-cyan-300">
+                
+                {/* Hover Cue */}
+                <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center text-cyan-300 font-mono text-xs backdrop-blur-[2px]">
+                  <Maximize2 className="w-8 h-8 mb-1.5 drop-shadow-[0_0_8px_rgba(6,182,212,0.8)]" />
+                  <span className="font-bold tracking-wider uppercase text-[11px] bg-black/70 px-2.5 py-1 rounded border border-cyan-500/40 shadow-lg">Click to Enlarge</span>
+                </div>
+
+                <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between text-[11px] font-mono text-cyan-300 pointer-events-none">
                   <span className="bg-black/70 px-2 py-0.5 rounded border border-cyan-500/30">
                     {selectedTeam.imageUrl ? '🍌 Team Group Portrait' : 'Genesis Insignia'}
                   </span>
@@ -1484,6 +1498,46 @@ export default function TeamsDirectory({ onSelectCharacter, initialTeamId }) {
         isOpen={isKeyModalOpen}
         onClose={() => setIsKeyModalOpen(false)}
       />
+
+      {/* Full-Screen Team Group Image Modal */}
+      {isFullImageOpen && selectedTeam && typeof document !== 'undefined' && createPortal(
+        <div
+          className="fixed inset-0 z-[100] bg-black/90 backdrop-blur-md flex items-center justify-center p-3 sm:p-6 overflow-hidden animate-fade-in"
+          onClick={() => setIsFullImageOpen(false)}
+        >
+          <div
+            className="relative max-w-5xl w-full max-h-[92vh] flex flex-col items-center"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              onClick={() => setIsFullImageOpen(false)}
+              className="absolute -top-10 sm:-top-12 right-0 sm:right-2 p-2 text-slate-400 hover:text-white bg-slate-900/80 border border-slate-700/80 rounded-full transition-colors z-20 cursor-pointer shadow-lg"
+              title="Close image view"
+            >
+              <X className="w-5 h-5 sm:w-6 sm:h-6" />
+            </button>
+            <div className="relative rounded-2xl overflow-hidden border-2 border-cyan-500/60 shadow-[0_0_50px_rgba(6,182,212,0.25)] bg-slate-950 flex flex-col items-center">
+              <img
+                src={selectedTeam.imageUrl || '/images/Genesislogo1.webp'}
+                alt={selectedTeam.name}
+                className="max-h-[80vh] w-auto max-w-full object-contain select-none"
+                onError={(e) => {
+                  e.target.src = '/images/Genesislogo1.webp';
+                }}
+              />
+              <div className="w-full bg-slate-950/95 border-t border-slate-800/80 px-4 py-2.5 flex items-center justify-between text-xs font-mono text-cyan-300">
+                <span className="font-bold tracking-wide truncate max-w-[70%]">
+                  {selectedTeam.name}
+                </span>
+                <span className="text-slate-400 text-[11px] shrink-0">
+                  {selectedTeam.members?.length || 0} Operatives
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>,
+        document.body
+      )}
     </div>
   );
 }
