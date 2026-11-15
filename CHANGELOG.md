@@ -4,6 +4,42 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [1.6.0] - 2026-11-15
+
+### Added
+- **Editable Character Dossier Narrative with Markdown Formatting**:
+  - Made the Character Dossier narrative / backstory section in the Character Sheet ([CharacterSheetView.jsx](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/engine/src/components/CharacterSheetView.jsx)) editable by players.
+  - Added support for Markdown formatting with live preview, syntax guidance, and automatic synchronization to Cloud Firestore (`users/{userId}/characters/{characterId}` and `public_characters/{characterId}`).
+- **Theme Mode Control for Engine Sub-domain (`engine.genesisrpg.com`)**:
+  - Added a dedicated Dark/Light theme mode toggle control to the Genesis Engine navigation header in [App.jsx](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/engine/src/App.jsx).
+  - Synchronizes user theme preferences seamlessly with the main site using `genesis_theme` in `localStorage`.
+- **Public Universe Character Directory & Universal Character RBAC**:
+  - Added a curated Public Universe characters directory in the Engine.
+  - Enforced strict role-based access control (RBAC): Universal Characters can only be edited or published by authenticated authors with email addresses ending in `@theengine.com`. Standard characters remain exclusively editable by their creator.
+- **Methods Page Documentation for Version 5**:
+  - Updated the website [Methods](https://genesisrpg.com/docs/about/methods/) page ([methods/index.html](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/src/docs/about/methods/index.html)) with a comprehensive Version 5 section.
+  - Added direct links to the Genesis Engine web application ([engine.genesisrpg.com](https://engine.genesisrpg.com)) and public GitLab repository ([gitlab.com/theEngine/interesting-octopus](https://gitlab.com/theEngine/interesting-octopus)), detailing automated character generation, Cloud Vault, interactive dice tray, and social preview cards.
+
+### Changed
+- **Standardized Table Numbering across Chapters 1, 2, and 3**:
+  - Standardized all table headers across Caudex Regulum into canonical `Table #<Chapter>.<TableNum> - <Title>` format:
+    - **Chapter 1 (Character Generation)** ([char-gen-tables](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/src/docs/characters/char-gen-tables/index.html)): `Table #1.1 - Random Race` through `Table #1.15 - Starting Wealth`.
+    - **Chapter 2 (Character Life)** ([char-life-tables](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/src/docs/character-life/char-life-tables/index.html)): `Table #2.1 - Skill Resolution` through `Table #2.11 - Daily Heat Exposure`.
+    - **Chapter 3 (Combat)** ([combat-tables](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/src/docs/combat/combat-tables/index.html) & [combat-dam-tables](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/src/docs/combat/combat-dam-tables/index.html)): `Table #3.1 - Percent To Hit` through `Table #3.9 - Grenade Bounce`, weapon damage tables `Table #3.8` through `Table #3.15` (with organ damage `Table #3.15.1` to `#3.15.4`), and damage procedures `Table #3.16` through `Table #3.23`.
+  - Updated in-text cross-references across rules and example chapters ([character-generation](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/src/docs/characters/character-generation/index.html), [char-gen-example](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/src/docs/characters/char-gen-example/index.html), [combat](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/src/docs/combat/combat/index.html), and [combat-example](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/src/docs/combat/combat-example/index.html)) to maintain consistent notation.
+- **Repository License & Copyright Alignment**:
+  - Updated [LICENSE.md](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/LICENSE.md) in the repository to explicitly align with the website copyright page ([genesisrpg.com/docs/about/copyright](https://genesisrpg.com/docs/about/copyright/index.html)).
+  - Documented Creative Commons Attribution-NonCommercial-NoDerivatives 4.0 International (CC BY-NC-ND 4.0) terms, shields badges, and code licensing notes.
+- **Character Record Header Cleanup**:
+  - Replaced legacy text "Genesis Tabletop RPG Official Character Record • Pages 1 & 2" with "Genesis Tabletop RPG Official Character Record".
+- **Dynamic Social Share Metadata (`characterShareMeta`)**:
+  - Refined `/share-image/:sheetId` and `/share/:sheetId` routes so Open Graph metadata and page titles display the character name instead of raw Firestore document IDs.
+
+### Fixed
+- **Safari Logo Sizing & Dark/Light Theme Switching**:
+  - Corrected Genesis logo dimensions in the top right header under Safari (`flex-shrink: 0`, explicit height/width constraints).
+  - Fixed Safari color scheme / theme toggle persistence and rendering behavior.
+
 ## [1.5.0] - 2026-11-14
 
 ### Added
