@@ -38,11 +38,12 @@ export async function generateGeminiNanoBananaPortrait(prompt, customApiKey = nu
 
   const ai = new GoogleGenAI({ apiKey });
 
-  // Official Gemini Nano Banana model identifiers
+  // Official Google Generative Language image model candidates (Imagen 3 / Gemini vision family)
   const candidateModels = [
-    'gemini-nano-banana-2.1',
+    'imagen-3.0-generate-002',
     'gemini-2.5-flash-image',
     'gemini-3.1-flash-image',
+    'gemini-nano-banana-2.1',
     'nano-banana-pro-preview'
   ];
 

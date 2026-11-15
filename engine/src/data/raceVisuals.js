@@ -351,61 +351,57 @@ export function buildCharacterPortraitPrompt({
 
   const details = [];
 
-  // Core Art Style & Medium
+  // Core Art Style & Medium - Crisp, direct aesthetic prompt for image generation
   details.push(`Genesis RPG tabletop character portrait, detailed retro-futuristic sci-fi digital art, vibrant full color comic illustration.`);
 
   // Full-body Character Specifications
-  details.push(`Main Subject: Full-body standing character view.`);
-  details.push(`Species / Race: ${raceName || raceProfile.name}.`);
-  if (subNote) details.push(`Racial characteristics: ${subNote}`);
-  details.push(`Anatomical morphology: ${raceProfile.visualDescription}`);
+  details.push(`Full-body standing portrait of a ${sex ? sex.toLowerCase() + ' ' : ''}${raceName || raceProfile.name}.`);
+  if (subNote) details.push(`${subNote}`);
+  details.push(`Physique & anatomy: ${raceProfile.visualDescription}`);
 
   // Vitals & Demographics
-  if (sex) details.push(`Gender: ${sex}.`);
-  if (vitals?.age) details.push(`Age: ${vitals.age} standard galactic years.`);
-  if (vitals?.height) details.push(`Height: ${vitals.height} meters tall.`);
-  if (vitals?.mass) details.push(`Weight / Mass: ${vitals.mass} kilograms.`);
-  if (vitals?.occupationName) {
-    details.push(`Occupation / Role: ${vitals.occupationName}.`);
-  }
+  const vitalSpecs = [];
+  if (vitals?.age) vitalSpecs.push(`Age: ${vitals.age} standard galactic years`);
+  if (vitals?.height) vitalSpecs.push(`Height: ${vitals.height}m`);
+  if (vitals?.mass) vitalSpecs.push(`Weight: ${vitals.mass}kg`);
+  if (vitals?.occupationName) vitalSpecs.push(`Occupation: ${vitals.occupationName}`);
+  if (vitalSpecs.length > 0) details.push(vitalSpecs.join(', ') + '.');
+
+  // Occupation Attire & Gear
   if (occProfile?.visualDescription) {
-    details.push(`Occupation gear & attire: ${occProfile.visualDescription}`);
+    details.push(`Attire and gear: ${occProfile.visualDescription}`);
   }
 
   // Physical Attributes nuances
   if (attributes) {
     if (attributes.ps > 150) details.push('Exceedingly massive physical build with high muscle density.');
-    if (attributes.ag > 200) details.push('Hyper-agile, flexible, low-gravity acrobat posture.');
-    if (attributes.it > 70) details.push('Analytical, calculating expression, tactical scanner glance.');
+    if (attributes.ag > 200) details.push('Hyper-agile, flexible low-gravity acrobat posture.');
+    if (attributes.it > 70) details.push('Analytical calculating expression, tactical scanner glance.');
   }
 
-  // Canonical Reference Art Grounding with Strict Race-Name / Non-Race-Name Separation
-  // 1. Race Gallery (contains race name in file name/label): Heavy emphasis on anatomy, facial morphology, skin texture, and alien physiology
+  // Visual Reference Grounding
   const effectiveRacePics = activeRaceGallery || raceProfile.gallery || [{ url: raceProfile.image, label: raceProfile.name }];
   const raceImgLabels = effectiveRacePics.map(g => g.label).join(', ');
   if (raceImgLabels) {
-    details.push(`MANDATORY PRIMARY ANATOMICAL GROUNDING (Heaviest visual weight for face, species features, head structure, skin, posture): [${raceImgLabels}].`);
+    details.push(`Visual style and species reference: ${raceImgLabels}.`);
   }
 
-  // 2. Non-Race / Occupation Gallery: STRICTLY clothes, equipment, weapons, and utility gear only
   const effectiveOccPics = activeOccGallery !== null ? activeOccGallery : (occProfile?.gallery || []);
   if (effectiveOccPics.length > 0) {
     const occImgLabels = effectiveOccPics.map(g => g.label).join(', ');
-    details.push(`CLOTHING & GEAR ONLY (Do NOT use for facial or body morphology; only take clothing, armor, belts, weapons, and travel gear styles from): [${occImgLabels}].`);
+    details.push(`Equipment and clothing styling: ${occImgLabels}.`);
   } else {
-    details.push(`Clothing & gear: Standard sci-fi spacer travel attire suited to ${raceName || raceProfile.name}.`);
+    details.push(`Standard sci-fi spacer travel attire suited to ${raceName || raceProfile.name}.`);
   }
 
-  // User narrative
+  // User narrative backstory
   if (narrative && narrative.trim().length > 0) {
-    details.push(`Backstory & personal character narrative: "${narrative.trim().replace(/"/g, "'")}".`);
+    details.push(`Character details: ${narrative.trim().replace(/"/g, "'")}.`);
   }
 
-  // Mandatory Rich Alien Spaceport World Environment
-  details.push(`Environment & Setting: Placed in a vibrant full-colour alien world landscape under atmospheric twin moons and strange skies.`);
-  details.push(`Background Scene: Bustling intergalactic spaceport with sci-fi architecture, sprawling futuristic modular buildings, starship landing pads with docked space vessels.`);
-  details.push(`Crowd & Inhabitants: Diverse background alien races, spacers, traders, and extraterrestrial pedestrians wandering in the background.`);
-  details.push(`Lighting & Mood: Warm cinematic golden hour lighting, rich vibrant colors, high quality sci-fi world-building, authentic to Genesis RPG canonical universe.`);
+  // Rich Alien Spaceport World Environment
+  details.push(`Setting: Vibrant alien world spaceport landscape under atmospheric twin moons and strange skies, futuristic modular architecture, starship landing pads with docked space vessels, diverse background extraterrestrial travelers.`);
+  details.push(`Lighting: Cinematic golden hour rim lighting, rich saturated colors, high resolution.`);
 
   return details.join(' ');
 }
@@ -414,10 +410,10 @@ export function buildCharacterPortraitPrompt({
  * Generates an AI portrait URL for the given prompt using the Nano Banana image model.
  * Nano Banana (gemini-nano-banana / Google image architecture) provides high-efficiency,
  * fine-grained character consistency and prompt adherence.
- * Uses 512x1024 or 576x1024 vertical portrait aspect ratio for full-body view.
+ * Uses 512x768 vertical portrait aspect ratio for full-body character view.
  */
 export function generateAiPortraitUrl(prompt, seed = null) {
-  const cleanPrompt = encodeURIComponent(prompt.slice(0, 1800));
+  const cleanPrompt = encodeURIComponent(prompt.slice(0, 1000));
   const portraitSeed = seed !== null ? seed : Math.floor(Math.random() * 1000000);
-  return `https://image.pollinations.ai/prompt/${cleanPrompt}?width=512&height=1024&model=nano-banana&seed=${portraitSeed}&nologo=true`;
+  return `https://image.pollinations.ai/prompt/${cleanPrompt}?width=512&height=768&model=nano-banana&seed=${portraitSeed}&nologo=true`;
 }
