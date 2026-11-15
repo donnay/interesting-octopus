@@ -380,3 +380,421 @@ html {
 .responsive-table::-webkit-scrollbar-thumb:hover {
   background-color: #67758d;
 }
+
+/* =========================================================================
+   Theme Toggle & Dark Theme Styling
+   ========================================================================= */
+
+/* Theme Toggle Button in Header */
+.theme-toggle-btn {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(253, 199, 28, 0.3);
+  color: #fdc71c;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  margin-left: 1em;
+  padding: 0;
+  transition: all 0.25s ease;
+  flex-shrink: 0;
+}
+
+.theme-toggle-btn:hover {
+  background: rgba(253, 199, 28, 0.15);
+  border-color: #fdc71c;
+  color: #fff;
+  transform: translateY(-1px);
+  box-shadow: 0 0 10px rgba(253, 199, 28, 0.25);
+}
+
+.theme-toggle-btn svg {
+  display: block;
+}
+
+/* Default light theme shows Moon icon (to switch to dark) */
+.theme-icon-light {
+  display: none;
+}
+.theme-icon-dark {
+  display: block;
+}
+
+/* Dark mode active shows Sun icon (to switch to light) */
+html.theme-dark .theme-icon-light {
+  display: block;
+}
+html.theme-dark .theme-icon-dark {
+  display: none;
+}
+
+@media only screen and (max-width: 800px) {
+  .theme-toggle-btn {
+    margin-left: 0.75em;
+    width: 34px;
+    height: 34px;
+  }
+}
+
+/* -------------------------------------------------------------------------
+   Dark Theme Rules (html.theme-dark)
+   ------------------------------------------------------------------------- */
+html.theme-dark {
+  color-scheme: dark;
+}
+
+html.theme-dark body {
+  background: #0b0f19;
+  color: #cbd5e1;
+}
+
+/* Typography & Headings */
+html.theme-dark h1,
+html.theme-dark h2,
+html.theme-dark h3,
+html.theme-dark h4,
+html.theme-dark h5,
+html.theme-dark h6 {
+  color: #f1f5f9;
+}
+
+html.theme-dark hr {
+  background-color: #1e293b;
+}
+
+/* Links */
+html.theme-dark a {
+  color: #fdc71c;
+}
+
+html.theme-dark a:hover {
+  color: #fef08a;
+}
+
+/* Inline Code & Pre blocks */
+html.theme-dark :not(pre) > code {
+  background: #1e293b;
+  color: #f8fafc;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+html.theme-dark pre {
+  background: #030712;
+  color: #f8fafc;
+  border: 1px solid #1e293b;
+}
+
+/* Callout notes & blockquotes */
+html.theme-dark blockquote {
+  border-left-color: #fdc71c;
+  color: #e2e8f0;
+}
+
+html.theme-dark blockquote cite,
+html.theme-dark blockquote small {
+  color: #94a3b8;
+}
+
+html.theme-dark .note {
+  background: rgba(252, 180, 29, 0.1);
+  border-left-color: #fdc71c;
+  color: #f1f5f9;
+}
+
+html.theme-dark .important {
+  background: rgba(252, 56, 29, 0.12);
+  border-left-color: #fc381d;
+  color: #f1f5f9;
+}
+
+html.theme-dark ins,
+html.theme-dark mark {
+  background: rgba(253, 199, 28, 0.2);
+  color: #f8fafc;
+}
+
+/* Tables */
+html.theme-dark td,
+html.theme-dark th {
+  border-bottom: 1px solid #1e293b;
+}
+
+html.theme-dark th {
+  color: #f8fafc;
+  background: rgba(255, 255, 255, 0.02);
+}
+
+html.theme-dark caption {
+  color: #94a3b8;
+}
+
+html.theme-dark .responsive-table {
+  scrollbar-color: #475569 #0f172a;
+}
+
+html.theme-dark .responsive-table::-webkit-scrollbar-track {
+  background: #0f172a;
+}
+
+html.theme-dark .responsive-table::-webkit-scrollbar-thumb {
+  background-color: #334155;
+  border-color: #0f172a;
+}
+
+html.theme-dark .responsive-table::-webkit-scrollbar-thumb:hover {
+  background-color: #475569;
+}
+
+/* Forms & Inputs */
+html.theme-dark label {
+  color: #e2e8f0;
+}
+
+html.theme-dark input[type=email],
+html.theme-dark input[type=number],
+html.theme-dark input[type=password],
+html.theme-dark input[type=search],
+html.theme-dark input[type=tel],
+html.theme-dark input[type=text],
+html.theme-dark input[type=url],
+html.theme-dark select,
+html.theme-dark textarea {
+  background: #111827;
+  border: 1px solid #334155;
+  color: #f8fafc;
+}
+
+html.theme-dark input[type=email]:focus,
+html.theme-dark input[type=number]:focus,
+html.theme-dark input[type=password]:focus,
+html.theme-dark input[type=search]:focus,
+html.theme-dark input[type=tel]:focus,
+html.theme-dark input[type=text]:focus,
+html.theme-dark input[type=url]:focus,
+html.theme-dark select:focus,
+html.theme-dark textarea:focus {
+  border-color: #fdc71c;
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(253, 199, 28, 0.2);
+}
+
+/* Buttons */
+html.theme-dark .button {
+  background: #fdc71c;
+  color: #000 !important;
+}
+
+html.theme-dark .button:hover {
+  background: #e5b312;
+  color: #000 !important;
+}
+
+html.theme-dark .button-secondary {
+  background: transparent !important;
+  color: #fdc71c !important;
+  box-shadow: inset 0 0 0 2px #fdc71c;
+}
+
+html.theme-dark .button-secondary:hover {
+  background: rgba(253, 199, 28, 0.1) !important;
+  color: #fff !important;
+}
+
+/* Homepage & Blocks */
+html.theme-dark .block:not(.block-hero) {
+  background: #0b0f19;
+}
+
+html.theme-dark .grid-item-inside {
+  background: #111827;
+  border: 1px solid #1e293b;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3), 0 2px 4px -2px rgba(0, 0, 0, 0.2);
+}
+
+html.theme-dark .block-subtitle {
+  color: #94a3b8;
+}
+
+html.theme-dark .grid-item-title {
+  color: #f1f5f9;
+}
+
+html.theme-dark .grid-item-content {
+  color: #cbd5e1;
+}
+
+html.theme-dark .grid-item-buttons a,
+html.theme-dark .block-buttons a {
+  color: #fdc71c;
+}
+
+html.theme-dark .grid-item-buttons a:hover,
+html.theme-dark .block-buttons a:hover {
+  color: #fef08a;
+}
+
+/* Hero & CTA Gradients */
+html.theme-dark .has-gradient {
+  background: #111827;
+  background: linear-gradient(135deg, #090d16 0%, #172136 100%);
+  color: #f8fafc;
+  border-bottom: 1px solid #1e293b;
+}
+
+html.theme-dark .block-cta .has-gradient {
+  border: 1px solid #1e293b;
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.4);
+}
+
+html.theme-dark .has-gradient .button:not(.button-secondary) {
+  background: #fdc71c;
+  color: #000 !important;
+}
+
+/* Header Submenu Dropdown */
+html.theme-dark .submenu {
+  background: #111827;
+  border: 1px solid #1e293b;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.6);
+}
+
+html.theme-dark .submenu .menu-item {
+  color: #cbd5e1;
+}
+
+html.theme-dark .submenu a {
+  color: #cbd5e1 !important;
+}
+
+html.theme-dark .submenu a:hover {
+  color: #fdc71c !important;
+  background: rgba(253, 199, 28, 0.05);
+}
+
+/* Mobile Nav Drawer */
+html.theme-dark .site-navigation {
+  background: #0f172a;
+}
+
+/* Docs & Blog Layout */
+html.theme-dark .post.type-docs .post-inside,
+html.theme-dark .post.type-post .post-inside,
+html.theme-dark .post-feed .post,
+html.theme-dark .post-full .post-content {
+  background: #111827;
+  border: 1px solid #1e293b;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
+}
+
+html.theme-dark .post.type-docs .post-title,
+html.theme-dark .post.type-post .post-title,
+html.theme-dark .post-feed .post-title {
+  color: #f8fafc;
+}
+
+html.theme-dark .post-feed .post-meta,
+html.theme-dark .post-full .post-meta {
+  color: #94a3b8;
+}
+
+/* Docs Sidebar Navigation */
+html.theme-dark #docs-menu {
+  color: #94a3b8;
+  border-top-color: #1e293b;
+}
+
+html.theme-dark #docs-menu a {
+  color: #cbd5e1;
+}
+
+html.theme-dark #docs-menu a:hover,
+html.theme-dark #docs-menu .current > a,
+html.theme-dark #docs-menu .current-parent > a {
+  color: #fdc71c !important;
+}
+
+html.theme-dark .docs-nav .docs-nav-toggle {
+  color: #f1f5f9;
+}
+
+html.theme-dark .docs-nav .docs-submenu-toggle {
+  color: #94a3b8;
+}
+
+@media only screen and (max-width: 800px) {
+  html.theme-dark .docs-nav {
+    background: #111827;
+    border-color: #1e293b;
+  }
+}
+
+/* In-Page Jump Navigation (Table of Contents) */
+html.theme-dark #page-nav .page-nav-title {
+  color: #f1f5f9;
+}
+
+html.theme-dark #page-nav a {
+  color: #94a3b8;
+}
+
+html.theme-dark #page-nav a:hover,
+html.theme-dark #page-nav li.active > a {
+  color: #fdc71c !important;
+}
+
+html.theme-dark #page-nav ul ul {
+  border-left-color: #1e293b;
+}
+
+/* Docs Section Category Links (e.g. on index pages) */
+html.theme-dark #docs-section-items .docs-item-link {
+  background: #111827;
+  border-color: #1e293b;
+  color: #cbd5e1;
+}
+
+html.theme-dark #docs-section-items .docs-item-link:hover {
+  border-color: #fdc71c;
+  color: #fdc71c;
+  background: rgba(253, 199, 28, 0.04);
+}
+
+/* Search UI in Header */
+html.theme-dark #search-input {
+  background: rgba(17, 24, 39, 0.8);
+  border-color: rgba(253, 199, 28, 0.3);
+  color: #f8fafc;
+}
+
+html.theme-dark #search-input:focus {
+  background: #111827;
+  border-color: #fdc71c;
+}
+
+html.theme-dark #search-results {
+  background: #0f172a;
+  border-color: #1e293b;
+}
+
+html.theme-dark .search-result-item {
+  border-bottom-color: #1e293b;
+  color: #cbd5e1;
+}
+
+html.theme-dark .search-result-item:hover {
+  background: rgba(253, 199, 28, 0.1);
+  color: #fdc71c;
+}
+
+html.theme-dark .search-result-title {
+  color: #fdc71c;
+}
+
+/* Footer Contrast */
+html.theme-dark #colophon {
+  border-top: 1px solid #1e293b;
+}
+

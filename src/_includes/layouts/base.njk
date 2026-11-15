@@ -157,6 +157,22 @@
   }
   </script>
 
+  <!-- Theme Initialization Script to prevent flash of wrong theme (FOUC) -->
+  <script>
+    (function() {
+      try {
+        var storedTheme = localStorage.getItem('genesis_theme');
+        var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        var theme = storedTheme || (prefersDark ? 'theme-dark' : 'theme-light');
+        if (theme === 'theme-dark') {
+          document.documentElement.classList.add('theme-dark');
+        } else {
+          document.documentElement.classList.add('theme-light');
+        }
+      } catch (e) {}
+    })();
+  </script>
+
   <!-- Global site tag (gtag.js) - Google Analytics -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-WQ787F9BJ0"></script>
   <script>

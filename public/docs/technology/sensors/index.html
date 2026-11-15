@@ -11,11 +11,18 @@
   
   <meta property="og:type" content="website">
   <meta property="og:title" content="Sensors">
-  <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="Sensors">
-  <link rel="canonical" href="https://genesisrpg.com/docs/technology/sensors/">
-  <meta property="og:url" content="https://genesisrpg.com/docs/technology/sensors/">
   <meta property="og:site_name" content="Genesis - The Role Playing Game">
+  <meta property="og:url" content="https://genesisrpg.com/docs/technology/sensors/">
+  <meta property="og:image" content="https://genesisrpg.com/images/og-image.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Sensors">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Sensors">
+  <meta name="twitter:image" content="https://genesisrpg.com/images/og-image.jpg">
+  <meta name="twitter:image:alt" content="Sensors">
+  <link rel="canonical" href="https://genesisrpg.com/docs/technology/sensors/">
   
 
   <link rel="stylesheet" href="/css/main.css">
@@ -101,6 +108,22 @@
       
     ]
   }
+  </script>
+
+  <!-- Theme Initialization Script to prevent flash of wrong theme (FOUC) -->
+  <script>
+    (function() {
+      try {
+        var storedTheme = localStorage.getItem('genesis_theme');
+        var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        var theme = storedTheme || (prefersDark ? 'theme-dark' : 'theme-light');
+        if (theme === 'theme-dark') {
+          document.documentElement.classList.add('theme-dark');
+        } else {
+          document.documentElement.classList.add('theme-light');
+        }
+      } catch (e) {}
+    })();
   </script>
 
   <!-- Global site tag (gtag.js) - Google Analytics -->
@@ -225,6 +248,28 @@
                   <input id="search-input" placeholder="Search archives..." type="search" name="q" autocomplete="off" aria-label="Search site">
                   <div id="search-results"></div>
                 </div>
+
+                <button id="theme-toggle" class="theme-toggle-btn" aria-label="Toggle dark and light theme" title="Toggle theme">
+                  <span class="theme-icon-light" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                      <circle cx="12" cy="12" r="5"></circle>
+                      <line x1="12" y1="1" x2="12" y2="3"></line>
+                      <line x1="12" y1="21" x2="12" y2="23"></line>
+                      <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                      <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                      <line x1="1" y1="12" x2="3" y2="12"></line>
+                      <line x1="21" y1="12" x2="23" y2="12"></line>
+                      <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                      <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                    </svg>
+                  </span>
+                  <span class="theme-icon-dark" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                    </svg>
+                  </span>
+                  <span class="screen-reader-text">Toggle Theme</span>
+                </button>
 
                 <button id="menu-open" class="menu-toggle">
                   <span class="screen-reader-text">Close Menu</span><span class="icon-menu" aria-hidden="true"></span>
