@@ -871,7 +871,7 @@ export default function CharacterSheetView({ character: initialChar, onClose, is
         </div>
       </div>
 
-      {/* Page 2: Encultured Skills (Table #1-7) */}
+      {/* Encultured Skills (Table #1-7) */}
       {character.enculturedSkills && character.enculturedSkills.length > 0 && (
         <div className="bg-[#0b0f19] border border-cyan-500/30 rounded-2xl p-6 space-y-4 shadow-xl">
           <div className="flex items-center justify-between pb-2 border-b border-slate-800">
@@ -913,13 +913,13 @@ export default function CharacterSheetView({ character: initialChar, onClose, is
         </div>
       )}
 
-      {/* Page 2: Full 69 Sheet Skills Roster */}
+      {/* Full 69 Sheet Skills Roster */}
       {sheetSkills && sheetSkills.length > 0 && (
         <div className="bg-[#0b0f19] border border-cyan-500/30 rounded-2xl p-6 space-y-4 shadow-xl">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b border-slate-800 gap-3">
             <div>
               <span className="text-[10px] font-mono uppercase text-cyan-400 font-bold tracking-widest block">
-                CHARACTER SHEET (PAGE 2) TAXONOMY
+                SKILL TAXONOMY
               </span>
               <h4 className="text-lg font-bold font-['Orbitron'] text-white flex items-center space-x-2">
                 <BookOpen className="w-4 h-4 text-cyan-400" />

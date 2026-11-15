@@ -773,7 +773,7 @@ export default function CharacterGenerator({ onSaveSuccess }) {
           </div>
         </div>
 
-        {/* Character Sheet Page 2: Encultured & General Skills Roster */}
+        {/* Character Sheet: Encultured & General Skills Roster */}
         {sheetSkills.length > 0 && (
           <div className="bg-[#111726] border border-cyan-500/30 rounded-2xl p-6 space-y-6 shadow-xl">
             <div className="flex flex-col md:flex-row md:items-center justify-between pb-4 border-b border-slate-800 gap-4">
@@ -781,7 +781,7 @@ export default function CharacterGenerator({ onSaveSuccess }) {
                 <div className="flex items-center space-x-2">
                   <BookOpen className="w-5 h-5 text-cyan-400" />
                   <h3 className="text-xl font-bold font-['Orbitron'] text-white">
-                    CHARACTER SHEET (PAGE 2) • SKILLS ROSTER
+                    SKILLS ROSTER
                   </h3>
                 </div>
                 <p className="text-xs font-mono text-slate-400 mt-1">
