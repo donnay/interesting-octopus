@@ -29,10 +29,13 @@ export default function CharacterVault({ onSelectCharacter }) {
     setCopyStatus((prev) => ({ ...prev, [char.id]: 'Publishing...' }));
     try {
       let sheetId = char.id;
+      let shareUrl;
       if (user) {
         sheetId = await publishCharacterToPublic(user.uid, char, char.id);
+        shareUrl = `${window.location.origin}/share/${sheetId}`;
+      } else {
+        shareUrl = `${window.location.origin}${window.location.pathname}?sheetId=${sheetId}#sheet`;
       }
-      const shareUrl = `${window.location.origin}${window.location.pathname}?sheetId=${sheetId}#sheet`;
       updateCharacterShareMeta(char, shareUrl);
       if (navigator.clipboard && navigator.clipboard.writeText) {
         await navigator.clipboard.writeText(shareUrl);

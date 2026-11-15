@@ -85,6 +85,10 @@
       ],
       "rewrites": [
         {
+          "source": "/share/**",
+          "function": "characterShareMeta"
+        },
+        {
           "source": "**",
           "destination": "/index.html"
         }
