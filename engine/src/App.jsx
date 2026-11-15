@@ -19,6 +19,7 @@ function AppContent() {
   const [isAuthOpen, setIsAuthOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [selectedCharacter, setSelectedCharacter] = useState(null);
+  const [isSelectedLoading, setIsSelectedLoading] = useState(false);
   const [standaloneSheet, setStandaloneSheet] = useState(null);
   const [isStandaloneLoading, setIsStandaloneLoading] = useState(false);
   const [isGeminiKeyOpen, setIsGeminiKeyOpen] = useState(false);
@@ -58,6 +59,48 @@ function AppContent() {
 
   const toggleTheme = () => {
     setTheme((prev) => (prev === 'theme-dark' ? 'theme-light' : 'theme-dark'));
+  };
+
+  // Robust handler to open character modal with full faithful character record
+  const handleOpenCharacterModal = async (charOrStub) => {
+    if (!charOrStub) return;
+
+    // If already fully hydrated with attributes, display immediately
+    if (charOrStub.attributes && Object.keys(charOrStub.attributes).length > 0) {
+      setSelectedCharacter(hydrateCharacter(charOrStub));
+      return;
+    }
+
+    const charId = charOrStub.id || charOrStub.characterId;
+    if (!charId) {
+      setSelectedCharacter(hydrateCharacter(charOrStub));
+      return;
+    }
+
+    setIsSelectedLoading(true);
+    // Put a placeholder with basic known data so the modal opens with context
+    setSelectedCharacter(hydrateCharacter(charOrStub));
+
+    try {
+      // 1. Try public_characters first
+      let fullDoc = await getPublicCharacterById(charId);
+
+      // 2. If not public and user is author, fetch from user vault
+      if (!fullDoc && user && (charOrStub.userId === user.uid || !charOrStub.userId)) {
+        fullDoc = await getCharacterById(user.uid, charId);
+      }
+
+      if (fullDoc) {
+        setSelectedCharacter(hydrateCharacter(fullDoc));
+      } else {
+        // Fallback: keep existing hydrated stub
+        setSelectedCharacter(hydrateCharacter(charOrStub));
+      }
+    } catch (err) {
+      console.error('Error fetching character for modal view:', err);
+    } finally {
+      setIsSelectedLoading(false);
+    }
   };
 
   // Check for standalone sheet view parameters in URL (e.g. ?sheetId=...&storageKey=...#sheet)
@@ -462,25 +505,19 @@ function AppContent() {
 
         {activeTab === 'universe' && (
           <UniverseDirectory
-            onSelectCharacter={(char) => {
-              setSelectedCharacter(char);
-            }}
+            onSelectCharacter={handleOpenCharacterModal}
           />
         )}
 
         {activeTab === 'vault' && (
           <CharacterVault
-            onSelectCharacter={(char) => {
-              setSelectedCharacter(char);
-            }}
+            onSelectCharacter={handleOpenCharacterModal}
           />
         )}
 
         {activeTab === 'teams' && (
           <TeamsDirectory
-            onSelectCharacter={(char) => {
-              setSelectedCharacter(char);
-            }}
+            onSelectCharacter={handleOpenCharacterModal}
           />
         )}
 
@@ -492,10 +529,19 @@ function AppContent() {
       {/* Selected Character Sheet Modal Overlay */}
       {selectedCharacter && (
         <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md overflow-y-auto p-2 sm:p-6 md:p-8 flex justify-center">
-          <div className="max-w-6xl w-full my-auto">
+          <div className="max-w-6xl w-full my-auto relative">
+            {isSelectedLoading && (
+              <div className="absolute top-4 right-16 z-50 flex items-center space-x-2 bg-slate-900/90 border border-cyan-500/40 rounded-lg px-3 py-1.5 text-xs font-mono text-cyan-300 backdrop-blur">
+                <div className="w-3.5 h-3.5 border-2 border-cyan-400 border-t-transparent rounded-full animate-spin"></div>
+                <span>Synchronizing Full Record...</span>
+              </div>
+            )}
             <CharacterSheetView
               character={selectedCharacter}
-              onClose={() => setSelectedCharacter(null)}
+              onClose={() => {
+                setSelectedCharacter(null);
+                setIsSelectedLoading(false);
+              }}
               isStandalone={false}
             />
           </div>

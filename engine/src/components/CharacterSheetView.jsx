@@ -49,6 +49,21 @@ export default function CharacterSheetView({ character: initialChar, onClose, is
   const [character, setCharacter] = useState(() => hydrateCharacter(initialChar));
   const [activeSkillCategory, setActiveSkillCategory] = useState('ALL');
 
+  // Synchronize internal state whenever initialChar changes or is updated from parent
+  useEffect(() => {
+    if (initialChar) {
+      const hydrated = hydrateCharacter(initialChar);
+      setCharacter(hydrated);
+      setEquipmentNotes(hydrated?.equipmentNotes || hydrated?.notes?.equipment || '');
+      setWeaponsNotes(hydrated?.weaponsNotes || hydrated?.notes?.weapons || '');
+      setVehiclesNotes(hydrated?.vehiclesNotes || hydrated?.notes?.vehicles || '');
+      setCommentsNotes(hydrated?.commentsNotes || hydrated?.generalNotes || hydrated?.notes?.comments || '');
+      setNarrativeText(hydrated?.narrative || '');
+      setSheetSkills(hydrated?.sheetSkills || []);
+      setDamagePoints(hydrated?.damagePoints || {});
+    }
+  }, [initialChar]);
+
   // Synchronize dynamic social and search engine metadata with character details
   React.useEffect(() => {
     if (character) {
