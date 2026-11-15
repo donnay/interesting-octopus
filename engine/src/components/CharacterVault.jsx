@@ -1,9 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { useAuth } from '../context/AuthContext';
-import { getCharacters, deleteCharacter, publishCharacterToPublic } from '../services/characterService';
+import { getCharacters, deleteCharacter, publishCharacterToPublic, unpublishCharacterFromPublic } from '../services/characterService';
 import { RACE_VISUAL_PROFILES } from '../data/raceVisuals';
 import { updateCharacterShareMeta } from '../utils/seoMeta';
-import { Trash2, User, Eye, Shield, Calendar, Award, BookOpen, X, Sparkles, Wand2, FileText, ExternalLink, Share2, Check } from 'lucide-react';
+import { Trash2, User, Eye, Shield, Calendar, Award, BookOpen, X, Sparkles, Wand2, FileText, ExternalLink, Share2, Check, Globe, Lock } from 'lucide-react';
 
 export default function CharacterVault({ onSelectCharacter }) {
   const { user } = useAuth();
@@ -11,6 +11,7 @@ export default function CharacterVault({ onSelectCharacter }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [copyStatus, setCopyStatus] = useState({});
+  const [publishingId, setPublishingId] = useState(null);
 
   const openSheetInNewTab = (char, e) => {
     if (e) e.stopPropagation();
@@ -26,6 +27,29 @@ export default function CharacterVault({ onSelectCharacter }) {
       }
     } catch (err) {
       console.error('Failed to open character sheet in new tab:', err);
+    }
+  };
+
+  const togglePublicStatus = async (char, e) => {
+    if (e) e.stopPropagation();
+    if (!user || !char.id) return;
+
+    const willBePublic = !char.isPublic;
+    setPublishingId(char.id);
+
+    try {
+      if (willBePublic) {
+        await publishCharacterToPublic(user.uid, char, char.id);
+        setCharacters(prev => prev.map(c => c.id === char.id ? { ...c, isPublic: true } : c));
+      } else {
+        await unpublishCharacterFromPublic(user.uid, char.id);
+        setCharacters(prev => prev.map(c => c.id === char.id ? { ...c, isPublic: false } : c));
+      }
+    } catch (err) {
+      console.error('Failed to toggle public status:', err);
+      alert(`Could not change Universe visibility: ${err.message}`);
+    } finally {
+      setPublishingId(null);
     }
   };
 
@@ -172,21 +196,52 @@ export default function CharacterVault({ onSelectCharacter }) {
                     />
                   </div>
                   <div className="min-w-0">
-                    <h3 className="font-['Orbitron'] font-bold text-lg text-white group-hover:text-cyan-400 transition truncate">
-                      {char.name}
-                    </h3>
+                    <div className="flex items-center space-x-1.5">
+                      <h3 className="font-['Orbitron'] font-bold text-lg text-white group-hover:text-cyan-400 transition truncate">
+                        {char.name}
+                      </h3>
+                      {char.isPublic && (
+                        <span className="px-1.5 py-0.2 text-[8px] font-mono rounded bg-emerald-950/80 text-emerald-400 border border-emerald-800/60 uppercase shrink-0" title="Visible in Genesis Universe">
+                          UNIVERSE
+                        </span>
+                      )}
+                    </div>
                     <p className="text-xs font-mono text-slate-400 truncate">
                       {char.raceKey?.toUpperCase()} • {char.sex} • {char.vitals?.occupationName || 'Spacer'}
                     </p>
                   </div>
                 </div>
-                <button
-                  onClick={(e) => handleDelete(char.id, e)}
-                  className="p-1.5 text-slate-500 hover:text-rose-400 hover:bg-rose-950/40 rounded-lg transition shrink-0"
-                  title="Delete Character"
-                >
-                  <Trash2 className="w-4 h-4" />
-                </button>
+                <div className="flex items-center space-x-1 shrink-0">
+                  <button
+                    onClick={(e) => togglePublicStatus(char, e)}
+                    disabled={publishingId === char.id}
+                    className={`p-1.5 rounded-lg border text-[10px] font-mono flex items-center space-x-1 transition cursor-pointer ${
+                      char.isPublic
+                        ? 'bg-emerald-950/40 border-emerald-500/50 text-emerald-400 hover:bg-emerald-900/60'
+                        : 'bg-slate-900/80 border-slate-700 text-slate-400 hover:text-cyan-300 hover:border-cyan-500/50'
+                    }`}
+                    title={char.isPublic ? "Public in Genesis Universe (click to make Private)" : "Private (click to publish to Genesis Universe)"}
+                  >
+                    {char.isPublic ? (
+                      <>
+                        <Globe className="w-3.5 h-3.5 text-emerald-400" />
+                        <span className="hidden sm:inline">Public</span>
+                      </>
+                    ) : (
+                      <>
+                        <Lock className="w-3.5 h-3.5 text-slate-400" />
+                        <span className="hidden sm:inline">Private</span>
+                      </>
+                    )}
+                  </button>
+                  <button
+                    onClick={(e) => handleDelete(char.id, e)}
+                    className="p-1.5 text-slate-500 hover:text-rose-400 hover:bg-rose-950/40 rounded-lg transition shrink-0"
+                    title="Delete Character"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                </div>
               </div>
 
               {/* Stat badges */}

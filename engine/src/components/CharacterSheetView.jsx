@@ -2,7 +2,7 @@ import React, { useState, useRef } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { RACE_VISUAL_PROFILES } from '../data/raceVisuals';
 import { hydrateCharacter } from '../data/chargenRules';
-import { updateCharacterNotes, updateCharacterSkills, updateCharacterImage, publishCharacterToPublic } from '../services/characterService';
+import { updateCharacterNotes, updateCharacterSkills, updateCharacterImage, publishCharacterToPublic, unpublishCharacterFromPublic } from '../services/characterService';
 import { optimizeImageForStorage } from '../utils/imageOptimizer';
 import { updateCharacterShareMeta } from '../utils/seoMeta';
 import {
@@ -27,7 +27,9 @@ import {
   Camera,
   Share2,
   Copy,
-  Edit3
+  Edit3,
+  Globe,
+  Lock
 } from 'lucide-react';
 
 export default function CharacterSheetView({ character: initialChar, onClose, isStandalone = true }) {
@@ -84,6 +86,8 @@ export default function CharacterSheetView({ character: initialChar, onClose, is
   // Share URL state
   const [isSharing, setIsSharing] = useState(false);
   const [shareStatus, setShareStatus] = useState('');
+  const [isTogglingPublic, setIsTogglingPublic] = useState(false);
+  const [publicStatusMsg, setPublicStatusMsg] = useState('');
 
   if (!character) return null;
 
@@ -133,6 +137,36 @@ export default function CharacterSheetView({ character: initialChar, onClose, is
 
   const handlePrint = () => {
     window.print();
+  };
+
+  const handleTogglePublic = async () => {
+    if (!user || !character.id) {
+      setPublicStatusMsg('Must be signed in to change public status.');
+      setTimeout(() => setPublicStatusMsg(''), 3000);
+      return;
+    }
+
+    const willBePublic = !character.isPublic;
+    setIsTogglingPublic(true);
+    setPublicStatusMsg(willBePublic ? 'Publishing to Universe...' : 'Removing from Universe...');
+
+    try {
+      if (willBePublic) {
+        await publishCharacterToPublic(user.uid, hydrateCharacter(character), character.id);
+        setCharacter(prev => ({ ...prev, isPublic: true }));
+        setPublicStatusMsg('Published to Genesis Universe!');
+      } else {
+        await unpublishCharacterFromPublic(user.uid, character.id);
+        setCharacter(prev => ({ ...prev, isPublic: false }));
+        setPublicStatusMsg('Character is now Private.');
+      }
+    } catch (err) {
+      console.error('Failed to toggle public status on sheet:', err);
+      setPublicStatusMsg(`Error: ${err.message}`);
+    } finally {
+      setIsTogglingPublic(false);
+      setTimeout(() => setPublicStatusMsg(''), 4000);
+    }
   };
 
   const handleShare = async () => {
@@ -420,6 +454,27 @@ export default function CharacterSheetView({ character: initialChar, onClose, is
           </div>
 
           <div className="flex items-center space-x-2 shrink-0">
+            {user && character.id && (
+              <button
+                type="button"
+                onClick={handleTogglePublic}
+                disabled={isTogglingPublic}
+                className={`px-3 py-2 border rounded-xl text-xs font-mono flex items-center space-x-1.5 transition cursor-pointer shadow-sm ${
+                  character.isPublic
+                    ? 'bg-emerald-950/60 border-emerald-500/60 text-emerald-300 hover:bg-emerald-900/60'
+                    : 'bg-[#121828] border-slate-700 text-slate-400 hover:text-cyan-300 hover:border-cyan-500/40'
+                }`}
+                title={character.isPublic ? "Public in Genesis Universe (click to make Private)" : "Private (click to publish to Genesis Universe)"}
+              >
+                {character.isPublic ? (
+                  <Globe className="w-4 h-4 text-emerald-400" />
+                ) : (
+                  <Lock className="w-4 h-4 text-slate-400" />
+                )}
+                <span>{publicStatusMsg || (character.isPublic ? 'Public in Universe' : 'Make Public')}</span>
+              </button>
+            )}
+
             <button
               type="button"
               onClick={handleShare}
