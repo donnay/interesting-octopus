@@ -548,8 +548,33 @@ export default function CharacterSheetView({ character: initialChar, onClose, is
         {/* Primary Attributes (Tables #1-2 & #1-4) */}
         <div className="lg:col-span-8 bg-[#0b0f19] border border-cyan-500/30 rounded-2xl p-6 space-y-4 shadow-xl">
           <div className="flex items-center justify-between pb-2 border-b border-slate-800">
-            <span className="font-['Orbitron'] text-sm tracking-wide text-white font-bold">
-              PRIMARY ATTRIBUTES (TABLES #1-2 & #1-4)
+            <span className="font-['Orbitron'] text-sm tracking-wide text-white font-bold flex flex-wrap items-center gap-1.5">
+              <span>PRIMARY ATTRIBUTES</span>
+              <span className="text-slate-400 font-mono text-xs font-normal">
+                (
+                <a
+                  href="https://genesisrpg.com/docs/characters/char-gen-tables/index.html#2_attributes"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-cyan-400 hover:text-cyan-200 underline decoration-cyan-500/50 hover:decoration-cyan-200 transition inline-flex items-center"
+                  title="View Table #1-2 (Attributes) in Caudex Regulum"
+                >
+                  Table #1-2
+                  <ExternalLink className="w-2.5 h-2.5 inline-block opacity-70 ml-0.5" />
+                </a>
+                {' & '}
+                <a
+                  href="https://genesisrpg.com/docs/characters/char-gen-tables/index.html#4_influence_adjustment"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-cyan-400 hover:text-cyan-200 underline decoration-cyan-500/50 hover:decoration-cyan-200 transition inline-flex items-center"
+                  title="View Table #1-4 (Influence Adjustment) in Caudex Regulum"
+                >
+                  Table #1-4
+                  <ExternalLink className="w-2.5 h-2.5 inline-block opacity-70 ml-0.5" />
+                </a>
+                )
+              </span>
             </span>
             <span className="text-xs font-mono text-cyan-400">Base + Variance</span>
           </div>

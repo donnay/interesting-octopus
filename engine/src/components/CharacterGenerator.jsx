@@ -548,7 +548,29 @@ export default function CharacterGenerator({ onSaveSuccess }) {
               <span className="font-['Orbitron'] text-sm tracking-wide text-white font-bold">
                 PRIMARY ATTRIBUTES
               </span>
-              <span className="text-xs font-mono text-cyan-400">Tables #1-2 & #1-4</span>
+              <span className="text-xs font-mono text-cyan-400">
+                <a
+                  href="https://genesisrpg.com/docs/characters/char-gen-tables/index.html#2_attributes"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-cyan-400 hover:text-cyan-200 underline decoration-cyan-500/50 hover:decoration-cyan-200 transition inline-flex items-center"
+                  title="View Table #1-2 (Attributes) in Caudex Regulum"
+                >
+                  Table #1-2
+                  <ExternalLink className="w-2.5 h-2.5 inline-block opacity-70 ml-0.5" />
+                </a>
+                {' & '}
+                <a
+                  href="https://genesisrpg.com/docs/characters/char-gen-tables/index.html#4_influence_adjustment"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-cyan-400 hover:text-cyan-200 underline decoration-cyan-500/50 hover:decoration-cyan-200 transition inline-flex items-center"
+                  title="View Table #1-4 (Influence Adjustment) in Caudex Regulum"
+                >
+                  Table #1-4
+                  <ExternalLink className="w-2.5 h-2.5 inline-block opacity-70 ml-0.5" />
+                </a>
+              </span>
             </div>
 
             {/* Physical */}
