@@ -7,10 +7,11 @@ import DiceRoller from './components/DiceRoller';
 import AuthModal from './components/AuthModal';
 import CharacterSheetView from './components/CharacterSheetView';
 import GeminiKeyModal from './components/GeminiKeyModal';
+import TeamsDirectory from './components/TeamsDirectory';
 import { getCharacterById, getPublicCharacterById } from './services/characterService';
 import { hydrateCharacter } from './data/chargenRules';
 import { updateCharacterShareMeta } from './utils/seoMeta';
-import { Shield, User, Dices, BookOpen, Layers, ExternalLink, Menu, X, Key, Globe, Sun, Moon } from 'lucide-react';
+import { Shield, User, Dices, BookOpen, Layers, ExternalLink, Menu, X, Key, Globe, Sun, Moon, Users } from 'lucide-react';
 
 function AppContent() {
   const { user } = useAuth();
@@ -66,6 +67,12 @@ function AppContent() {
     const pathname = window.location.pathname;
     const storageKey = urlParams.get('storageKey');
     let sheetId = urlParams.get('sheetId');
+    const teamParam = urlParams.get('teamId');
+
+    // Check for team route / parameters
+    if (teamParam || hash === '#teams' || pathname.startsWith('/teams')) {
+      setActiveTab('teams');
+    }
 
     // Also parse /share/:sheetId if reached via direct link or pushState
     if (!sheetId && pathname.startsWith('/share/')) {
@@ -225,6 +232,18 @@ function AppContent() {
             </button>
 
             <button
+              onClick={() => setActiveTab('teams')}
+              className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center space-x-2 cursor-pointer ${
+                activeTab === 'teams'
+                  ? 'bg-cyan-950/70 text-cyan-300 border border-cyan-500/50 shadow-sm shadow-cyan-950'
+                  : 'text-slate-400 hover:text-white hover:bg-slate-800/40'
+              }`}
+            >
+              <Users className="w-4 h-4 text-cyan-400" />
+              <span>TEAMS</span>
+            </button>
+
+            <button
               onClick={() => setActiveTab('dice')}
               className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center space-x-2 cursor-pointer ${
                 activeTab === 'dice'
@@ -349,6 +368,24 @@ function AppContent() {
 
             <button
               onClick={() => {
+                setActiveTab('teams');
+                setMobileMenuOpen(false);
+              }}
+              className={`w-full px-4 py-3 rounded-xl text-sm font-semibold transition flex items-center justify-between cursor-pointer ${
+                activeTab === 'teams'
+                  ? 'bg-cyan-950/80 text-cyan-300 border border-cyan-500/60 shadow-md shadow-cyan-950'
+                  : 'bg-[#0f1422] text-slate-300 hover:text-white border border-slate-800'
+              }`}
+            >
+              <div className="flex items-center space-x-3">
+                <Users className="w-4 h-4 text-cyan-400" />
+                <span>Character Teams</span>
+              </div>
+              <span className="text-[10px] font-mono text-cyan-400">SQUADS</span>
+            </button>
+
+            <button
+              onClick={() => {
                 setActiveTab('dice');
                 setMobileMenuOpen(false);
               }}
@@ -439,10 +476,31 @@ function AppContent() {
           />
         )}
 
+        {activeTab === 'teams' && (
+          <TeamsDirectory
+            onSelectCharacter={(char) => {
+              setSelectedCharacter(char);
+            }}
+          />
+        )}
+
         {activeTab === 'dice' && (
           <DiceRoller />
         )}
       </main>
+
+      {/* Selected Character Sheet Modal Overlay */}
+      {selectedCharacter && (
+        <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md overflow-y-auto p-2 sm:p-6 md:p-8 flex justify-center">
+          <div className="max-w-6xl w-full my-auto">
+            <CharacterSheetView
+              character={selectedCharacter}
+              onClose={() => setSelectedCharacter(null)}
+              isStandalone={false}
+            />
+          </div>
+        </div>
+      )}
 
       {/* Footer */}
       <footer className="border-t border-slate-900 bg-[#070a12] py-6 text-center text-xs font-mono text-slate-500">

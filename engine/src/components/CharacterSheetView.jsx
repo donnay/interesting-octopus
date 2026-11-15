@@ -38,7 +38,8 @@ import {
   Plus,
   Minus,
   RotateCcw,
-  Zap
+  Zap,
+  Users
 } from 'lucide-react';
 
 export default function CharacterSheetView({ character: initialChar, onClose, isStandalone = true }) {
@@ -799,6 +800,18 @@ export default function CharacterSheetView({ character: initialChar, onClose, is
               <Printer className="w-4 h-4 text-cyan-400" />
               <span>Print Sheet</span>
             </button>
+
+            <a
+              href="/#teams"
+              onClick={() => {
+                if (onClose) onClose();
+              }}
+              className="px-3.5 py-2 bg-[#121828] hover:bg-cyan-950/40 border border-cyan-800/50 hover:border-cyan-500/50 text-cyan-300 rounded-xl text-xs font-mono flex items-center space-x-1.5 transition cursor-pointer"
+              title="Character Teams & Squads Registry"
+            >
+              <Users className="w-4 h-4 text-cyan-400" />
+              <span>Teams</span>
+            </a>
 
             {onClose && (
               <button
