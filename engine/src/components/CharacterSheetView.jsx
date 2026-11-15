@@ -3,6 +3,7 @@ import { useAuth } from '../context/AuthContext';
 import { RACE_VISUAL_PROFILES } from '../data/raceVisuals';
 import { updateCharacterNotes, updateCharacterSkills, updateCharacterImage, publishCharacterToPublic } from '../services/characterService';
 import { optimizeImageForStorage } from '../utils/imageOptimizer';
+import { updateCharacterShareMeta } from '../utils/seoMeta';
 import { 
   X, 
   Sparkles, 
@@ -32,6 +33,19 @@ export default function CharacterSheetView({ character: initialChar, onClose, is
   const { user } = useAuth();
   const [character, setCharacter] = useState(initialChar);
   const [activeSkillCategory, setActiveSkillCategory] = useState('ALL');
+
+  // Synchronize dynamic social and search engine metadata with character details
+  React.useEffect(() => {
+    if (character) {
+      updateCharacterShareMeta(character);
+    }
+    return () => {
+      // Clean up when unmounting if this was a standalone view or sheet
+      if (isStandalone) {
+        updateCharacterShareMeta(null);
+      }
+    };
+  }, [character, isStandalone]);
 
   // Full-size image popup state
   const [isFullImageOpen, setIsFullImageOpen] = useState(false);
@@ -130,6 +144,9 @@ export default function CharacterSheetView({ character: initialChar, onClose, is
       // Construct universal shareable URL
       const shareUrl = `${window.location.origin}${window.location.pathname}?sheetId=${sheetId}#sheet`;
 
+      // Update meta tags for rich social previews
+      updateCharacterShareMeta(character, shareUrl);
+
       if (navigator.clipboard && navigator.clipboard.writeText) {
         await navigator.clipboard.writeText(shareUrl);
         setShareStatus('Share link copied to clipboard!');
@@ -145,6 +162,7 @@ export default function CharacterSheetView({ character: initialChar, onClose, is
       try {
         localStorage.setItem(charKey, JSON.stringify(character));
         const localUrl = `${window.location.origin}${window.location.pathname}?sheetId=${character.id || ''}&storageKey=${charKey}#sheet`;
+        updateCharacterShareMeta(character, localUrl);
         if (navigator.clipboard) await navigator.clipboard.writeText(localUrl);
         setShareStatus('Local link copied! (Sign in to share across devices)');
       } catch (e) {

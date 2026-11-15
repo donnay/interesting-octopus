@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { getCharacters, deleteCharacter, publishCharacterToPublic } from '../services/characterService';
 import { RACE_VISUAL_PROFILES } from '../data/raceVisuals';
+import { updateCharacterShareMeta } from '../utils/seoMeta';
 import { Trash2, User, Eye, Shield, Calendar, Award, BookOpen, X, Sparkles, Wand2, FileText, ExternalLink, Share2, Check } from 'lucide-react';
 
 export default function CharacterVault({ onSelectCharacter }) {
@@ -32,6 +33,7 @@ export default function CharacterVault({ onSelectCharacter }) {
         sheetId = await publishCharacterToPublic(user.uid, char, char.id);
       }
       const shareUrl = `${window.location.origin}${window.location.pathname}?sheetId=${sheetId}#sheet`;
+      updateCharacterShareMeta(char, shareUrl);
       if (navigator.clipboard && navigator.clipboard.writeText) {
         await navigator.clipboard.writeText(shareUrl);
         setCopyStatus((prev) => ({ ...prev, [char.id]: 'Copied!' }));
