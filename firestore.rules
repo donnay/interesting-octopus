@@ -7,11 +7,16 @@ rules_version = '2';
 // Collection: users/{userId}/characters/{characterId}
 // Document ID: auto-generated or client-generated character UUID/alphanumeric string
 // Description: Player character sheets saved by authenticated users in their personal vault.
+//              Readable, creatable, updatable, and deletable ONLY by the owner (userId).
 //
 // Collection: public_characters/{characterId}
 // Document ID: character UUID/alphanumeric string
-// Description: Publicly shared character sheets readable by all visitors (authenticated or guest),
-//              creatable/editable/deletable only by the character's author.
+// Description: Universal / Public character sheets readable by all visitors.
+//              Creatable by authenticated users (setting themselves as authorId).
+//              Updatable/Editable ONLY by users authenticated with an @theengine.com
+//              email address who are also the owner/creator of the character.
+//              Deletable ONLY by users authenticated with an @theengine.com
+//              email address who are also the owner/creator of the character.
 //
 // Common Character Fields:
 //   - id: string (optional on create, but if present must equal characterId; immutable on update if present)
@@ -60,6 +65,13 @@ service cloud.firestore {
 
     function isOwner(userId) {
       return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    // Verifies whether the authenticated user has an email ending in @theengine.com
+    function isEngineStaff() {
+      return isAuthenticated() &&
+        request.auth.token.email != null &&
+        request.auth.token.email.lower().matches('^[^@]+@theengine\\.com$');
     }
 
     function hasOnlyAllowedFields(fields) {
@@ -197,34 +209,39 @@ service cloud.firestore {
     // User Characters Collection (Private Vault)
     // ===============================================================
     match /users/{userId}/characters/{characterId} {
+      // Only the owner / creator of a character can read their own characters
       allow read: if isOwner(userId);
 
+      // Only the owner / creator of a character can create characters in their vault
       allow create: if isOwner(userId) &&
         isValidUserCharacter(request.resource.data, characterId);
 
+      // Only the owner / creator of a character can update their own characters
       allow update: if isOwner(userId) &&
         isValidUserCharacter(request.resource.data, characterId) &&
         // Immutable field protection: if field existed previously, it cannot change
         (!('id' in resource.data) || request.resource.data.id == resource.data.id) &&
         (!('createdAt' in resource.data) || request.resource.data.createdAt == resource.data.createdAt);
 
+      // Only the owner / creator of a character can delete their own characters
       allow delete: if isOwner(userId);
     }
 
     // ===============================================================
-    // Public Characters Collection (Shared Characters)
+    // Public Characters Collection (Universal Characters)
     // ===============================================================
     match /public_characters/{characterId} {
-      // Anyone (authenticated or unauthenticated visitor) can view public characters
+      // Anyone (authenticated or unauthenticated visitor) can view universal / public characters
       allow read: if true;
 
-      // Authenticated users can create public characters with themselves as author
+      // Authenticated users can publish / create a public character with themselves as author
       allow create: if isAuthenticated() &&
         request.resource.data.authorId == request.auth.uid &&
         isValidPublicCharacter(request.resource.data, characterId);
 
-      // Only the author can update their public character
-      allow update: if isAuthenticated() &&
+      // Only users logged in with emails ending in @theengine.com AND who are the creator/owner
+      // can edit / update Universal Characters
+      allow update: if isEngineStaff() &&
         resource.data.authorId == request.auth.uid &&
         request.resource.data.authorId == resource.data.authorId &&
         isValidPublicCharacter(request.resource.data, characterId) &&
@@ -232,8 +249,9 @@ service cloud.firestore {
         (!('id' in resource.data) || request.resource.data.id == resource.data.id) &&
         (!('createdAt' in resource.data) || request.resource.data.createdAt == resource.data.createdAt);
 
-      // Only the author can delete their public character
-      allow delete: if isAuthenticated() &&
+      // Only users logged in with emails ending in @theengine.com AND who are the creator/owner
+      // can delete / unpublish Universal Characters
+      allow delete: if isEngineStaff() &&
         resource.data.authorId == request.auth.uid;
     }
   }
