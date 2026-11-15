@@ -1,7 +1,7 @@
 import React, { useState, useRef } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { RACE_VISUAL_PROFILES } from '../data/raceVisuals';
-import { updateCharacterNotes, updateCharacterImage, publishCharacterToPublic } from '../services/characterService';
+import { updateCharacterNotes, updateCharacterSkills, updateCharacterImage, publishCharacterToPublic } from '../services/characterService';
 import { optimizeImageForStorage } from '../utils/imageOptimizer';
 import { 
   X, 
@@ -24,7 +24,8 @@ import {
   Upload,
   Camera,
   Share2,
-  Copy
+  Copy,
+  Edit3
 } from 'lucide-react';
 
 export default function CharacterSheetView({ character: initialChar, onClose, isStandalone = true }) {
@@ -53,6 +54,12 @@ export default function CharacterSheetView({ character: initialChar, onClose, is
   const [activeNotesTab, setActiveNotesTab] = useState('equipment');
   const [isSavingNotes, setIsSavingNotes] = useState(false);
   const [notesSaveStatus, setNotesSaveStatus] = useState('');
+
+  // Editable Sheet Skills (specifically for Additional Skills #61 - #69)
+  const [sheetSkills, setSheetSkills] = useState(character?.sheetSkills || []);
+  const [isSavingSkills, setIsSavingSkills] = useState(false);
+  const [skillsSaveStatus, setSkillsSaveStatus] = useState('');
+  const [isSkillsDirty, setIsSkillsDirty] = useState(false);
 
   // Custom Image Upload State
   const fileInputRef = useRef(null);
@@ -170,7 +177,8 @@ export default function CharacterSheetView({ character: initialChar, onClose, is
     // Also update local character state & local storage cache
     const updatedChar = {
       ...character,
-      ...notesPayload
+      ...notesPayload,
+      sheetSkills
     };
     setCharacter(updatedChar);
 
@@ -184,6 +192,10 @@ export default function CharacterSheetView({ character: initialChar, onClose, is
     if (user && character.id) {
       try {
         await updateCharacterNotes(user.uid, character.id, notesPayload);
+        if (isSkillsDirty) {
+          await updateCharacterSkills(user.uid, character.id, sheetSkills);
+          setIsSkillsDirty(false);
+        }
         setNotesSaveStatus('Saved to HoloNet cloud!');
       } catch (err) {
         console.error('Failed to save notes to Firestore:', err);
@@ -195,6 +207,73 @@ export default function CharacterSheetView({ character: initialChar, onClose, is
 
     setIsSavingNotes(false);
     setTimeout(() => setNotesSaveStatus(''), 4000);
+  };
+
+  // Additional Skills (#61 - #69) Handlers
+  const handleSkillNameChange = (skillId, newName) => {
+    setSheetSkills(prev => {
+      const next = prev.map(sk => {
+        if (sk.id === skillId) {
+          return { ...sk, name: newName.slice(0, 50) };
+        }
+        return sk;
+      });
+      return next;
+    });
+    setIsSkillsDirty(true);
+  };
+
+  const handleSkillRatingChange = (skillId, newRatingStr) => {
+    let val = parseInt(newRatingStr, 10);
+    if (isNaN(val)) val = 0;
+    if (val < 0) val = 0;
+    if (val > 100) val = 100;
+
+    setSheetSkills(prev => {
+      const next = prev.map(sk => {
+        if (sk.id === skillId) {
+          return { ...sk, aptitude: val };
+        }
+        return sk;
+      });
+      return next;
+    });
+    setIsSkillsDirty(true);
+  };
+
+  const handleSaveSkills = async () => {
+    setIsSavingSkills(true);
+    setSkillsSaveStatus('');
+
+    const updatedChar = {
+      ...character,
+      sheetSkills
+    };
+    setCharacter(updatedChar);
+
+    const charKey = `genesis_sheet_${character.id}`;
+    try {
+      localStorage.setItem(charKey, JSON.stringify(updatedChar));
+    } catch (e) {
+      console.warn('Could not update localStorage copy:', e);
+    }
+
+    if (user && character.id) {
+      try {
+        await updateCharacterSkills(user.uid, character.id, sheetSkills);
+        setIsSkillsDirty(false);
+        setSkillsSaveStatus('Skills saved to HoloNet cloud!');
+      } catch (err) {
+        console.error('Failed to save skills to Firestore:', err);
+        setSkillsSaveStatus(`Saved locally (Cloud sync: ${err.message})`);
+      }
+    } else {
+      setIsSkillsDirty(false);
+      setSkillsSaveStatus('Saved to local session (sign in to persist to Cloud HoloNet).');
+    }
+
+    setIsSavingSkills(false);
+    setTimeout(() => setSkillsSaveStatus(''), 4000);
   };
 
   // Handle User Custom Image Upload
@@ -835,7 +914,7 @@ export default function CharacterSheetView({ character: initialChar, onClose, is
       )}
 
       {/* Page 2: Full 69 Sheet Skills Roster */}
-      {character.sheetSkills && character.sheetSkills.length > 0 && (
+      {sheetSkills && sheetSkills.length > 0 && (
         <div className="bg-[#0b0f19] border border-cyan-500/30 rounded-2xl p-6 space-y-4 shadow-xl">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b border-slate-800 gap-3">
             <div>
@@ -848,6 +927,28 @@ export default function CharacterSheetView({ character: initialChar, onClose, is
               </h4>
             </div>
 
+            <div className="flex items-center space-x-2">
+              {skillsSaveStatus && (
+                <span className="text-xs font-mono text-emerald-400 animate-fadeIn flex items-center space-x-1">
+                  <Check className="w-3.5 h-3.5" />
+                  <span>{skillsSaveStatus}</span>
+                </span>
+              )}
+              {isSkillsDirty && (
+                <button
+                  type="button"
+                  onClick={handleSaveSkills}
+                  disabled={isSavingSkills}
+                  className="px-3.5 py-1.5 bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-black font-black font-mono text-xs uppercase rounded-xl transition flex items-center space-x-1.5 shadow-md shadow-cyan-500/20 disabled:opacity-50 cursor-pointer animate-pulse"
+                >
+                  <Save className="w-3.5 h-3.5" />
+                  <span>{isSavingSkills ? 'Saving Skills...' : 'Save Skills'}</span>
+                </button>
+              )}
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-1 border-b border-slate-800/80">
             <div className="flex flex-wrap gap-1.5 text-xs font-mono">
               {['ALL', 'COMBAT', 'LANGUAGE', 'NON-TECH', 'SCIENCE', 'SOCIO-SCI', 'TECH', 'ADDITIONAL'].map(cat => (
                 <button
@@ -864,38 +965,77 @@ export default function CharacterSheetView({ character: initialChar, onClose, is
                 </button>
               ))}
             </div>
+            <div className="text-[11px] font-mono text-slate-400 flex items-center space-x-1.5">
+              <Edit3 className="w-3 h-3 text-cyan-400" />
+              <span>Skills #61–69 are custom editable</span>
+            </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5 max-h-[500px] overflow-y-auto pr-1">
-            {character.sheetSkills
+            {sheetSkills
               .filter(sk => activeSkillCategory === 'ALL' || sk.area === activeSkillCategory || sk.category === activeSkillCategory)
-              .map(sk => (
-                <div
-                  key={sk.id}
-                  className={`p-2.5 rounded-xl border text-xs font-mono flex items-center justify-between transition ${
-                    sk.isEncultured
-                      ? 'bg-cyan-950/30 border-cyan-500/40 text-cyan-200 shadow-sm shadow-cyan-950/60'
-                      : 'bg-[#111726] border-slate-800 text-slate-300'
-                  }`}
-                >
-                  <div className="min-w-0 pr-2 truncate">
-                    <span className="text-[10px] text-slate-500 mr-1.5">#{sk.id}</span>
-                    <span className={sk.isEncultured ? 'text-cyan-300 font-bold' : 'text-slate-300'}>
-                      {sk.name}
-                    </span>
-                    {sk.isEncultured && (
-                      <span className="ml-1 text-[8px] px-1 py-0.2 bg-cyan-900/60 text-cyan-300 border border-cyan-700/60 rounded uppercase">
-                        Encultured
+              .map(sk => {
+                const isAdditionalEditable = sk.id >= 61 && sk.id <= 69;
+
+                if (isAdditionalEditable) {
+                  return (
+                    <div
+                      key={sk.id}
+                      className="p-2.5 rounded-xl border border-cyan-500/40 bg-cyan-950/20 text-xs font-mono flex items-center justify-between gap-2 transition hover:border-cyan-400 focus-within:border-cyan-400 focus-within:bg-cyan-950/30"
+                    >
+                      <div className="flex items-center space-x-1.5 min-w-0 flex-1">
+                        <span className="text-[10px] text-cyan-400 font-bold shrink-0">#{sk.id}</span>
+                        <input
+                          type="text"
+                          value={sk.name || ''}
+                          placeholder={`Custom Skill #${sk.id}`}
+                          onChange={(e) => handleSkillNameChange(sk.id, e.target.value)}
+                          className="w-full bg-[#0a0e1a] border border-cyan-500/30 rounded px-2 py-1 text-xs text-cyan-200 placeholder-slate-500 focus:outline-none focus:border-cyan-400"
+                        />
+                      </div>
+                      <div className="flex items-center space-x-1 shrink-0">
+                        <input
+                          type="number"
+                          min="0"
+                          max="100"
+                          value={sk.aptitude ?? 0}
+                          onChange={(e) => handleSkillRatingChange(sk.id, e.target.value)}
+                          className="w-14 bg-[#0a0e1a] border border-cyan-500/30 rounded px-1.5 py-1 text-xs text-right font-bold text-cyan-300 focus:outline-none focus:border-cyan-400"
+                        />
+                        <span className="text-cyan-400 font-bold text-xs">%</span>
+                      </div>
+                    </div>
+                  );
+                }
+
+                return (
+                  <div
+                    key={sk.id}
+                    className={`p-2.5 rounded-xl border text-xs font-mono flex items-center justify-between transition ${
+                      sk.isEncultured
+                        ? 'bg-cyan-950/30 border-cyan-500/40 text-cyan-200 shadow-sm shadow-cyan-950/60'
+                        : 'bg-[#111726] border-slate-800 text-slate-300'
+                    }`}
+                  >
+                    <div className="min-w-0 pr-2 truncate">
+                      <span className="text-[10px] text-slate-500 mr-1.5">#{sk.id}</span>
+                      <span className={sk.isEncultured ? 'text-cyan-300 font-bold' : 'text-slate-300'}>
+                        {sk.name}
                       </span>
-                    )}
+                      {sk.isEncultured && (
+                        <span className="ml-1 text-[8px] px-1 py-0.2 bg-cyan-900/60 text-cyan-300 border border-cyan-700/60 rounded uppercase">
+                          Encultured
+                        </span>
+                      )}
+                    </div>
+                    <div className="text-right shrink-0">
+                      <span className={`text-sm font-black ${sk.isEncultured ? 'text-cyan-400' : 'text-slate-400'}`}>
+                        {sk.aptitude}%
+                      </span>
+                    </div>
                   </div>
-                  <div className="text-right shrink-0">
-                    <span className={`text-sm font-black ${sk.isEncultured ? 'text-cyan-400' : 'text-slate-400'}`}>
-                      {sk.aptitude}%
-                    </span>
-                  </div>
-                </div>
-              ))}
+                );
+              })}
           </div>
         </div>
       )}

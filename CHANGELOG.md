@@ -34,6 +34,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
   - Preserved all header anchors and deep-links (`#2_attributes`, `#1_random_race`, etc.) for seamless table-of-contents navigation.
 
 ### Added
+- **Editable & Saveable Additional Skills (#61–69) on Character Sheet**:
+  - Made skills #61 through #69 fully interactive and customizable in [CharacterSheetView.jsx](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/engine/src/components/CharacterSheetView.jsx):
+    - Players can edit both the custom skill name (text input with placeholder) and skill aptitude rating (0–100% number input).
+    - Added an immediate visual cue ("Skills #61–69 are custom editable" indicator and dedicated save button when dirty).
+    - Integrated with `updateCharacterSkills` in [characterService.js](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/engine/src/services/characterService.js) to persist edits directly to Cloud Firestore (`users/{userId}/characters/{characterId}` and synced to `public_characters/{characterId}`), as well as local storage and component state.
+    - Also bundled skill changes automatically into the primary "Save Notes" action.
 - **Caudex Regulum Sourcebook Links for Character Sheet Tables**:
   - Linked all table citations on the character record view and generator directly to their canonical sections in Caudex Regulum ([char-gen-tables](https://genesisrpg.com/docs/characters/char-gen-tables/index.html)):
     - **Table #1-1 (Race Determination)**: Deep-linked to `#1_random_race`.
