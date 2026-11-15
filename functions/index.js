@@ -171,7 +171,8 @@ exports.characterShareMeta = functions.https.onRequest(async (req, res) => {
           if (match) {
             imageType = match[1];
           }
-          previewPhoto = `https://engine.genesisrpg.com/share-image/${sheetId}`;
+          const ext = imageType === "image/png" ? ".png" : (imageType === "image/webp" ? ".webp" : ".jpg");
+          previewPhoto = `https://engine.genesisrpg.com/share-image/${sheetId}${ext}`;
         } else if (img) {
           if (!img.startsWith("http://") && !img.startsWith("https://")) {
             previewPhoto = `https://engine.genesisrpg.com${img.startsWith("/") ? "" : "/"}${img}`;
@@ -213,6 +214,8 @@ exports.characterShareMeta = functions.https.onRequest(async (req, res) => {
     <meta property="og:image" content="${safeImg}" />
     <meta property="og:image:secure_url" content="${safeImg}" />
     <meta property="og:image:type" content="${imageType}" />
+    <meta property="og:image:width" content="1024" />
+    <meta property="og:image:height" content="1024" />
     <meta property="og:image:alt" content="Portrait of ${escapeHtml(charName)}" />
 
     <!-- Twitter / X Cards -->
@@ -390,7 +393,8 @@ exports.teamShareMeta = functions.https.onRequest(async (req, res) => {
           if (match) {
             imageType = match[1];
           }
-          previewPhoto = `https://engine.genesisrpg.com/share-team-image/${teamId}`;
+          const ext = imageType === "image/png" ? ".png" : (imageType === "image/webp" ? ".webp" : ".jpg");
+          previewPhoto = `https://engine.genesisrpg.com/share-team-image/${teamId}${ext}`;
         } else if (img && (img.startsWith("http://") || img.startsWith("https://"))) {
           previewPhoto = img;
         } else if (img) {
@@ -427,6 +431,8 @@ exports.teamShareMeta = functions.https.onRequest(async (req, res) => {
     <meta property="og:image" content="${safeImg}" />
     <meta property="og:image:secure_url" content="${safeImg}" />
     <meta property="og:image:type" content="${imageType}" />
+    <meta property="og:image:width" content="1024" />
+    <meta property="og:image:height" content="576" />
     <meta property="og:image:alt" content="Group insignia and squad portrait of ${escapeHtml(teamName)}" />
 
     <!-- Twitter / X Cards -->
