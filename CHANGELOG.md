@@ -34,6 +34,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
   - Preserved all header anchors and deep-links (`#2_attributes`, `#1_random_race`, etc.) for seamless table-of-contents navigation.
 
 ### Added
+- **Clean Taxonomy Headers on Character Sheet & Generator**:
+  - Removed outdated physical paper labels ("Page 1" and "Page 2") across the interactive Character Sheet and Character Generator in favor of clean digital taxonomy headers ("SKILL TAXONOMY" and "SKILLS ROSTER").
 - **Editable & Saveable Additional Skills (#61–69) on Character Sheet**:
   - Made skills #61 through #69 fully interactive and customizable in [CharacterSheetView.jsx](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/engine/src/components/CharacterSheetView.jsx):
     - Players can edit both the custom skill name (text input with placeholder) and skill aptitude rating (0–100% number input).
