@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [1.14.0] - 2026-11-14
 
+### Changed
+- **Character Generation Tables Human-Readable Formatting**:
+  - Converted ASCII `<pre><code>` blocks across all tables in [char-gen-tables/index.html](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/src/docs/characters/char-gen-tables/index.html) into structured, mobile-responsive HTML tables wrapped in `.responsive-table`.
+  - Aligned numbers and values cleanly into rows and columns (e.g. Attributes `#2_attributes`, Attribute Averages, Influence Adjustment, Damage Points by hit location, Background Skills, IGAL Courses, Languages, Xeno-Discipline matrix, Mass & Adjustments, Height, Starting Age, and Starting Wealth).
+  - Preserved all header anchors and deep-links (`#2_attributes`, `#1_random_race`, etc.) for seamless table-of-contents navigation.
+
 ### Added
 - **Caudex Centia Cross-Reference Links in Character Record**:
   - Linked the character's **Species / Race** name in [CharacterSheetView.jsx](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/engine/src/components/CharacterSheetView.jsx) directly to its canonical lore and physiological sourcebook page in the Caudex Centia (e.g. `https://genesisrpg.com/docs/races/<race>/index.html`).
