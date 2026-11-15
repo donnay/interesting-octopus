@@ -8,14 +8,25 @@
   <meta name="description" content="{{ description }}">
   <meta property="og:description" content="{{ description }}">
   <meta name="twitter:description" content="{{ description }}">
+  {% else %}
+  <meta name="description" content="Genesis RPG — A retro-paper sci-fi tabletop role-playing game featuring rich character generation, tactical combat, interstellar lore, and Game Master tools.">
+  <meta property="og:description" content="Genesis RPG — A retro-paper sci-fi tabletop role-playing game featuring rich character generation, tactical combat, interstellar lore, and Game Master tools.">
+  <meta name="twitter:description" content="Genesis RPG — A retro-paper sci-fi tabletop role-playing game featuring rich character generation, tactical combat, interstellar lore, and Game Master tools.">
   {% endif %}
   <meta property="og:type" content="website">
   <meta property="og:title" content="{{ title }}">
-  <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="{{ title }}">
-  <link rel="canonical" href="{{ canonical or ('https://genesisrpg.com' + page.url) }}">
-  <meta property="og:url" content="{{ canonical or ('https://genesisrpg.com' + page.url) }}">
   <meta property="og:site_name" content="Genesis - The Role Playing Game">
+  <meta property="og:url" content="{{ canonical or ('https://genesisrpg.com' + page.url) }}">
+  <meta property="og:image" content="{{ socialImage or 'https://genesisrpg.com/images/og-image.jpg' }}">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="{{ title or 'Genesis Role Playing Game' }}">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{{ title }}">
+  <meta name="twitter:image" content="{{ socialImage or 'https://genesisrpg.com/images/og-image.jpg' }}">
+  <meta name="twitter:image:alt" content="{{ title or 'Genesis Role Playing Game' }}">
+  <link rel="canonical" href="{{ canonical or ('https://genesisrpg.com' + page.url) }}">
   {% if preloadImage %}
   <link rel="preload" href="{{ preloadImage }}" as="image" fetchpriority="high">
   {% endif %}
