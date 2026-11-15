@@ -553,7 +553,17 @@ export default function CharacterSheetView({ character: initialChar, onClose, is
           <div className="flex items-center justify-between pb-2 border-b border-slate-800">
             <div className="flex items-center space-x-2 text-rose-400 font-mono text-xs uppercase tracking-wider">
               <HeartPulse className="w-4 h-4" />
-              <span className="font-bold">Damage Record (Table #1-5)</span>
+              <span className="font-bold">Damage Record</span>
+              <a
+                href="https://genesisrpg.com/docs/characters/char-gen-tables/index.html#5_damage_points"
+                target="_blank"
+                rel="noreferrer"
+                className="text-cyan-400 hover:text-cyan-200 underline decoration-cyan-500/50 hover:decoration-cyan-200 transition inline-flex items-center space-x-0.5 ml-1"
+                title="View Table #1-5 (Damage Points) in Caudex Regulum"
+              >
+                <span>(Table #1-5)</span>
+                <ExternalLink className="w-2.5 h-2.5 inline-block opacity-70 ml-0.5" />
+              </a>
             </div>
             <span className="text-xs font-mono text-slate-400">Max Points per Segment</span>
           </div>
@@ -576,7 +586,17 @@ export default function CharacterSheetView({ character: initialChar, onClose, is
           <div className="flex items-center justify-between pb-2 border-b border-slate-800">
             <div className="flex items-center space-x-2 text-cyan-400 font-mono text-xs uppercase tracking-wider">
               <BookOpen className="w-4 h-4" />
-              <span className="font-bold">Background Skills (Table #1-6)</span>
+              <span className="font-bold">Background Skills</span>
+              <a
+                href="https://genesisrpg.com/docs/characters/char-gen-tables/index.html#6_background_skills"
+                target="_blank"
+                rel="noreferrer"
+                className="text-cyan-400 hover:text-cyan-200 underline decoration-cyan-500/50 hover:decoration-cyan-200 transition inline-flex items-center space-x-0.5 ml-1"
+                title="View Table #1-6 (Background Skills) in Caudex Regulum"
+              >
+                <span>(Table #1-6)</span>
+                <ExternalLink className="w-2.5 h-2.5 inline-block opacity-70 ml-0.5" />
+              </a>
             </div>
             <span className="text-xs font-mono text-slate-400">Racial Allocation</span>
           </div>
@@ -778,7 +798,17 @@ export default function CharacterSheetView({ character: initialChar, onClose, is
           <div className="flex items-center justify-between pb-2 border-b border-slate-800">
             <h4 className="text-sm font-mono font-bold tracking-wider uppercase text-cyan-400 flex items-center space-x-1.5">
               <Sparkles className="w-4 h-4" />
-              <span>Encultured Skills (Table #1-7 — Starting Cultural Aptitudes)</span>
+              <span>Encultured Skills</span>
+              <a
+                href="https://genesisrpg.com/docs/characters/char-gen-tables/index.html#7_encultured_skills"
+                target="_blank"
+                rel="noreferrer"
+                className="text-cyan-400 hover:text-cyan-200 underline decoration-cyan-500/50 hover:decoration-cyan-200 transition inline-flex items-center space-x-0.5 ml-1 normal-case tracking-normal"
+                title="View Table #1-7 (Encultured Skills) in Caudex Regulum"
+              >
+                <span>(Table #1-7 — Starting Cultural Aptitudes)</span>
+                <ExternalLink className="w-2.5 h-2.5 inline-block opacity-70 ml-0.5" />
+              </a>
             </h4>
             <span className="text-xs font-mono text-slate-400">
               {character.enculturedSkills.length} Cultural Skills Active
