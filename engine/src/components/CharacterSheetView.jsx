@@ -116,10 +116,15 @@ export default function CharacterSheetView({ character: initialChar, onClose, is
 
   const handleOpenInNewTab = () => {
     try {
-      const charKey = `genesis_sheet_${character.id || Date.now()}`;
-      localStorage.setItem(charKey, JSON.stringify(character));
-      const url = `${window.location.origin}${window.location.pathname}?sheetId=${character.id}&storageKey=${charKey}#sheet`;
-      window.open(url, '_blank', 'noopener,noreferrer');
+      if (character.id) {
+        const url = `${window.location.origin}/share/${character.id}`;
+        window.open(url, '_blank', 'noopener,noreferrer');
+      } else {
+        const charKey = `genesis_sheet_${Date.now()}`;
+        localStorage.setItem(charKey, JSON.stringify(character));
+        const url = `${window.location.origin}${window.location.pathname}?storageKey=${charKey}#sheet`;
+        window.open(url, '_blank', 'noopener,noreferrer');
+      }
     } catch (err) {
       console.error('Failed to open character sheet in new tab:', err);
     }
@@ -135,14 +140,19 @@ export default function CharacterSheetView({ character: initialChar, onClose, is
 
     try {
       let sheetId = character.id;
+      let shareUrl;
 
       // If user is authenticated, publish/sync to public_characters collection
-      let shareUrl;
       if (user) {
         sheetId = await publishCharacterToPublic(user.uid, character, character.id);
         shareUrl = `${window.location.origin}/share/${sheetId}`;
+      } else if (sheetId) {
+        // If unauthenticated but character already has an ID, use the canonical /share/:id route
+        shareUrl = `${window.location.origin}/share/${sheetId}`;
       } else {
-        shareUrl = `${window.location.origin}${window.location.pathname}?sheetId=${sheetId}#sheet`;
+        const charKey = `genesis_sheet_${Date.now()}`;
+        localStorage.setItem(charKey, JSON.stringify(character));
+        shareUrl = `${window.location.origin}${window.location.pathname}?storageKey=${charKey}#sheet`;
       }
 
       // Update meta tags for rich social previews
@@ -158,14 +168,21 @@ export default function CharacterSheetView({ character: initialChar, onClose, is
       }
     } catch (err) {
       console.error('Failed to create share link:', err);
-      // Fallback: If not logged in or cloud error, provide localStorage URL if available
-      const charKey = `genesis_sheet_${character.id || Date.now()}`;
+      // Fallback: If cloud error, use /share/:id if sheetId exists, else localStorage
       try {
-        localStorage.setItem(charKey, JSON.stringify(character));
-        const localUrl = `${window.location.origin}${window.location.pathname}?sheetId=${character.id || ''}&storageKey=${charKey}#sheet`;
-        updateCharacterShareMeta(character, localUrl);
-        if (navigator.clipboard) await navigator.clipboard.writeText(localUrl);
-        setShareStatus('Local link copied! (Sign in to share across devices)');
+        let fallbackUrl;
+        if (character.id) {
+          fallbackUrl = `${window.location.origin}/share/${character.id}`;
+        } else {
+          const charKey = `genesis_sheet_${Date.now()}`;
+          localStorage.setItem(charKey, JSON.stringify(character));
+          fallbackUrl = `${window.location.origin}${window.location.pathname}?storageKey=${charKey}#sheet`;
+        }
+        updateCharacterShareMeta(character, fallbackUrl);
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(fallbackUrl);
+        }
+        setShareStatus('Share link copied to clipboard!');
       } catch (e) {
         setShareStatus('Could not generate share link.');
       }

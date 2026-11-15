@@ -15,10 +15,15 @@ export default function CharacterVault({ onSelectCharacter }) {
   const openSheetInNewTab = (char, e) => {
     if (e) e.stopPropagation();
     try {
-      const charKey = `genesis_sheet_${char.id || Date.now()}`;
-      localStorage.setItem(charKey, JSON.stringify(char));
-      const url = `${window.location.origin}${window.location.pathname}?sheetId=${char.id}&storageKey=${charKey}#sheet`;
-      window.open(url, '_blank', 'noopener,noreferrer');
+      if (char.id) {
+        const url = `${window.location.origin}/share/${char.id}`;
+        window.open(url, '_blank', 'noopener,noreferrer');
+      } else {
+        const charKey = `genesis_sheet_${Date.now()}`;
+        localStorage.setItem(charKey, JSON.stringify(char));
+        const url = `${window.location.origin}${window.location.pathname}?storageKey=${charKey}#sheet`;
+        window.open(url, '_blank', 'noopener,noreferrer');
+      }
     } catch (err) {
       console.error('Failed to open character sheet in new tab:', err);
     }
@@ -33,8 +38,12 @@ export default function CharacterVault({ onSelectCharacter }) {
       if (user) {
         sheetId = await publishCharacterToPublic(user.uid, char, char.id);
         shareUrl = `${window.location.origin}/share/${sheetId}`;
+      } else if (sheetId) {
+        shareUrl = `${window.location.origin}/share/${sheetId}`;
       } else {
-        shareUrl = `${window.location.origin}${window.location.pathname}?sheetId=${sheetId}#sheet`;
+        const charKey = `genesis_sheet_${Date.now()}`;
+        localStorage.setItem(charKey, JSON.stringify(char));
+        shareUrl = `${window.location.origin}${window.location.pathname}?storageKey=${charKey}#sheet`;
       }
       updateCharacterShareMeta(char, shareUrl);
       if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -46,7 +55,16 @@ export default function CharacterVault({ onSelectCharacter }) {
       }
     } catch (err) {
       console.error('Failed to share character from vault:', err);
-      setCopyStatus((prev) => ({ ...prev, [char.id]: 'Failed' }));
+      // Fallback
+      if (char.id) {
+        const fallbackUrl = `${window.location.origin}/share/${char.id}`;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(fallbackUrl);
+        }
+        setCopyStatus((prev) => ({ ...prev, [char.id]: 'Copied!' }));
+      } else {
+        setCopyStatus((prev) => ({ ...prev, [char.id]: 'Failed' }));
+      }
     } finally {
       setTimeout(() => {
         setCopyStatus((prev) => {
