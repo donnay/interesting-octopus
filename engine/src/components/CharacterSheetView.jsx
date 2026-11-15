@@ -464,7 +464,7 @@ export default function CharacterSheetView({ character: initialChar, onClose, is
           <div>
             <div className="flex items-center space-x-2 text-cyan-400 font-mono text-xs uppercase tracking-widest mb-1">
               <Sparkles className="w-4 h-4" />
-              <span>Genesis Tabletop RPG Official Character Record • Pages 1 & 2</span>
+              <span>Genesis Tabletop RPG Official Character Record</span>
             </div>
             <h1 className="text-3xl sm:text-4xl font-black font-['Orbitron'] text-white tracking-wide">
               {character.name}
