@@ -1,14 +1,15 @@
 import React, { useEffect, useState } from 'react';
 import { useAuth } from '../context/AuthContext';
-import { getCharacters, deleteCharacter } from '../services/characterService';
+import { getCharacters, deleteCharacter, publishCharacterToPublic } from '../services/characterService';
 import { RACE_VISUAL_PROFILES } from '../data/raceVisuals';
-import { Trash2, User, Eye, Shield, Calendar, Award, BookOpen, X, Sparkles, Wand2, FileText, ExternalLink } from 'lucide-react';
+import { Trash2, User, Eye, Shield, Calendar, Award, BookOpen, X, Sparkles, Wand2, FileText, ExternalLink, Share2, Check } from 'lucide-react';
 
 export default function CharacterVault({ onSelectCharacter }) {
   const { user } = useAuth();
   const [characters, setCharacters] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [copyStatus, setCopyStatus] = useState({});
 
   const openSheetInNewTab = (char, e) => {
     if (e) e.stopPropagation();
@@ -19,6 +20,36 @@ export default function CharacterVault({ onSelectCharacter }) {
       window.open(url, '_blank', 'noopener,noreferrer');
     } catch (err) {
       console.error('Failed to open character sheet in new tab:', err);
+    }
+  };
+
+  const shareCharacter = async (char, e) => {
+    if (e) e.stopPropagation();
+    setCopyStatus((prev) => ({ ...prev, [char.id]: 'Publishing...' }));
+    try {
+      let sheetId = char.id;
+      if (user) {
+        sheetId = await publishCharacterToPublic(user.uid, char, char.id);
+      }
+      const shareUrl = `${window.location.origin}${window.location.pathname}?sheetId=${sheetId}#sheet`;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(shareUrl);
+        setCopyStatus((prev) => ({ ...prev, [char.id]: 'Copied!' }));
+      } else {
+        window.prompt('Share URL:', shareUrl);
+        setCopyStatus((prev) => ({ ...prev, [char.id]: 'Ready!' }));
+      }
+    } catch (err) {
+      console.error('Failed to share character from vault:', err);
+      setCopyStatus((prev) => ({ ...prev, [char.id]: 'Failed' }));
+    } finally {
+      setTimeout(() => {
+        setCopyStatus((prev) => {
+          const next = { ...prev };
+          delete next[char.id];
+          return next;
+        });
+      }, 3000);
     }
   };
 
@@ -156,14 +187,27 @@ export default function CharacterVault({ onSelectCharacter }) {
               </div>
 
               <div className="mt-4 flex items-center justify-between text-[11px] font-mono text-slate-500">
-                <span>Wealth: {char.vitals?.wealth?.toLocaleString() ?? 0} Đ</span>
+                <button
+                  type="button"
+                  onClick={(e) => shareCharacter(char, e)}
+                  className="text-slate-400 hover:text-cyan-300 font-semibold flex items-center space-x-1 cursor-pointer transition"
+                  title="Copy shareable URL for this character"
+                >
+                  {copyStatus[char.id] === 'Copied!' ? (
+                    <Check className="w-3.5 h-3.5 text-emerald-400" />
+                  ) : (
+                    <Share2 className="w-3.5 h-3.5 text-cyan-400" />
+                  )}
+                  <span>{copyStatus[char.id] || 'Share Link'}</span>
+                </button>
+
                 <button
                   type="button"
                   onClick={(e) => openSheetInNewTab(char, e)}
                   className="text-cyan-400 hover:text-cyan-300 hover:underline font-semibold flex items-center space-x-1 cursor-pointer"
                   title="Open full Character Sheet in a new browser window"
                 >
-                  <span>View Character Sheet</span>
+                  <span>View Sheet</span>
                   <ExternalLink className="w-3 h-3" />
                 </button>
               </div>

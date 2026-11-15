@@ -34,6 +34,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
   - Preserved all header anchors and deep-links (`#2_attributes`, `#1_random_race`, etc.) for seamless table-of-contents navigation.
 
 ### Added
+- **Public Character Record URL Sharing**:
+  - Implemented universal public URL sharing for character sheets (`https://engine.genesisrpg.com/?sheetId=<characterId>#sheet`).
+  - Added a prominent **"Share Record"** button in [CharacterSheetView.jsx](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/engine/src/components/CharacterSheetView.jsx) and quick-action **"Share Link"** button in [CharacterVault.jsx](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/engine/src/components/CharacterVault.jsx) with instant clipboard copying and status feedback.
+  - Published read-only character records into a new top-level `public_characters/{characterId}` collection in Cloud Firestore, allowing anyone (including unauthenticated guests and GM players on other devices) to view the full character sheet.
+  - Hardened [firestore.rules](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/firestore.rules) to grant public read access to `public_characters` while strictly enforcing that only the authenticated author can create, update, or retire their shared record, with full schema, type, and size validation.
+  - Enhanced [App.jsx](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/engine/src/App.jsx) standalone sheet loader to check `public_characters` first, seamlessly rendering full standalone sheets across all devices.
 - **Caudex Centia Cross-Reference Links in Character Record**:
   - Linked the character's **Species / Race** name in [CharacterSheetView.jsx](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/engine/src/components/CharacterSheetView.jsx) directly to its canonical lore and physiological sourcebook page in the Caudex Centia (e.g. `https://genesisrpg.com/docs/races/<race>/index.html`).
   - Linked the character's **Occupation / Role** in [CharacterSheetView.jsx](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/engine/src/components/CharacterSheetView.jsx) directly to the corresponding career section in the Caudex Centia Occupations dossier (e.g. `https://genesisrpg.com/docs/characters/occupations/index.html#<occupation>`).

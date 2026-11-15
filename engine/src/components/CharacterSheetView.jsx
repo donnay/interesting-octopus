@@ -1,7 +1,7 @@
 import React, { useState, useRef } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { RACE_VISUAL_PROFILES } from '../data/raceVisuals';
-import { updateCharacterNotes, updateCharacterImage } from '../services/characterService';
+import { updateCharacterNotes, updateCharacterImage, publishCharacterToPublic } from '../services/characterService';
 import { optimizeImageForStorage } from '../utils/imageOptimizer';
 import { 
   X, 
@@ -22,7 +22,9 @@ import {
   MessageSquare,
   AlertCircle,
   Upload,
-  Camera
+  Camera,
+  Share2,
+  Copy
 } from 'lucide-react';
 
 export default function CharacterSheetView({ character: initialChar, onClose, isStandalone = true }) {
@@ -56,6 +58,10 @@ export default function CharacterSheetView({ character: initialChar, onClose, is
   const fileInputRef = useRef(null);
   const [isUploadingImage, setIsUploadingImage] = useState(false);
   const [imageUploadStatus, setImageUploadStatus] = useState('');
+
+  // Share URL state
+  const [isSharing, setIsSharing] = useState(false);
+  const [shareStatus, setShareStatus] = useState('');
 
   if (!character) return null;
 
@@ -100,6 +106,47 @@ export default function CharacterSheetView({ character: initialChar, onClose, is
 
   const handlePrint = () => {
     window.print();
+  };
+
+  const handleShare = async () => {
+    setIsSharing(true);
+    setShareStatus('Publishing shareable record...');
+
+    try {
+      let sheetId = character.id;
+
+      // If user is authenticated, publish/sync to public_characters collection
+      if (user) {
+        sheetId = await publishCharacterToPublic(user.uid, character, character.id);
+      }
+
+      // Construct universal shareable URL
+      const shareUrl = `${window.location.origin}${window.location.pathname}?sheetId=${sheetId}#sheet`;
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(shareUrl);
+        setShareStatus('Share link copied to clipboard!');
+      } else {
+        // Fallback for non-secure contexts or older browsers
+        window.prompt('Copy this shareable Character URL:', shareUrl);
+        setShareStatus('Share link generated!');
+      }
+    } catch (err) {
+      console.error('Failed to create share link:', err);
+      // Fallback: If not logged in or cloud error, provide localStorage URL if available
+      const charKey = `genesis_sheet_${character.id || Date.now()}`;
+      try {
+        localStorage.setItem(charKey, JSON.stringify(character));
+        const localUrl = `${window.location.origin}${window.location.pathname}?sheetId=${character.id || ''}&storageKey=${charKey}#sheet`;
+        if (navigator.clipboard) await navigator.clipboard.writeText(localUrl);
+        setShareStatus('Local link copied! (Sign in to share across devices)');
+      } catch (e) {
+        setShareStatus('Could not generate share link.');
+      }
+    } finally {
+      setIsSharing(false);
+      setTimeout(() => setShareStatus(''), 4000);
+    }
   };
 
   const handleSaveNotes = async () => {
@@ -257,6 +304,21 @@ export default function CharacterSheetView({ character: initialChar, onClose, is
           </div>
 
           <div className="flex items-center space-x-2 shrink-0">
+            <button
+              type="button"
+              onClick={handleShare}
+              disabled={isSharing}
+              className="px-3.5 py-2 bg-gradient-to-r from-cyan-950 to-[#121828] hover:from-cyan-900 hover:to-slate-800 border border-cyan-500/50 hover:border-cyan-400 text-cyan-300 rounded-xl text-xs font-mono flex items-center space-x-1.5 transition cursor-pointer shadow-lg shadow-cyan-950/40"
+              title="Share or Copy Public URL for this Character"
+            >
+              {shareStatus.includes('copied') ? (
+                <Check className="w-4 h-4 text-emerald-400" />
+              ) : (
+                <Share2 className="w-4 h-4 text-cyan-400" />
+              )}
+              <span>{shareStatus || (isSharing ? 'Sharing...' : 'Share Record')}</span>
+            </button>
+
             <button
               type="button"
               onClick={handlePrint}
