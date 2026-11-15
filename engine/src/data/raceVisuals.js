@@ -1,5 +1,8 @@
 // Canonical Race & Occupation Visual Profiles for Genesis RPG Character Synthesis
 // Used for Nano Banana AI Character Visualization & In-App Reference Galleries
+import { CAUDEX_RACE_LORE } from './caudexRaceLore.js';
+
+export { CAUDEX_RACE_LORE };
 
 export const RACE_VISUAL_PROFILES = {
   aracnian: {
@@ -358,6 +361,17 @@ export function buildCharacterPortraitPrompt({
   details.push(`Full-body standing portrait of a ${sex ? sex.toLowerCase() + ' ' : ''}${raceName || raceProfile.name}.`);
   if (subNote) details.push(`${subNote}`);
   details.push(`Physique & anatomy: ${raceProfile.visualDescription}`);
+
+  // Canonical Caudex Centia Racial Physiology & Sensory Morphology
+  const caudexLore = CAUDEX_RACE_LORE[normalizedRaceKey];
+  if (caudexLore) {
+    if (caudexLore.physiology) {
+      details.push(`Canonical Caudex Centia racial physiology: ${caudexLore.physiology}`);
+    }
+    if (caudexLore.senses) {
+      details.push(`Sensory organ anatomy: ${caudexLore.senses}`);
+    }
+  }
 
   // Vitals & Demographics
   const vitalSpecs = [];

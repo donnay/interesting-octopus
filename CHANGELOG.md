@@ -34,6 +34,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
   - Integrated team registry deep links and squad badges in [CharacterSheetView.jsx](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/engine/src/components/CharacterSheetView.jsx).
 - **GitLab CI/CD Automated Deployments (`.gitlab-ci.yml`)**:
   - Updated deploy pipeline step to package Cloud Functions (`cd functions && npm ci && cd ..`) and deploy hosting, Firestore rules, and Cloud Functions (`npx firebase-tools deploy --only hosting,firestore:rules,functions`).
+- **Canonical Caudex Centia Physiology for Nano Banana AI Portraits (`raceVisuals.js`, `caudexRaceLore.js`)**:
+  - Extracted and compiled the official *Caudex Centia* sourcebook texts (`src/docs/races/*/index.html`) for all 11 canonical species into [caudexRaceLore.js](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/engine/src/data/caudexRaceLore.js).
+  - Injected complete racial physiology and sensory organ specifications into Gemini Nano Banana's prompt generation in [raceVisuals.js](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/engine/src/data/raceVisuals.js) to maximize anatomical accuracy.
+  - Enhanced team squad group photo prompts in [teamService.js](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/engine/src/services/teamService.js) with canonical species anatomy.
 
 ### Fixed
 - **Dice Roller Modal Viewport Positioning (`CharacterSheetView.jsx`)**:

@@ -305,6 +305,8 @@ export async function getTeamsForCharacter(characterId) {
   }
 }
 
+import { CAUDEX_RACE_LORE } from '../data/raceVisuals';
+
 /**
  * Builds a prompt for Gemini Nano Banana to generate a cinematic group team photo
  */
@@ -318,11 +320,14 @@ export function buildTeamGroupPhotoPrompt(team, members = []) {
   }
 
   const descriptions = members.slice(0, 6).map((m, idx) => {
-    const race = (m.raceKey || 'Human').toUpperCase();
+    const rawRace = (m.raceKey || 'Human').toLowerCase().replace(/_.*$/, '');
+    const raceName = (m.raceName || m.raceKey || 'Human');
     const sex = m.sex === 'F' ? 'female' : 'male';
     const occ = m.occupationName || 'Operative';
-    return `Operative #${idx + 1}: a ${sex} ${race} ${occ}`;
+    const lore = CAUDEX_RACE_LORE[rawRace];
+    const physSummary = lore?.summary ? ` (${lore.summary})` : '';
+    return `Operative #${idx + 1}: a ${sex} ${raceName} ${occ}${physSummary}`;
   }).join('; ');
 
-  return `Cinematic photorealistic sci-fi group portrait of a ${memberCount}-person operative team called "${teamName}". Standing together in heroic dynamic formation inside a starship hangar bay with atmospheric volumetric lighting and holographic tactical displays. Members include: ${descriptions}. ${purpose} Grounded retro-futuristic aesthetic inspired by 1980s hard sci-fi, detailed textures, cohesive equipment, 8k resolution.`;
+  return `Cinematic photorealistic sci-fi group portrait of a ${memberCount}-person operative team called "${teamName}". Standing together in heroic dynamic formation inside a starship hangar bay with atmospheric volumetric lighting and holographic tactical displays. Members include: ${descriptions}. ${purpose} Grounded retro-futuristic aesthetic inspired by 1980s hard sci-fi, detailed textures, cohesive equipment, canonical species anatomy, 8k resolution.`;
 }
