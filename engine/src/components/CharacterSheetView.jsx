@@ -129,17 +129,16 @@ export default function CharacterSheetView({ character: initialChar, onClose, is
   if (!character) return null;
 
   // Authorization checks:
-  // - Private vault characters: editable only if user is the owner (character.authorId === user.uid or user is logged in for their private sheet)
-  // - Universal / Public characters: editable only if logged in with an email ending in @theengine.com AND is the owner/creator
+  // - Character Owners: can edit, re-gen portrait, track damage, and update notes/narrative
+  // - Super Users (@theengine.com): have full administrative edit rights over all characters
   const isEngineStaff = Boolean(
     user && user.email && user.email.toLowerCase().endsWith('@theengine.com')
   );
   const isOwner = Boolean(
     user && (!character.authorId || character.authorId === user.uid)
   );
-  // If character is marked isPublic (Universal character), requires Engine Staff (@theengine.com) AND Owner
-  // If character is private, requires Owner
-  const canEdit = character.isPublic ? (isEngineStaff && isOwner) : isOwner;
+  // Owners can edit their own characters; @theengine.com staff has superuser admin rights
+  const canEdit = isEngineStaff || isOwner;
 
   const normalizedRace = (character.raceKey || 'human').toLowerCase().replace(/_.*$/, '');
   const raceProfile = RACE_VISUAL_PROFILES[normalizedRace] || RACE_VISUAL_PROFILES.human;
