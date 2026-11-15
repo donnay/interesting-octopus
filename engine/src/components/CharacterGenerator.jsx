@@ -30,7 +30,7 @@ import {
 } from '../services/geminiService';
 import { optimizeImageForStorage } from '../utils/imageOptimizer';
 import GeminiKeyModal from './GeminiKeyModal';
-import { Dices, Save, RefreshCw, CheckCircle, Sparkles, User, Award, ShieldAlert, HeartPulse, BookOpen, Layers, Wand2, Image as ImageIcon, FileText, Key, AlertCircle, ExternalLink } from 'lucide-react';
+import { Dices, Save, RefreshCw, CheckCircle, Sparkles, User, Award, ShieldAlert, HeartPulse, BookOpen, Layers, Wand2, Image as ImageIcon, FileText, Key, AlertCircle, ExternalLink, Upload } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { saveCharacter } from '../services/characterService';
 
@@ -78,6 +78,45 @@ export default function CharacterGenerator({ onSaveSuccess }) {
   const [showKeyModal, setShowKeyModal] = useState(false);
   const [geminiError, setGeminiError] = useState('');
   const [generationSource, setGenerationSource] = useState('');
+
+  // Custom User Image Upload
+  const fileInputRef = React.useRef(null);
+  const [isUploadingCustomImage, setIsUploadingCustomImage] = useState(false);
+  const [customImageUploadStatus, setCustomImageUploadStatus] = useState('');
+
+  const handleCustomImageFileSelect = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    if (!file.type.startsWith('image/')) {
+      setCustomImageUploadStatus('Please select a valid image file (PNG, JPEG, WebP).');
+      return;
+    }
+
+    setIsUploadingCustomImage(true);
+    setCustomImageUploadStatus('Optimizing image...');
+
+    try {
+      const rawDataUrl = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+
+      const optimized = await optimizeImageForStorage(rawDataUrl, 1024, 0.84);
+      setImageUrl(optimized);
+      setGenerationSource('User Upload');
+      setCustomImageUploadStatus('Custom image attached successfully!');
+    } catch (err) {
+      console.error('Custom image upload error:', err);
+      setCustomImageUploadStatus(`Upload failed: ${err.message}`);
+    } finally {
+      setIsUploadingCustomImage(false);
+      setTimeout(() => setCustomImageUploadStatus(''), 4000);
+      if (fileInputRef.current) fileInputRef.current.value = '';
+    }
+  };
 
   // Excluded Non-Race Occupation Photos (User can remove non-race photos from Nano Banana prompt)
   const [excludedOccPicUrls, setExcludedOccPicUrls] = useState([]);
@@ -1095,18 +1134,36 @@ export default function CharacterGenerator({ onSaveSuccess }) {
                 <button
                   type="button"
                   onClick={handleGenerateAiPortrait}
-                  disabled={generatingImage}
+                  disabled={generatingImage || isUploadingCustomImage}
                   className="px-5 py-2.5 bg-gradient-to-r from-amber-400 via-amber-500 to-yellow-500 hover:from-amber-300 hover:to-yellow-400 text-black font-black font-mono text-xs uppercase rounded-xl transition flex items-center space-x-2 shadow-lg shadow-amber-500/20 disabled:opacity-50 cursor-pointer"
                 >
                   <Wand2 className="w-4 h-4" />
                   <span>{generatingImage ? 'Synthesizing (Nano Banana)...' : 'Generate Portrait with Nano Banana 🍌'}</span>
                 </button>
 
+                <input
+                  type="file"
+                  ref={fileInputRef}
+                  onChange={handleCustomImageFileSelect}
+                  accept="image/png, image/jpeg, image/webp"
+                  className="hidden"
+                />
+                <button
+                  type="button"
+                  onClick={() => fileInputRef.current?.click()}
+                  disabled={isUploadingCustomImage || generatingImage}
+                  className="px-4 py-2.5 bg-[#0a0d14] hover:bg-cyan-950/60 border border-cyan-500/40 hover:border-cyan-400 text-cyan-300 font-mono text-xs font-bold uppercase rounded-xl transition flex items-center space-x-1.5 cursor-pointer disabled:opacity-50 shadow-md"
+                  title="Upload your own custom character portrait image (PNG, JPEG, WebP)"
+                >
+                  <Upload className="w-4 h-4 text-cyan-400" />
+                  <span>{isUploadingCustomImage ? 'Optimizing...' : 'Upload Custom Image'}</span>
+                </button>
+
                 {imageUrl && (
                   <button
                     type="button"
                     onClick={handleGenerateAiPortrait}
-                    disabled={generatingImage}
+                    disabled={generatingImage || isUploadingCustomImage}
                     className="px-4 py-2.5 bg-[#0a0d14] hover:bg-slate-800 border border-slate-700 text-slate-300 font-mono text-xs rounded-xl transition flex items-center space-x-1.5 cursor-pointer disabled:opacity-50"
                   >
                     <RefreshCw className="w-3.5 h-3.5" />
@@ -1128,6 +1185,13 @@ export default function CharacterGenerator({ onSaveSuccess }) {
                   <span>{(geminiApiKey || getStoredGeminiApiKey()) ? 'Google API Key (Configured)' : 'Google API Key (Required)'}</span>
                 </button>
               </div>
+
+              {customImageUploadStatus && (
+                <div className="p-2.5 bg-cyan-950/40 border border-cyan-500/40 rounded-xl text-left text-xs font-mono text-cyan-300 animate-fadeIn flex items-center space-x-2">
+                  <CheckCircle className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
+                  <span>{customImageUploadStatus}</span>
+                </div>
+              )}
 
               {!(geminiApiKey || getStoredGeminiApiKey()) && (
                 <div className="p-3 bg-slate-900/80 border border-amber-500/30 rounded-xl text-left flex items-start space-x-2.5 text-xs font-mono text-slate-300">

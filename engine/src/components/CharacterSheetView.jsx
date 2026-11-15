@@ -1,6 +1,7 @@
 import React, { useState, useRef } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { RACE_VISUAL_PROFILES } from '../data/raceVisuals';
+import { hydrateCharacter } from '../data/chargenRules';
 import { updateCharacterNotes, updateCharacterSkills, updateCharacterImage, publishCharacterToPublic } from '../services/characterService';
 import { optimizeImageForStorage } from '../utils/imageOptimizer';
 import { updateCharacterShareMeta } from '../utils/seoMeta';
@@ -31,7 +32,7 @@ import {
 
 export default function CharacterSheetView({ character: initialChar, onClose, isStandalone = true }) {
   const { user } = useAuth();
-  const [character, setCharacter] = useState(initialChar);
+  const [character, setCharacter] = useState(() => hydrateCharacter(initialChar));
   const [activeSkillCategory, setActiveSkillCategory] = useState('ALL');
 
   // Synchronize dynamic social and search engine metadata with character details
@@ -70,7 +71,7 @@ export default function CharacterSheetView({ character: initialChar, onClose, is
   const [notesSaveStatus, setNotesSaveStatus] = useState('');
 
   // Editable Sheet Skills (specifically for Languages #9-#13 and Additional Skills #61-#69)
-  const [sheetSkills, setSheetSkills] = useState(character?.sheetSkills || []);
+  const [sheetSkills, setSheetSkills] = useState(() => hydrateCharacter(initialChar)?.sheetSkills || []);
   const [isSavingSkills, setIsSavingSkills] = useState(false);
   const [skillsSaveStatus, setSkillsSaveStatus] = useState('');
   const [isSkillsDirty, setIsSkillsDirty] = useState(false);
@@ -144,14 +145,14 @@ export default function CharacterSheetView({ character: initialChar, onClose, is
 
       // If user is authenticated, publish/sync to public_characters collection
       if (user) {
-        sheetId = await publishCharacterToPublic(user.uid, character, character.id);
+        sheetId = await publishCharacterToPublic(user.uid, hydrateCharacter(character), character.id);
         shareUrl = `${window.location.origin}/share/${sheetId}`;
       } else if (sheetId) {
         // If unauthenticated but character already has an ID, use the canonical /share/:id route
         shareUrl = `${window.location.origin}/share/${sheetId}`;
       } else {
         const charKey = `genesis_sheet_${Date.now()}`;
-        localStorage.setItem(charKey, JSON.stringify(character));
+        localStorage.setItem(charKey, JSON.stringify(hydrateCharacter(character)));
         shareUrl = `${window.location.origin}${window.location.pathname}?storageKey=${charKey}#sheet`;
       }
 

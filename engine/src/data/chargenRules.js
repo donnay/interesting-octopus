@@ -611,4 +611,94 @@ export function calculateSheetSkills(attributes, raceKey, sex = 'Male') {
   });
 }
 
+/**
+ * Hydrates a character record ensuring all derived stats, damage records,
+ * and skill manifests are populated even if omitted in Firestore or legacy records.
+ *
+ * @param {Object} raw - Raw character object from Firestore, LocalStorage or Public Archive
+ * @returns {Object} Hydrated character with secondaryStats, damagePoints, bgSkills, enculturedSkills & sheetSkills
+ */
+export function hydrateCharacter(raw) {
+  if (!raw) return raw;
+
+  const char = { ...raw };
+  const attrs = char.attributes;
+  const raceKey = (char.raceKey || 'human').toLowerCase();
+  const sex = char.sex || 'Female';
+
+  // 1. Ensure Secondary Stats (AIM, BRAWL, MOVE)
+  if (!char.secondaryStats || char.secondaryStats.aim === undefined || char.secondaryStats.brawl === undefined || char.secondaryStats.move === undefined) {
+    if (attrs) {
+      const ps = Number(attrs.ps ?? 50);
+      const ag = Number(attrs.ag ?? 50);
+      const co = Number(attrs.co ?? 50);
+      const pr = Number(attrs.pr ?? 50);
+      const it = Number(attrs.it ?? 50);
+      const mc = Number(attrs.mc ?? 50);
+
+      // Aim (AM) = Average (Agility, Intellect, Mental Control)
+      const aim = Math.round((ag + it + mc) / 3);
+      // Brawl (BR) = Average (Physical Strength, Agility, Constitution, Perception)
+      const brawl = Math.round((ps + ag + co + pr) / 4);
+      // Move (MV) = Average (Physical Strength, Agility, Constitution)
+      const move = Math.round((ps + ag + co) / 3);
+
+      char.secondaryStats = {
+        aim,
+        brawl,
+        move,
+        ...(char.secondaryStats || {})
+      };
+    } else {
+      const avg = RACIAL_AVERAGES[raceKey] || RACIAL_AVERAGES.human;
+      char.secondaryStats = {
+        aim: avg.aim,
+        brawl: avg.brawl,
+        move: avg.move,
+        ...(char.secondaryStats || {})
+      };
+    }
+  }
+
+  // 2. Ensure Damage Record Points
+  if (!char.damagePoints || Object.keys(char.damagePoints).length === 0) {
+    const raceAvg = RACIAL_AVERAGES[raceKey] || RACIAL_AVERAGES.human;
+    const co = attrs?.co ? Number(attrs.co) : (raceAvg.co || 50);
+    const quotient = raceAvg.co > 0 ? (co / raceAvg.co) : 1;
+    const raceCode = RACE_CODE_MAP[raceKey] || 'hu';
+
+    const dmgObj = {};
+    Object.entries(DAMAGE_POINTS_TABLE_5).forEach(([key, val]) => {
+      const basePts = val[raceCode] ?? 0;
+      dmgObj[key] = {
+        name: val.name,
+        base: basePts,
+        current: Math.round(basePts * quotient),
+        max: Math.round(basePts * quotient)
+      };
+    });
+    char.damagePoints = dmgObj;
+  }
+
+  // 3. Ensure Background Skills Allocation (Table #1-6)
+  if (!char.bgSkills || Object.keys(char.bgSkills).length === 0) {
+    char.bgSkills = BACKGROUND_SKILLS_TABLE_6[raceKey] || BACKGROUND_SKILLS_TABLE_6.human;
+  }
+
+  // 4. Ensure Encultured Skills (Table #1-7)
+  if (!char.enculturedSkills || !Array.isArray(char.enculturedSkills) || char.enculturedSkills.length === 0) {
+    char.enculturedSkills = getEnculturedSkills(raceKey, sex);
+  }
+
+  // 5. Ensure Full 69 Sheet Skills Roster
+  if (!char.sheetSkills || !Array.isArray(char.sheetSkills) || char.sheetSkills.length === 0) {
+    if (attrs) {
+      char.sheetSkills = calculateSheetSkills(attrs, raceKey, sex);
+    }
+  }
+
+  return char;
+}
+
+
 

@@ -7,6 +7,7 @@ import AuthModal from './components/AuthModal';
 import CharacterSheetView from './components/CharacterSheetView';
 import GeminiKeyModal from './components/GeminiKeyModal';
 import { getCharacterById, getPublicCharacterById } from './services/characterService';
+import { hydrateCharacter } from './data/chargenRules';
 import { updateCharacterShareMeta } from './utils/seoMeta';
 import { Shield, User, Dices, BookOpen, Layers, ExternalLink, Menu, X, Key } from 'lucide-react';
 
@@ -41,7 +42,7 @@ function AppContent() {
         try {
           const stored = localStorage.getItem(storageKey);
           if (stored) {
-            const parsedChar = JSON.parse(stored);
+            const parsedChar = hydrateCharacter(JSON.parse(stored));
             setStandaloneSheet(parsedChar);
             updateCharacterShareMeta(parsedChar, window.location.href);
             return;
@@ -60,15 +61,17 @@ function AppContent() {
         getPublicCharacterById(sheetId)
           .then((pubChar) => {
             if (pubChar) {
-              setStandaloneSheet(pubChar);
-              updateCharacterShareMeta(pubChar, window.location.href);
+              const hydrated = hydrateCharacter(pubChar);
+              setStandaloneSheet(hydrated);
+              updateCharacterShareMeta(hydrated, window.location.href);
               return;
             }
             if (user) {
               return getCharacterById(user.uid, sheetId).then((userChar) => {
                 if (userChar) {
-                  setStandaloneSheet(userChar);
-                  updateCharacterShareMeta(userChar, window.location.href);
+                  const hydrated = hydrateCharacter(userChar);
+                  setStandaloneSheet(hydrated);
+                  updateCharacterShareMeta(hydrated, window.location.href);
                 }
               });
             }
