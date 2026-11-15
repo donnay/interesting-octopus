@@ -15,6 +15,21 @@ The rules and universe of Genesis are organized into books or "caudex":
 
 ## 🚀 Recent Updates & Remaster Highlights
 
+### Version 1.5.0 (2026-11-14) — Dynamic Social Meta Previews, Engine Enhancements & Dark Theme
+- **Serverless Dynamic Social Previews (`characterShareMeta`)**:
+  - Implemented and deployed an HTTPS Cloud Function (`characterShareMeta`) with Firebase Hosting rewrites for `/share/:sheetId`.
+  - Crawlers (Discord, Twitter/X, Facebook, iMessage, WhatsApp, Slack, LinkedIn) dynamically receive pre-rendered HTML with character-specific Open Graph, Twitter Card, and Schema.org `Person` JSON-LD metadata displaying name, species, occupation, primary attributes, and portraits.
+- **Client-Side Dynamic SEO Meta**: Added `seoMeta.js` updating page title and social meta tags in real-time within the Single-Page Application as characters are created, loaded, or edited.
+- **Main Website Dark Theme**: Added a responsive dark mode toggle in the site header with persistent user preferences in `localStorage` and customized dark styling for tables, navigation, and content.
+- **Google API Key Guardrail**: Enforced mandatory Gemini API key configuration before triggering character portrait synthesis.
+- **Foundation Database Rebranding**: Rebranded legacy "HoloNet" references across the Engine to canonical **Foundation Database**.
+- **Interactive Character Customization**: Made generic language slots (#9–13) and additional skill slots (#61–69) editable with persistent synchronization to Cloud Firestore and local storage.
+- **Deep-Linked Rule Tables**: Directly linked Primary Attributes and character generation tables on the character sheet to their exact anchors in Caudex Regulum (`char-gen-tables`).
+
+### Version 1.4.0 (2026-11-14) — Genesis Gameplay Engine & WebP Modernization
+- **Genesis Game-Play Engine (`engine.genesisrpg.com`)**: Standalone React/Vite web application featuring character generation, dice tray, authentication, and Cloud Vault.
+- **Asset Modernization**: Converted diagrams and illustrations across Caudex Regulum and Centia to crisp, high-resolution WebP format.
+
 ### Version 1.3.0 (2026-11-07) — Crawler & Generative AI Optimization
 - **AI & LLM Machine-Readability**: Added [`/llms.txt`](file:///src/llms.txt) and [`/llms-full.txt`](file:///src/llms-full.txt) following open standards, providing structured universe, rule, and species summaries for AI research agents (ChatGPT, Claude, Perplexity, Gemini).
 - **Automated XML Sitemap**: Eleventy template generating dynamic [`/sitemap.xml`](file:///src/sitemap.xml.njk) covering all 67+ canonical documentation chapters and story pages with priorities and change frequencies.

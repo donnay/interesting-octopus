@@ -4,7 +4,36 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
-## [1.14.0] - 2026-11-14
+## [1.5.0] - 2026-11-14
+
+### Added
+- **Dynamic Server-Rendered Social Meta Preview Cards (`characterShareMeta`)**:
+  - Implemented and deployed an HTTPS Cloud Function (`characterShareMeta`) in [functions/index.js](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/functions/index.js) handling `/share/:sheetId` routes.
+  - Automatically queries the character's record from Firestore (`public_characters`), extracting and rendering tailored Open Graph tags (`og:title`, `og:description`, `og:image`, `og:url`, `og:type="profile"`), Twitter Cards (`summary_large_image`), and Schema.org `Person` JSON-LD data.
+  - Generates rich card summaries displaying character name, race, occupation, sex, age, primary attributes (`[PS | AG | CO | PR | WS]`), and portraits (or canonical race profile art fallback) when links are pasted in Discord, Twitter/X, Facebook, iMessage, WhatsApp, Slack, and LinkedIn.
+  - Configured Firebase Hosting rewrites in [firebase.json](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/firebase.json) routing `/share/**` directly to the `characterShareMeta` function while allowing Vite/React client-side hydration for in-browser visitors.
+  - Configured Cloud Build and Runtime IAM service permissions (`roles/storage.objectViewer`, `roles/artifactregistry.writer`, `roles/logging.logWriter`, `roles/datastore.user`) and granted public invoker rights (`roles/cloudfunctions.invoker`) for instant unauthenticated social scraper indexing.
+- **Client-Side Dynamic SEO & Social Meta Updates**:
+  - Added [seoMeta.js](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/engine/src/utils/seoMeta.js) to dynamically update `<title>`, Open Graph, Twitter Cards, and Schema.org JSON-LD in real-time as users browse or edit characters in the Genesis Engine.
+  - Integrated dynamic meta updates across [App.jsx](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/engine/src/App.jsx), [CharacterSheetView.jsx](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/engine/src/components/CharacterSheetView.jsx), and [CharacterVault.jsx](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/engine/src/components/CharacterVault.jsx).
+- **Dark Theme Mode for Main Website**:
+  - Added interactive dark mode toggle to the main website header in [header.njk](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/src/_includes/partials/header.njk) with sun/moon icons and `localStorage` theme preference persistence (`genesis_theme`).
+  - Added comprehensive dark mode CSS styling in [main.css](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/src/assets/css/main.css) for navigation headers, sidebars, typography, responsive data tables, callouts, and story feeds.
+- **Google API Key Requirement for Character Portrait Generation**:
+  - Enforced mandatory user-supplied Google Gemini API key requirement before portrait generation can be triggered in [CharacterGenerator.jsx](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/engine/src/components/CharacterGenerator.jsx).
+  - Prompts users with a direct configuration modal and AI Studio link if no key is detected.
+- **Deep-Linked Primary Attributes Table Citations**:
+  - Updated the Character Sheet view in [CharacterSheetView.jsx](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/engine/src/components/CharacterSheetView.jsx) so that "PRIMARY ATTRIBUTES (TABLES #1-2 & #1-4)" links directly to both Table #1-2 ([#2_attributes](https://genesisrpg.com/docs/characters/char-gen-tables#2_attributes)) and Table #1-4 ([#4_influence_adjustment](https://genesisrpg.com/docs/characters/char-gen-tables#4_influence_adjustment)) in Caudex Regulum.
+
+### Changed
+- **Foundation Database Terminology**:
+  - Replaced legacy "HoloNet" references across the Genesis Engine with **Foundation Database** (authentication modals, cloud save status messages, Character Vault loader, and race visual profiles).
+- **Interactive Language Skills (#9–13) & Additional Skills (#61–69)**:
+  - Made Language slots (#9–13, e.g. Language 2, Language 3, etc.) and Additional Skills (#61–69) fully interactive and customizable on the character sheet with persistence to Firestore and local storage.
+- **Clean Digital Taxonomy Headers**:
+  - Removed outdated physical paper labels ("Page 1" and "Page 2") across the interactive Character Sheet and Character Generator in favor of clean digital taxonomy headers ("SKILL TAXONOMY" and "SKILLS ROSTER").
+
+## [1.4.0] - 2026-11-14
 
 ### Changed
 - **Asset Modernization & WebP Replacements**:
