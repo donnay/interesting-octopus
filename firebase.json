@@ -85,6 +85,10 @@
       ],
       "rewrites": [
         {
+          "source": "/share-image/**",
+          "function": "characterShareImage"
+        },
+        {
           "source": "/share/**",
           "function": "characterShareMeta"
         },

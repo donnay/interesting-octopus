@@ -71,8 +71,11 @@ export function updateCharacterShareMeta(character, sheetUrl = null) {
     previewPhoto = `${origin}${previewPhoto.startsWith('/') ? '' : '/'}${previewPhoto}`;
   }
 
-  // If still no valid image or data URI (which social bots reject), fallback to high-res engine og-image
-  if (!previewPhoto || previewPhoto.startsWith('data:')) {
+  // If still no valid image or data URI (which social bots reject), fallback to share-image endpoint if ID exists, else high-res engine og-image
+  if (previewPhoto && previewPhoto.startsWith('data:') && character.id) {
+    const origin = typeof window !== 'undefined' ? window.location.origin : 'https://engine.genesisrpg.com';
+    previewPhoto = `${origin}/share-image/${character.id}`;
+  } else if (!previewPhoto || previewPhoto.startsWith('data:')) {
     previewPhoto = 'https://engine.genesisrpg.com/images/og-image.jpg';
   }
 

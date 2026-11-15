@@ -121,6 +121,7 @@ exports.characterShareMeta = functions.https.onRequest(async (req, res) => {
   let occupation = "Interstellar Adventurer";
   let bioSummary = "Explore detailed attributes, tactical combat trauma boxes, skills, and gear on the official Genesis RPG Engine.";
   let previewPhoto = "https://engine.genesisrpg.com/images/og-image.jpg";
+  let imageType = "image/jpeg";
   let canonicalUrl = `https://engine.genesisrpg.com${req.originalUrl || req.url}`;
 
   if (sheetId && typeof sheetId === "string" && sheetId.length < 128) {
@@ -158,18 +159,24 @@ exports.characterShareMeta = functions.https.onRequest(async (req, res) => {
 
         // Determine image
         let img = char.imageUrl || char.aiPortrait;
-        if (!img || img.startsWith("data:")) {
-          const rKey = (char.raceKey || "").toLowerCase();
-          if (RACE_IMAGE_MAP[rKey]) {
-            img = RACE_IMAGE_MAP[rKey];
+        if (img && img.startsWith("data:")) {
+          // Serve custom or AI-generated character portraits via dedicated HTTPS image endpoint
+          // Social platforms (iMessage, Threads, Discord, Twitter) require an absolute HTTP(S) image URL
+          const match = img.match(/^data:([^;]+);base64,/);
+          if (match) {
+            imageType = match[1];
           }
-        }
-
-        if (img && !img.startsWith("data:")) {
+          previewPhoto = `https://engine.genesisrpg.com/share-image/${sheetId}`;
+        } else if (img) {
           if (!img.startsWith("http://") && !img.startsWith("https://")) {
             previewPhoto = `https://engine.genesisrpg.com${img.startsWith("/") ? "" : "/"}${img}`;
           } else {
             previewPhoto = img;
+          }
+        } else {
+          const rKey = (char.raceKey || "").toLowerCase();
+          if (RACE_IMAGE_MAP[rKey]) {
+            previewPhoto = RACE_IMAGE_MAP[rKey];
           }
         }
       }
@@ -192,13 +199,15 @@ exports.characterShareMeta = functions.https.onRequest(async (req, res) => {
     <title>${title}</title>
     <meta name="description" content="${safeDesc}" />
 
-    <!-- Open Graph / Facebook / Discord / LinkedIn -->
-    <meta property="og:type" content="profile" />
+    <!-- Open Graph / Facebook / Discord / LinkedIn / Threads / iMessage -->
+    <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Genesis RPG Engine" />
     <meta property="og:title" content="${title}" />
     <meta property="og:description" content="${safeDesc}" />
     <meta property="og:url" content="${safeUrl}" />
     <meta property="og:image" content="${safeImg}" />
+    <meta property="og:image:secure_url" content="${safeImg}" />
+    <meta property="og:image:type" content="${imageType}" />
     <meta property="og:image:alt" content="Portrait of ${escapeHtml(charName)}" />
 
     <!-- Twitter / X Cards -->
@@ -246,4 +255,75 @@ exports.characterShareMeta = functions.https.onRequest(async (req, res) => {
 
   res.set("Cache-Control", "public, max-age=300, s-maxage=600");
   res.status(200).send(html);
+});
+
+/**
+ * Server endpoint to stream character image bytes for rich social previews (iMessage, Threads, Discord, Twitter, Facebook).
+ * When characters have user-uploaded or AI-generated base64 portraits stored in Firestore,
+ * this endpoint decodes and streams the raw binary image buffer with appropriate Content-Type and caching headers.
+ */
+exports.characterShareImage = functions.https.onRequest(async (req, res) => {
+  let sheetId = req.query.sheetId;
+  if (!sheetId && req.path) {
+    const parts = req.path.split("/").filter(Boolean);
+    if (parts.length >= 2 && parts[0] === "share-image") {
+      sheetId = parts[1];
+    } else if (parts.length === 1 && parts[0] !== "" && parts[0] !== "index.html") {
+      sheetId = parts[0];
+    }
+  }
+
+  // Remove any file extensions if passed (e.g. .jpg, .png)
+  if (sheetId && sheetId.includes(".")) {
+    sheetId = sheetId.split(".")[0];
+  }
+
+  if (!sheetId || typeof sheetId !== "string" || sheetId.length > 128) {
+    res.redirect(302, "https://engine.genesisrpg.com/images/og-image.jpg");
+    return;
+  }
+
+  try {
+    const snap = await admin.firestore().collection("public_characters").doc(sheetId).get();
+    if (!snap.exists) {
+      res.redirect(302, "https://engine.genesisrpg.com/images/og-image.jpg");
+      return;
+    }
+
+    const char = snap.data() || {};
+    const img = char.imageUrl || char.aiPortrait;
+
+    if (img && img.startsWith("data:")) {
+      const match = img.match(/^data:([^;]+);base64,(.+)$/);
+      if (match) {
+        const mimeType = match[1];
+        const base64Data = match[2];
+        const imageBuffer = Buffer.from(base64Data, "base64");
+
+        res.set("Content-Type", mimeType);
+        res.set("Content-Length", imageBuffer.length);
+        res.set("Cache-Control", "public, max-age=86400, s-maxage=604800");
+        res.status(200).send(imageBuffer);
+        return;
+      }
+    } else if (img && (img.startsWith("http://") || img.startsWith("https://"))) {
+      res.redirect(302, img);
+      return;
+    } else if (img) {
+      res.redirect(302, `https://engine.genesisrpg.com${img.startsWith("/") ? "" : "/"}${img}`);
+      return;
+    }
+
+    // Fallback to canonical race image if available
+    const rKey = (char.raceKey || "").toLowerCase();
+    if (RACE_IMAGE_MAP[rKey]) {
+      res.redirect(302, RACE_IMAGE_MAP[rKey]);
+      return;
+    }
+
+    res.redirect(302, "https://engine.genesisrpg.com/images/og-image.jpg");
+  } catch (err) {
+    console.error("Error serving character share image:", err);
+    res.redirect(302, "https://engine.genesisrpg.com/images/og-image.jpg");
+  }
 });
