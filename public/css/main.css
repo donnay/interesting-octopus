@@ -334,7 +334,7 @@ html {
 }
 
 .post.type-docs {
-  max-width: 1100px;
+  max-width: 1050px;
 }
 
 @media only screen and (min-width: 1441px) {
@@ -342,8 +342,49 @@ html {
     max-width: 1600px;
   }
   .post.type-docs {
-    max-width: 1250px;
+    max-width: 1180px;
   }
+}
+
+/* In-Page Navigation (TOC) Width & Typography Enhancement */
+@media only screen and (min-width: 801px) {
+  #page-nav {
+    width: 15rem;
+    padding-left: 1.75rem;
+  }
+}
+
+@media only screen and (min-width: 1200px) {
+  #page-nav {
+    width: 17.5rem;
+    padding-left: 2rem;
+  }
+}
+
+@media only screen and (min-width: 1441px) {
+  #page-nav {
+    width: 19rem;
+    padding-left: 2.25rem;
+  }
+}
+
+#page-nav .page-nav-inside {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+#page-nav ul {
+  font-size: 0.8125rem;
+  line-height: 1.35;
+}
+
+#page-nav li {
+  margin-bottom: 0.5rem;
+}
+
+#page-nav a {
+  word-break: normal;
+  overflow-wrap: break-word;
 }
 
 .post.type-docs .post-content,
