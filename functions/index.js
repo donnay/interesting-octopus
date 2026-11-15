@@ -97,12 +97,17 @@ function escapeHtml(str) {
 }
 
 /**
- * Server-rendered handler for shareable character sheets.
+ * Server-rendered handler for shareable character sheets and team squads.
  * Injects Open Graph, Twitter Cards, and Schema.org metadata so crawlers
  * (Discord, Facebook, Twitter/X, iMessage, WhatsApp, Slack, LinkedIn) display
- * rich preview cards with character name, photo, race, occupation, and stats.
+ * rich preview cards with character/team name, photo, race/purpose, and roster.
  */
 exports.characterShareMeta = functions.https.onRequest(async (req, res) => {
+  // If path is a team share request (/share/team/:teamId), seamlessly delegate to team share handler
+  if (req.path && req.path.includes("/team")) {
+    return exports.teamShareMeta(req, res);
+  }
+
   // Extract sheetId from path or query parameter
   // Supported formats: /share/:sheetId or /?sheetId=:sheetId
   let sheetId = req.query.sheetId;
@@ -324,6 +329,214 @@ exports.characterShareImage = functions.https.onRequest(async (req, res) => {
     res.redirect(302, "https://engine.genesisrpg.com/images/og-image.jpg");
   } catch (err) {
     console.error("Error serving character share image:", err);
+    res.redirect(302, "https://engine.genesisrpg.com/images/og-image.jpg");
+  }
+});
+
+/**
+ * Server-rendered handler for shareable Genesis Character Teams / Squads.
+ * Injects Open Graph, Twitter Cards, and Schema.org metadata so crawlers
+ * (Discord, Facebook, Twitter/X, iMessage, WhatsApp, Slack, LinkedIn) display
+ * rich preview cards with squad name, mission profile, operative roster, and group portrait.
+ */
+exports.teamShareMeta = functions.https.onRequest(async (req, res) => {
+  let teamId = req.query.teamId;
+  if (!teamId && req.path) {
+    const parts = req.path.split("/").filter(Boolean);
+    // Path pattern: /share/team/:teamId or /share-team/:teamId
+    const teamIdx = parts.indexOf("team");
+    if (teamIdx !== -1 && parts.length > teamIdx + 1) {
+      teamId = parts[teamIdx + 1];
+    } else if (parts.length >= 2 && parts[0] === "share") {
+      teamId = parts[1];
+    } else if (parts.length === 1 && parts[0] !== "" && parts[0] !== "index.html") {
+      teamId = parts[0];
+    }
+  }
+
+  // Strip file extensions if present
+  if (teamId && teamId.includes(".")) {
+    teamId = teamId.split(".")[0];
+  }
+
+  let teamName = "Genesis Operative Squad";
+  let purpose = "Tactical character squad on the official Genesis RPG Engine.";
+  let formationDate = "";
+  let memberCount = 0;
+  let membersSummary = "";
+  let previewPhoto = "https://engine.genesisrpg.com/images/og-image.jpg";
+  let imageType = "image/jpeg";
+  let canonicalUrl = `https://engine.genesisrpg.com${req.originalUrl || req.url}`;
+
+  if (teamId && typeof teamId === "string" && teamId.length < 128) {
+    try {
+      const snap = await admin.firestore().collection("teams").doc(teamId).get();
+      if (snap.exists) {
+        const team = snap.data();
+        teamName = team.name || teamName;
+        purpose = team.purpose || purpose;
+        formationDate = team.formationDate || "";
+        const members = Array.isArray(team.members) ? team.members : [];
+        memberCount = members.length;
+
+        if (memberCount > 0) {
+          const names = members.slice(0, 5).map(m => `${m.name || 'Operative'} (${m.raceKey || 'Human'} ${m.occupationName || 'Operative'})`);
+          membersSummary = ` Operatives: ${names.join(", ")}${memberCount > 5 ? ` and ${memberCount - 5} more` : ""}.`;
+        }
+
+        const img = team.imageUrl;
+        if (img && img.startsWith("data:")) {
+          const match = img.match(/^data:([^;]+);base64,/);
+          if (match) {
+            imageType = match[1];
+          }
+          previewPhoto = `https://engine.genesisrpg.com/share-team-image/${teamId}`;
+        } else if (img && (img.startsWith("http://") || img.startsWith("https://"))) {
+          previewPhoto = img;
+        } else if (img) {
+          previewPhoto = `https://engine.genesisrpg.com${img.startsWith("/") ? "" : "/"}${img}`;
+        }
+      }
+    } catch (err) {
+      console.warn("Could not retrieve team for SSR meta:", err);
+    }
+  }
+
+  const title = `${escapeHtml(teamName)} — Genesis RPG Operative Squad (${memberCount} Operative${memberCount === 1 ? '' : 's'})`;
+  const desc = `${escapeHtml(purpose)}${membersSummary ? ' ' + escapeHtml(membersSummary) : ''}${formationDate ? ` Formed: ${escapeHtml(formationDate)}.` : ''}`;
+  const safeTitle = escapeHtml(title);
+  const safeDesc = escapeHtml(desc);
+  const safeImg = escapeHtml(previewPhoto);
+  const safeUrl = escapeHtml(canonicalUrl);
+
+  const html = `<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>${safeTitle}</title>
+    <meta name="description" content="${safeDesc}" />
+
+    <!-- Open Graph / Facebook / Discord / Threads / iMessage -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Genesis RPG Engine" />
+    <meta property="og:title" content="${safeTitle}" />
+    <meta property="og:description" content="${safeDesc}" />
+    <meta property="og:url" content="${safeUrl}" />
+    <meta property="og:image" content="${safeImg}" />
+    <meta property="og:image:secure_url" content="${safeImg}" />
+    <meta property="og:image:type" content="${imageType}" />
+    <meta property="og:image:alt" content="Group insignia and squad portrait of ${escapeHtml(teamName)}" />
+
+    <!-- Twitter / X Cards -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="${safeTitle}" />
+    <meta name="twitter:description" content="${safeDesc}" />
+    <meta name="twitter:image" content="${safeImg}" />
+    <meta name="twitter:image:alt" content="Group insignia and squad portrait of ${escapeHtml(teamName)}" />
+
+    <!-- Schema.org Structured Data -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "SportsTeam",
+      "name": "${escapeHtml(teamName)}",
+      "description": "${safeDesc}",
+      "image": "${safeImg}",
+      "url": "${safeUrl}",
+      "isPartOf": {
+        "@type": "Game",
+        "name": "Genesis: The Role-Playing Game",
+        "url": "https://genesisrpg.com"
+      }
+    }
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+  </head>
+  <body class="bg-[#070a12] text-slate-100 min-h-screen antialiased selection:bg-cyan-500 selection:text-black">
+    <div id="root">
+      <div style="padding: 40px; text-align: center; font-family: sans-serif; color: #06b6d4;">
+        <h2>Loading Genesis Squad Record: ${escapeHtml(teamName)}...</h2>
+      </div>
+    </div>
+    <!-- Client App Bundle Bootstrapper -->
+    <script>
+      // Forward directly into client app teams directory with teamId retained
+      window.location.replace('/?teamId=${encodeURIComponent(teamId || "")}#teams');
+    </script>
+  </body>
+</html>`;
+
+  res.set("Cache-Control", "public, max-age=300, s-maxage=600");
+  res.status(200).send(html);
+});
+
+/**
+ * Server endpoint to stream team group portraits for rich social previews (iMessage, Threads, Discord, Twitter, Facebook).
+ * Decodes and streams custom uploaded or Gemini Nano Banana AI-generated base64 portraits.
+ */
+exports.teamShareImage = functions.https.onRequest(async (req, res) => {
+  let teamId = req.query.teamId;
+  if (!teamId && req.path) {
+    const parts = req.path.split("/").filter(Boolean);
+    const teamIdx = parts.indexOf("team-image");
+    if (teamIdx !== -1 && parts.length > teamIdx + 1) {
+      teamId = parts[teamIdx + 1];
+    } else if (parts.length >= 2 && parts[0] === "share-team-image") {
+      teamId = parts[1];
+    } else if (parts.length === 1 && parts[0] !== "" && parts[0] !== "index.html") {
+      teamId = parts[0];
+    }
+  }
+
+  // Remove any file extensions if passed
+  if (teamId && teamId.includes(".")) {
+    teamId = teamId.split(".")[0];
+  }
+
+  if (!teamId || typeof teamId !== "string" || teamId.length > 128) {
+    res.redirect(302, "https://engine.genesisrpg.com/images/og-image.jpg");
+    return;
+  }
+
+  try {
+    const snap = await admin.firestore().collection("teams").doc(teamId).get();
+    if (!snap.exists) {
+      res.redirect(302, "https://engine.genesisrpg.com/images/og-image.jpg");
+      return;
+    }
+
+    const team = snap.data() || {};
+    const img = team.imageUrl;
+
+    if (img && img.startsWith("data:")) {
+      const match = img.match(/^data:([^;]+);base64,(.+)$/);
+      if (match) {
+        const mimeType = match[1];
+        const base64Data = match[2];
+        const imageBuffer = Buffer.from(base64Data, "base64");
+
+        res.set("Content-Type", mimeType);
+        res.set("Content-Length", imageBuffer.length);
+        res.set("Cache-Control", "public, max-age=86400, s-maxage=604800");
+        res.status(200).send(imageBuffer);
+        return;
+      }
+    } else if (img && (img.startsWith("http://") || img.startsWith("https://"))) {
+      res.redirect(302, img);
+      return;
+    } else if (img) {
+      res.redirect(302, `https://engine.genesisrpg.com${img.startsWith("/") ? "" : "/"}${img}`);
+      return;
+    }
+
+    res.redirect(302, "https://engine.genesisrpg.com/images/og-image.jpg");
+  } catch (err) {
+    console.error("Error serving team share image:", err);
     res.redirect(302, "https://engine.genesisrpg.com/images/og-image.jpg");
   }
 });

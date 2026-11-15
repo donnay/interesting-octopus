@@ -290,6 +290,22 @@ export async function deleteTeam(teamId) {
 }
 
 /**
+ * Returns all teams that a given character belongs to
+ */
+export async function getTeamsForCharacter(characterId) {
+  if (!characterId) return [];
+  const teamsRef = collection(db, 'teams');
+  try {
+    const q = query(teamsRef, where('memberIds', 'array-contains', characterId));
+    const snap = await getDocs(q);
+    return snap.docs.map(d => ({ id: d.id, ...d.data() }));
+  } catch (err) {
+    console.error('Error fetching teams for character:', err);
+    return [];
+  }
+}
+
+/**
  * Builds a prompt for Gemini Nano Banana to generate a cinematic group team photo
  */
 export function buildTeamGroupPhotoPrompt(team, members = []) {

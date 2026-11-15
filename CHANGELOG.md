@@ -16,6 +16,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
   - Added 'Universal' public team sharing switch to list teams publicly in the Genesis Universe or share via direct link.
   - Added Team Owner and Admin invitation action to invite other players to join a team by email.
   - Added ownership transfer capability enabling team creators to hand over leadership to another operative.
+- **SSR Meta & Binary Image Endpoints for Squads (`functions/index.js`)**:
+  - Added `teamShareMeta` Cloud Function generating dynamic Open Graph tags, Twitter Cards (`summary_large_image`), and Schema.org `SportsTeam` / `Organization` JSON-LD for rich link previews across Discord, iMessage, Threads, Slack, and X.
+  - Added `teamShareImage` Cloud Function to decode and stream raw image bytes for AI-generated and custom-uploaded base64 squad group portraits.
+  - Configured Firebase Hosting rewrites in [firebase.json](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/firebase.json) for `/share/team/**` and `/share-team-image/**`.
+- **Character Sheet Tactical Squad Affiliation Card (`CharacterSheetView.jsx`)**:
+  - Integrated a dedicated "Tactical Squad Affiliation" dossier card on character sheets displaying all squads an operative belongs to with quick links to squad dossiers.
+  - Provided 1-click squad assignment dropdown and detachment controls directly from the character view.
 - **Strict Role-Based Access Control (RBAC) for Teams in `firestore.rules`**:
   - Enforced strict security rules for `/teams/{teamId}`:
     - Creation restricted to authenticated users.
@@ -25,6 +32,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **Engine Navigation & Deep Linking**:
   - Added `TEAMS` tab in desktop and mobile header navigation in [App.jsx](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/engine/src/App.jsx).
   - Integrated team registry deep links and squad badges in [CharacterSheetView.jsx](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/engine/src/components/CharacterSheetView.jsx).
+- **GitLab CI/CD Automated Deployments (`.gitlab-ci.yml`)**:
+  - Updated deploy pipeline step to package Cloud Functions (`cd functions && npm ci && cd ..`) and deploy hosting, Firestore rules, and Cloud Functions (`npx firebase-tools deploy --only hosting,firestore:rules,functions`).
 
 ## [1.6.0] - 2026-11-15
 
