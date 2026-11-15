@@ -57,6 +57,41 @@ export async function updateCharacterNotes(userId, characterId, notesData) {
     updatedAt: serverTimestamp()
   };
   await setDoc(docRef, payload, { merge: true });
+
+  // If public mirror exists, keep it in sync
+  try {
+    const publicRef = doc(db, 'public_characters', characterId);
+    const snap = await getDoc(publicRef);
+    if (snap.exists()) {
+      await setDoc(publicRef, { ...notesData, updatedAt: serverTimestamp() }, { merge: true });
+    }
+  } catch (err) {
+    console.warn("Could not sync updated notes to public record:", err);
+  }
+
+  return true;
+}
+
+export async function updateCharacterNarrative(userId, characterId, narrative) {
+  if (!userId || !characterId) throw new Error("Authentication and character ID required to update narrative.");
+  const docRef = doc(db, 'users', userId, 'characters', characterId);
+  const payload = {
+    narrative: narrative || '',
+    updatedAt: serverTimestamp()
+  };
+  await setDoc(docRef, payload, { merge: true });
+
+  // If public mirror exists, keep it in sync
+  try {
+    const publicRef = doc(db, 'public_characters', characterId);
+    const snap = await getDoc(publicRef);
+    if (snap.exists()) {
+      await setDoc(publicRef, { narrative: narrative || '', updatedAt: serverTimestamp() }, { merge: true });
+    }
+  } catch (err) {
+    console.warn("Could not sync updated narrative to public record:", err);
+  }
+
   return true;
 }
 

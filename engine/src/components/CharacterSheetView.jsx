@@ -2,9 +2,10 @@ import React, { useState, useRef } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { RACE_VISUAL_PROFILES } from '../data/raceVisuals';
 import { hydrateCharacter } from '../data/chargenRules';
-import { updateCharacterNotes, updateCharacterSkills, updateCharacterImage, publishCharacterToPublic, unpublishCharacterFromPublic } from '../services/characterService';
+import { updateCharacterNotes, updateCharacterSkills, updateCharacterImage, updateCharacterNarrative, publishCharacterToPublic, unpublishCharacterFromPublic } from '../services/characterService';
 import { optimizeImageForStorage } from '../utils/imageOptimizer';
 import { updateCharacterShareMeta } from '../utils/seoMeta';
+import { MarkdownRenderer } from './MarkdownRenderer';
 import {
   X,
   Sparkles,
@@ -66,6 +67,13 @@ export default function CharacterSheetView({ character: initialChar, onClose, is
   const [commentsNotes, setCommentsNotes] = useState(
     character?.commentsNotes || character?.generalNotes || character?.notes?.comments || ''
   );
+
+  // Editable Character Dossier & Backstory Narrative State (with Markdown formatting)
+  const [narrativeText, setNarrativeText] = useState(character?.narrative || '');
+  const [isEditingNarrative, setIsEditingNarrative] = useState(false);
+  const [isSavingNarrative, setIsSavingNarrative] = useState(false);
+  const [narrativeSaveStatus, setNarrativeSaveStatus] = useState('');
+  const [narrativeTab, setNarrativeTab] = useState('write'); // 'write' or 'preview'
 
   // Active notes tab
   const [activeNotesTab, setActiveNotesTab] = useState('equipment');
@@ -225,6 +233,43 @@ export default function CharacterSheetView({ character: initialChar, onClose, is
       setIsSharing(false);
       setTimeout(() => setShareStatus(''), 4000);
     }
+  };
+
+  const handleSaveNarrative = async () => {
+    setIsSavingNarrative(true);
+    setNarrativeSaveStatus('Saving backstory...');
+
+    const trimmed = narrativeText.slice(0, 5000);
+    const updatedChar = {
+      ...character,
+      narrative: trimmed
+    };
+    setCharacter(updatedChar);
+
+    // Update localStorage copy
+    const charKey = `genesis_sheet_${character.id || 'current'}`;
+    try {
+      localStorage.setItem(charKey, JSON.stringify(updatedChar));
+    } catch (e) {
+      console.warn('Could not update localStorage copy with narrative:', e);
+    }
+
+    if (user && character.id) {
+      try {
+        await updateCharacterNarrative(user.uid, character.id, trimmed);
+        setNarrativeSaveStatus('Backstory dossier saved!');
+        setIsEditingNarrative(false);
+      } catch (err) {
+        console.error('Failed to save narrative to Firestore:', err);
+        setNarrativeSaveStatus(`Saved locally (Cloud: ${err.message})`);
+      }
+    } else {
+      setNarrativeSaveStatus('Saved to local session (sign in to sync to Cloud).');
+      setIsEditingNarrative(false);
+    }
+
+    setIsSavingNarrative(false);
+    setTimeout(() => setNarrativeSaveStatus(''), 4000);
   };
 
   const handleSaveNotes = async () => {
@@ -585,13 +630,124 @@ export default function CharacterSheetView({ character: initialChar, onClose, is
                   <FileText className="w-3.5 h-3.5" />
                   <span>Character Dossier & Backstory Narrative</span>
                 </span>
-                <span className="text-slate-500">Player Record</span>
+                
+                <div className="flex items-center space-x-2">
+                  {narrativeSaveStatus && (
+                    <span className="text-[11px] font-mono text-emerald-400 animate-fadeIn flex items-center space-x-1">
+                      <Check className="w-3 h-3" />
+                      <span>{narrativeSaveStatus}</span>
+                    </span>
+                  )}
+
+                  {!isEditingNarrative ? (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setNarrativeText(character.narrative || '');
+                        setIsEditingNarrative(true);
+                        setNarrativeTab('write');
+                      }}
+                      className="px-2.5 py-1 bg-[#121828] hover:bg-cyan-950/60 border border-cyan-500/40 text-cyan-300 rounded-lg text-xs font-mono flex items-center space-x-1 transition cursor-pointer"
+                      title="Edit Dossier & Backstory (Markdown supported)"
+                    >
+                      <Edit3 className="w-3.5 h-3.5 text-cyan-400" />
+                      <span>Edit Backstory</span>
+                    </button>
+                  ) : (
+                    <div className="flex items-center space-x-1.5">
+                      <button
+                        type="button"
+                        onClick={handleSaveNarrative}
+                        disabled={isSavingNarrative}
+                        className="px-2.5 py-1 bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-black font-bold rounded-lg text-xs font-mono flex items-center space-x-1 transition cursor-pointer shadow-sm"
+                        title="Save Backstory changes"
+                      >
+                        <Save className="w-3.5 h-3.5" />
+                        <span>{isSavingNarrative ? 'Saving...' : 'Save'}</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setNarrativeText(character.narrative || '');
+                          setIsEditingNarrative(false);
+                        }}
+                        className="px-2 py-1 bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-400 hover:text-white rounded-lg text-xs font-mono transition cursor-pointer"
+                        title="Cancel editing"
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                  )}
+                </div>
               </div>
-              <p className="text-slate-300 font-sans text-sm leading-relaxed whitespace-pre-wrap italic">
-                {character.narrative && character.narrative.trim().length > 0
-                  ? character.narrative
-                  : "No player narrative notes recorded. You can add notes on background, demeanor, or origin."}
-              </p>
+
+              {/* Editing Mode */}
+              {isEditingNarrative ? (
+                <div className="space-y-2.5 animate-fadeIn">
+                  {/* Write vs Preview Toggle Bar */}
+                  <div className="flex items-center justify-between border-b border-slate-800/80 pb-2">
+                    <div className="flex items-center space-x-1 font-mono text-xs">
+                      <button
+                        type="button"
+                        onClick={() => setNarrativeTab('write')}
+                        className={`px-3 py-1 rounded-lg transition cursor-pointer ${
+                          narrativeTab === 'write'
+                            ? 'bg-cyan-950/80 text-cyan-300 border border-cyan-500/50'
+                            : 'text-slate-400 hover:text-white'
+                        }`}
+                      >
+                        Write (Markdown)
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setNarrativeTab('preview')}
+                        className={`px-3 py-1 rounded-lg transition cursor-pointer ${
+                          narrativeTab === 'preview'
+                            ? 'bg-cyan-950/80 text-cyan-300 border border-cyan-500/50'
+                            : 'text-slate-400 hover:text-white'
+                        }`}
+                      >
+                        Live Preview
+                      </button>
+                    </div>
+
+                    <span className="text-[10px] font-mono text-slate-500">
+                      {narrativeText.length}/5000 chars • Supports **bold**, *italic*, # Headings, lists, quotes
+                    </span>
+                  </div>
+
+                  {narrativeTab === 'write' ? (
+                    <textarea
+                      value={narrativeText}
+                      onChange={(e) => setNarrativeText(e.target.value.slice(0, 5000))}
+                      rows={8}
+                      placeholder="# Origin & Demeanor&#10;Write character backstory, military service, syndicate connections, or personality quirks here using standard Markdown...&#10;&#10;**Key Relationships:**&#10;- Smuggler contact in Epsilon Sector&#10;- Former mercenary squadmate"
+                      className="w-full bg-[#0a0e1a] border border-cyan-500/30 focus:border-cyan-400 rounded-xl p-3 text-sm font-mono text-slate-100 placeholder:text-slate-600 focus:outline-none focus:ring-1 focus:ring-cyan-400 leading-relaxed resize-y"
+                    />
+                  ) : (
+                    <div className="min-h-[190px] bg-[#0a0e1a]/80 border border-slate-800 rounded-xl p-4">
+                      {narrativeText.trim().length > 0 ? (
+                        <MarkdownRenderer content={narrativeText} />
+                      ) : (
+                        <p className="text-slate-600 italic font-mono text-xs">
+                          Nothing to preview. Switch to &quot;Write&quot; to draft your character backstory.
+                        </p>
+                      )}
+                    </div>
+                  )}
+                </div>
+              ) : (
+                /* Display Mode with Markdown Rendering */
+                <div>
+                  {character.narrative && character.narrative.trim().length > 0 ? (
+                    <MarkdownRenderer content={character.narrative} />
+                  ) : (
+                    <div className="py-2 text-slate-500 font-sans text-sm italic flex items-center justify-between">
+                      <span>No player narrative notes recorded. Click &quot;Edit Backstory&quot; to add background notes, origin lore, and Markdown formatting.</span>
+                    </div>
+                  )}
+                </div>
+              )}
             </div>
 
             {/* Canonical Race Reference Profile */}
