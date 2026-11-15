@@ -16,7 +16,8 @@ import {
   deleteTeam,
   buildTeamGroupPhotoPrompt
 } from '../services/teamService';
-import { getCharacters } from '../services/characterService';
+import { getCharacters, getPublicCharacterById, getCharacterById } from '../services/characterService';
+import { hydrateCharacter } from '../data/chargenRules';
 import { generateGeminiNanoBananaPortrait, getStoredGeminiApiKey } from '../services/geminiService';
 import { optimizeImageForStorage } from '../utils/imageOptimizer';
 import { MarkdownRenderer } from './MarkdownRenderer';
@@ -116,6 +117,7 @@ export default function TeamsDirectory({ onSelectCharacter, initialTeamId }) {
 
   // Copy status
   const [copyStatus, setCopyStatus] = useState('');
+  const [loadingOperativeId, setLoadingOperativeId] = useState(null);
 
   // Superuser / Admin Check (@theengine.com)
   const isEngineAdmin = Boolean(
@@ -983,17 +985,67 @@ export default function TeamsDirectory({ onSelectCharacter, initialTeamId }) {
                       {/* View Character Sheet */}
                       <button
                         type="button"
-                        onClick={() => {
-                          if (onSelectCharacter) {
-                            onSelectCharacter({ id: m.characterId, name: m.name });
-                          } else {
-                            window.open(`/share/${m.characterId}`, '_blank');
+                        disabled={loadingOperativeId === m.characterId}
+                        onClick={async () => {
+                          if (loadingOperativeId) return;
+                          setLoadingOperativeId(m.characterId);
+                          try {
+                            // 1. Try public_characters first
+                            let charDoc = await getPublicCharacterById(m.characterId);
+
+                            // 2. If not found in public_characters and user is viewing their own character, check private vault
+                            if (!charDoc && user && user.uid === m.userId) {
+                              charDoc = await getCharacterById(user.uid, m.characterId);
+                            }
+
+                            // 3. Fallback: build standard operative record using member metadata
+                            if (!charDoc) {
+                              charDoc = {
+                                id: m.characterId,
+                                name: m.name,
+                                raceKey: m.raceKey || 'human',
+                                sex: m.sex || 'M',
+                                imageUrl: m.imageUrl || '',
+                                vitals: {
+                                  occupationName: m.occupationName || 'Operative'
+                                }
+                              };
+                            }
+
+                            const hydrated = hydrateCharacter(charDoc);
+
+                            if (onSelectCharacter) {
+                              onSelectCharacter(hydrated);
+                            } else {
+                              window.open(`/share/${m.characterId}`, '_blank');
+                            }
+                          } catch (err) {
+                            console.error('Failed to load operative character sheet:', err);
+                            // Fallback to minimal data
+                            if (onSelectCharacter) {
+                              onSelectCharacter(hydrateCharacter({
+                                id: m.characterId,
+                                name: m.name,
+                                raceKey: m.raceKey || 'human',
+                                sex: m.sex || 'M',
+                                imageUrl: m.imageUrl || '',
+                                vitals: { occupationName: m.occupationName || 'Operative' }
+                              }));
+                            } else {
+                              window.open(`/share/${m.characterId}`, '_blank');
+                            }
+                          } finally {
+                            setLoadingOperativeId(null);
                           }
                         }}
-                        className="p-1.5 bg-slate-900 hover:bg-cyan-950 border border-slate-700 text-cyan-400 rounded-lg transition"
+                        className="p-1.5 bg-slate-900 hover:bg-cyan-950 border border-slate-700 text-cyan-400 rounded-lg transition disabled:opacity-50"
                         title="View Operative Character Sheet"
                       >
-                        <Eye className="w-3.5 h-3.5" />
+                        {loadingOperativeId === m.characterId ? (
+                          <RefreshCw className="w-3.5 h-3.5 animate-spin text-cyan-400" />
+                        ) : (
+                          <Eye className="w-3.5 h-3.5" />
+                        )}
                       </button>
 
                       {/* Remove / Leave Team */}

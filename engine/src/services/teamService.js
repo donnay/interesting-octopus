@@ -47,6 +47,23 @@ export async function createTeam(user, { name, purpose, notes, formationDate, in
       joinedAt: new Date().toISOString()
     });
     memberIds.push(initialCharacter.id);
+
+    // Auto-publish to public_characters so teammates and public roster viewers can inspect full faithful record
+    try {
+      const publicRef = doc(db, 'public_characters', initialCharacter.id);
+      const publicSnap = await getDoc(publicRef);
+      if (!publicSnap.exists()) {
+        await setDoc(publicRef, {
+          ...initialCharacter,
+          id: initialCharacter.id,
+          authorId: user.uid,
+          isPublic: true,
+          updatedAt: serverTimestamp()
+        }, { merge: true });
+      }
+    } catch (pubErr) {
+      console.warn('Could not mirror initial operative to public_characters:', pubErr);
+    }
   }
 
   const teamData = {
@@ -186,6 +203,23 @@ export async function addCharacterToTeam(teamId, user, character) {
     userIds: updatedUserIds,
     updatedAt: serverTimestamp()
   });
+
+  // Ensure character is published in public_characters so teammates and public roster viewers can inspect full faithful record
+  try {
+    const publicRef = doc(db, 'public_characters', character.id);
+    const publicSnap = await getDoc(publicRef);
+    if (!publicSnap.exists()) {
+      await setDoc(publicRef, {
+        ...character,
+        id: character.id,
+        authorId: user.uid,
+        isPublic: true,
+        updatedAt: serverTimestamp()
+      }, { merge: true });
+    }
+  } catch (pubErr) {
+    console.warn('Could not mirror team operative to public_characters:', pubErr);
+  }
 
   return updatedMembers;
 }
