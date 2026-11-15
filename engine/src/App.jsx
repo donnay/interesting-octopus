@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import CharacterGenerator from './components/CharacterGenerator';
 import CharacterVault from './components/CharacterVault';
+import UniverseDirectory from './components/UniverseDirectory';
 import DiceRoller from './components/DiceRoller';
 import AuthModal from './components/AuthModal';
 import CharacterSheetView from './components/CharacterSheetView';
@@ -9,7 +10,7 @@ import GeminiKeyModal from './components/GeminiKeyModal';
 import { getCharacterById, getPublicCharacterById } from './services/characterService';
 import { hydrateCharacter } from './data/chargenRules';
 import { updateCharacterShareMeta } from './utils/seoMeta';
-import { Shield, User, Dices, BookOpen, Layers, ExternalLink, Menu, X, Key } from 'lucide-react';
+import { Shield, User, Dices, BookOpen, Layers, ExternalLink, Menu, X, Key, Globe } from 'lucide-react';
 
 function AppContent() {
   const { user } = useAuth();
@@ -163,6 +164,18 @@ function AppContent() {
             </button>
 
             <button
+              onClick={() => setActiveTab('universe')}
+              className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center space-x-2 cursor-pointer ${
+                activeTab === 'universe'
+                  ? 'bg-cyan-950/70 text-cyan-300 border border-cyan-500/50 shadow-sm shadow-cyan-950'
+                  : 'text-slate-400 hover:text-white hover:bg-slate-800/40'
+              }`}
+            >
+              <Globe className="w-4 h-4 text-cyan-400" />
+              <span>UNIVERSE</span>
+            </button>
+
+            <button
               onClick={() => setActiveTab('vault')}
               className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center space-x-2 cursor-pointer ${
                 activeTab === 'vault'
@@ -249,6 +262,24 @@ function AppContent() {
 
             <button
               onClick={() => {
+                setActiveTab('universe');
+                setMobileMenuOpen(false);
+              }}
+              className={`w-full px-4 py-3 rounded-xl text-sm font-semibold transition flex items-center justify-between cursor-pointer ${
+                activeTab === 'universe'
+                  ? 'bg-cyan-950/80 text-cyan-300 border border-cyan-500/60 shadow-md shadow-cyan-950'
+                  : 'bg-[#0f1422] text-slate-300 hover:text-white border border-slate-800'
+              }`}
+            >
+              <div className="flex items-center space-x-3">
+                <Globe className="w-4 h-4 text-cyan-400" />
+                <span>Genesis Universe</span>
+              </div>
+              <span className="text-[10px] font-mono text-cyan-400">PUBLIC ARCHIVE</span>
+            </button>
+
+            <button
+              onClick={() => {
                 setActiveTab('vault');
                 setMobileMenuOpen(false);
               }}
@@ -319,6 +350,14 @@ function AppContent() {
       <main className="flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full">
         {activeTab === 'generator' && (
           <CharacterGenerator onSaveSuccess={() => setActiveTab('vault')} />
+        )}
+
+        {activeTab === 'universe' && (
+          <UniverseDirectory
+            onSelectCharacter={(char) => {
+              setSelectedCharacter(char);
+            }}
+          />
         )}
 
         {activeTab === 'vault' && (

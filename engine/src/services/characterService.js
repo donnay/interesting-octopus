@@ -126,7 +126,41 @@ export async function publishCharacterToPublic(userId, characterData, characterI
   };
 
   await setDoc(docRef, payload, { merge: true });
+
+  // Also mark isPublic: true on the user's private vault copy if it exists
+  try {
+    const userCharRef = doc(db, 'users', userId, 'characters', targetId);
+    const snap = await getDoc(userCharRef);
+    if (snap.exists()) {
+      await setDoc(userCharRef, { isPublic: true, updatedAt: serverTimestamp() }, { merge: true });
+    }
+  } catch (err) {
+    console.warn("Could not sync isPublic status to user vault:", err);
+  }
+
   return targetId;
+}
+
+export async function unpublishCharacterFromPublic(userId, characterId) {
+  if (!userId || !characterId) throw new Error("Authentication and character ID required to unpublish.");
+  
+  // 1. Delete from public_characters collection
+  try {
+    const publicRef = doc(db, 'public_characters', characterId);
+    await deleteDoc(publicRef);
+  } catch (err) {
+    console.warn("Could not delete from public_characters:", err);
+  }
+
+  // 2. Update isPublic: false on user vault copy
+  try {
+    const userCharRef = doc(db, 'users', userId, 'characters', characterId);
+    await setDoc(userCharRef, { isPublic: false, updatedAt: serverTimestamp() }, { merge: true });
+  } catch (err) {
+    console.warn("Could not update isPublic on user vault copy:", err);
+  }
+
+  return true;
 }
 
 export async function getPublicCharacterById(characterId) {
@@ -139,6 +173,39 @@ export async function getPublicCharacterById(characterId) {
     ...snap.data()
   };
 }
+
+export async function getUniverseCharacters(limitCount = 60) {
+  try {
+    const pubCol = collection(db, 'public_characters');
+    // Fetch with fallback if compound index is building or not present
+    let snapshot;
+    try {
+      const q = query(pubCol, orderBy('updatedAt', 'desc'));
+      snapshot = await getDocs(q);
+    } catch (orderErr) {
+      console.warn("Ordering by updatedAt failed (possibly no index), falling back to unordered getDocs:", orderErr);
+      snapshot = await getDocs(pubCol);
+    }
+
+    const characters = snapshot.docs.map(doc => ({
+      id: doc.id,
+      ...doc.data()
+    }));
+
+    // In-memory sort fallback just in case
+    characters.sort((a, b) => {
+      const timeA = a.updatedAt?.toMillis ? a.updatedAt.toMillis() : (a.updatedAt?.seconds ? a.updatedAt.seconds * 1000 : 0);
+      const timeB = b.updatedAt?.toMillis ? b.updatedAt.toMillis() : (b.updatedAt?.seconds ? b.updatedAt.seconds * 1000 : 0);
+      return timeB - timeA;
+    });
+
+    return characters.slice(0, limitCount);
+  } catch (err) {
+    console.error("Failed to fetch universe characters:", err);
+    return [];
+  }
+}
+
 
 
 
