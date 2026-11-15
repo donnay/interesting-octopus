@@ -7,6 +7,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 ## [1.14.0] - 2026-11-14
 
 ### Changed
+- **Wide Center Content & Table Scrollbars**:
+  - Expanded document container and content widths in [main.css](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/src/assets/css/main.css): increased `.inner` max-width from `1200px` to `1440px` (and up to `1600px` on screens >= 1441px) and `.post.type-docs` max-width from `800px` to `1100px` (and up to `1250px` on wide screens).
+  - Reduced content side padding (`padding-left/right: 4%` on mobile and `2.5rem` on desktop) to give broad rule tables significantly more horizontal viewing space.
+  - Added visible, styled horizontal scrollbars (`scrollbar-width: thin`, webkit scrollbar track and thumb) along the bottom of `.responsive-table` elements so tables that exceed the viewport are immediately obvious and easy to scroll horizontally.
 - **Technology Equipment Tables Human-Readable Formatting**:
   - Converted all 22 raw ASCII `<pre><code>` blocks across [equipment-tables/index.html](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/src/docs/technology/equipment-tables/index.html) into structured, mobile-responsive HTML tables wrapped in `.responsive-table`.
   - Formatted Clothing, Personal Armour, Foodstuffs, Containers, Miscellaneous gear (95 items with CP437 symbols restored to `m²` and `½`), Computer Devices & Programs, Robotics (Alpha–Kappa droids), Medical Equipment, Pharmaceuticals, Weaponry (10 weapon categories with multi-shot modes and ammo feeds), Weapon Add-ons, Ammunition, Shelter (camping, hotels, permanent buildings), Animals, Land Vehicles, Air Vehicles, Sea Vehicles, Spacecraft, Deltawarp Units & Sensors, and Typical Duties/Fees/Taxes with a dedicated Space Transport Travel Class Multipliers table.

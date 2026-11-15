@@ -317,5 +317,66 @@ html {
 }
 
 
+/* Wide Content & Responsive Table Scrolling Enhancements */
+.inner {
+  max-width: 1440px;
+}
 
+.post.type-docs {
+  max-width: 1100px;
+}
 
+@media only screen and (min-width: 1441px) {
+  .inner {
+    max-width: 1600px;
+  }
+  .post.type-docs {
+    max-width: 1250px;
+  }
+}
+
+.post.type-docs .post-content,
+.post.type-docs .post-title {
+  padding-left: 4%;
+  padding-right: 4%;
+}
+
+@media only screen and (min-width: 1024px) {
+  .post.type-docs .post-content,
+  .post.type-docs .post-title {
+    padding-left: 2.5rem;
+    padding-right: 2.5rem;
+  }
+}
+
+/* Explicit Horizontal Scrollbars on Wide Responsive Tables */
+.responsive-table {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  margin: 1.875em 0;
+  padding-bottom: 0.5rem;
+  scrollbar-width: thin;
+  scrollbar-color: #67758d #ecedf2;
+}
+
+.responsive-table::-webkit-scrollbar {
+  height: 9px;
+}
+
+.responsive-table::-webkit-scrollbar-track {
+  background: #ecedf2;
+  border-radius: 4px;
+}
+
+.responsive-table::-webkit-scrollbar-thumb {
+  background-color: #9aa4b9;
+  border-radius: 4px;
+  border: 2px solid #ecedf2;
+}
+
+.responsive-table::-webkit-scrollbar-thumb:hover {
+  background-color: #67758d;
+}
