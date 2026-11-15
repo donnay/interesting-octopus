@@ -8,7 +8,12 @@ rules_version = '2';
 // Document ID: auto-generated or client-generated character UUID/alphanumeric string
 // Description: Player character sheets saved by authenticated users in their personal vault.
 //
-// Fields:
+// Collection: public_characters/{characterId}
+// Document ID: character UUID/alphanumeric string
+// Description: Publicly shared character sheets readable by all visitors (authenticated or guest),
+//              creatable/editable/deletable only by the character's author.
+//
+// Common Character Fields:
 //   - id: string (optional on create, but if present must equal characterId; immutable on update if present)
 //   - name: string (required, 1 to 100 characters) - Character name
 //   - sex: string (required, 1 to 20 characters, e.g. "Male", "Female", "Other")
@@ -32,9 +37,13 @@ rules_version = '2';
 //   - commentsNotes: string (optional, max 5000 characters or null) - Player comments/general notes
 //   - generalNotes: string (optional, max 5000 characters or null) - Alias for comments/general notes
 //   - notes: map (optional or null, subfields: equipment, weapons, vehicles, comments each max 5000 chars or null)
+//   - isPublic: bool (optional, boolean flag indicating public status)
 //   - createdAt: timestamp (optional/serverTimestamp on create; immutable on update if present)
 //   - updatedAt: timestamp (optional/serverTimestamp on create or update)
 //   - createdAtClient: string (optional, ISO 8601 string recorded by client, max 50 chars)
+//
+// Additional Fields for public_characters:
+//   - authorId: string (required on public_characters, must match request.auth.uid on create, immutable on update)
 //
 // ===============================================================
 
@@ -80,7 +89,7 @@ service cloud.firestore {
     // Character Domain Validators
     // ===============================================================
 
-    function allowedCharacterFields() {
+    function baseCharacterFields() {
       return [
         'id',
         'name',
@@ -105,19 +114,27 @@ service cloud.firestore {
         'commentsNotes',
         'generalNotes',
         'notes',
+        'isPublic',
         'createdAt',
         'updatedAt',
         'createdAtClient'
       ];
     }
 
+    function allowedUserCharacterFields() {
+      return baseCharacterFields();
+    }
+
+    function allowedPublicCharacterFields() {
+      return baseCharacterFields().concat(['authorId']);
+    }
+
     function requiredCharacterFields() {
       return ['name', 'sex', 'raceKey', 'attributes'];
     }
 
-    function isValidCharacter(data, characterId) {
-      return hasOnlyAllowedFields(allowedCharacterFields()) &&
-        hasRequiredFields(requiredCharacterFields()) &&
+    function isValidCharacterPayload(data, characterId) {
+      return hasRequiredFields(requiredCharacterFields()) &&
         // id field validation (if provided)
         (!('id' in data) || (data.id is string && data.id == characterId)) &&
         // Core identification strings
@@ -143,6 +160,8 @@ service cloud.firestore {
         (!('appearance' in data) || data.appearance == null || data.appearance is number || data.appearance is map) &&
         // Optional client creation string
         (!('createdAtClient' in data) || data.createdAtClient == null || (data.createdAtClient is string && data.createdAtClient.size() <= 50)) &&
+        // Optional isPublic boolean flag
+        (!('isPublic' in data) || data.isPublic == null || data.isPublic is bool) &&
         // Optional timestamps
         (!('createdAt' in data) || data.createdAt is timestamp) &&
         (!('updatedAt' in data) || data.updatedAt is timestamp) &&
@@ -156,6 +175,17 @@ service cloud.firestore {
         (!('vitals' in data) || data.vitals == null || data.vitals is map);
     }
 
+    function isValidUserCharacter(data, characterId) {
+      return hasOnlyAllowedFields(allowedUserCharacterFields()) &&
+        isValidCharacterPayload(data, characterId);
+    }
+
+    function isValidPublicCharacter(data, characterId) {
+      return hasOnlyAllowedFields(allowedPublicCharacterFields()) &&
+        ('authorId' in data && data.authorId is string && data.authorId.size() > 0 && data.authorId.size() <= 128) &&
+        isValidCharacterPayload(data, characterId);
+    }
+
     // ===============================================================
     // Default Deny Rule
     // ===============================================================
@@ -164,21 +194,47 @@ service cloud.firestore {
     }
 
     // ===============================================================
-    // User Characters Collection
+    // User Characters Collection (Private Vault)
     // ===============================================================
     match /users/{userId}/characters/{characterId} {
       allow read: if isOwner(userId);
 
       allow create: if isOwner(userId) &&
-        isValidCharacter(request.resource.data, characterId);
+        isValidUserCharacter(request.resource.data, characterId);
 
       allow update: if isOwner(userId) &&
-        isValidCharacter(request.resource.data, characterId) &&
+        isValidUserCharacter(request.resource.data, characterId) &&
         // Immutable field protection: if field existed previously, it cannot change
         (!('id' in resource.data) || request.resource.data.id == resource.data.id) &&
         (!('createdAt' in resource.data) || request.resource.data.createdAt == resource.data.createdAt);
 
       allow delete: if isOwner(userId);
+    }
+
+    // ===============================================================
+    // Public Characters Collection (Shared Characters)
+    // ===============================================================
+    match /public_characters/{characterId} {
+      // Anyone (authenticated or unauthenticated visitor) can view public characters
+      allow read: if true;
+
+      // Authenticated users can create public characters with themselves as author
+      allow create: if isAuthenticated() &&
+        request.resource.data.authorId == request.auth.uid &&
+        isValidPublicCharacter(request.resource.data, characterId);
+
+      // Only the author can update their public character
+      allow update: if isAuthenticated() &&
+        resource.data.authorId == request.auth.uid &&
+        request.resource.data.authorId == resource.data.authorId &&
+        isValidPublicCharacter(request.resource.data, characterId) &&
+        // Immutable field protection: if field existed previously, it cannot change
+        (!('id' in resource.data) || request.resource.data.id == resource.data.id) &&
+        (!('createdAt' in resource.data) || request.resource.data.createdAt == resource.data.createdAt);
+
+      // Only the author can delete their public character
+      allow delete: if isAuthenticated() &&
+        resource.data.authorId == request.auth.uid;
     }
   }
 }

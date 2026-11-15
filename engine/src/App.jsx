@@ -6,7 +6,7 @@ import DiceRoller from './components/DiceRoller';
 import AuthModal from './components/AuthModal';
 import CharacterSheetView from './components/CharacterSheetView';
 import GeminiKeyModal from './components/GeminiKeyModal';
-import { getCharacterById } from './services/characterService';
+import { getCharacterById, getPublicCharacterById } from './services/characterService';
 import { Shield, User, Dices, BookOpen, Layers, ExternalLink, Menu, X, Key } from 'lucide-react';
 
 function AppContent() {
@@ -39,14 +39,25 @@ function AppContent() {
         }
       }
 
-      // If not in localStorage but sheetId exists and user is available, attempt Firestore fetch
-      if (sheetId && user) {
+      // If not in localStorage but sheetId exists:
+      // 1. Try public_characters first (accessible to everyone without requiring auth)
+      // 2. If not found or if user is signed in, try fetching from user's private vault
+      if (sheetId) {
         setIsStandaloneLoading(true);
-        getCharacterById(user.uid, sheetId)
-          .then((char) => {
-            if (char) setStandaloneSheet(char);
+
+        getPublicCharacterById(sheetId)
+          .then((pubChar) => {
+            if (pubChar) {
+              setStandaloneSheet(pubChar);
+              return;
+            }
+            if (user) {
+              return getCharacterById(user.uid, sheetId).then((userChar) => {
+                if (userChar) setStandaloneSheet(userChar);
+              });
+            }
           })
-          .catch((err) => console.error('Error fetching character by ID for standalone sheet:', err))
+          .catch((err) => console.error('Error fetching character for standalone sheet:', err))
           .finally(() => setIsStandaloneLoading(false));
       }
     }

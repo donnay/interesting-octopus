@@ -89,4 +89,33 @@ export async function getCharacterById(userId, characterId) {
   };
 }
 
+export async function publishCharacterToPublic(userId, characterData, characterId = null) {
+  if (!userId) throw new Error("Must be logged in to share character");
+  const targetId = characterId || characterData.id || doc(collection(db, 'public_characters')).id;
+  const docRef = doc(db, 'public_characters', targetId);
+
+  const payload = {
+    ...characterData,
+    id: targetId,
+    authorId: userId,
+    isPublic: true,
+    updatedAt: serverTimestamp()
+  };
+
+  await setDoc(docRef, payload, { merge: true });
+  return targetId;
+}
+
+export async function getPublicCharacterById(characterId) {
+  if (!characterId) return null;
+  const docRef = doc(db, 'public_characters', characterId);
+  const snap = await getDoc(docRef);
+  if (!snap.exists()) return null;
+  return {
+    id: snap.id,
+    ...snap.data()
+  };
+}
+
+
 
