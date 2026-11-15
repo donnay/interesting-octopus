@@ -74,7 +74,7 @@ export default function AuthModal({ isOpen, onClose }) {
             {user ? 'AGENT IDENTITY' : isSignUp ? 'CREATE ACCESS ID' : 'TERMINAL LOGIN'}
           </h2>
           <p className="text-xs text-slate-400 mt-1 uppercase tracking-wider font-mono">
-            {user ? 'Connected to Genesis HoloNet' : 'Authenticate to store & retrieve characters'}
+            {user ? 'Connected to Genesis Foundation Database' : 'Authenticate to store & retrieve characters'}
           </p>
         </div>
 

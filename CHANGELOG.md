@@ -34,6 +34,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
   - Preserved all header anchors and deep-links (`#2_attributes`, `#1_random_race`, etc.) for seamless table-of-contents navigation.
 
 ### Added
+- **Foundation Database Rebranding**:
+  - Replaced all legacy "HoloNet" references across the Genesis Engine with **Foundation Database** (in authentication modals, cloud save status messages, Character Vault loader, and race visual profiles).
 - **Editable & Saveable Language Skills (#9–13) & Additional Skills (#61–69)**:
   - Made Language slots (#9–13, e.g. Language 2, Language 3, etc.) and Additional Skills (#61–69) fully interactive and customizable in [CharacterSheetView.jsx](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/engine/src/components/CharacterSheetView.jsx):
     - Players can customize the language name (e.g., entering "Bekian Script", "Draelsik", or trade pidgins) and rating directly on the character sheet.
