@@ -34,6 +34,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
   - Preserved all header anchors and deep-links (`#2_attributes`, `#1_random_race`, etc.) for seamless table-of-contents navigation.
 
 ### Added
+- **Social Media Meta Data & Rich Open Graph Previews**:
+  - Generated and deployed a standardized 1200x630 social preview card (`og-image.jpg`) across both the main site and the Genesis Engine.
+  - Added comprehensive Open Graph (`og:title`, `og:description`, `og:image`, `og:url`, `og:site_name`, `og:type`) and Twitter Cards (`twitter:card="summary_large_image"`, `twitter:title`, `twitter:description`, `twitter:image`) to [base.njk](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/src/_includes/layouts/base.njk) and [engine/index.html](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/engine/index.html).
+  - Ensured that sharing Genesis links across Discord, Twitter / X, iMessage, WhatsApp, Slack, Facebook, and LinkedIn generates rich, attractive link cards with custom titles, descriptions, and full-bleed artwork.
 - **Public Character Record URL Sharing**:
   - Implemented universal public URL sharing for character sheets (`https://engine.genesisrpg.com/?sheetId=<characterId>#sheet`).
   - Added a prominent **"Share Record"** button in [CharacterSheetView.jsx](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/engine/src/components/CharacterSheetView.jsx) and quick-action **"Share Link"** button in [CharacterVault.jsx](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/engine/src/components/CharacterVault.jsx) with instant clipboard copying and status feedback.
