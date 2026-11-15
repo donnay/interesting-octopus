@@ -13,6 +13,7 @@ import {
   limit,
   serverTimestamp
 } from 'firebase/firestore';
+import { createThumbnailForStorage } from '../utils/imageOptimizer';
 
 /**
  * Service for Genesis Character Teams
@@ -31,6 +32,9 @@ export async function createTeam(user, { name, purpose, notes, formationDate, in
   const userIds = [user.uid];
 
   if (initialCharacter) {
+    const rawCharImg = initialCharacter.imageUrl || initialCharacter.aiPortrait || '';
+    const thumbImg = await createThumbnailForStorage(rawCharImg, 160, 0.75);
+
     initialMembers.push({
       characterId: initialCharacter.id,
       userId: user.uid,
@@ -39,7 +43,7 @@ export async function createTeam(user, { name, purpose, notes, formationDate, in
       raceKey: initialCharacter.raceKey || 'human',
       sex: initialCharacter.sex || 'M',
       occupationName: initialCharacter.vitals?.occupationName || initialCharacter.occupationName || 'Operative',
-      imageUrl: initialCharacter.imageUrl || initialCharacter.aiPortrait || '',
+      imageUrl: thumbImg,
       joinedAt: new Date().toISOString()
     });
     memberIds.push(initialCharacter.id);
@@ -157,6 +161,9 @@ export async function addCharacterToTeam(teamId, user, character) {
     throw new Error('This character is already a member of this team.');
   }
 
+  const rawCharImg = character.imageUrl || character.aiPortrait || '';
+  const thumbImg = await createThumbnailForStorage(rawCharImg, 160, 0.75);
+
   const newMember = {
     characterId: character.id,
     userId: user.uid,
@@ -165,7 +172,7 @@ export async function addCharacterToTeam(teamId, user, character) {
     raceKey: character.raceKey || 'human',
     sex: character.sex || 'M',
     occupationName: character.vitals?.occupationName || character.occupationName || 'Operative',
-    imageUrl: character.imageUrl || character.aiPortrait || '',
+    imageUrl: thumbImg,
     joinedAt: new Date().toISOString()
   };
 
