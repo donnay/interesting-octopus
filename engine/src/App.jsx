@@ -8,10 +8,12 @@ import AuthModal from './components/AuthModal';
 import CharacterSheetView from './components/CharacterSheetView';
 import GeminiKeyModal from './components/GeminiKeyModal';
 import TeamsDirectory from './components/TeamsDirectory';
+import SiteHeader from './components/SiteHeader';
+import SiteFooter from './components/SiteFooter';
 import { getCharacterById, getPublicCharacterById } from './services/characterService';
 import { hydrateCharacter } from './data/chargenRules';
 import { updateCharacterShareMeta } from './utils/seoMeta';
-import { Shield, User, Dices, BookOpen, Layers, ExternalLink, Menu, X, Key, Globe, Sun, Moon, Users } from 'lucide-react';
+import { Dices, Layers, Key, Globe, Users } from 'lucide-react';
 
 function AppContent() {
   const { user } = useAuth();
@@ -221,318 +223,136 @@ function AppContent() {
 
   return (
     <div className="min-h-screen bg-[#070a12] text-slate-100 flex flex-col font-['Rajdhani'] selection:bg-cyan-500 selection:text-black">
-      {/* Top Header / Navigation */}
-      <header className="border-b border-cyan-950/80 bg-[#0a0e1a]/95 backdrop-blur-md sticky top-0 z-40 transition-all">
-        <div className="max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-          <div className="flex items-center shrink-0">
-            <a href="/" className="flex flex-col sm:flex-row sm:items-center sm:space-x-2 group py-1">
-              <img 
-                src="/images/Genesislogo1.webp" 
-                alt="Genesis RPG Logo" 
-                className="h-6 sm:h-9 w-auto max-w-[95px] sm:max-w-[140px] object-contain drop-shadow-[0_0_8px_rgba(6,182,212,0.3)] transition transform group-hover:scale-105"
-              />
-              <div className="flex items-center space-x-1 sm:space-x-1.5 mt-0.5 sm:mt-0">
-                <span className="font-['Orbitron'] font-black tracking-wider text-cyan-400 text-[10px] sm:text-base leading-none">
-                  ENGINE
-                </span>
-                <span className="px-1 py-0.2 text-[7px] sm:text-[9px] font-mono bg-cyan-950/80 text-cyan-300 border border-cyan-800/60 rounded leading-tight">
-                  v1.0
-                </span>
-                <span className="text-[8px] sm:text-[9px] font-mono text-slate-400 uppercase tracking-wider hidden sm:inline ml-1">
-                  • Terminal
-                </span>
-              </div>
-            </a>
+      {/* Site Header matching genesisrpg.com */}
+      <SiteHeader
+        theme={theme}
+        toggleTheme={toggleTheme}
+        onOpenAuth={() => setIsAuthOpen(true)}
+        activeTab={activeTab}
+        setActiveTab={setActiveTab}
+      />
+
+      {/* Secondary Sub-Header Bar: Engine Tool Switcher & Status */}
+      <div className="border-b border-cyan-950/80 bg-[#0a0e1a]/95 backdrop-blur-md sticky top-0 z-30 transition-all outer">
+        <div className="inner py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+          <div className="flex items-center space-x-2 shrink-0">
+            <span className="font-['Orbitron'] font-black tracking-wider text-cyan-400 text-xs sm:text-sm leading-none">
+              CAUDEX MACHINA
+            </span>
+            <span className="px-1.5 py-0.5 text-[8px] sm:text-[9px] font-mono bg-cyan-950/80 text-cyan-300 border border-cyan-800/60 rounded leading-tight">
+              ENGINE v1.0
+            </span>
+            <span className="text-[9px] font-mono text-slate-400 uppercase tracking-wider hidden sm:inline">
+              • Terminal
+            </span>
           </div>
 
-          {/* Desktop Navigation Tabs */}
-          <nav className="hidden md:flex items-center space-x-1.5 lg:space-x-2">
+          {/* Engine Navigation Tabs */}
+          <nav className="flex items-center space-x-1 sm:space-x-1.5 overflow-x-auto py-0.5">
             <button
               onClick={() => setActiveTab('generator')}
-              className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center space-x-2 cursor-pointer ${
+              className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition flex items-center space-x-1.5 cursor-pointer whitespace-nowrap ${
                 activeTab === 'generator'
                   ? 'bg-cyan-950/70 text-cyan-300 border border-cyan-500/50 shadow-sm shadow-cyan-950'
                   : 'text-slate-400 hover:text-white hover:bg-slate-800/40'
               }`}
             >
-              <Dices className="w-4 h-4 text-cyan-400" />
+              <Dices className="w-3.5 h-3.5 text-cyan-400" />
               <span>CHAR-GEN</span>
             </button>
 
             <button
               onClick={() => setActiveTab('universe')}
-              className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center space-x-2 cursor-pointer ${
+              className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition flex items-center space-x-1.5 cursor-pointer whitespace-nowrap ${
                 activeTab === 'universe'
                   ? 'bg-cyan-950/70 text-cyan-300 border border-cyan-500/50 shadow-sm shadow-cyan-950'
                   : 'text-slate-400 hover:text-white hover:bg-slate-800/40'
               }`}
             >
-              <Globe className="w-4 h-4 text-cyan-400" />
+              <Globe className="w-3.5 h-3.5 text-cyan-400" />
               <span>UNIVERSE</span>
             </button>
 
             <button
               onClick={() => setActiveTab('vault')}
-              className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center space-x-2 cursor-pointer ${
+              className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition flex items-center space-x-1.5 cursor-pointer whitespace-nowrap ${
                 activeTab === 'vault'
                   ? 'bg-cyan-950/70 text-cyan-300 border border-cyan-500/50 shadow-sm shadow-cyan-950'
                   : 'text-slate-400 hover:text-white hover:bg-slate-800/40'
               }`}
             >
-              <Layers className="w-4 h-4 text-cyan-400" />
+              <Layers className="w-3.5 h-3.5 text-cyan-400" />
               <span>VAULT</span>
             </button>
 
             <button
               onClick={() => setActiveTab('teams')}
-              className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center space-x-2 cursor-pointer ${
+              className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition flex items-center space-x-1.5 cursor-pointer whitespace-nowrap ${
                 activeTab === 'teams'
                   ? 'bg-cyan-950/70 text-cyan-300 border border-cyan-500/50 shadow-sm shadow-cyan-950'
                   : 'text-slate-400 hover:text-white hover:bg-slate-800/40'
               }`}
             >
-              <Users className="w-4 h-4 text-cyan-400" />
+              <Users className="w-3.5 h-3.5 text-cyan-400" />
               <span>TEAMS</span>
             </button>
 
             <button
               onClick={() => setActiveTab('dice')}
-              className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center space-x-2 cursor-pointer ${
+              className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition flex items-center space-x-1.5 cursor-pointer whitespace-nowrap ${
                 activeTab === 'dice'
                   ? 'bg-cyan-950/70 text-cyan-300 border border-cyan-500/50 shadow-sm shadow-cyan-950'
                   : 'text-slate-400 hover:text-white hover:bg-slate-800/40'
               }`}
             >
-              <Dices className="w-4 h-4 text-cyan-400" />
+              <Dices className="w-3.5 h-3.5 text-cyan-400" />
               <span>DICE TRAY</span>
             </button>
           </nav>
 
-          {/* User Auth Action, Theme Toggle, Main Site Link & Mobile Menu Toggle */}
-          <div className="flex items-center space-x-2 sm:space-x-2.5">
-            {/* Desktop Theme Toggle Button */}
+          {/* Quick Key Config action */}
+          <div className="flex items-center space-x-2">
             <button
-              onClick={toggleTheme}
-              className="p-1.5 sm:p-2 rounded-xl bg-[#121828] hover:bg-cyan-950/50 border border-cyan-500/40 text-cyan-300 hover:text-white transition cursor-pointer flex items-center justify-center"
-              aria-label={theme === 'theme-dark' ? 'Switch to light theme' : 'Switch to dark theme'}
-              title={theme === 'theme-dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+              onClick={() => setIsGeminiKeyOpen(true)}
+              className="px-2.5 py-1 text-[11px] font-mono text-amber-300 hover:text-amber-200 border border-amber-500/40 hover:border-amber-400 rounded-lg flex items-center space-x-1 bg-amber-950/20 transition cursor-pointer"
+              title="Configure Gemini API Key for Nano Banana character and team portraits"
             >
-              {theme === 'theme-dark' ? (
-                <Sun className="w-4 h-4 text-amber-400" />
-              ) : (
-                <Moon className="w-4 h-4 text-cyan-500" />
-              )}
-            </button>
-
-            <a
-              href="https://genesisrpg.com"
-              target="_blank"
-              rel="noreferrer"
-              className="text-xs font-mono text-slate-400 hover:text-cyan-400 hidden lg:flex items-center space-x-1 transition"
-              title="Return to Genesis Tabletop RPG Portal"
-            >
-              <span>genesisrpg.com</span>
-              <ExternalLink className="w-3 h-3" />
-            </a>
-
-            <button
-              onClick={() => setIsAuthOpen(true)}
-              className="px-2.5 sm:px-3.5 py-1.5 sm:py-2 bg-[#121828] hover:bg-cyan-950/50 border border-cyan-500/40 text-cyan-300 rounded-xl text-xs font-mono flex items-center space-x-1.5 sm:space-x-2 transition cursor-pointer"
-            >
-              <User className="w-3.5 h-3.5 text-cyan-400" />
-              <span className="max-w-[100px] truncate text-[11px] sm:text-xs">
-                {user ? (user.displayName || user.email?.split('@')[0] || (user.isAnonymous ? 'Guest' : 'Agent')) : 'SIGN IN'}
-              </span>
-            </button>
-
-            {/* Mobile Hamburger Menu Button */}
-            <button
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="md:hidden p-2 rounded-xl bg-slate-900/80 border border-cyan-500/30 text-cyan-400 hover:text-white hover:bg-slate-800 transition cursor-pointer"
-              aria-label="Toggle Navigation Menu"
-            >
-              {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+              <Key className="w-3 h-3 text-amber-400" />
+              <span className="hidden sm:inline">AI KEY</span>
             </button>
           </div>
         </div>
-
-        {/* Mobile Dropdown Drawer */}
-        {mobileMenuOpen && (
-          <div className="md:hidden border-t border-cyan-900/40 bg-[#0a0e1a]/98 px-4 py-4 space-y-2.5 animate-fadeIn shadow-2xl">
-            <div className="text-[10px] font-mono text-cyan-400 uppercase tracking-wider mb-2 flex items-center justify-between">
-              <span>Engine Navigation</span>
-              <span className="text-slate-500">genesisrpg-engine</span>
-            </div>
-
-            <button
-              onClick={() => {
-                setActiveTab('generator');
-                setMobileMenuOpen(false);
-              }}
-              className={`w-full px-4 py-3 rounded-xl text-sm font-semibold transition flex items-center justify-between cursor-pointer ${
-                activeTab === 'generator'
-                  ? 'bg-cyan-950/80 text-cyan-300 border border-cyan-500/60 shadow-md shadow-cyan-950'
-                  : 'bg-[#0f1422] text-slate-300 hover:text-white border border-slate-800'
-              }`}
-            >
-              <div className="flex items-center space-x-3">
-                <Dices className="w-4 h-4 text-cyan-400" />
-                <span>Character Generator</span>
-              </div>
-              <span className="text-[10px] font-mono text-cyan-400">CHAR-GEN</span>
-            </button>
-
-            <button
-              onClick={() => {
-                setActiveTab('universe');
-                setMobileMenuOpen(false);
-              }}
-              className={`w-full px-4 py-3 rounded-xl text-sm font-semibold transition flex items-center justify-between cursor-pointer ${
-                activeTab === 'universe'
-                  ? 'bg-cyan-950/80 text-cyan-300 border border-cyan-500/60 shadow-md shadow-cyan-950'
-                  : 'bg-[#0f1422] text-slate-300 hover:text-white border border-slate-800'
-              }`}
-            >
-              <div className="flex items-center space-x-3">
-                <Globe className="w-4 h-4 text-cyan-400" />
-                <span>Genesis Universe</span>
-              </div>
-              <span className="text-[10px] font-mono text-cyan-400">PUBLIC ARCHIVE</span>
-            </button>
-
-            <button
-              onClick={() => {
-                setActiveTab('vault');
-                setMobileMenuOpen(false);
-              }}
-              className={`w-full px-4 py-3 rounded-xl text-sm font-semibold transition flex items-center justify-between cursor-pointer ${
-                activeTab === 'vault'
-                  ? 'bg-cyan-950/80 text-cyan-300 border border-cyan-500/60 shadow-md shadow-cyan-950'
-                  : 'bg-[#0f1422] text-slate-300 hover:text-white border border-slate-800'
-              }`}
-            >
-              <div className="flex items-center space-x-3">
-                <Layers className="w-4 h-4 text-cyan-400" />
-                <span>Character Vault</span>
-              </div>
-              <span className="text-[10px] font-mono text-cyan-400">SHEETS & VAULT</span>
-            </button>
-
-            <button
-              onClick={() => {
-                setActiveTab('teams');
-                setMobileMenuOpen(false);
-              }}
-              className={`w-full px-4 py-3 rounded-xl text-sm font-semibold transition flex items-center justify-between cursor-pointer ${
-                activeTab === 'teams'
-                  ? 'bg-cyan-950/80 text-cyan-300 border border-cyan-500/60 shadow-md shadow-cyan-950'
-                  : 'bg-[#0f1422] text-slate-300 hover:text-white border border-slate-800'
-              }`}
-            >
-              <div className="flex items-center space-x-3">
-                <Users className="w-4 h-4 text-cyan-400" />
-                <span>Character Teams</span>
-              </div>
-              <span className="text-[10px] font-mono text-cyan-400">SQUADS</span>
-            </button>
-
-            <button
-              onClick={() => {
-                setActiveTab('dice');
-                setMobileMenuOpen(false);
-              }}
-              className={`w-full px-4 py-3 rounded-xl text-sm font-semibold transition flex items-center justify-between cursor-pointer ${
-                activeTab === 'dice'
-                  ? 'bg-cyan-950/80 text-cyan-300 border border-cyan-500/60 shadow-md shadow-cyan-950'
-                  : 'bg-[#0f1422] text-slate-300 hover:text-white border border-slate-800'
-              }`}
-            >
-              <div className="flex items-center space-x-3">
-                <Dices className="w-4 h-4 text-cyan-400" />
-                <span>Dice Roller Tray</span>
-              </div>
-              <span className="text-[10px] font-mono text-cyan-400">DICE TRAY</span>
-            </button>
-
-            {/* Theme Toggle in Mobile Menu */}
-            <button
-              onClick={() => {
-                toggleTheme();
-              }}
-              className="w-full px-4 py-3 rounded-xl text-sm font-semibold transition flex items-center justify-between bg-[#0f1422] text-slate-200 hover:text-white border border-slate-800 cursor-pointer shadow-sm"
-            >
-              <div className="flex items-center space-x-3">
-                {theme === 'theme-dark' ? (
-                  <Sun className="w-4 h-4 text-amber-400" />
-                ) : (
-                  <Moon className="w-4 h-4 text-cyan-500" />
-                )}
-                <span>Theme Mode</span>
-              </div>
-              <span className="text-[10px] font-mono text-cyan-400 uppercase">
-                {theme === 'theme-dark' ? 'DARK (TAP FOR LIGHT)' : 'LIGHT (TAP FOR DARK)'}
-              </span>
-            </button>
-
-            {/* API Key Config in Mobile Menu */}
-            <button
-              onClick={() => {
-                setIsGeminiKeyOpen(true);
-                setMobileMenuOpen(false);
-              }}
-              className="w-full px-4 py-3 rounded-xl text-sm font-semibold transition flex items-center justify-between bg-[#0f1422] text-amber-300 hover:text-amber-200 border border-amber-500/40 hover:border-amber-400 cursor-pointer shadow-sm shadow-amber-950/30"
-            >
-              <div className="flex items-center space-x-3">
-                <Key className="w-4 h-4 text-amber-400" />
-                <span>Gemini API Key Config</span>
-              </div>
-              <span className="text-[10px] font-mono text-amber-400 uppercase">NANO BANANA</span>
-            </button>
-
-            {/* Quick Links Section for Mobile */}
-            <div className="pt-2 border-t border-slate-800/80 flex items-center justify-between text-xs font-mono text-slate-400">
-              <a
-                href="https://genesisrpg.com"
-                target="_blank"
-                rel="noreferrer"
-                className="flex items-center space-x-1.5 text-cyan-400 hover:text-cyan-300 py-1"
-              >
-                <span>Genesis RPG Main Portal</span>
-                <ExternalLink className="w-3 h-3" />
-              </a>
-              <span className="text-[10px] text-slate-600">v1.0 Sub-Domain</span>
-            </div>
-          </div>
-        )}
-      </header>
+      </div>
 
       {/* Main Content Area */}
-      <main className="flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full">
-        {activeTab === 'generator' && (
-          <CharacterGenerator onSaveSuccess={() => setActiveTab('vault')} />
-        )}
+      <main className="flex-1 outer py-8">
+        <div className="inner">
+          {activeTab === 'generator' && (
+            <CharacterGenerator onSaveSuccess={() => setActiveTab('vault')} />
+          )}
 
-        {activeTab === 'universe' && (
-          <UniverseDirectory
-            onSelectCharacter={handleOpenCharacterModal}
-          />
-        )}
+          {activeTab === 'universe' && (
+            <UniverseDirectory
+              onSelectCharacter={handleOpenCharacterModal}
+            />
+          )}
 
-        {activeTab === 'vault' && (
-          <CharacterVault
-            onSelectCharacter={handleOpenCharacterModal}
-          />
-        )}
+          {activeTab === 'vault' && (
+            <CharacterVault
+              onSelectCharacter={handleOpenCharacterModal}
+            />
+          )}
 
-        {activeTab === 'teams' && (
-          <TeamsDirectory
-            onSelectCharacter={handleOpenCharacterModal}
-          />
-        )}
+          {activeTab === 'teams' && (
+            <TeamsDirectory
+              onSelectCharacter={handleOpenCharacterModal}
+            />
+          )}
 
-        {activeTab === 'dice' && (
-          <DiceRoller />
-        )}
+          {activeTab === 'dice' && (
+            <DiceRoller />
+          )}
+        </div>
       </main>
 
       {/* Selected Character Sheet Modal Overlay */}
@@ -557,23 +377,8 @@ function AppContent() {
         </div>
       )}
 
-      {/* Footer */}
-      <footer className="border-t border-slate-900 bg-[#070a12] py-6 text-center text-xs font-mono text-slate-500">
-        <div className="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-3">
-          <span>Genesis RPG Game-Play Engine • Sub-Domain engine.genesisrpg.com</span>
-          <div className="space-x-4">
-            <a href="https://genesisrpg.com/docs/characters/character-generation/" className="hover:text-cyan-400 transition">
-              Official Rules
-            </a>
-            <a href="https://genesisrpg.com/docs/characters/char-gen-tables/" className="hover:text-cyan-400 transition">
-              Tables
-            </a>
-            <a href="https://genesisrpg.com" className="hover:text-cyan-400 transition">
-              Portal
-            </a>
-          </div>
-        </div>
-      </footer>
+      {/* Site Footer matching genesisrpg.com */}
+      <SiteFooter />
 
       {/* Authentication Modal */}
       <AuthModal isOpen={isAuthOpen} onClose={() => setIsAuthOpen(false)} />
