@@ -4,6 +4,39 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [Unreleased]
+
+## [1.8.0] - 2026-11-16
+
+### Added
+- **Portal & Engine Layout Parity (`SiteHeader.jsx`, `SiteFooter.jsx`)**:
+  - Replicated the official https://genesisrpg.com header, navigation, and footer onto https://engine.genesisrpg.com for a seamless portal experience.
+  - Added live archive search integration in Engine header searching `search-index.json`.
+  - Added coordinated light/dark theme toggle and mobile navigation drawer.
+  - Applied the portal's container width system (`.outer` and `.inner` scaling to 1440px / 1600px) across the Engine app.
+- **Caudex Machina Header Navigation on Main Portal (`header.njk`)**:
+  - Added dedicated 'Caudex Machina' top-level dropdown menu on https://genesisrpg.com with direct links to all Engine tools: Character Generator, Universe Archive, Character Vault, Character Teams, and Dice Roller Tray.
+  - Implemented hash deep linking in [App.jsx](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/engine/src/App.jsx) (`#generator`, `#universe`, `#vault`, `#teams`, `#dice`).
+- **AI Portrait Seed Consistency for Character Teams (`geminiService.js`, `characterService.js`, `teamService.js`)**:
+  - Captured and stored the generation seed used during Nano Banana AI character portrait generation in Firestore.
+  - Reused operative portrait seeds when generating cinematic team group photos to guarantee facial and racial visual consistency.
+- **Team Group Portrait Click-to-Enlarge Modal (`TeamsDirectory.jsx`)**:
+  - Added high-resolution click-to-enlarge lightbox modal for squad group portraits with backdrop blur and responsive viewport scaling.
+- **Fully Faithful Team Operative Dossier View (`App.jsx`)**:
+  - Fixed operative cards review eye action in team view to load and display the full faithful character record (correct race, attributes, and portrait) from public directory or author vault.
+
+### Fixed
+- **Firestore 1MB Document Size Limit Optimization (`teamService.js`)**:
+  - Compressed and downscaled team group portraits and stored lightweight member thumbnails in team documents, preventing Firestore 1MB document limit violations.
+- **Firestore Rules Permissions for Dates (`firestore.rules`)**:
+  - Hardened Firestore Security Rules for characters and teams to accept either string or timestamp formats for `createdAtClient` and `formationDate`, preventing `Missing or insufficient permissions` errors when saving characters.
+- **iMessage & Social Meta Preview for Teams (`functions/index.js`)**:
+  - Added explicit Open Graph image dimensions and standard file extensions to social meta tags so iMessage and messaging apps correctly display generated squad photos.
+- **Dice Roller Viewport Placement (`CharacterSheetView.jsx`)**:
+  - Rendered dice roller pop-over modal using React Portal directly on `document.body` with fixed viewport centering so it stays visible regardless of character sheet scroll position.
+- **Stackbit Libris Theme Text Removal (`combat-dam-tables.html`)**:
+  - Removed lingering theme artifact text from the Damage Tables page title.
+
 ## [1.7.0] - 2026-11-15
 
 ### Added

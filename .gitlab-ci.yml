@@ -1,6 +1,7 @@
 stages:
   - test
   - deploy
+  - release
 
 default:
   image: node:20
@@ -21,6 +22,7 @@ test:
     - if: $CI_COMMIT_BRANCH == "development"
     - if: $CI_COMMIT_BRANCH == "master"
     - if: $CI_COMMIT_BRANCH == "Engine"
+    - if: $CI_COMMIT_TAG =~ /^v\d+\.\d+\.\d+.*$/
 
 deploy:
   stage: deploy
@@ -45,3 +47,16 @@ deploy:
   rules:
     - if: $CI_COMMIT_BRANCH == "master"
     - if: $CI_COMMIT_BRANCH == "Engine"
+    - if: $CI_COMMIT_TAG =~ /^v\d+\.\d+\.\d+.*$/
+
+release:
+  stage: release
+  image: registry.gitlab.com/gitlab-org/release-cli:latest
+  rules:
+    - if: $CI_COMMIT_TAG =~ /^v\d+\.\d+\.\d+.*$/
+  script:
+    - echo "Publishing GitLab Release for tag $CI_COMMIT_TAG"
+  release:
+    name: 'Genesis RPG & Engine Release $CI_COMMIT_TAG'
+    tag_name: '$CI_COMMIT_TAG'
+    description: 'See CHANGELOG.md for the complete release notes and change history.'
