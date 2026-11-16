@@ -424,6 +424,7 @@ html.light textarea::placeholder {
 
 .submenu a:hover {
   color: #fdc71c !important;
+  background: rgba(253, 199, 28, 0.05);
 }
 
 /* Dark mode overrides for submenu */
@@ -710,9 +711,24 @@ html.dark .submenu a:hover {
   overflow-y: auto;
 }
 
-@media (max-width: 1100px) {
+@media (max-width: 800px) {
+  .site-header-inside {
+    flex-wrap: wrap;
+  }
   .search-wrapper {
-    display: none;
+    margin: 1em 0 0 0;
+    width: 100%;
+    order: 3;
+  }
+  #search-input {
+    width: 100%;
+  }
+  #search-input:focus {
+    width: 100%;
+  }
+  #search-results {
+    width: 100%;
+    left: 0;
   }
 }
 
