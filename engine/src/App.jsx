@@ -205,7 +205,7 @@ function AppContent() {
         {/* Main Content Area */}
         <main className="flex-1 outer py-6 sm:py-8">
           <div className="inner">
-            <div className="max-w-6xl mx-auto w-full mb-4 flex items-center justify-between">
+            <div className="w-full mb-4 flex items-center justify-between">
               <a
                 href="/#vault"
                 onClick={(e) => {
@@ -221,7 +221,7 @@ function AppContent() {
               </a>
               <span className="text-xs font-mono text-slate-500">Standalone Character Record</span>
             </div>
-            <div className="max-w-6xl mx-auto w-full">
+            <div className="w-full">
               <CharacterSheetView
                 character={standaloneSheet}
                 onClose={() => {
