@@ -6,6 +6,24 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+### Added
+- **Integrated Standalone Character Record (`App.jsx`)**:
+  - Embedded full portal navigation header and footer into standalone character sheet viewing pages for consistent site navigation.
+  - Added return link navigating directly back to the Character Vault (`/#vault`).
+
+### Changed
+- **Header Alignment & Utility Bar (`SiteHeader.jsx`, `header.njk`)**:
+  - Moved the User Account Sign-In / profile button to a dedicated 35px top utility bar, matching a spacer on the main portal to ensure identical vertical menu positioning.
+  - Relocated AI Key Configuration into the Caudex Machina dropdown menu.
+  - Removed duplicate header bar and extra mobile submenu toggle arrows on desktop screens.
+  - Scaled the Genesis logo to fill the full vertical height of `header#masthead.site-header.outer` across both sites.
+- **Character Sheet Layout Width (`CharacterSheetView.jsx`, `App.jsx`)**:
+  - Expanded character sheet viewing page to match the full width of the Character Vault and main tools.
+
+### Fixed
+- **Engine Search Archives CORS Resolution (`package.json`, `SiteHeader.jsx`)**:
+  - Bundled `search-index.json` locally on the Engine site with an automated prebuild hook, enabling same-origin archive searching without cross-origin blocks.
+
 ## [1.8.0] - 2026-11-16
 
 ### Added
