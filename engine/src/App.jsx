@@ -183,40 +183,89 @@ function AppContent() {
     }
   }, [user]);
 
-  // If viewing in standalone sheet mode, render full page character sheet
+  // If viewing in standalone sheet mode, render full page character sheet as a normal page with SiteHeader and SiteFooter
   if (standaloneSheet) {
     return (
-      <div className="min-h-screen bg-[#070a12] text-slate-100 flex flex-col font-['Rajdhani'] selection:bg-cyan-500 selection:text-black p-4 sm:p-6 md:p-8">
-        <div className="max-w-5xl mx-auto w-full mb-4 flex items-center justify-between">
-          <a
-            href="/"
-            className="flex items-center space-x-2 text-xs font-mono text-cyan-400 hover:text-cyan-300 transition"
-          >
-            <span>← Return to Genesis Engine</span>
-          </a>
-          <span className="text-xs font-mono text-slate-500">Standalone Character Record</span>
-        </div>
-        <CharacterSheetView
-          character={standaloneSheet}
-          onClose={() => {
+      <div className="min-h-screen bg-[#070a12] text-slate-100 flex flex-col font-['Rajdhani'] selection:bg-cyan-500 selection:text-black">
+        {/* Site Header matching genesisrpg.com */}
+        <SiteHeader
+          theme={theme}
+          toggleTheme={toggleTheme}
+          onOpenAuth={() => setIsAuthOpen(true)}
+          onOpenGeminiKey={() => setIsGeminiKeyOpen(true)}
+          activeTab={activeTab}
+          setActiveTab={(tab) => {
             setStandaloneSheet(null);
             updateCharacterShareMeta(null);
-            // Clean URL query params if returning
-            window.history.pushState({}, '', window.location.pathname);
+            setActiveTab(tab);
+            window.history.pushState({}, '', `/#${tab}`);
           }}
-          isStandalone={true}
         />
+
+        {/* Main Content Area */}
+        <main className="flex-1 outer py-6 sm:py-8">
+          <div className="inner">
+            <div className="max-w-6xl mx-auto w-full mb-4 flex items-center justify-between">
+              <a
+                href="/#vault"
+                onClick={(e) => {
+                  e.preventDefault();
+                  setStandaloneSheet(null);
+                  updateCharacterShareMeta(null);
+                  setActiveTab('vault');
+                  window.history.pushState({}, '', '/#vault');
+                }}
+                className="flex items-center space-x-2 text-xs font-mono text-cyan-400 hover:text-cyan-300 transition"
+              >
+                <span>← Return to Character Vault</span>
+              </a>
+              <span className="text-xs font-mono text-slate-500">Standalone Character Record</span>
+            </div>
+            <div className="max-w-6xl mx-auto w-full">
+              <CharacterSheetView
+                character={standaloneSheet}
+                onClose={() => {
+                  setStandaloneSheet(null);
+                  updateCharacterShareMeta(null);
+                  setActiveTab('vault');
+                  window.history.pushState({}, '', '/#vault');
+                }}
+                isStandalone={true}
+              />
+            </div>
+          </div>
+        </main>
+
+        {/* Site Footer matching genesisrpg.com */}
+        <SiteFooter />
+
+        {/* Authentication Modal */}
+        <AuthModal isOpen={isAuthOpen} onClose={() => setIsAuthOpen(false)} />
+
+        {/* Gemini API Key Configuration Modal */}
+        <GeminiKeyModal isOpen={isGeminiKeyOpen} onClose={() => setIsGeminiKeyOpen(false)} />
       </div>
     );
   }
 
   if (isStandaloneLoading) {
     return (
-      <div className="min-h-screen bg-[#070a12] text-slate-100 flex items-center justify-center font-['Rajdhani']">
-        <div className="text-center space-y-3">
-          <div className="w-10 h-10 border-2 border-cyan-500 border-t-transparent rounded-full animate-spin mx-auto"></div>
-          <p className="font-mono text-sm text-cyan-300">Retrieving Genesis Character Sheet...</p>
+      <div className="min-h-screen bg-[#070a12] text-slate-100 flex flex-col font-['Rajdhani'] selection:bg-cyan-500 selection:text-black">
+        <SiteHeader
+          theme={theme}
+          toggleTheme={toggleTheme}
+          onOpenAuth={() => setIsAuthOpen(true)}
+          onOpenGeminiKey={() => setIsGeminiKeyOpen(true)}
+          activeTab={activeTab}
+          setActiveTab={setActiveTab}
+        />
+        <div className="flex-1 flex items-center justify-center py-20">
+          <div className="text-center space-y-3">
+            <div className="w-10 h-10 border-2 border-cyan-500 border-t-transparent rounded-full animate-spin mx-auto"></div>
+            <p className="font-mono text-sm text-cyan-300">Retrieving Genesis Character Sheet...</p>
+          </div>
         </div>
+        <SiteFooter />
       </div>
     );
   }
