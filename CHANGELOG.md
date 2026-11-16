@@ -15,6 +15,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
   - Added return link navigating directly back to the Character Vault (`/#vault`).
 
 ### Changed
+- **Character Generation Table Hyperlinks (`character-generation/index.html`)**:
+  - Linked all table references (Tables #1.1 through #1.15) to their specific anchor points on the Character Generation Tables page (`char-gen-tables/#...`), configured to open in a new browser tab (`target="_blank" rel="noopener"`).
 - **Header Alignment & Utility Bar (`SiteHeader.jsx`, `header.njk`)**:
   - Moved the User Account Sign-In / profile button to a dedicated 35px top utility bar, matching a spacer on the main portal to ensure identical vertical menu positioning.
   - Relocated AI Key Configuration into the Caudex Machina dropdown menu.
