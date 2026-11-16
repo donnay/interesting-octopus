@@ -335,13 +335,12 @@ export default function SiteHeader({
                         Dice Roller Tray
                       </a>
                     </li>
-                    <li className="menu-item">
+                    <li className={`menu-item ${activeTab === 'ai-key' ? 'current' : ''}`}>
                       <a
                         href="/#ai-key"
                         onClick={(e) => {
                           e.preventDefault();
-                          if (onOpenGeminiKey) onOpenGeminiKey();
-                          setMobileMenuOpen(false);
+                          handleEngineTabClick('ai-key');
                         }}
                       >
                         AI Key Configuration
