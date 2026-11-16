@@ -234,7 +234,7 @@ export default function SiteHeader({
                 </li>
 
                 {/* Caudex Machina (Genesis Engine tools) */}
-                <li className={`menu-item has-children ${activeSubmenus['machina'] ? 'active' : ''}`}>
+                <li className={`menu-item has-children current ${activeSubmenus['machina'] ? 'active' : ''}`}>
                   <a href="/" onClick={(e) => { e.preventDefault(); handleEngineTabClick('generator'); }}>
                     Caudex Machina
                   </a>
