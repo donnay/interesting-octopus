@@ -378,8 +378,18 @@ html.light textarea::placeholder {
   transform: translateY(-50%) rotate(135deg);
 }
 
+.menu-item .submenu-toggle,
 .submenu-toggle {
   display: none;
+}
+
+@media only screen and (min-width: 801px) {
+  #menu-close,
+  #menu-open,
+  .submenu-toggle,
+  .menu-item .submenu-toggle {
+    display: none !important;
+  }
 }
 
 /* Dropdown Submenu */
