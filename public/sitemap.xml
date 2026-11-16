@@ -361,12 +361,6 @@
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://genesisrpg.com/docs/characters/character-generation/</loc>
-    <lastmod>2026-11-07</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
-  </url>
-  <url>
     <loc>https://genesisrpg.com/docs/characters/occupations/</loc>
     <lastmod>2026-11-07</lastmod>
     <changefreq>monthly</changefreq>
@@ -398,6 +392,12 @@
   </url>
   <url>
     <loc>https://genesisrpg.com/docs/combat/combat-dam-tables/</loc>
+    <lastmod>2026-11-07</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://genesisrpg.com/docs/characters/character-generation/</loc>
     <lastmod>2026-11-07</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
