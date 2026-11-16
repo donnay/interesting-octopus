@@ -807,7 +807,7 @@ export default function CharacterSheetView({ character: initialChar, onClose, is
   };
 
   return (
-    <div className="w-full max-w-6xl mx-auto space-y-6 text-slate-100 font-['Rajdhani'] animate-fadeIn pb-16">
+    <div className="w-full space-y-6 text-slate-100 font-['Rajdhani'] animate-fadeIn pb-16">
       {/* Top Banner / Actions Bar */}
       <div className="bg-[#0b0f19] border border-cyan-500/40 rounded-2xl p-6 shadow-2xl relative">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-slate-800">
