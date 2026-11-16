@@ -7,6 +7,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 ## [Unreleased]
 
 ### Added
+- **Dedicated AI Key Configuration Page (`GeminiKeyPage.jsx`, `App.jsx`, `SiteHeader.jsx`)**:
+  - Converted the Gemini Nano Banana API Key settings from a pop-over modal overlay into a full dedicated page view (`/#ai-key` or `?tab=ai-key`).
+  - Added key status indicator badge, password mask toggle, direct links to Google AI Studio API key creation and prepayment billing management, and instant clear/save controls.
 - **Integrated Standalone Character Record (`App.jsx`)**:
   - Embedded full portal navigation header and footer into standalone character sheet viewing pages for consistent site navigation.
   - Added return link navigating directly back to the Character Vault (`/#vault`).

@@ -7,6 +7,7 @@ import DiceRoller from './components/DiceRoller';
 import AuthModal from './components/AuthModal';
 import CharacterSheetView from './components/CharacterSheetView';
 import GeminiKeyModal from './components/GeminiKeyModal';
+import GeminiKeyPage from './components/GeminiKeyPage';
 import TeamsDirectory from './components/TeamsDirectory';
 import SiteHeader from './components/SiteHeader';
 import SiteFooter from './components/SiteFooter';
@@ -126,6 +127,8 @@ function AppContent() {
       setActiveTab('teams');
     } else if (tabParam === 'dice' || hash === '#dice' || hash === '#dicetray') {
       setActiveTab('dice');
+    } else if (tabParam === 'ai-key' || tabParam === 'key' || hash === '#ai-key' || hash === '#key') {
+      setActiveTab('ai-key');
     }
 
     // Also parse /share/:sheetId if reached via direct link or pushState
@@ -192,7 +195,7 @@ function AppContent() {
           theme={theme}
           toggleTheme={toggleTheme}
           onOpenAuth={() => setIsAuthOpen(true)}
-          onOpenGeminiKey={() => setIsGeminiKeyOpen(true)}
+          onOpenGeminiKey={() => setActiveTab('ai-key')}
           activeTab={activeTab}
           setActiveTab={(tab) => {
             setStandaloneSheet(null);
@@ -255,7 +258,7 @@ function AppContent() {
           theme={theme}
           toggleTheme={toggleTheme}
           onOpenAuth={() => setIsAuthOpen(true)}
-          onOpenGeminiKey={() => setIsGeminiKeyOpen(true)}
+          onOpenGeminiKey={() => setActiveTab('ai-key')}
           activeTab={activeTab}
           setActiveTab={setActiveTab}
         />
@@ -277,7 +280,7 @@ function AppContent() {
         theme={theme}
         toggleTheme={toggleTheme}
         onOpenAuth={() => setIsAuthOpen(true)}
-        onOpenGeminiKey={() => setIsGeminiKeyOpen(true)}
+        onOpenGeminiKey={() => setActiveTab('ai-key')}
         activeTab={activeTab}
         setActiveTab={setActiveTab}
       />
@@ -309,6 +312,10 @@ function AppContent() {
 
           {activeTab === 'dice' && (
             <DiceRoller />
+          )}
+
+          {activeTab === 'ai-key' && (
+            <GeminiKeyPage />
           )}
         </div>
       </main>
