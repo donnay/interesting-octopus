@@ -112,9 +112,18 @@ function AppContent() {
     let sheetId = urlParams.get('sheetId');
     const teamParam = urlParams.get('teamId');
 
-    // Check for team route / parameters
-    if (teamParam || hash === '#teams' || pathname.startsWith('/teams')) {
+    // Check for tab route / parameters from URL hash or query params
+    const tabParam = urlParams.get('tab');
+    if (tabParam === 'generator' || hash === '#generator' || hash === '#chargen') {
+      setActiveTab('generator');
+    } else if (tabParam === 'universe' || hash === '#universe') {
+      setActiveTab('universe');
+    } else if (tabParam === 'vault' || hash === '#vault') {
+      setActiveTab('vault');
+    } else if (teamParam || tabParam === 'teams' || hash === '#teams' || pathname.startsWith('/teams')) {
       setActiveTab('teams');
+    } else if (tabParam === 'dice' || hash === '#dice' || hash === '#dicetray') {
+      setActiveTab('dice');
     }
 
     // Also parse /share/:sheetId if reached via direct link or pushState
