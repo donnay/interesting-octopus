@@ -301,18 +301,31 @@ html.light textarea::placeholder {
 }
 
 .site-branding {
-  flex: 0 1 auto;
+  flex: 0 0 auto;
   margin-right: 0.625em;
 }
 
 .site-logo {
   margin: 0;
+  line-height: 1;
 }
 
 .site-logo img {
-  max-height: 46px;
+  max-width: 135px;
+  max-height: 36px;
   width: auto;
+  height: auto;
+  aspect-ratio: 670 / 170;
+  object-fit: contain;
   display: block;
+  flex-shrink: 0;
+}
+
+@media only screen and (min-width: 641px) {
+  .site-logo img {
+    max-width: 155px;
+    max-height: 40px;
+  }
 }
 
 /* Navigation & Menus */
