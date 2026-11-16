@@ -31,12 +31,20 @@ export default function SiteHeader({
     };
   }, [mobileMenuOpen]);
 
-  // Load search index from main genesisrpg.com portal
+  // Load search index from local engine origin or fallback to main portal
   useEffect(() => {
-    fetch('https://genesisrpg.com/search-index.json')
-      .then((res) => res.json())
+    fetch('/search-index.json')
+      .then((res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.json();
+      })
       .then((data) => setSearchIndex(data || []))
-      .catch((err) => console.warn('Could not load portal search index:', err));
+      .catch(() => {
+        fetch('https://genesisrpg.com/search-index.json')
+          .then((res) => res.json())
+          .then((data) => setSearchIndex(data || []))
+          .catch((err) => console.warn('Could not load portal search index:', err));
+      });
   }, []);
 
   // Handle Search Input
