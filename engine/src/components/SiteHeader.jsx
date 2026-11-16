@@ -91,8 +91,8 @@ export default function SiteHeader({
   return (
     <>
       {/* Top Utility Bar for Account Authentication */}
-      <div className="bg-[#050811] border-b border-slate-800/80 text-slate-400 py-1 px-4 text-xs outer">
-        <div className="inner flex items-center justify-between">
+      <div className="site-utility-bar bg-[#050811] border-b border-slate-800/80 text-slate-400 py-1.5 px-4 text-xs outer h-[35px] box-border">
+        <div className="inner flex items-center justify-between h-full">
           <div className="flex items-center space-x-2 text-[11px] font-mono text-slate-400">
             <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse"></span>
             <span className="hidden sm:inline">Genesis Engine System Network</span>
