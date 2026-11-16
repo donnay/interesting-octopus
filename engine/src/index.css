@@ -286,8 +286,8 @@ html.light textarea::placeholder {
 /* Header Structure */
 .site-header {
   background: #000;
-  padding-bottom: 1.125em;
-  padding-top: 1.125em;
+  padding-bottom: 0 !important;
+  padding-top: 0 !important;
   position: relative;
   z-index: 40;
   border-bottom: 1px solid rgba(253, 199, 28, 0.2);
@@ -298,23 +298,35 @@ html.light textarea::placeholder {
   display: flex;
   position: relative;
   width: 100%;
+  min-height: 70px;
 }
 
 .site-branding {
   flex: 0 0 auto;
   margin-right: 0.625em;
+  align-self: stretch;
+  display: flex;
+  align-items: center;
 }
 
 .site-logo {
   margin: 0;
   line-height: 1;
+  height: 100%;
+  display: flex;
+  align-items: center;
+}
+
+.site-logo a {
+  display: flex;
+  align-items: center;
+  height: 100%;
 }
 
 .site-logo img {
-  max-width: 135px;
-  max-height: 36px;
+  height: 64px;
+  max-height: 68px;
   width: auto;
-  height: auto;
   aspect-ratio: 670 / 170;
   object-fit: contain;
   display: block;
@@ -322,9 +334,22 @@ html.light textarea::placeholder {
 }
 
 @media only screen and (min-width: 641px) {
+  .site-header-inside {
+    min-height: 74px;
+  }
   .site-logo img {
-    max-width: 155px;
-    max-height: 40px;
+    height: 70px;
+    max-height: 72px;
+  }
+}
+
+@media only screen and (max-width: 640px) {
+  .site-header-inside {
+    min-height: 56px;
+  }
+  .site-logo img {
+    height: 52px;
+    max-height: 54px;
   }
 }
 
