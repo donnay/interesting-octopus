@@ -6,6 +6,7 @@ export default function SiteHeader({
   theme,
   toggleTheme,
   onOpenAuth,
+  onOpenGeminiKey,
   activeTab,
   setActiveTab
 }) {
@@ -301,6 +302,18 @@ export default function SiteHeader({
                         }}
                       >
                         Dice Roller Tray
+                      </a>
+                    </li>
+                    <li className="menu-item">
+                      <a
+                        href="/#ai-key"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          if (onOpenGeminiKey) onOpenGeminiKey();
+                          setMobileMenuOpen(false);
+                        }}
+                      >
+                        AI Key Configuration
                       </a>
                     </li>
                   </ul>

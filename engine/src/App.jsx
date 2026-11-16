@@ -228,101 +228,10 @@ function AppContent() {
         theme={theme}
         toggleTheme={toggleTheme}
         onOpenAuth={() => setIsAuthOpen(true)}
+        onOpenGeminiKey={() => setIsGeminiKeyOpen(true)}
         activeTab={activeTab}
         setActiveTab={setActiveTab}
       />
-
-      {/* Secondary Sub-Header Bar: Engine Tool Switcher & Status */}
-      <div className="border-b border-cyan-950/80 bg-[#0a0e1a]/95 backdrop-blur-md sticky top-0 z-30 transition-all outer">
-        <div className="inner py-2.5 flex flex-wrap items-center justify-between gap-2.5">
-          <div className="flex items-center space-x-2 shrink-0">
-            <span className="font-['Orbitron'] font-black tracking-wider text-cyan-400 text-xs sm:text-sm leading-none">
-              CAUDEX MACHINA
-            </span>
-            <span className="px-1.5 py-0.5 text-[8px] sm:text-[9px] font-mono bg-cyan-950/80 text-cyan-300 border border-cyan-800/60 rounded leading-tight">
-              ENGINE v1.0
-            </span>
-            <span className="text-[9px] font-mono text-slate-400 uppercase tracking-wider hidden sm:inline">
-              • Terminal
-            </span>
-          </div>
-
-          {/* Engine Navigation Tabs */}
-          <nav className="flex items-center space-x-1 sm:space-x-1.5 overflow-x-auto py-0.5">
-            <button
-              onClick={() => setActiveTab('generator')}
-              className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition flex items-center space-x-1.5 cursor-pointer whitespace-nowrap ${
-                activeTab === 'generator'
-                  ? 'bg-cyan-950/70 text-cyan-300 border border-cyan-500/50 shadow-sm shadow-cyan-950'
-                  : 'text-slate-400 hover:text-white hover:bg-slate-800/40'
-              }`}
-            >
-              <Dices className="w-3.5 h-3.5 text-cyan-400" />
-              <span>CHAR-GEN</span>
-            </button>
-
-            <button
-              onClick={() => setActiveTab('universe')}
-              className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition flex items-center space-x-1.5 cursor-pointer whitespace-nowrap ${
-                activeTab === 'universe'
-                  ? 'bg-cyan-950/70 text-cyan-300 border border-cyan-500/50 shadow-sm shadow-cyan-950'
-                  : 'text-slate-400 hover:text-white hover:bg-slate-800/40'
-              }`}
-            >
-              <Globe className="w-3.5 h-3.5 text-cyan-400" />
-              <span>UNIVERSE</span>
-            </button>
-
-            <button
-              onClick={() => setActiveTab('vault')}
-              className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition flex items-center space-x-1.5 cursor-pointer whitespace-nowrap ${
-                activeTab === 'vault'
-                  ? 'bg-cyan-950/70 text-cyan-300 border border-cyan-500/50 shadow-sm shadow-cyan-950'
-                  : 'text-slate-400 hover:text-white hover:bg-slate-800/40'
-              }`}
-            >
-              <Layers className="w-3.5 h-3.5 text-cyan-400" />
-              <span>VAULT</span>
-            </button>
-
-            <button
-              onClick={() => setActiveTab('teams')}
-              className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition flex items-center space-x-1.5 cursor-pointer whitespace-nowrap ${
-                activeTab === 'teams'
-                  ? 'bg-cyan-950/70 text-cyan-300 border border-cyan-500/50 shadow-sm shadow-cyan-950'
-                  : 'text-slate-400 hover:text-white hover:bg-slate-800/40'
-              }`}
-            >
-              <Users className="w-3.5 h-3.5 text-cyan-400" />
-              <span>TEAMS</span>
-            </button>
-
-            <button
-              onClick={() => setActiveTab('dice')}
-              className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition flex items-center space-x-1.5 cursor-pointer whitespace-nowrap ${
-                activeTab === 'dice'
-                  ? 'bg-cyan-950/70 text-cyan-300 border border-cyan-500/50 shadow-sm shadow-cyan-950'
-                  : 'text-slate-400 hover:text-white hover:bg-slate-800/40'
-              }`}
-            >
-              <Dices className="w-3.5 h-3.5 text-cyan-400" />
-              <span>DICE TRAY</span>
-            </button>
-          </nav>
-
-          {/* Quick Key Config action */}
-          <div className="flex items-center space-x-2">
-            <button
-              onClick={() => setIsGeminiKeyOpen(true)}
-              className="px-2.5 py-1 text-[11px] font-mono text-amber-300 hover:text-amber-200 border border-amber-500/40 hover:border-amber-400 rounded-lg flex items-center space-x-1 bg-amber-950/20 transition cursor-pointer"
-              title="Configure Gemini API Key for Nano Banana character and team portraits"
-            >
-              <Key className="w-3 h-3 text-amber-400" />
-              <span className="hidden sm:inline">AI KEY</span>
-            </button>
-          </div>
-        </div>
-      </div>
 
       {/* Main Content Area */}
       <main className="flex-1 outer py-8">
