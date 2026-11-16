@@ -1,0 +1,411 @@
+import React, { useState, useEffect, useRef } from 'react';
+import { User, Sun, Moon } from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
+
+export default function SiteHeader({
+  theme,
+  toggleTheme,
+  onOpenAuth,
+  activeTab,
+  setActiveTab
+}) {
+  const { user } = useAuth();
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [activeSubmenus, setActiveSubmenus] = useState({});
+  const [searchQuery, setSearchQuery] = useState('');
+  const [searchResults, setSearchResults] = useState([]);
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [searchIndex, setSearchIndex] = useState([]);
+  const searchWrapperRef = useRef(null);
+
+  // Sync mobile menu open class on body for styling backdrop
+  useEffect(() => {
+    if (mobileMenuOpen) {
+      document.body.classList.add('menu--opened');
+    } else {
+      document.body.classList.remove('menu--opened');
+    }
+    return () => {
+      document.body.classList.remove('menu--opened');
+    };
+  }, [mobileMenuOpen]);
+
+  // Load search index from main genesisrpg.com portal
+  useEffect(() => {
+    fetch('https://genesisrpg.com/search-index.json')
+      .then((res) => res.json())
+      .then((data) => setSearchIndex(data || []))
+      .catch((err) => console.warn('Could not load portal search index:', err));
+  }, []);
+
+  // Handle Search Input
+  const handleSearchChange = (e) => {
+    const q = e.target.value;
+    setSearchQuery(q);
+    const trimmed = q.toLowerCase().trim();
+    if (trimmed.length < 2) {
+      setSearchResults([]);
+      setIsSearchOpen(false);
+      return;
+    }
+    const filtered = searchIndex
+      .filter((page) => {
+        const title = (page.title || '').toLowerCase();
+        const desc = (page.description || '').toLowerCase();
+        const content = (page.content || '').toLowerCase();
+        return title.includes(trimmed) || desc.includes(trimmed) || content.includes(trimmed);
+      })
+      .slice(0, 8);
+    setSearchResults(filtered);
+    setIsSearchOpen(true);
+  };
+
+  // Close search dropdown on click outside
+  useEffect(() => {
+    function handleClickOutside(event) {
+      if (searchWrapperRef.current && !searchWrapperRef.current.contains(event.target)) {
+        setIsSearchOpen(false);
+      }
+    }
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
+  const toggleSubmenu = (menuName, e) => {
+    if (e) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+    setActiveSubmenus((prev) => ({
+      ...prev,
+      [menuName]: !prev[menuName]
+    }));
+  };
+
+  const handleEngineTabClick = (tab) => {
+    setActiveTab(tab);
+    setMobileMenuOpen(false);
+  };
+
+  return (
+    <header id="masthead" className="site-header outer">
+      <div className="inner">
+        <div className="site-header-inside">
+          <div className="site-branding">
+            <p className="site-logo">
+              <a href="https://genesisrpg.com/index.html">
+                <img
+                  src="/images/Genesislogo1.webp"
+                  alt="Genesis logo"
+                  width="670"
+                  height="170"
+                  fetchPriority="high"
+                />
+              </a>
+            </p>
+          </div>
+
+          <nav id="main-navigation" className="site-navigation" aria-label="Main Navigation">
+            <div className="site-nav-inside">
+              <button
+                id="menu-close"
+                className="menu-toggle"
+                onClick={() => setMobileMenuOpen(false)}
+                type="button"
+              >
+                <span className="screen-reader-text">Close Menu</span>
+                <span className="icon-close" aria-hidden="true"></span>
+              </button>
+
+              <ul className="menu">
+                <li className="menu-item">
+                  <a href="https://genesisrpg.com/index.html">Home</a>
+                </li>
+
+                {/* Caudex Regulum */}
+                <li className={`menu-item has-children ${activeSubmenus['regulum'] ? 'active' : ''}`}>
+                  <a href="https://genesisrpg.com/docs/index.html">Caudex Regulum</a>
+                  <button
+                    className="submenu-toggle"
+                    aria-expanded={activeSubmenus['regulum'] ? 'true' : 'false'}
+                    onClick={(e) => toggleSubmenu('regulum', e)}
+                    type="button"
+                  >
+                    <span className="icon-angle-right" aria-hidden="true"></span>
+                    <span className="screen-reader-text">Sub-menu</span>
+                  </button>
+                  <ul className="submenu">
+                    <li className="menu-item">
+                      <a href="https://genesisrpg.com/docs/index.html">Introduction</a>
+                    </li>
+                    <li className="menu-item">
+                      <a href="https://genesisrpg.com/docs/about/index.html">About</a>
+                    </li>
+                    <li className="menu-item">
+                      <a href="https://genesisrpg.com/docs/characters/index.html">Character</a>
+                    </li>
+                    <li className="menu-item">
+                      <a href="https://genesisrpg.com/docs/character-life/index.html">Character Life</a>
+                    </li>
+                    <li className="menu-item">
+                      <a href="https://genesisrpg.com/docs/combat/index.html">Combat</a>
+                    </li>
+                    <li className="menu-item">
+                      <a href="https://genesisrpg.com/docs/adventures/index.html">Adventures</a>
+                    </li>
+                  </ul>
+                </li>
+
+                {/* Caudex Centia */}
+                <li className={`menu-item has-children ${activeSubmenus['centia'] ? 'active' : ''}`}>
+                  <a href="https://genesisrpg.com/docs/index.html">Caudex Centia</a>
+                  <button
+                    className="submenu-toggle"
+                    aria-expanded={activeSubmenus['centia'] ? 'true' : 'false'}
+                    onClick={(e) => toggleSubmenu('centia', e)}
+                    type="button"
+                  >
+                    <span className="icon-angle-right" aria-hidden="true"></span>
+                    <span className="screen-reader-text">Sub-menu</span>
+                  </button>
+                  <ul className="submenu">
+                    <li className="menu-item">
+                      <a href="https://genesisrpg.com/docs/history/index.html">History</a>
+                    </li>
+                    <li className="menu-item">
+                      <a href="https://genesisrpg.com/docs/races/index.html">All Races</a>
+                    </li>
+                    <li className="menu-item">
+                      <a href="https://genesisrpg.com/races/index.html">Player Races</a>
+                    </li>
+                    <li className="menu-item">
+                      <a href="https://genesisrpg.com/npraces/index.html">Non-Player Races</a>
+                    </li>
+                    <li className="menu-item">
+                      <a href="https://genesisrpg.com/docs/politics/index.html">Politics &amp; Military</a>
+                    </li>
+                    <li className="menu-item">
+                      <a href="https://genesisrpg.com/docs/economics/index.html">Economics &amp; Commerce</a>
+                    </li>
+                    <li className="menu-item">
+                      <a href="https://genesisrpg.com/docs/star-systems/index.html">Star Travel</a>
+                    </li>
+                    <li className="menu-item">
+                      <a href="https://genesisrpg.com/docs/technology/index.html">Technology</a>
+                    </li>
+                  </ul>
+                </li>
+
+                {/* Caudex Universum */}
+                <li className={`menu-item has-children ${activeSubmenus['universum'] ? 'active' : ''}`}>
+                  <a href="https://genesisrpg.com/blog/index.html">Caudex Universum</a>
+                  <button
+                    className="submenu-toggle"
+                    aria-expanded={activeSubmenus['universum'] ? 'true' : 'false'}
+                    onClick={(e) => toggleSubmenu('universum', e)}
+                    type="button"
+                  >
+                    <span className="icon-angle-right" aria-hidden="true"></span>
+                    <span className="screen-reader-text">Sub-menu</span>
+                  </button>
+                  <ul className="submenu">
+                    <li className="menu-item">
+                      <a href="https://genesisrpg.com/blog/aninterstellarchristmas/index.html">An Interstellar Christmas</a>
+                    </li>
+                    <li className="menu-item">
+                      <a href="https://genesisrpg.com/blog/writersguidetogenesis/index.html">Writers' Guide to Genesis</a>
+                    </li>
+                    <li className="menu-item">
+                      <a href="https://genesisrpg.com/blog/vaughmariependelton/index.html">Vaughn Marie Pendelton</a>
+                    </li>
+                    <li className="menu-item">
+                      <a href="https://genesisrpg.com/blog/welcometotalemeed/index.html">Welcome to Taleneed</a>
+                    </li>
+                    <li className="menu-item">
+                      <a href="https://genesisrpg.com/blog/hellofawaytodie/index.html">Hell of a way to die</a>
+                    </li>
+                    <li className="menu-item">
+                      <a href="https://genesisrpg.com/blog/betweentherocks/index.html">Between the Rocks!</a>
+                    </li>
+                    <li className="menu-item">
+                      <a href="https://genesisrpg.com/blog/risingsun/index.html">The Rising Sun</a>
+                    </li>
+                  </ul>
+                </li>
+
+                {/* Caudex Machina (Genesis Engine tools) */}
+                <li className={`menu-item has-children ${activeSubmenus['machina'] ? 'active' : ''}`}>
+                  <a href="/" onClick={(e) => { e.preventDefault(); handleEngineTabClick('generator'); }}>
+                    Caudex Machina
+                  </a>
+                  <button
+                    className="submenu-toggle"
+                    aria-expanded={activeSubmenus['machina'] ? 'true' : 'false'}
+                    onClick={(e) => toggleSubmenu('machina', e)}
+                    type="button"
+                  >
+                    <span className="icon-angle-right" aria-hidden="true"></span>
+                    <span className="screen-reader-text">Sub-menu</span>
+                  </button>
+                  <ul className="submenu">
+                    <li className={`menu-item ${activeTab === 'generator' ? 'current' : ''}`}>
+                      <a
+                        href="/#generator"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          handleEngineTabClick('generator');
+                        }}
+                      >
+                        Character Generator
+                      </a>
+                    </li>
+                    <li className={`menu-item ${activeTab === 'universe' ? 'current' : ''}`}>
+                      <a
+                        href="/#universe"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          handleEngineTabClick('universe');
+                        }}
+                      >
+                        Universe Archive
+                      </a>
+                    </li>
+                    <li className={`menu-item ${activeTab === 'vault' ? 'current' : ''}`}>
+                      <a
+                        href="/#vault"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          handleEngineTabClick('vault');
+                        }}
+                      >
+                        Character Vault
+                      </a>
+                    </li>
+                    <li className={`menu-item ${activeTab === 'teams' ? 'current' : ''}`}>
+                      <a
+                        href="/#teams"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          handleEngineTabClick('teams');
+                        }}
+                      >
+                        Character Teams
+                      </a>
+                    </li>
+                    <li className={`menu-item ${activeTab === 'dice' ? 'current' : ''}`}>
+                      <a
+                        href="/#dice"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          handleEngineTabClick('dice');
+                        }}
+                      >
+                        Dice Roller Tray
+                      </a>
+                    </li>
+                  </ul>
+                </li>
+
+                <li className="menu-item">
+                  <a href="https://genesisrpg.com/contact/index.html">Contact Us</a>
+                </li>
+              </ul>
+            </div>
+          </nav>
+
+          {/* Search Archives Wrapper */}
+          <div className="search-wrapper" ref={searchWrapperRef}>
+            <input
+              id="search-input"
+              placeholder="Search archives..."
+              type="search"
+              name="q"
+              autoComplete="off"
+              aria-label="Search site"
+              value={searchQuery}
+              onChange={handleSearchChange}
+              onFocus={() => searchResults.length > 0 && setIsSearchOpen(true)}
+            />
+            {isSearchOpen && searchResults.length > 0 && (
+              <div id="search-results" style={{ display: 'block' }}>
+                <ul className="search-results-list list-none m-0 p-2">
+                  {searchResults.map((item, idx) => (
+                    <li key={idx} className="p-2 border-b border-slate-700/50 last:border-b-0 hover:bg-slate-800/80 rounded transition">
+                      <a
+                        href={item.url.startsWith('http') ? item.url : `https://genesisrpg.com${item.url}`}
+                        className="text-amber-400 hover:text-amber-300 font-bold block text-sm"
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        {item.title}
+                      </a>
+                      {item.description && (
+                        <p className="text-xs text-slate-300 m-0 mt-1 line-clamp-2">
+                          {item.description}
+                        </p>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </div>
+
+          {/* Theme Toggle Button */}
+          <button
+            id="theme-toggle"
+            type="button"
+            className="theme-toggle-btn"
+            aria-label="Toggle dark and light theme"
+            title="Toggle theme"
+            onClick={toggleTheme}
+          >
+            <span className="theme-icon-light" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round">
+                <circle cx="12" cy="12" r="5"></circle>
+                <line x1="12" y1="1" x2="12" y2="3"></line>
+                <line x1="12" y1="21" x2="12" y2="23"></line>
+                <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                <line x1="1" y1="12" x2="3" y2="12"></line>
+                <line x1="21" y1="12" x2="23" y2="12"></line>
+                <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+              </svg>
+            </span>
+            <span className="theme-icon-dark" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+              </svg>
+            </span>
+            <span className="screen-reader-text">Toggle Theme</span>
+          </button>
+
+          {/* User Sign-In Action Pill */}
+          <button
+            onClick={onOpenAuth}
+            className="ml-3 px-3 py-1.5 bg-[#121828] hover:bg-cyan-950/50 border border-cyan-500/40 text-cyan-300 rounded-xl text-xs font-mono flex items-center space-x-1.5 transition cursor-pointer shrink-0"
+            title="User Account Authentication"
+            type="button"
+          >
+            <User className="w-3.5 h-3.5 text-cyan-400" />
+            <span className="max-w-[100px] truncate text-[11px] sm:text-xs">
+              {user ? (user.displayName || user.email?.split('@')[0] || (user.isAnonymous ? 'Guest' : 'Agent')) : 'SIGN IN'}
+            </span>
+          </button>
+
+          {/* Mobile Menu Open Toggle Button */}
+          <button
+            id="menu-open"
+            className="menu-toggle"
+            onClick={() => setMobileMenuOpen(true)}
+            type="button"
+          >
+            <span className="screen-reader-text">Open Menu</span>
+            <span className="icon-menu" aria-hidden="true"></span>
+          </button>
+        </div>
+      </div>
+    </header>
+  );
+}
