@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+## [1.9.0] - 2026-11-18
+
 ### Added
 - **Dedicated AI Key Configuration Page (`GeminiKeyPage.jsx`, `App.jsx`, `SiteHeader.jsx`)**:
   - Converted the Gemini Nano Banana API Key settings from a pop-over modal overlay into a full dedicated page view (`/#ai-key` or `?tab=ai-key`).
