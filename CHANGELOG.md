@@ -15,6 +15,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
   - Added return link navigating directly back to the Character Vault (`/#vault`).
 
 ### Changed
+- **GitLab Repository Migration (`package.json`, `README.md`, `methods/index.html`)**:
+  - Updated git remotes and repository documentation links to the new public repository URL (`https://gitlab.com/theengine-public/interesting-octopus`).
 - **Combat Tables High Contrast Header Rows (`combat-tables/index.html`)**:
   - Updated category and sub-section header rows in Table #3.4.6 (Lighting), Table #3.5.1 (Attacks and Defences), Table #3.5.3 (Movement Cost), and Table #3.3.2 from low-contrast light fallback `#f0f4f8` to high-contrast `#4f5153` with crisp white `#ffffff` text for full readability in both dark and light modes.
 - **Character Generation Table Hyperlinks (`character-generation/index.html`)**:
