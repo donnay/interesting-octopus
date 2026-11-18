@@ -1,4 +1,4 @@
-# ✨ Genesis RPG (genesisrpg.com) ✨
+# ✨ Genesis RPG ([GenesisRPG.com](https://genesisrpg.com)) ✨
 
 > A hard science fiction tabletop role-playing game where adventures are limited only by your imagination! Originally created by high school students in Calgary, Alberta, Canada, remastered into a modern, accessible Jamstack static site, and published for all to enjoy.
 
@@ -10,7 +10,7 @@ The rules and universe of Genesis are organized into books or "caudex":
 - **Caudex Regulum**: The Book of Rules (Mechanics, Character Creation, Combat, Star Travel).
 - **Caudex Centia**: The Book of Knowledge (Species, Technology, Star Systems, History, Politics).
 - **Caudex Universum**: The Book of Stories (Canonical short fiction and historical vignettes).
-- **Caudex Machina**: The Digital Engine (Interactive Character Generator, Cloud Vault, Character Teams, Universe Archive, Dice Roller Tray, AI Key Configuration).
+- **Caudex Machina**: TheEngine (Interactive Character Generator, Cloud Vault, Character Teams, Universe Archive, Dice Roller Tray, AI Key Configuration).
 
 ---
 
@@ -122,6 +122,32 @@ firebase deploy --only hosting
 
 ---
 
+## 🤝 Contributing
+
+Contributions are welcome! Please read [CONTRIBUTING.md](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/CONTRIBUTING.md) for details on code of conduct, project architecture, development setup, commit conventions, and the process for submitting Merge Requests.
+
+---
+
 ## 📜 License & Attribution
 
-<p xmlns:cc="http://creativecommons.org/ns#" xmlns:dct="http://purl.org/dc/terms/"><a property="dct:title" rel="cc:attributionURL" href="https://genesisrpg.com">Genesis - The Role Playing Game</a> by <a rel="cc:attributionURL dct:creator" property="cc:attributionName" href="https://twitter.com/kevindclarke">IUV</a> is licensed under <a href="http://creativecommons.org/licenses/by-nc-nd/4.0/?ref=chooser-v1" target="_blank" rel="license noopener noreferrer" style="display:inline-block;">CC BY-NC-ND 4.0<img style="height:22px!important;margin-left:3px;vertical-align:text-bottom;" src="https://mirrors.creativecommons.org/presskit/icons/cc.svg?ref=chooser-v1"><img style="height:22px!important;margin-left:3px;vertical-align:text-bottom;" src="https://mirrors.creativecommons.org/presskit/icons/by.svg?ref=chooser-v1"><img style="height:22px!important;margin-left:3px;vertical-align:text-bottom;" src="https://mirrors.creativecommons.org/presskit/icons/nc.svg?ref=chooser-v1"><img style="height:22px!important;margin-left:3px;vertical-align:text-bottom;" src="https://mirrors.creativecommons.org/presskit/icons/nd.svg?ref=chooser-v1"></a></p>
+### COPYRIGHT & LICENSING — GENESIS: THE ROLE PLAYING GAME
+
+Genesis is a Copyright © of **Inkeptum Ultra Visio**, 1985 (Canadian Copyright Registration REG 346387).
+
+All foundational intellectual property, statutory copyright, and exclusive commercial compensation rights for all Genesis materials created prior to online publication — including the 1st Edition (1986), 2nd Edition (1990), and unpublished 3rd Edition manuscripts — are retained in full by Inkeptum Ultra Visio (Kevin D. Clarke & Noel W. Clarke) under the Canadian Copyright Act.
+
+#### EDITION HISTORY
+- **1st Edition**: 1986
+- **2nd Edition**: 1990
+- **3rd Edition**: Unpublished pre-online manuscript
+- **3rd Edition (v3) Remastered**: Published online in 2021 at [https://genesisrpg.com](https://genesisrpg.com) and via GitLab ([https://gitlab.com/theengine-public/interesting-octopus](https://gitlab.com/theengine-public/interesting-octopus))
+
+#### CREATIVE COMMONS & ORGANIC COMMUNITY CONTRIBUTIONS (CC BY-NC-SA 4.0)
+
+To allow future modifications, errata fixes, homebrew expansions, and community contributions to happen organically, the online release of **Genesis – The Role Playing Game** by Inkeptum Ultra Visio (IUV) is licensed under the **Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International License (CC BY-NC-SA 4.0)**.
+
+- **Personal & Community Use**: Digital versions may be freely used for personal play. You may fork, modify, and submit organic contributions via our official GitLab repository ([theEngine-public / GenesisRPG-site](https://gitlab.com/theengine-public/interesting-octopus)), provided you give appropriate attribution to Inkeptum Ultra Visio and distribute any adaptations under the same CC BY-NC-SA 4.0 license.
+- **Contributor Grant**: By submitting a merge request or contribution to our official GitLab/GitHub repositories, you agree that your contribution is provided under CC BY-NC-SA 4.0 and may be incorporated by Inkeptum Ultra Visio into official digital and print releases of Genesis.
+- **Print & Commercial Licensing Reserved**: Commercial reproduction or monetization in whole or in part without express written permission from Inkeptum Ultra Visio is a violation of the Canadian Copyright Act. For print or commercial licensing inquiries, please contact us via [https://genesisrpg.com/contact/](https://genesisrpg.com/contact/).
+
+See [LICENSE.md](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/LICENSE.md) and [Copyright & Licensing](https://genesisrpg.com/docs/about/copyright/) for complete terms.

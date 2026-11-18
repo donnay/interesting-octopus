@@ -1,37 +1,24 @@
-# Copyright & Licensing
+# COPYRIGHT & LICENSING — GENESIS: THE ROLE PLAYING GAME
 
-## Genesis: The Role Playing Game
-**Genesis** is Copyright © 1985–2026 by **Inkeptum Ultra Visio** (IUV, Registration No. 346387). All rights reserved.
+Genesis is a Copyright © of **Inkeptum Ultra Visio**, 1985 (Canadian Copyright Registration REG 346387).
 
-Reproduction of the material contained herein, in whole or in part without the express written permission from Inkeptum Ultra Visio is a violation of the Canadian Copyright Act.
+All foundational intellectual property, statutory copyright, and exclusive commercial compensation rights for all Genesis materials created prior to online publication — including the 1st Edition (1986), 2nd Edition (1990), and unpublished 3rd Edition manuscripts — are retained in full by Inkeptum Ultra Visio (Kevin D. Clarke & Noel W. Clarke) under the Canadian Copyright Act.
 
 ---
 
-### Publication History
+## EDITION HISTORY
+
 - **1st Edition**: 1986
 - **2nd Edition**: 1990
-- **3rd Edition**: Unpublished (Archival)
-- **3rd Edition (v3 Remastered)**: 2021 (Published online at [genesisrpg.com](https://genesisrpg.com))
-- **Version 4**: 2026 (Refactored high-performance static build on Firebase)
-- **Version 5**: 2026 (Interactive Game Engine companion at [engine.genesisrpg.com](https://engine.genesisrpg.com))
+- **3rd Edition**: Unpublished pre-online manuscript
+- **3rd Edition (v3) Remastered**: Published online in 2021 at [https://genesisrpg.com](https://genesisrpg.com) and via GitLab ([https://gitlab.com/theengine-public/interesting-octopus](https://gitlab.com/theengine-public/interesting-octopus))
 
 ---
 
-### Creative Commons License
+## CREATIVE COMMONS & ORGANIC COMMUNITY CONTRIBUTIONS (CC BY-NC-SA 4.0)
 
-[Genesis - The Role Playing Game](https://genesisrpg.com) by [Inkeptum Ultra Visio (IUV)](https://genesisrpg.com/docs/about/copyright/) is licensed under the **Creative Commons Attribution-NonCommercial-NoDerivatives 4.0 International License** ([CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/)).
+To allow future modifications, errata fixes, homebrew expansions, and community contributions to happen organically, the online release of **Genesis – The Role Playing Game** by Inkeptum Ultra Visio (IUV) is licensed under the **Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International License (CC BY-NC-SA 4.0)**.
 
-[![CC BY-NC-ND 4.0](https://mirrors.creativecommons.org/presskit/buttons/88x31/svg/by-nc-nd.svg)](https://creativecommons.org/licenses/by-nc-nd/4.0/)
-
-#### Summary of the CC BY-NC-ND 4.0 Terms:
-- **Attribution (BY)**: You must give appropriate credit to Inkeptum Ultra Visio, provide a link to the license, and indicate if changes were made.
-- **NonCommercial (NC)**: You may not use the material for commercial purposes.
-- **NoDerivatives (ND)**: If you remix, transform, or build upon the material, you may not distribute the modified material.
-- **No Additional Restrictions**: You may not apply legal terms or technological measures that legally restrict others from doing anything the license permits.
-
-For the full legal code, review the official [Creative Commons Legal Deed](https://creativecommons.org/licenses/by-nc-nd/4.0/legalcode).
-
----
-
-### Fair Use & Commercial Inquiries
-Digital versions of Genesis may be accessed and used for personal, non-commercial tabletop role-playing purposes. For print publication, commercial licensing, or syndication of any lore, rules, or artwork contained on this site and repository, please [Contact Us](https://genesisrpg.com/contact/).
+- **Personal & Community Use**: Digital versions may be freely used for personal play. You may fork, modify, and submit organic contributions via our official GitLab repository ([theEngine-public / GenesisRPG-site](https://gitlab.com/theengine-public/interesting-octopus)), provided you give appropriate attribution to Inkeptum Ultra Visio and distribute any adaptations under the same CC BY-NC-SA 4.0 license.
+- **Contributor Grant**: By submitting a merge request or contribution to our official GitLab/GitHub repositories, you agree that your contribution is provided under CC BY-NC-SA 4.0 and may be incorporated by Inkeptum Ultra Visio into official digital and print releases of Genesis.
+- **Print & Commercial Licensing Reserved**: Commercial reproduction or monetization in whole or in part without express written permission from Inkeptum Ultra Visio is a violation of the Canadian Copyright Act. For print or commercial licensing inquiries, please contact us via [https://genesisrpg.com/contact/](https://genesisrpg.com/contact/).
