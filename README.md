@@ -10,10 +10,18 @@ The rules and universe of Genesis are organized into books or "caudex":
 - **Caudex Regulum**: The Book of Rules (Mechanics, Character Creation, Combat, Star Travel).
 - **Caudex Centia**: The Book of Knowledge (Species, Technology, Star Systems, History, Politics).
 - **Caudex Universum**: The Book of Stories (Canonical short fiction and historical vignettes).
+- **Caudex Machina**: The Digital Engine (Interactive Character Generator, Cloud Vault, Character Teams, Universe Archive, Dice Roller Tray, AI Key Configuration).
 
 ---
 
 ## 🚀 Recent Updates & Remaster Highlights
+
+### Version 1.8.0 (2026-11-16) — Caudex Machina Navigation, Portal/Engine Parity & AI Team Portrait Consistency
+- **Caudex Machina Unified Navigation**: Added the dedicated 'Caudex Machina' top-level navigation dropdown across both the main website and Genesis Engine, featuring deep links to the Character Generator, Universe Archive, Character Vault, Character Teams, Dice Roller Tray, and AI Key Configuration.
+- **Portal & Engine Layout Parity**: Replicated the official Genesis portal header, mobile navigation drawer, responsive search, and footer across `engine.genesisrpg.com` with matched vertical menu positioning and identical logo dimensions.
+- **AI Portrait Seed Consistency for Teams**: Operative portrait generation seeds are stored and reused during team portrait synthesis to ensure facial and racial visual consistency across squads.
+- **Dedicated AI Key Configuration**: Converted Gemini Nano Banana API key management into a full dedicated page view with status indicators and direct Google AI Studio billing links.
+- **High-Contrast Combat Table Readability**: Standardized category section headers across Caudex Regulum combat tables with high-contrast `#4f5153` styling for WCAG AAA compliance in both dark and light modes.
 
 ### Version 1.6.0 (2026-11-15) — Engine RBAC, Markdown Dossier, Standardized Rule Tables & Methods v5
 - **Editable Character Dossier Narrative**: Players can write, format, and preview character backstories using full Markdown formatting with persistent synchronization to Cloud Firestore.
@@ -73,9 +81,11 @@ The rules and universe of Genesis are organized into books or "caudex":
 
 ## 🛠 Tech Stack & Tooling
 
-- **Static Site Generator**: [Eleventy (11ty)](https://www.11ty.dev/) v3
-- **Templating**: Nunjucks (`.njk`)
-- **Hosting & CDN**: [Firebase Hosting](https://firebase.google.com/products/hosting) (`genesisrpg-site` / `genesisrpg.com`)
+- **Documentation Portal**: [Eleventy (11ty)](https://www.11ty.dev/) v3 with Nunjucks (`.njk`)
+- **Digital Engine (Caudex Machina)**: [Vite](https://vitejs.dev/) + [React](https://react.dev/) + [Tailwind CSS](https://tailwindcss.com/)
+- **Backend & Cloud Services**: [Cloud Firestore](https://firebase.google.com/docs/firestore), [Firebase Authentication](https://firebase.google.com/docs/auth), [Cloud Functions for Firebase](https://firebase.google.com/docs/functions)
+- **Generative AI Services**: [Google Gemini API](https://ai.google.dev/) (Nano Banana Character Portrait & Team Synthesis)
+- **Hosting & Global CDN**: [Firebase Hosting](https://firebase.google.com/products/hosting) (`genesisrpg-site` / `genesisrpg.com` & `genesisrpg-engine` / `engine.genesisrpg.com`)
 - **CI/CD**: GitLab CI (`.gitlab-ci.yml`)
 - **Verification**: Node.js HTML and asset link auditor (`scripts/verify-links.js`)
 
