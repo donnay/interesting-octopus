@@ -14,9 +14,10 @@ test:
   stage: test
   script:
     - npm ci --cache .npm --prefer-offline || npm install --cache .npm --prefer-offline
+    - cd engine && (npm ci --cache ../.npm --prefer-offline || npm install --cache ../.npm --prefer-offline) && cd ..
     - npm run build
     - npm test
-    - cd engine && npm ci && npm run build
+    - cd engine && npm run build
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
     - if: $CI_COMMIT_BRANCH == "development"
@@ -28,9 +29,10 @@ deploy:
   stage: deploy
   script:
     - npm ci --cache .npm --prefer-offline || npm install --cache .npm --prefer-offline
+    - cd engine && (npm ci --cache ../.npm --prefer-offline || npm install --cache ../.npm --prefer-offline) && cd ..
     - npm run build
     - npm test
-    - cd engine && npm ci && npm run build && cd ..
+    - cd engine && npm run build && cd ..
     - cd functions && npm ci && cd ..
     # Support either FIREBASE_SERVICE_ACCT, FIREBASE_SERVICE_ACCOUNT, or FIREBASE_TOKEN
     - |
