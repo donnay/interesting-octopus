@@ -1470,3 +1470,66 @@ html.theme-dark .universum-nav-list a {
 html.theme-dark .universum-nav-list a:hover {
   color: #fdc71c;
 }
+
+/* =========================================================================
+   Mobile Navigation Drawer Enhancements (Sharpness & Submenu Visibility)
+   ========================================================================= */
+@media only screen and (max-width: 800px) {
+  .site-navigation {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  html.theme-dark .site-navigation {
+    background: #0b0f19;
+    box-shadow: -5px 0 25px rgba(0, 0, 0, 0.8);
+  }
+
+  .site-navigation .menu-item {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+
+  .site-navigation .menu-item a:not(.button) {
+    font-weight: 600;
+  }
+
+  .site-navigation .submenu-toggle {
+    color: #fdc71c !important;
+  }
+
+  .site-navigation .submenu-toggle .icon-angle-right {
+    border-width: 2px 2px 0 0;
+    width: 9px;
+    height: 9px;
+    color: #fdc71c;
+  }
+
+  html.theme-dark .site-navigation .submenu {
+    background: #111827;
+    border: 1px solid #1e293b;
+    border-left: 3px solid #fdc71c;
+    border-radius: 4px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+    margin: 0.25em 0 0.85em 0.25em;
+    padding: 0.25em 0.75em 0.5em 0.85em;
+  }
+
+  html.theme-dark .site-navigation .submenu .menu-item {
+    border-bottom: 1px solid rgba(30, 41, 59, 0.6);
+  }
+
+  html.theme-dark .site-navigation .submenu .menu-item:last-child {
+    border-bottom: none;
+  }
+
+  html.theme-dark .site-navigation .submenu a {
+    color: #f1f5f9 !important;
+    font-weight: 500;
+  }
+
+  html.theme-dark .site-navigation .submenu a:hover {
+    color: #fdc71c !important;
+  }
+}
+
