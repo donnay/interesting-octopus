@@ -7,6 +7,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 ## [Unreleased]
 
 ### Added
+- **Caudex Machina Automated Testing Suite (`engine/`)**:
+  - Integrated Vitest, React Testing Library, and JSDOM into the `genesis-engine` workspace.
+  - Added unit test coverage for core procedural character generation algorithms, dice distribution mechanics, racial averages, and hydration utilities ([`chargenRules.test.js`](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/engine/src/data/chargenRules.test.js)).
+  - Added component and integration tests for the Game Master Dice Tray ([`DiceRoller.test.jsx`](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/engine/src/components/DiceRoller.test.jsx)), Gemini API key management ([`GeminiKeyPage.test.jsx`](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/engine/src/components/GeminiKeyPage.test.jsx)), and the public character directory ([`UniverseDirectory.test.jsx`](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/engine/src/components/UniverseDirectory.test.jsx)).
+  - Linked engine tests directly into root `npm test`, executing automatically in CI/CD before any deployment.
 - **Home Page Game Engine Feature Tile (`src/index.html`, `src/assets/css/main.css`)**:
   - Added a new feature tile on the home page linking to the Caudex Machina Game Engine (`https://engine.genesisrpg.com`) at the top-left position before Rules, Knowledge, and Character Races.
   - Added responsive `.grid-col-4` styles to `main.css` supporting a 4-column layout on desktop viewports (>=961px), 2 columns on tablet viewports (>=641px), and 1 column on mobile.
