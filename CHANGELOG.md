@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+### Fixed
+- **Mobile Hamburger Menu & Sub-Menu Usability (`engine.genesisrpg.com`)**:
+  - Fixed mobile menu items appearing "greyed out" and unclickable by resetting link colors to bright, high-contrast `#f8f8fa` (`#fdc71c` gold on hover/active) and ensuring proper touch target styling.
+  - Positioned `.submenu-toggle` chevron buttons accurately on mobile screens with dedicated 48px touch targets, allowing seamless expansion and collapsing of submenus (*Caudex Regulum*, *Caudex Centia*, *Caudex Universum*, and *Caudex Machina*).
+  - Styled expanded submenus in the mobile drawer with a high-contrast background and gold accent left-border for clear visual hierarchy.
+  - Set `z-index: 1000` on the mobile navigation drawer (`pointer-events: auto` when opened, `pointer-events: none` when closed) above the modal backdrop (`z-index: 998`), eliminating tap/click blocking.
+  - Added click-outside-to-dismiss behavior so tapping the backdrop overlay automatically closes the mobile navigation drawer.
+
 ### Added
 - **README Status Indicators & Badge Pills (`README.md`)**:
   - Added status badge pills at the top of the repository README matching the style from `thebusland-hosting`:
