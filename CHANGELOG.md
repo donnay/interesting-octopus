@@ -6,6 +6,34 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+### Added
+- **Caudex Navigation & URLs Restructure**:
+  - Migrated rules documentation routes from `/docs/...` to `/regulum/...` (Caudex Regulum) and `/centia/...` (Caudex Centia).
+  - Migrated world fiction articles and archive stories from `/blog/...` to `/universum/...` (Caudex Universum).
+  - Created dedicated layout templates and sidebars (`regulum.njk`, `centia.njk`, `universum.njk`, `regulum-sidebar.njk`, `centia-sidebar.njk`).
+  - Added right-hand on-this-page section navigator to `/universum/index.html`.
+  - Added section titles matching the sidebar along with introductory narrative descriptions to `/centia/index.html`.
+  - Synchronized search indexes, schemas, 404 handler, and cross-site navigation links across both main portal and Caudex Machina Engine tools.
+
+### Changed
+- **Character Generation Height & Mass Table Ordering (`char-gen-tables/index.html`, `character-generation/index.html`)**:
+  - Reordered the Height table to precede the Mass tables in Character Generation, aligning table layout with the procedural generation narrative.
+  - Renumbered table anchors to Table #1.11 - Height (`#11_height`), Table #1.12 - Mass (`#12_mass`), and Table #1.13 - Mass Adjustment (`#13_mass_adjustment`), updating in-text cross references accordingly.
+- **Methods Timeline Display (`methods/index.html`)**:
+  - Restructured the Methods page into a vertical reverse-chronological development timeline with the current version at the top.
+  - Removed legacy tags and updated repository references.
+- **Forward Page Two-Column Layout (`forward/index.html`)**:
+  - Split text on the Forward page into two columns to bring the illustration above the fold.
+- **Copyright Title (`copyright/index.html`)**:
+  - Corrected title capitalization on the Copyright page.
+
+### Fixed
+- **Table #1.7 Encultured Skills Contrast (`char-gen-tables/index.html`)**:
+  - Removed legacy embedded styles that forced low-contrast dark text and light background colors in dark mode.
+  - Integrated the table into the standard `.responsive-table` component and styled race header dividers with high-contrast `#4f5153` and white text for full contrast across both light and dark themes.
+- **Navigation Active Menu Highlighting (`header.njk`)**:
+  - Fixed active yellow highlight on top-level Caudex menu tabs when browsing sub-pages.
+
 ## [1.9.0] - 2026-11-18
 
 ### Added

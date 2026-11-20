@@ -116,6 +116,12 @@ document.addEventListener('DOMContentLoaded', function() {
     if (pageToc && pageTocContainer) {
       const pageContent = document.querySelector('.type-docs .post-content');
 
+      // If this is the Universum index with static story links, preserve them
+      if (document.querySelector('.universum-nav')) {
+        pageToc.classList.add('has-links');
+        return;
+      }
+
       // Create in-page navigation
       const headerLinks = getHeaderLinks({
         root: pageContent
@@ -331,7 +337,9 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 
     // 3. Highlight current link in header menu if present
-    const headerLinks = document.querySelectorAll('#navigation .menu-item a');
+    const headerLinks = document.querySelectorAll('#main-navigation .menu-item a, .site-navigation .menu-item a');
+    let matchedParent = null;
+
     headerLinks.forEach(function(a) {
       const href = a.getAttribute('href');
       if (!href) return;
@@ -341,9 +349,37 @@ document.addEventListener('DOMContentLoaded', function() {
         if (li) {
           li.classList.add('current');
           a.setAttribute('aria-current', 'page');
+          const parentItem = li.parentElement.closest('.menu-item.has-children');
+          if (parentItem) {
+            parentItem.classList.add('current-parent');
+            matchedParent = parentItem;
+          }
         }
       }
     });
+
+    // 4. Map sub-pages to their parent Caudex top-level menu item if not already matched
+    if (!matchedParent) {
+      const topMenuItems = document.querySelectorAll('#main-navigation .menu > .menu-item.has-children');
+      let targetSection = null;
+
+      if (currentPath === '/regulum' || currentPath.startsWith('/regulum/')) {
+        targetSection = 'Caudex Regulum';
+      } else if (currentPath === '/centia' || currentPath.startsWith('/centia/')) {
+        targetSection = 'Caudex Centia';
+      } else if (currentPath.startsWith('/universum')) {
+        targetSection = 'Caudex Universum';
+      }
+
+      if (targetSection) {
+        topMenuItems.forEach(function(item) {
+          const directLink = item.querySelector(':scope > a');
+          if (directLink && directLink.textContent.trim().includes(targetSection)) {
+            item.classList.add('current-parent');
+          }
+        });
+      }
+    }
   }
 
   function initThemeToggle() {

@@ -234,7 +234,7 @@ export default function CharacterSheetView({ character: initialChar, onClose, is
   const characterImageUrl = character.imageUrl || character.aiPortrait || raceProfile?.image || '/images/Genesislogo1.webp';
 
   // Caudex Centia Documentation URLs
-  const raceCaudexUrl = `https://genesisrpg.com/docs/races/${normalizedRace}/index.html`;
+  const raceCaudexUrl = `https://genesisrpg.com/centia/races/${normalizedRace}/index.html`;
 
   const getOccupationCaudexUrl = (occId, occName) => {
     const raw = `${occId || ''} ${occName || ''}`.toLowerCase();
@@ -252,7 +252,7 @@ export default function CharacterSheetView({ character: initialChar, onClose, is
     } else if (raw.includes('specialist') || raw.includes('tech') || raw.includes('medic')) {
       hash = '#specialists';
     }
-    return `https://genesisrpg.com/docs/characters/occupations/index.html${hash}`;
+    return `https://genesisrpg.com/regulum/characters/occupations/index.html${hash}`;
   };
 
   const occCaudexUrl = getOccupationCaudexUrl(character.vitals?.occupationId, character.vitals?.occupationName);
@@ -1326,7 +1326,7 @@ export default function CharacterSheetView({ character: initialChar, onClose, is
               <span className="text-slate-400 font-mono text-xs font-normal">
                 (
                 <a
-                  href="https://genesisrpg.com/docs/characters/char-gen-tables/index.html#2_attributes"
+                  href="https://genesisrpg.com/regulum/characters/char-gen-tables/index.html#2_attributes"
                   target="_blank"
                   rel="noreferrer"
                   className="text-cyan-400 hover:text-cyan-200 underline decoration-cyan-500/50 hover:decoration-cyan-200 transition inline-flex items-center"
@@ -1337,7 +1337,7 @@ export default function CharacterSheetView({ character: initialChar, onClose, is
                 </a>
                 {' & '}
                 <a
-                  href="https://genesisrpg.com/docs/characters/char-gen-tables/index.html#4_influence_adjustment"
+                  href="https://genesisrpg.com/regulum/characters/char-gen-tables/index.html#4_influence_adjustment"
                   target="_blank"
                   rel="noreferrer"
                   className="text-cyan-400 hover:text-cyan-200 underline decoration-cyan-500/50 hover:decoration-cyan-200 transition inline-flex items-center"
@@ -1526,7 +1526,7 @@ export default function CharacterSheetView({ character: initialChar, onClose, is
               <HeartPulse className="w-5 h-5 text-rose-400" />
               <span className="font-bold text-sm text-white font-['Orbitron']">Anatomical Health & Damage Record</span>
               <a
-                href="https://genesisrpg.com/docs/characters/char-gen-tables/index.html#5_damage_points"
+                href="https://genesisrpg.com/regulum/characters/char-gen-tables/index.html#5_damage_points"
                 target="_blank"
                 rel="noreferrer"
                 className="text-cyan-400 hover:text-cyan-200 underline decoration-cyan-500/50 hover:decoration-cyan-200 transition inline-flex items-center space-x-0.5 ml-1"
@@ -1730,7 +1730,7 @@ export default function CharacterSheetView({ character: initialChar, onClose, is
               <BookOpen className="w-4 h-4" />
               <span className="font-bold">Background Skills Allocation</span>
               <a
-                href="https://genesisrpg.com/docs/characters/char-gen-tables/index.html#6_background_skills"
+                href="https://genesisrpg.com/regulum/characters/char-gen-tables/index.html#6_background_skills"
                 target="_blank"
                 rel="noreferrer"
                 className="text-cyan-400 hover:text-cyan-200 underline decoration-cyan-500/50 hover:decoration-cyan-200 transition inline-flex items-center space-x-0.5 ml-1"
@@ -1938,7 +1938,7 @@ export default function CharacterSheetView({ character: initialChar, onClose, is
               <Sparkles className="w-4 h-4" />
               <span>Encultured Skills</span>
               <a
-                href="https://genesisrpg.com/docs/characters/char-gen-tables/index.html#7_encultured_skills"
+                href="https://genesisrpg.com/regulum/characters/char-gen-tables/index.html#7_encultured_skills"
                 target="_blank"
                 rel="noreferrer"
                 className="text-cyan-400 hover:text-cyan-200 underline decoration-cyan-500/50 hover:decoration-cyan-200 transition inline-flex items-center space-x-0.5 ml-1 normal-case tracking-normal"

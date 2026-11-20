@@ -83,7 +83,7 @@
       }
       {% if schemaData %}
       , {{ schemaData | dump | safe }}
-      {% elif "/docs/" in page.url and page.url != "/docs/" %}
+      {% elif "/regulum/" in page.url and page.url != "/regulum/" %}
       , {
         "@type": "TechArticle",
         "@id": "{{ 'https://genesisrpg.com' + page.url }}#article",
@@ -107,8 +107,8 @@
           {
             "@type": "ListItem",
             "position": 2,
-            "name": "Rules Documentation",
-            "item": "https://genesisrpg.com/docs/"
+            "name": "Caudex Regulum",
+            "item": "https://genesisrpg.com/regulum/"
           },
           {
             "@type": "ListItem",
@@ -118,7 +118,42 @@
           }
         ]
       }
-      {% elif "/blog/" in page.url and page.url != "/blog/" %}
+      {% elif "/centia/" in page.url and page.url != "/centia/" %}
+      , {
+        "@type": "TechArticle",
+        "@id": "{{ 'https://genesisrpg.com' + page.url }}#article",
+        "isPartOf": { "@id": "https://genesisrpg.com/#website" },
+        "headline": "{{ title }}",
+        "description": "{{ description or title }}",
+        "url": "{{ 'https://genesisrpg.com' + page.url }}",
+        "inLanguage": "en-CA",
+        "about": { "@id": "https://genesisrpg.com/#game" }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": "{{ 'https://genesisrpg.com' + page.url }}#breadcrumb",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://genesisrpg.com/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Caudex Centia",
+            "item": "https://genesisrpg.com/centia/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "{{ title }}",
+            "item": "{{ 'https://genesisrpg.com' + page.url }}"
+          }
+        ]
+      }
+      {% elif "/universum/" in page.url and page.url != "/universum/" %}
       , {
         "@type": "BlogPosting",
         "@id": "{{ 'https://genesisrpg.com' + page.url }}#article",
@@ -147,7 +182,7 @@
             "@type": "ListItem",
             "position": 2,
             "name": "Caudex Universum",
-            "item": "https://genesisrpg.com/blog/"
+            "item": "https://genesisrpg.com/universum/"
           },
           {
             "@type": "ListItem",

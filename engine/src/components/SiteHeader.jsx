@@ -99,24 +99,56 @@ export default function SiteHeader({
   return (
     <>
       {/* Top Utility Bar for Account Authentication */}
-      <div className="site-utility-bar bg-[#050811] border-b border-slate-800/80 text-slate-400 py-1.5 px-4 text-xs outer h-[35px] box-border">
+      <div className="site-utility-bar bg-black border-b border-white/10 text-slate-400 py-1.5 px-4 text-xs outer h-[35px] box-border">
         <div className="inner flex items-center justify-between h-full">
           <div className="flex items-center space-x-2 text-[11px] font-mono text-slate-400">
             <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse"></span>
             <span className="hidden sm:inline">Genesis Engine System Network</span>
           </div>
 
-          <button
-            onClick={onOpenAuth}
-            className="px-2.5 py-0.5 bg-[#0f172a] hover:bg-cyan-950/60 border border-cyan-500/30 text-cyan-300 rounded-lg text-[11px] font-mono flex items-center space-x-1.5 transition cursor-pointer"
-            title="User Account Authentication"
-            type="button"
-          >
-            <User className="w-3 h-3 text-cyan-400" />
-            <span className="max-w-[140px] truncate">
-              {user ? (user.displayName || user.email?.split('@')[0] || (user.isAnonymous ? 'Guest' : 'Agent')) : 'SIGN IN'}
-            </span>
-          </button>
+          <div className="flex items-center space-x-3">
+            {/* Theme Toggle Button in Utility Bar */}
+            <button
+              id="theme-toggle"
+              type="button"
+              className="theme-toggle-btn !w-6 !h-6 !m-0"
+              aria-label="Toggle dark and light theme"
+              title="Toggle theme"
+              onClick={toggleTheme}
+            >
+              <span className="theme-icon-light" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round">
+                  <circle cx="12" cy="12" r="5"></circle>
+                  <line x1="12" y1="1" x2="12" y2="3"></line>
+                  <line x1="12" y1="21" x2="12" y2="23"></line>
+                  <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                  <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                  <line x1="1" y1="12" x2="3" y2="12"></line>
+                  <line x1="21" y1="12" x2="23" y2="12"></line>
+                  <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                  <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                </svg>
+              </span>
+              <span className="theme-icon-dark" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                </svg>
+              </span>
+              <span className="screen-reader-text">Toggle Theme</span>
+            </button>
+
+            <button
+              onClick={onOpenAuth}
+              className="px-2.5 py-0.5 bg-black hover:bg-cyan-950/60 border border-cyan-500/30 text-cyan-300 rounded-lg text-[11px] font-mono flex items-center space-x-1.5 transition cursor-pointer"
+              title="User Account Authentication"
+              type="button"
+            >
+              <User className="w-3 h-3 text-cyan-400" />
+              <span className="max-w-[140px] truncate">
+                {user ? (user.displayName || user.email?.split('@')[0] || (user.isAnonymous ? 'Guest' : 'Agent')) : 'SIGN IN'}
+              </span>
+            </button>
+          </div>
         </div>
       </div>
 
@@ -156,7 +188,7 @@ export default function SiteHeader({
 
                 {/* Caudex Regulum */}
                 <li className={`menu-item has-children ${activeSubmenus['regulum'] ? 'active' : ''}`}>
-                  <a href="https://genesisrpg.com/docs/index.html">Caudex Regulum</a>
+                  <a href="https://genesisrpg.com/regulum/index.html">Caudex Regulum</a>
                   <button
                     className="submenu-toggle"
                     aria-expanded={activeSubmenus['regulum'] ? 'true' : 'false'}
@@ -168,29 +200,29 @@ export default function SiteHeader({
                   </button>
                   <ul className="submenu">
                     <li className="menu-item">
-                      <a href="https://genesisrpg.com/docs/index.html">Introduction</a>
+                      <a href="https://genesisrpg.com/regulum/index.html">Introduction</a>
                     </li>
                     <li className="menu-item">
-                      <a href="https://genesisrpg.com/docs/about/index.html">About</a>
+                      <a href="https://genesisrpg.com/regulum/about/index.html">About</a>
                     </li>
                     <li className="menu-item">
-                      <a href="https://genesisrpg.com/docs/characters/index.html">Character</a>
+                      <a href="https://genesisrpg.com/regulum/characters/index.html">Character</a>
                     </li>
                     <li className="menu-item">
-                      <a href="https://genesisrpg.com/docs/character-life/index.html">Character Life</a>
+                      <a href="https://genesisrpg.com/regulum/character-life/index.html">Character Life</a>
                     </li>
                     <li className="menu-item">
-                      <a href="https://genesisrpg.com/docs/combat/index.html">Combat</a>
+                      <a href="https://genesisrpg.com/regulum/combat/index.html">Combat</a>
                     </li>
                     <li className="menu-item">
-                      <a href="https://genesisrpg.com/docs/adventures/index.html">Adventures</a>
+                      <a href="https://genesisrpg.com/regulum/adventures/index.html">Adventures</a>
                     </li>
                   </ul>
                 </li>
 
                 {/* Caudex Centia */}
                 <li className={`menu-item has-children ${activeSubmenus['centia'] ? 'active' : ''}`}>
-                  <a href="https://genesisrpg.com/docs/index.html">Caudex Centia</a>
+                  <a href="https://genesisrpg.com/centia/index.html">Caudex Centia</a>
                   <button
                     className="submenu-toggle"
                     aria-expanded={activeSubmenus['centia'] ? 'true' : 'false'}
@@ -202,10 +234,10 @@ export default function SiteHeader({
                   </button>
                   <ul className="submenu">
                     <li className="menu-item">
-                      <a href="https://genesisrpg.com/docs/history/index.html">History</a>
+                      <a href="https://genesisrpg.com/centia/history/index.html">History</a>
                     </li>
                     <li className="menu-item">
-                      <a href="https://genesisrpg.com/docs/races/index.html">All Races</a>
+                      <a href="https://genesisrpg.com/centia/races/index.html">All Races</a>
                     </li>
                     <li className="menu-item">
                       <a href="https://genesisrpg.com/races/index.html">Player Races</a>
@@ -214,23 +246,23 @@ export default function SiteHeader({
                       <a href="https://genesisrpg.com/npraces/index.html">Non-Player Races</a>
                     </li>
                     <li className="menu-item">
-                      <a href="https://genesisrpg.com/docs/politics/index.html">Politics &amp; Military</a>
+                      <a href="https://genesisrpg.com/centia/politics/index.html">Politics &amp; Military</a>
                     </li>
                     <li className="menu-item">
-                      <a href="https://genesisrpg.com/docs/economics/index.html">Economics &amp; Commerce</a>
+                      <a href="https://genesisrpg.com/centia/economics/index.html">Economics &amp; Commerce</a>
                     </li>
                     <li className="menu-item">
-                      <a href="https://genesisrpg.com/docs/star-systems/index.html">Star Travel</a>
+                      <a href="https://genesisrpg.com/centia/star-systems/index.html">Star Travel</a>
                     </li>
                     <li className="menu-item">
-                      <a href="https://genesisrpg.com/docs/technology/index.html">Technology</a>
+                      <a href="https://genesisrpg.com/centia/technology/index.html">Technology</a>
                     </li>
                   </ul>
                 </li>
 
                 {/* Caudex Universum */}
                 <li className={`menu-item has-children ${activeSubmenus['universum'] ? 'active' : ''}`}>
-                  <a href="https://genesisrpg.com/blog/index.html">Caudex Universum</a>
+                  <a href="https://genesisrpg.com/universum/index.html">Caudex Universum</a>
                   <button
                     className="submenu-toggle"
                     aria-expanded={activeSubmenus['universum'] ? 'true' : 'false'}
@@ -242,25 +274,25 @@ export default function SiteHeader({
                   </button>
                   <ul className="submenu">
                     <li className="menu-item">
-                      <a href="https://genesisrpg.com/blog/aninterstellarchristmas/index.html">An Interstellar Christmas</a>
+                      <a href="https://genesisrpg.com/universum/aninterstellarchristmas/index.html">An Interstellar Christmas</a>
                     </li>
                     <li className="menu-item">
-                      <a href="https://genesisrpg.com/blog/writersguidetogenesis/index.html">Writers' Guide to Genesis</a>
+                      <a href="https://genesisrpg.com/universum/writersguidetogenesis/index.html">Writers' Guide to Genesis</a>
                     </li>
                     <li className="menu-item">
-                      <a href="https://genesisrpg.com/blog/vaughmariependelton/index.html">Vaughn Marie Pendelton</a>
+                      <a href="https://genesisrpg.com/universum/vaughmariependelton/index.html">Vaughn Marie Pendelton</a>
                     </li>
                     <li className="menu-item">
-                      <a href="https://genesisrpg.com/blog/welcometotalemeed/index.html">Welcome to Taleneed</a>
+                      <a href="https://genesisrpg.com/universum/welcometotalemeed/index.html">Welcome to Taleneed</a>
                     </li>
                     <li className="menu-item">
-                      <a href="https://genesisrpg.com/blog/hellofawaytodie/index.html">Hell of a way to die</a>
+                      <a href="https://genesisrpg.com/universum/hellofawaytodie/index.html">Hell of a way to die</a>
                     </li>
                     <li className="menu-item">
-                      <a href="https://genesisrpg.com/blog/betweentherocks/index.html">Between the Rocks!</a>
+                      <a href="https://genesisrpg.com/universum/betweentherocks/index.html">Between the Rocks!</a>
                     </li>
                     <li className="menu-item">
-                      <a href="https://genesisrpg.com/blog/risingsun/index.html">The Rising Sun</a>
+                      <a href="https://genesisrpg.com/universum/risingsun/index.html">The Rising Sun</a>
                     </li>
                   </ul>
                 </li>
@@ -348,10 +380,6 @@ export default function SiteHeader({
                     </li>
                   </ul>
                 </li>
-
-                <li className="menu-item">
-                  <a href="https://genesisrpg.com/contact/index.html">Contact Us</a>
-                </li>
               </ul>
             </div>
           </nav>
@@ -393,36 +421,6 @@ export default function SiteHeader({
               </div>
             )}
           </div>
-
-          {/* Theme Toggle Button */}
-          <button
-            id="theme-toggle"
-            type="button"
-            className="theme-toggle-btn"
-            aria-label="Toggle dark and light theme"
-            title="Toggle theme"
-            onClick={toggleTheme}
-          >
-            <span className="theme-icon-light" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round">
-                <circle cx="12" cy="12" r="5"></circle>
-                <line x1="12" y1="1" x2="12" y2="3"></line>
-                <line x1="12" y1="21" x2="12" y2="23"></line>
-                <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
-                <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
-                <line x1="1" y1="12" x2="3" y2="12"></line>
-                <line x1="21" y1="12" x2="23" y2="12"></line>
-                <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
-                <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
-              </svg>
-            </span>
-            <span className="theme-icon-dark" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-              </svg>
-            </span>
-            <span className="screen-reader-text">Toggle Theme</span>
-          </button>
 
           {/* Mobile Menu Open Toggle Button */}
           <button

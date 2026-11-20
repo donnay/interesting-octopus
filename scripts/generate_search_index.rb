@@ -3,7 +3,7 @@ require 'json'
 require 'find'
 
 PUBLIC_DIR = 'public'
-DOCS_DIRS = ['public/docs', 'public/blog']
+DOCS_DIRS = ['public/regulum', 'public/centia', 'public/universum']
 OUTPUT_FILE = 'public/search-index.json'
 
 index = []
