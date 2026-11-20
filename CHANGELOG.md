@@ -6,6 +6,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+### Added
+- **Playwright End-to-End Testing Suite**:
+  - Installed and configured Playwright (`@playwright/test`) for headless and interactive multi-browser verification.
+  - Added support for mobile viewport emulation: Mobile Safari (iPhone 14 Pro / WebKit) and Mobile Chrome (Pixel 7 / Blink), alongside Desktop Chrome.
+  - Authored automated E2E tests (`e2e/mobile-navigation.spec.js`) verifying mobile navigation drawer interactions, submenu dropdown expansion/collapse, touch targets, and Caudex Machina tool switching.
+  - Configured automated Vite preview server in `playwright.config.js` and added `test:e2e`, `test:e2e:ui`, and `test:all` npm run scripts.
+
+### Fixed
+- **Mobile Navigation Drawer Stacking Context**:
+  - Ensured `body.menu--opened .site-header` elevates to `z-index: 1000` so mobile submenus and chevron toggle buttons receive touch and click events cleanly above the background backdrop overlay.
+
 ## [1.10.1] - 2026-11-19
 
 ### Fixed
