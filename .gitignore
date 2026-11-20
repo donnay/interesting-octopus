@@ -60,8 +60,11 @@ typings/
 # firebase deployment files
 .firebase
 
-# Mac files
-.DS_Store
+# Playwright test artifacts
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
 
 # Yarn
 yarn-error.log

@@ -681,6 +681,7 @@ html.dark .submenu a:hover {
     display: none;
   }
 
+  .menu-item .submenu-toggle,
   .submenu-toggle {
     display: flex;
     align-items: center;
@@ -767,6 +768,11 @@ html.dark .submenu a:hover {
     transition: right 0.3s ease-in-out;
     visibility: visible;
     pointer-events: auto;
+  }
+
+  /* Header z-index raised so mobile drawer inside header sits above backdrop */
+  body.menu--opened .site-header {
+    z-index: 1000;
   }
 
   /* Solid backdrop overlay when drawer is open - no blur filters */
