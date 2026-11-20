@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+## [1.11.0] - 2026-11-19
+
 ### Added
 - **Playwright End-to-End Testing Suite**:
   - Installed and configured Playwright (`@playwright/test`) for headless and interactive multi-browser verification.
@@ -14,6 +16,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
   - Configured automated Vite preview server in `playwright.config.js` and added `test:e2e`, `test:e2e:ui`, and `test:all` npm run scripts.
 
 ### Fixed
+- **Navigation Utility Bar Authentication Label (`genesisrpg.com`)**:
+  - Changed the top utility bar button label from `LOGIN` to `SIGN IN` in `src/_includes/partials/header.njk`, matching the exact wording and styling used on `engine.genesisrpg.com`.
+- **Mobile Header Logo Sizing (`genesisrpg.com` & `engine.genesisrpg.com`)**:
+  - Scaled up the mobile header logo to 70px height (`max-height: 72px`, matching the full desktop/tablet size) across both `GenesisRPG.com` and `engine.GenesisRPG.com`.
+  - Added `max-width: calc(100vw - 75px)` safety constraint and matched `min-height: 74px` on mobile headers, ensuring ample clearance for the hamburger menu button and search elements across all screen widths.
+- **Footer Styling & Layout Parity with Engine (`genesisrpg.com`)**:
+  - Aligned footer navigation grid, typography, borders, and hover color transitions in `src/assets/css/main.css` to match `engine.genesisrpg.com` (`SiteFooter.jsx`).
+  - Added cyan `#22d3ee` hover states specifically for Caudex Machina column items and heading, matching amber `#fbbf24` hover states for lore columns.
+  - Aligned sub-footer layout with responsive flex alignment (stacked and centered on mobile viewports, row layout on desktop screens) and matched font sizing, line height, and link underlines.
 - **Mobile Navigation Drawer Parity with GenesisRPG.com**:
   - Aligned mobile drawer markup, CSS variables, and layout rules between `engine.genesisrpg.com` (`engine/src/index.css`) and `genesisrpg.com` (`src/assets/css/main.css`).
   - Matched drawer width (max 360px), padding (`calc(3vw + 2.8125em) 3vw 3em`), dividers, close button coordinates (`right: 3vw; top: 3vw; width: 44px; height: 44px;`), and backdrop overlay animations.
