@@ -345,11 +345,12 @@ html.light textarea::placeholder {
 
 @media only screen and (max-width: 640px) {
   .site-header-inside {
-    min-height: 56px;
+    min-height: 74px;
   }
   .site-logo img {
-    height: 52px;
-    max-height: 54px;
+    height: 70px;
+    max-height: 72px;
+    max-width: calc(100vw - 75px);
   }
 }
 
