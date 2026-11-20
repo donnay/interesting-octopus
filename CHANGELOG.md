@@ -6,6 +6,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+## [1.10.1] - 2026-11-19
+
+### Fixed
+- **Mobile Hamburger Menu Crispness & Submenu Usability (`engine.genesisrpg.com` & `genesisrpg.com`)**:
+  - Removed GPU backdrop blur filters from drawer overlays that caused visual softness, text fuzziness, and rendering blur artifacts on mobile WebKit and Blink browsers.
+  - Enabled subpixel font antialiasing (`-webkit-font-smoothing: antialiased`, `-moz-osx-font-smoothing: grayscale`, `optimizeLegibility`) and crisp typography on mobile menu drawers across both domains.
+  - Restyled mobile submenus with solid high-contrast dark backgrounds (`#111827`), clean dividers, high-visibility gold accent borders, and prominent chevrons.
+  - Set submenu items to high-contrast `#f1f5f9` with gold `#fdc71c` hover/active highlights for optimal legibility under all lighting conditions.
+
+
 ## [1.10.0] - 2026-11-19
 
 ### Fixed

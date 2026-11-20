@@ -600,7 +600,7 @@ html.dark .submenu a:hover {
   }
 
   .site-navigation {
-    background: #0d1322;
+    background: #0b0f19;
     box-sizing: border-box;
     height: 100vh;
     margin: 0;
@@ -614,6 +614,9 @@ html.dark .submenu a:hover {
     z-index: 1000;
     box-shadow: -5px 0 25px rgba(0, 0, 0, 0.8);
     pointer-events: none;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
   }
 
   .site-nav-inside {
@@ -645,7 +648,8 @@ html.dark .submenu a:hover {
     margin: 0;
     border-bottom: 1px solid #1e293b;
     position: relative;
-    color: #f8f8fa;
+    color: #ffffff;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   }
 
   .menu-item:last-child {
@@ -656,7 +660,8 @@ html.dark .submenu a:hover {
     display: block;
     padding: 0.85em 0;
     font-size: 1.05rem;
-    color: #f8f8fa !important;
+    font-weight: 600;
+    color: #ffffff !important;
     text-decoration: none;
     line-height: 1.4;
     transition: color 0.2s ease;
@@ -680,7 +685,7 @@ html.dark .submenu a:hover {
     display: flex;
     align-items: center;
     justify-content: center;
-    color: #94a3b8;
+    color: #fdc71c;
     height: 100%;
     max-height: 48px;
     width: 48px;
@@ -695,7 +700,14 @@ html.dark .submenu a:hover {
 
   .submenu-toggle:hover,
   .submenu-toggle:active {
+    color: #ffe066;
+  }
+
+  .submenu-toggle .icon-angle-right {
     color: #fdc71c;
+    border-width: 2px 2px 0 0;
+    width: 9px;
+    height: 9px;
   }
 
   .menu-item.active > .submenu-toggle {
@@ -708,15 +720,15 @@ html.dark .submenu a:hover {
   }
 
   .submenu {
-    background: rgba(15, 23, 42, 0.65);
-    border: none;
-    border-left: 2px solid #fdc71c;
+    background: #111827;
+    border: 1px solid #1e293b;
+    border-left: 3px solid #fdc71c;
     border-radius: 4px;
-    box-shadow: none;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
     display: none;
     opacity: 1;
-    margin: 0.25em 0 0.75em 0.5em;
-    padding: 0.25em 0 0.5em 0.75em;
+    margin: 0.25em 0 0.85em 0.25em;
+    padding: 0.25em 0.75em 0.5em 0.85em;
     position: static;
     visibility: visible;
     width: auto;
@@ -727,7 +739,7 @@ html.dark .submenu a:hover {
   }
 
   .submenu .menu-item {
-    border-bottom: 1px solid rgba(30, 41, 59, 0.4);
+    border-bottom: 1px solid rgba(30, 41, 59, 0.6);
     margin: 0;
     padding: 0;
   }
@@ -737,9 +749,11 @@ html.dark .submenu a:hover {
   }
 
   .submenu a:not(.button-icon) {
-    color: #cbd5e1 !important;
+    color: #f1f5f9 !important;
     font-size: 0.95rem;
-    padding: 0.6em 0;
+    font-weight: 500;
+    padding: 0.65em 0;
+    display: block;
   }
 
   .submenu a:hover,
@@ -755,6 +769,7 @@ html.dark .submenu a:hover {
     pointer-events: auto;
   }
 
+  /* Solid backdrop overlay when drawer is open - no blur filters */
   body.menu--opened::after {
     background: rgba(0, 0, 0, 0.75);
     content: "";
@@ -764,8 +779,6 @@ html.dark .submenu a:hover {
     top: 0;
     width: 100vw;
     z-index: 998;
-    backdrop-filter: blur(2px);
-    -webkit-backdrop-filter: blur(2px);
     cursor: pointer;
   }
 }
