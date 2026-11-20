@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+## [1.10.0] - 2026-11-19
+
 ### Fixed
 - **Mobile Hamburger Menu & Sub-Menu Usability (`engine.genesisrpg.com`)**:
   - Fixed mobile menu items appearing "greyed out" and unclickable by resetting link colors to bright, high-contrast `#f8f8fa` (`#fdc71c` gold on hover/active) and ensuring proper touch target styling.
