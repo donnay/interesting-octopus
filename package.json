@@ -8,7 +8,9 @@
     "build:engine": "cd engine && npm ci && npm run build",
     "build:all": "eleventy && cd engine && npm run build",
     "serve": "eleventy --serve",
-    "test": "node scripts/verify-links.js"
+    "test": "node scripts/verify-links.js && cd engine && npm test",
+    "test:portal": "node scripts/verify-links.js",
+    "test:engine": "cd engine && npm test"
   },
   "repository": {
     "type": "git",
