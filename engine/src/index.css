@@ -500,7 +500,8 @@ html.dark .submenu a:hover {
 }
 
 /* Mobile Menu Icons & Buttons */
-.menu-toggle,
+#menu-close,
+#menu-open,
 .submenu-toggle {
   background: 0;
   border: 0;
@@ -510,14 +511,22 @@ html.dark .submenu a:hover {
   cursor: pointer;
   display: block;
   font-size: inherit;
-  height: 44px;
-  min-height: 44px;
-  min-width: 44px;
+  height: 30px;
   padding: 0;
   position: relative;
-  width: 44px;
-  touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
+  width: 30px;
+}
+
+#menu-close:active,
+#menu-close:focus,
+#menu-close:hover,
+#menu-open:active,
+#menu-open:focus,
+#menu-open:hover,
+.submenu-toggle:active,
+.submenu-toggle:focus,
+.submenu-toggle:hover {
+  outline: 0;
 }
 
 .icon-menu,
@@ -590,30 +599,43 @@ html.dark .submenu a:hover {
 
 /* Mobile Navigation Breakpoint (<= 800px) */
 @media only screen and (max-width: 800px) {
-  #menu-open {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin-left: auto;
-    color: #fff;
-    z-index: 50;
+  .site {
+    overflow: hidden;
+    position: relative;
+  }
+
+  .site-branding {
+    margin-right: 0.625em;
+  }
+
+  .site-header:after {
+    background: rgba(66, 75, 95, 0.6);
+    content: "";
+    height: 100vh;
+    left: 0;
+    opacity: 0;
+    position: absolute;
+    top: 0;
+    transition: opacity 0.15s ease-in-out, visibility 0s ease-in-out 0.15s;
+    visibility: hidden;
+    width: 100%;
+    z-index: 998;
   }
 
   .site-navigation {
-    background: #0b0f19;
+    background: #31394e;
     box-sizing: border-box;
     height: 100vh;
     margin: 0;
-    max-width: 340px;
-    position: fixed;
+    max-width: 360px;
+    position: absolute;
     right: -100%;
     top: 0;
     transition: right 0.3s ease-in-out, visibility 0s ease-in-out 0.3s;
     visibility: hidden;
     width: 100%;
-    z-index: 1000;
-    box-shadow: -5px 0 25px rgba(0, 0, 0, 0.8);
-    pointer-events: none;
+    z-index: 999;
+    -webkit-overflow-scrolling: touch;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
@@ -621,171 +643,207 @@ html.dark .submenu a:hover {
 
   .site-nav-inside {
     height: 100%;
-    overflow-y: auto;
+    overflow: auto;
     -webkit-overflow-scrolling: touch;
     position: relative;
-    padding-top: 3.5em;
   }
 
-  #menu-close {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    position: absolute;
-    right: 1.25em;
-    top: 1.25em;
-    color: #fff;
-    z-index: 1001;
+  /* When drawer is open */
+  body.menu--opened .site {
+    height: 100%;
+    left: 0;
+    overflow: hidden;
+    position: fixed;
+    top: 0;
+    transform: translateZ(0);
+    width: 100%;
+    z-index: 997;
+  }
+
+  body.menu--opened .site-navigation {
+    right: 0;
+    transition: right 0.3s ease-in-out;
+    visibility: visible;
+  }
+
+  body.menu--opened .site-header:after {
+    opacity: 1;
+    transition-delay: 0s;
+    visibility: visible;
+    cursor: pointer;
   }
 
   .menu {
-    display: block;
-    padding: 1.5em 1.5em 3em;
+    padding: calc(3vw + 2.8125em) 3vw 3em;
   }
 
   .menu-item {
     display: block;
     margin: 0;
-    border-bottom: 1px solid #1e293b;
-    position: relative;
-    color: #ffffff;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   }
 
-  .menu-item:last-child {
-    border-bottom: 0;
+  .menu-item:not(.menu-button) {
+    border-bottom: 1px solid #dde0e7;
+  }
+
+  .menu-item:not(.menu-button):first-child {
+    border-top: 1px solid #dde0e7;
+  }
+
+  .menu-item a.button-icon,
+  .menu-item a:not(.button) {
+    padding: 0.75em 0;
   }
 
   .menu-item a:not(.button) {
     display: block;
-    padding: 0.85em 0;
-    font-size: 1.05rem;
+    font-size: 15px;
     font-weight: 600;
-    color: #ffffff !important;
-    text-decoration: none;
-    line-height: 1.4;
-    transition: color 0.2s ease;
+    line-height: 1.5;
   }
 
-  .menu-item a:not(.button):hover,
-  .menu-item.current > a {
-    color: #fdc71c !important;
+  .menu-item a.button:not(.button-icon) {
+    width: 100%;
   }
 
   .menu-item.has-children > a {
-    padding-right: 48px;
-    margin-right: 0;
+    margin-right: 2em;
   }
 
-  .menu-item.has-children > a:after {
-    display: none;
+  .menu-item .menu-item:first-child {
+    border-top: 0;
   }
 
-  .menu-item .submenu-toggle,
-  .submenu-toggle {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: #fdc71c;
-    height: 100%;
-    max-height: 48px;
-    width: 48px;
+  .menu-item .menu-item:last-child {
+    border-bottom: 0;
+  }
+
+  .menu-item .submenu-toggle {
+    color: #fff;
+    height: 2.8125em;
     position: absolute;
     right: 0;
     top: 0;
-    z-index: 10;
-    background: transparent;
-    border: none;
-    cursor: pointer;
+    width: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
   }
 
-  .submenu-toggle:hover,
-  .submenu-toggle:active {
-    color: #ffe066;
-  }
-
-  .submenu-toggle .icon-angle-right {
-    color: #fdc71c;
-    border-width: 2px 2px 0 0;
-    width: 9px;
-    height: 9px;
-  }
-
-  .menu-item.active > .submenu-toggle {
-    color: #fdc71c;
-  }
-
-  .menu-item.active > .submenu-toggle .icon-angle-right {
+  .menu-item.active .submenu-toggle .icon-angle-right {
     transform: rotate(135deg);
-    color: #fdc71c;
+    color: #fff;
   }
 
   .submenu {
+    border-top: 1px solid #f8f8fa;
+    display: none;
+    padding-left: 1em;
+  }
+
+  .menu-item.active .submenu {
+    display: block;
+  }
+
+  .menu-button > .button:not(.button-icon) {
+    margin-bottom: 1.25em;
+    margin-top: 1.25em;
+  }
+
+  .menu-button + .menu-button > .button:not(.button-icon) {
+    margin-top: 0;
+  }
+
+  #menu-open {
+    margin-left: auto;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 50;
+  }
+
+  #menu-close {
+    color: #fff;
+    display: block;
+    position: absolute;
+    right: 3vw;
+    top: 3vw;
+    width: 44px;
+    height: 44px;
+    z-index: 1001;
+  }
+
+  /* Specific mobile enhancements matching portal */
+  .site-navigation .submenu-toggle {
+    color: #fdc71c !important;
+  }
+
+  .site-navigation .submenu-toggle .icon-angle-right {
+    border-width: 2px 2px 0 0;
+    width: 9px;
+    height: 9px;
+    color: #fdc71c;
+  }
+
+  /* Dark Theme Mobile Nav (default in engine, activated by html.theme-dark) */
+  html.theme-dark .site-navigation {
+    background: #0b0f19;
+    box-shadow: -5px 0 25px rgba(0, 0, 0, 0.8);
+  }
+
+  html.theme-dark .site-navigation .submenu {
     background: #111827;
     border: 1px solid #1e293b;
     border-left: 3px solid #fdc71c;
     border-radius: 4px;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
-    display: none;
-    opacity: 1;
     margin: 0.25em 0 0.85em 0.25em;
     padding: 0.25em 0.75em 0.5em 0.85em;
-    position: static;
-    visibility: visible;
-    width: auto;
   }
 
-  .menu-item.active > .submenu {
-    display: block;
-  }
-
-  .submenu .menu-item {
+  html.theme-dark .site-navigation .submenu .menu-item {
     border-bottom: 1px solid rgba(30, 41, 59, 0.6);
-    margin: 0;
-    padding: 0;
   }
 
-  .submenu .menu-item:last-child {
+  html.theme-dark .site-navigation .submenu .menu-item:last-child {
     border-bottom: none;
   }
 
-  .submenu a:not(.button-icon) {
+  html.theme-dark .site-navigation .submenu a,
+  html.dark .site-navigation .submenu a {
     color: #f1f5f9 !important;
-    font-size: 0.95rem;
     font-weight: 500;
-    padding: 0.65em 0;
-    display: block;
   }
 
-  .submenu a:hover,
-  .submenu .menu-item.current > a {
+  html.theme-dark .site-navigation .submenu a:hover,
+  html.dark .site-navigation .submenu a:hover {
     color: #fdc71c !important;
   }
 
-  /* When drawer is open, show navigation and allow pointer events */
-  body.menu--opened .site-navigation {
-    right: 0;
-    transition: right 0.3s ease-in-out;
-    visibility: visible;
-    pointer-events: auto;
+  /* Search responsive layout matching portal */
+  .site-header-inside {
+    flex-wrap: wrap;
   }
 
-  /* Header z-index raised so mobile drawer inside header sits above backdrop */
-  body.menu--opened .site-header {
-    z-index: 1000;
+  .search-wrapper {
+    margin: 1em 0 0 0;
+    width: 100%;
+    order: 3;
   }
 
-  /* Solid backdrop overlay when drawer is open - no blur filters */
-  body.menu--opened::after {
-    background: rgba(0, 0, 0, 0.75);
-    content: "";
-    height: 100vh;
+  #search-input {
+    width: 100%;
+  }
+
+  #search-input:focus {
+    width: 100%;
+  }
+
+  #search-results {
+    width: 100%;
     left: 0;
-    position: fixed;
-    top: 0;
-    width: 100vw;
-    z-index: 998;
-    cursor: pointer;
   }
 }
 

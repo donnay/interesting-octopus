@@ -253,10 +253,10 @@ export default function SiteHeader({
                       <a href="https://genesisrpg.com/centia/races/index.html">All Races</a>
                     </li>
                     <li className="menu-item">
-                      <a href="https://genesisrpg.com/races/index.html">Player Races</a>
+                      <a href="https://genesisrpg.com/centia/player-races/index.html">Player Races</a>
                     </li>
                     <li className="menu-item">
-                      <a href="https://genesisrpg.com/npraces/index.html">Non-Player Races</a>
+                      <a href="https://genesisrpg.com/centia/non-player-races/index.html">Non-Player Races</a>
                     </li>
                     <li className="menu-item">
                       <a href="https://genesisrpg.com/centia/politics/index.html">Politics &amp; Military</a>

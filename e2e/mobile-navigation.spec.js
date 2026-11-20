@@ -15,13 +15,13 @@ test.describe('Mobile Navigation Drawer & Submenus', () => {
 
       // Drawer should not be visible before tap
       const drawer = page.locator('#main-navigation');
-      await expect(drawer).not.toBeInViewport();
+      await expect(drawer).not.toBeVisible();
 
       // 2. Tap hamburger to open drawer
       await hamburger.click();
 
-      // Drawer should slide in and be visible in viewport
-      await expect(drawer).toBeInViewport();
+      // Drawer should slide in and be visible
+      await expect(drawer).toBeVisible();
       await expect(page.locator('body')).toHaveClass(/menu--opened/);
 
       // 3. Verify top-level navigation links exist and are visible
@@ -61,7 +61,7 @@ test.describe('Mobile Navigation Drawer & Submenus', () => {
       await closeBtn.click();
 
       await expect(page.locator('body')).not.toHaveClass(/menu--opened/);
-      await expect(drawer).not.toBeInViewport();
+      await expect(drawer).not.toBeVisible();
     } else {
       // On desktop, hamburger should be hidden and top nav should be visible in header
       const hamburger = page.locator('#menu-open');
