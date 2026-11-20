@@ -1,5 +1,14 @@
 # ✨ Genesis RPG ([GenesisRPG.com](https://genesisrpg.com)) ✨
 
+[![GitLab CI/CD Pipeline](https://gitlab.com/theengine-public/interesting-octopus/badges/master/pipeline.svg)](https://gitlab.com/theengine-public/interesting-octopus/-/pipelines)
+[![Firebase Hosting](https://img.shields.io/badge/Firebase-Hosting-FFCA28?logo=firebase&logoColor=black)](https://genesisrpg.com)
+[![Genesis Engine](https://img.shields.io/badge/Caudex_Machina-Engine-00E5FF?logo=react&logoColor=black)](https://engine.genesisrpg.com)
+[![Eleventy Jamstack](https://img.shields.io/badge/11ty-Jamstack-222222?logo=eleventy&logoColor=white)](https://www.11ty.dev/)
+[![React](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=black)](https://react.dev/)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3.4-38B2AC?logo=tailwind-css&logoColor=white)](https://tailwindcss.com/)
+[![Node.js](https://img.shields.io/badge/Node.js-20_LTS-339933?logo=node.js&logoColor=white)](https://nodejs.org/)
+[![License: CC BY-NC-ND 4.0](https://img.shields.io/badge/License-CC_BY--NC--ND_4.0-lightgrey.svg)](https://creativecommons.org/licenses/by-nc-nd/4.0/)
+
 > A hard science fiction tabletop role-playing game where adventures are limited only by your imagination! Originally created by high school students in Calgary, Alberta, Canada, remastered into a modern, accessible Jamstack static site, and published for all to enjoy.
 
 <p align="center">

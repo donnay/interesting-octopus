@@ -7,6 +7,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 ## [Unreleased]
 
 ### Added
+- **README Status Indicators & Badge Pills (`README.md`)**:
+  - Added status badge pills at the top of the repository README matching the style from `thebusland-hosting`:
+    - GitLab CI/CD Pipeline status badge (`master` branch).
+    - Firebase Hosting production badge (`genesisrpg.com`).
+    - Caudex Machina Engine badge (`engine.genesisrpg.com`).
+    - Tech stack badges for Eleventy Jamstack, React 18, Tailwind CSS, Node.js 20 LTS, and Creative Commons CC BY-NC-ND 4.0 license.
 - **Caudex Machina Automated Testing Suite (`engine/`)**:
   - Integrated Vitest, React Testing Library, and JSDOM into the `genesis-engine` workspace.
   - Added unit test coverage for core procedural character generation algorithms, dice distribution mechanics, racial averages, and hydration utilities ([`chargenRules.test.js`](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/engine/src/data/chargenRules.test.js)).
