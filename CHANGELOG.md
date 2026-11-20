@@ -7,6 +7,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 ## [Unreleased]
 
 ### Added
+- **Home Page Game Engine Feature Tile (`src/index.html`, `src/assets/css/main.css`)**:
+  - Added a new feature tile on the home page linking to the Caudex Machina Game Engine (`https://engine.genesisrpg.com`) at the top-left position before Rules, Knowledge, and Character Races.
+  - Added responsive `.grid-col-4` styles to `main.css` supporting a 4-column layout on desktop viewports (>=961px), 2 columns on tablet viewports (>=641px), and 1 column on mobile.
 - **Caudex Navigation & URLs Restructure**:
   - Migrated rules documentation routes from `/docs/...` to `/regulum/...` (Caudex Regulum) and `/centia/...` (Caudex Centia).
   - Migrated world fiction articles and archive stories from `/blog/...` to `/universum/...` (Caudex Universum).
