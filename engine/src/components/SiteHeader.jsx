@@ -19,15 +19,28 @@ export default function SiteHeader({
   const [searchIndex, setSearchIndex] = useState([]);
   const searchWrapperRef = useRef(null);
 
-  // Sync mobile menu open class on body for styling backdrop
+  // Sync mobile menu open class on body for styling backdrop & close on backdrop click
   useEffect(() => {
+    const handleBodyClick = (e) => {
+      // If mobile menu is open and click is on body backdrop (outside .site-navigation and not on menu-open button)
+      if (
+        document.body.classList.contains('menu--opened') &&
+        !e.target.closest('.site-navigation') &&
+        !e.target.closest('#menu-open')
+      ) {
+        setMobileMenuOpen(false);
+      }
+    };
+
     if (mobileMenuOpen) {
       document.body.classList.add('menu--opened');
+      document.addEventListener('click', handleBodyClick);
     } else {
       document.body.classList.remove('menu--opened');
     }
     return () => {
       document.body.classList.remove('menu--opened');
+      document.removeEventListener('click', handleBodyClick);
     };
   }, [mobileMenuOpen]);
 

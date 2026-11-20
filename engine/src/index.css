@@ -510,10 +510,14 @@ html.dark .submenu a:hover {
   cursor: pointer;
   display: block;
   font-size: inherit;
-  height: 30px;
+  height: 44px;
+  min-height: 44px;
+  min-width: 44px;
   padding: 0;
   position: relative;
-  width: 30px;
+  width: 44px;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .icon-menu,
@@ -587,13 +591,16 @@ html.dark .submenu a:hover {
 /* Mobile Navigation Breakpoint (<= 800px) */
 @media only screen and (max-width: 800px) {
   #menu-open {
-    display: block;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     margin-left: auto;
     color: #fff;
+    z-index: 50;
   }
 
   .site-navigation {
-    background: #111827;
+    background: #0d1322;
     box-sizing: border-box;
     height: 100vh;
     margin: 0;
@@ -604,24 +611,28 @@ html.dark .submenu a:hover {
     transition: right 0.3s ease-in-out, visibility 0s ease-in-out 0.3s;
     visibility: hidden;
     width: 100%;
-    z-index: 999;
+    z-index: 1000;
     box-shadow: -5px 0 25px rgba(0, 0, 0, 0.8);
+    pointer-events: none;
   }
 
   .site-nav-inside {
     height: 100%;
-    overflow: auto;
+    overflow-y: auto;
     -webkit-overflow-scrolling: touch;
     position: relative;
     padding-top: 3.5em;
   }
 
   #menu-close {
-    display: block;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     position: absolute;
     right: 1.25em;
     top: 1.25em;
     color: #fff;
+    z-index: 1001;
   }
 
   .menu {
@@ -633,6 +644,8 @@ html.dark .submenu a:hover {
     display: block;
     margin: 0;
     border-bottom: 1px solid #1e293b;
+    position: relative;
+    color: #f8f8fa;
   }
 
   .menu-item:last-child {
@@ -641,8 +654,22 @@ html.dark .submenu a:hover {
 
   .menu-item a:not(.button) {
     display: block;
-    padding: 0.75em 0;
-    font-size: 1rem;
+    padding: 0.85em 0;
+    font-size: 1.05rem;
+    color: #f8f8fa !important;
+    text-decoration: none;
+    line-height: 1.4;
+    transition: color 0.2s ease;
+  }
+
+  .menu-item a:not(.button):hover,
+  .menu-item.current > a {
+    color: #fdc71c !important;
+  }
+
+  .menu-item.has-children > a {
+    padding-right: 48px;
+    margin-right: 0;
   }
 
   .menu-item.has-children > a:after {
@@ -650,29 +677,49 @@ html.dark .submenu a:hover {
   }
 
   .submenu-toggle {
-    display: block;
-    color: #fff;
-    height: 2.8125em;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #94a3b8;
+    height: 100%;
+    max-height: 48px;
+    width: 48px;
     position: absolute;
     right: 0;
     top: 0;
+    z-index: 10;
+    background: transparent;
+    border: none;
+    cursor: pointer;
   }
 
-  .menu-item.active .submenu-toggle .icon-angle-right {
+  .submenu-toggle:hover,
+  .submenu-toggle:active {
+    color: #fdc71c;
+  }
+
+  .menu-item.active > .submenu-toggle {
+    color: #fdc71c;
+  }
+
+  .menu-item.active > .submenu-toggle .icon-angle-right {
     transform: rotate(135deg);
     color: #fdc71c;
   }
 
   .submenu {
-    background: transparent;
+    background: rgba(15, 23, 42, 0.65);
     border: none;
+    border-left: 2px solid #fdc71c;
+    border-radius: 4px;
     box-shadow: none;
     display: none;
     opacity: 1;
-    padding-left: 1em;
+    margin: 0.25em 0 0.75em 0.5em;
+    padding: 0.25em 0 0.5em 0.75em;
     position: static;
     visibility: visible;
-    width: 100%;
+    width: auto;
   }
 
   .menu-item.active > .submenu {
@@ -680,25 +727,36 @@ html.dark .submenu a:hover {
   }
 
   .submenu .menu-item {
+    border-bottom: 1px solid rgba(30, 41, 59, 0.4);
+    margin: 0;
+    padding: 0;
+  }
+
+  .submenu .menu-item:last-child {
     border-bottom: none;
   }
 
   .submenu a:not(.button-icon) {
-    color: #94a3b8 !important;
+    color: #cbd5e1 !important;
+    font-size: 0.95rem;
+    padding: 0.6em 0;
   }
 
-  .submenu a:hover {
+  .submenu a:hover,
+  .submenu .menu-item.current > a {
     color: #fdc71c !important;
   }
 
+  /* When drawer is open, show navigation and allow pointer events */
   body.menu--opened .site-navigation {
     right: 0;
     transition: right 0.3s ease-in-out;
     visibility: visible;
+    pointer-events: auto;
   }
 
   body.menu--opened::after {
-    background: rgba(0, 0, 0, 0.7);
+    background: rgba(0, 0, 0, 0.75);
     content: "";
     height: 100vh;
     left: 0;
@@ -706,6 +764,9 @@ html.dark .submenu a:hover {
     top: 0;
     width: 100vw;
     z-index: 998;
+    backdrop-filter: blur(2px);
+    -webkit-backdrop-filter: blur(2px);
+    cursor: pointer;
   }
 }
 
