@@ -1,0 +1,39 @@
+---
+layout: layouts/base.njk
+---
+<header class="page-header has-gradient outer">
+  <div class="bg-img" style="background-image: url('/images/cyber-punk.webp');"></div>
+  <div class="inner-sm">
+    <h1 class="page-title">{{ title }}</h1>
+    {% if description %}
+    <p class="page-subtitle">{{ description }}</p>
+    {% endif %}
+  </div>
+</header>
+<div class="inner outer">
+  <div class="docs-content universum-content">
+    <article class="post type-docs universum-feed-main">
+      <div class="post-inside">
+        <div class="post-content">
+          {{ content | safe }}
+        </div>
+      </div>
+    </article>
+    <nav id="page-nav" class="page-nav universum-nav">
+      <div id="page-nav-inside" class="page-nav-inside sticky has-links">
+        <h2 class="page-nav-title">Caudex Universum</h2>
+        <div id="page-nav-link-container">
+          <ul class="universum-nav-list">
+            <li><a href="/universum/aninterstellarchristmas/index.html">An Interstellar Christmas</a></li>
+            <li><a href="/universum/writersguidetogenesis/index.html">Writers' Guide to Genesis</a></li>
+            <li><a href="/universum/vaughmariependelton/index.html">Vaughn Marie Pendelton</a></li>
+            <li><a href="/universum/welcometotalemeed/index.html">Welcome to Taleneed</a></li>
+            <li><a href="/universum/hellofawaytodie/index.html">Hell of a way to die</a></li>
+            <li><a href="/universum/betweentherocks/index.html">Between the Rocks!</a></li>
+            <li><a href="/universum/risingsun/index.html">The Rising Sun</a></li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+  </div>
+</div>

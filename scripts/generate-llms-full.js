@@ -74,15 +74,15 @@ const other = [];
 
 searchIndex.forEach(item => {
   const url = item.url;
-  if (url.includes('/docs/combat/')) docsCombat.push(item);
-  else if (url.includes('/docs/characters/')) docsChars.push(item);
-  else if (url.includes('/docs/character-life/')) docsLife.push(item);
-  else if (url.includes('/docs/races/')) docsRaces.push(item);
-  else if (url.includes('/docs/technology/')) docsTech.push(item);
-  else if (url.includes('/docs/star-systems/')) docsSystems.push(item);
-  else if (url.includes('/docs/history/') || url.includes('/docs/economics/') || url.includes('/docs/politics/') || url.includes('/docs/about/') || url === '/docs/index.html') docsSetting.push(item);
-  else if (url.includes('/docs/adventures/')) docsAdventures.push(item);
-  else if (url.includes('/blog/')) stories.push(item);
+  if (url.includes('/regulum/combat/')) docsCombat.push(item);
+  else if (url.includes('/regulum/characters/')) docsChars.push(item);
+  else if (url.includes('/regulum/character-life/')) docsLife.push(item);
+  else if (url.includes('/centia/races/') || url.includes('/centia/player-races/') || url.includes('/centia/non-player-races/')) docsRaces.push(item);
+  else if (url.includes('/centia/technology/')) docsTech.push(item);
+  else if (url.includes('/centia/star-systems/')) docsSystems.push(item);
+  else if (url.includes('/centia/history/') || url.includes('/centia/economics/') || url.includes('/centia/politics/') || url.includes('/regulum/about/') || url === '/regulum/index.html' || url === '/centia/index.html') docsSetting.push(item);
+  else if (url.includes('/regulum/adventures/')) docsAdventures.push(item);
+  else if (url.includes('/universum/')) stories.push(item);
   else other.push(item);
 });
 

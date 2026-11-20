@@ -73,6 +73,118 @@
             }
           ]
         }
+      ],
+      "redirects": [
+        {
+          "source": "/docs",
+          "destination": "/regulum/",
+          "type": 301
+        },
+        {
+          "source": "/docs/index.html",
+          "destination": "/regulum/index.html",
+          "type": 301
+        },
+        {
+          "source": "/docs/about/:splat*",
+          "destination": "/regulum/about/:splat*",
+          "type": 301
+        },
+        {
+          "source": "/docs/characters/:splat*",
+          "destination": "/regulum/characters/:splat*",
+          "type": 301
+        },
+        {
+          "source": "/docs/character-life/:splat*",
+          "destination": "/regulum/character-life/:splat*",
+          "type": 301
+        },
+        {
+          "source": "/docs/combat/:splat*",
+          "destination": "/regulum/combat/:splat*",
+          "type": 301
+        },
+        {
+          "source": "/docs/adventures/:splat*",
+          "destination": "/regulum/adventures/:splat*",
+          "type": 301
+        },
+        {
+          "source": "/docs/economics/:splat*",
+          "destination": "/centia/economics/:splat*",
+          "type": 301
+        },
+        {
+          "source": "/docs/history/:splat*",
+          "destination": "/centia/history/:splat*",
+          "type": 301
+        },
+        {
+          "source": "/docs/politics/:splat*",
+          "destination": "/centia/politics/:splat*",
+          "type": 301
+        },
+        {
+          "source": "/docs/races/:splat*",
+          "destination": "/centia/races/:splat*",
+          "type": 301
+        },
+        {
+          "source": "/docs/star-systems/:splat*",
+          "destination": "/centia/star-systems/:splat*",
+          "type": 301
+        },
+        {
+          "source": "/docs/technology/:splat*",
+          "destination": "/centia/technology/:splat*",
+          "type": 301
+        },
+        {
+          "source": "/races",
+          "destination": "/centia/player-races/",
+          "type": 301
+        },
+        {
+          "source": "/races/index.html",
+          "destination": "/centia/player-races/index.html",
+          "type": 301
+        },
+        {
+          "source": "/races/:splat*",
+          "destination": "/centia/player-races/:splat*",
+          "type": 301
+        },
+        {
+          "source": "/npraces",
+          "destination": "/centia/non-player-races/",
+          "type": 301
+        },
+        {
+          "source": "/npraces/index.html",
+          "destination": "/centia/non-player-races/index.html",
+          "type": 301
+        },
+        {
+          "source": "/npraces/:splat*",
+          "destination": "/centia/non-player-races/:splat*",
+          "type": 301
+        },
+        {
+          "source": "/blog",
+          "destination": "/universum/",
+          "type": 301
+        },
+        {
+          "source": "/blog/index.html",
+          "destination": "/universum/index.html",
+          "type": 301
+        },
+        {
+          "source": "/blog/:splat*",
+          "destination": "/universum/:splat*",
+          "type": 301
+        }
       ]
     },
     {
