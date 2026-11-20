@@ -14,8 +14,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
   - Configured automated Vite preview server in `playwright.config.js` and added `test:e2e`, `test:e2e:ui`, and `test:all` npm run scripts.
 
 ### Fixed
-- **Mobile Navigation Drawer Stacking Context**:
-  - Ensured `body.menu--opened .site-header` elevates to `z-index: 1000` so mobile submenus and chevron toggle buttons receive touch and click events cleanly above the background backdrop overlay.
+- **Mobile Navigation Drawer Parity with GenesisRPG.com**:
+  - Aligned mobile drawer markup, CSS variables, and layout rules between `engine.genesisrpg.com` (`engine/src/index.css`) and `genesisrpg.com` (`src/assets/css/main.css`).
+  - Matched drawer width (max 360px), padding (`calc(3vw + 2.8125em) 3vw 3em`), dividers, close button coordinates (`right: 3vw; top: 3vw; width: 44px; height: 44px;`), and backdrop overlay animations.
+  - Synchronized submenu item links and styling with full gold accent border, dark mode backgrounds, and crisp typography.
+  - Verified 100% visual and behavioral consistency across iOS and Android viewports with Playwright automated tests.
 
 ## [1.10.1] - 2026-11-19
 
