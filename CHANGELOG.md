@@ -29,7 +29,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
   - Switched from Tailwind utility overrides (`bg-black text-slate-400 border-t border-slate-800 ...`) to standard BEM / site-chrome classes (`site-footer outer`, `.inner`, `.site-footer-nav`, `.footer-nav-grid`, `.footer-nav-col`, `.footer-nav-heading`, `.footer-nav-list`, `.sub-footer outer`).
   - Updated all footer navigation links to use canonical relative paths (`/index.html`, `/regulum/index.html`, etc.) matching the lore site rather than hardcoded legacy domain URLs (`https://genesisrpg.com/...`).
   - Fixed Caudex Centia heading link from `/docs/index.html` to `/centia/index.html`, and updated player/non-player race URLs to canonical `/centia/player-races/index.html` and `/centia/non-player-races/index.html`.
-  - Added Playwright end-to-end verification asserting identical footer column count, navigation headings, and site-chrome styling between lore pages and `/machina/`.
+  - Enforced explicit `font-family: 'Lato', Helvetica, Arial, sans-serif` across `#colophon.site-footer` in `src/assets/css/site-chrome.css` so engine-level typography overrides (such as `Rajdhani`) do not leak into the footer chrome.
+  - Added Playwright end-to-end verification asserting identical footer column count, navigation headings, and typography parity (`Lato`) between lore pages and `/machina/`.
 - **Dark Theme Contrast & Readability on Lore Pages (`main.css`)**:
   - Resolved poor text contrast in dark mode (`html.theme-dark`) across all lore documentation and blog pages.
   - Set explicit dark background (`#0b0f19`) and Slate-300 text color (`#cbd5e1`) on `html.theme-dark body`, `.site`, and `.site-content` so default typography never falls back to light-theme dark charcoal (`#283040`).

@@ -174,7 +174,7 @@ test.describe('Mobile Navigation Drawer & Submenus', () => {
     const engineUtilityBg = await page.locator('.site-utility-bar').evaluate((el) => window.getComputedStyle(el).backgroundColor);
     expect(engineUtilityBg).toBe('rgb(0, 0, 0)');
 
-    // Verify footer headings match
+    // Verify footer headings and font parity match lore site
     const engineHeadings = await page.locator('#colophon .footer-nav-heading').allTextContents();
     expect(engineHeadings.map(h => h.trim())).toEqual([
       'Home',
@@ -183,6 +183,12 @@ test.describe('Mobile Navigation Drawer & Submenus', () => {
       'Caudex Universum',
       'Caudex Machina'
     ]);
+
+    const engineHeadingFont = await page.locator('#colophon .footer-nav-heading a').first().evaluate((el) => window.getComputedStyle(el).fontFamily.toLowerCase());
+    expect(engineHeadingFont).toContain('lato');
+
+    const engineLinkFont = await page.locator('#colophon .footer-nav-list a').first().evaluate((el) => window.getComputedStyle(el).fontFamily.toLowerCase());
+    expect(engineLinkFont).toContain('lato');
   });
 
   test('lore pages in dark mode have high contrast on body, cards, and text', async ({ page }) => {
