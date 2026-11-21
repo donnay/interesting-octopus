@@ -19,6 +19,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
   - Added automated Playwright test verifying identical header background, font, and search typography across both lore pages and `/machina/`.
 
 ### Fixed
+- **Race Dossier Size Comparison Chart Headings**:
+  - Corrected the duplicated heading on the Vjesperé species dossier ([src/centia/races/vjespere/index.html](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/src/centia/races/vjespere/index.html#L153)) from `Second Sphere - Racial Size Comparison Chart - Racial Size Comparison Chart` to `Second Sphere - Racial Size Comparison Chart`.
+  - Cleaned up leftover unparsed markdown heading artifacts (`###### Racial Size Comparison Chart---`) on Low Kaa and Tanaian dossiers.
 - **Site-Wide 404 & Broken Link Audit**:
   - Performed comprehensive link audits across all 79 generated production HTML pages in `public/`, all 68 canonical URLs in `sitemap.xml`, and 34 sample legacy redirect patterns.
   - Verified 0 broken internal references, anchor targets, or missing static media assets across the entire site.
