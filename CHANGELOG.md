@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+### Changed
+- **Lore & Technology — Reorganized Equipment into Logical Categories**:
+  - Restructured [src/centia/technology/equipment/index.html](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/src/centia/technology/equipment/index.html) into 5 thematic `<h2>` subsections (*Exploration & Wilderness Gear*, *Environmental & Life Support*, *Mobility, Descent & Propulsion*, *Tools, Engineering & Utilities*, and *Provisions & Field Kits*).
+  - Nesting all 37 individual items under `<h3>` headings enables a tidy, hierarchical right-hand Table of Contents that fits cleanly on screen and aligns with the navigation patterns in other technology chapters.
+
 ### Added
 - **Contributability — Monorepo npm Workspaces**:
   - Configured native npm workspaces (`workspaces: ["engine", "functions"]`) in root [`package.json`](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/package.json).
