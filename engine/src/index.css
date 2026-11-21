@@ -325,7 +325,8 @@ html.light textarea::placeholder {
 /* Light mode utility bar & header contrast */
 html.theme-light .site-utility-bar,
 html.light .site-utility-bar {
-  background-color: #0f172a !important;
+  background: #000000 !important;
+  background-color: #000000 !important;
   border-bottom-color: rgba(255, 255, 255, 0.15) !important;
   color: #cbd5e1 !important;
 }
