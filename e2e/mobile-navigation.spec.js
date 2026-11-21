@@ -120,4 +120,30 @@ test.describe('Mobile Navigation Drawer & Submenus', () => {
     const fontFamily = await searchInput.evaluate((el) => window.getComputedStyle(el).fontFamily);
     expect(fontFamily.toLowerCase()).toContain('lato');
   });
+
+  test('shared site-chrome styling is applied on lore pages and engine pages', async ({ page }) => {
+    // Lore portal page check
+    await page.goto('/index.html');
+    const loreHeader = page.locator('.site-header');
+    await expect(loreHeader).toBeVisible();
+    const loreBg = await loreHeader.evaluate((el) => window.getComputedStyle(el).backgroundColor);
+    expect(loreBg).toBe('rgb(0, 0, 0)');
+
+    const loreSearch = page.locator('#search-input');
+    await expect(loreSearch).toBeVisible();
+    const loreSearchFont = await loreSearch.evaluate((el) => window.getComputedStyle(el).fontFamily);
+    expect(loreSearchFont.toLowerCase()).toContain('lato');
+
+    // Engine app (/machina/) check
+    await page.goto('/machina/');
+    const engineHeader = page.locator('.site-header');
+    await expect(engineHeader).toBeVisible();
+    const engineBg = await engineHeader.evaluate((el) => window.getComputedStyle(el).backgroundColor);
+    expect(engineBg).toBe('rgb(0, 0, 0)');
+
+    const engineSearch = page.locator('#search-input');
+    await expect(engineSearch).toBeVisible();
+    const engineSearchFont = await engineSearch.evaluate((el) => window.getComputedStyle(el).fontFamily);
+    expect(engineSearchFont.toLowerCase()).toContain('lato');
+  });
 });

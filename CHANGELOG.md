@@ -6,6 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+### Added
+- **Shared Site Chrome Stylesheet (`site-chrome.css`)**:
+  - Extracted all shared header, navigation, hamburger drawer, submenus, search bar, theme toggle, utility bar, and footer CSS into a single-source-of-truth stylesheet: `src/assets/css/site-chrome.css`.
+  - Imported `site-chrome.css` in `src/assets/css/main.css` for the Eleventy lore portal and in `engine/src/index.css` for the React engine SPA (`/machina/`), ensuring identical styling and zero duplicate CSS maintenance.
+  - Deduplicated header, logo, search, and footer rules from both `main.css` and `engine/src/index.css`.
+  - Added automated Playwright test verifying identical header background, font, and search typography across both lore pages and `/machina/`.
+
 ### Fixed
 - **Search Archives Typography & CSS Consistency (`/machina/`)**:
   - Aligned search input font-family, font-size, line-height, and placeholder styling in the header of `/machina/` to match the lore site (`'Lato', Helvetica, Arial, sans-serif`).
