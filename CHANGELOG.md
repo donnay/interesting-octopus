@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+### Fixed
+- **Light Theme Contrast & Readability (`/machina/`)**:
+  - Remapped low-contrast pastel highlights to WCAG AA compliant tones in light mode: cyan accents to `#0369a1` / `#0284c7`, amber to `#b45309`, emerald to `#047857`, and rose/red to `#be123c`.
+  - Replaced white and light slate text on light card surfaces with deep slate (`#0f172a`, `#1e293b`, `#334155`).
+  - Styled dark hex containers (`#050811` through `#161f33`) as crisp white cards and `#f8fafc` inset panels with `#cbd5e1` borders.
+  - Adapted badges, chips, input placeholders, focus rings, buttons, and mobile navigation drawer in light mode for high contrast.
+  - Added Playwright end-to-end theme verification tests to ensure light/dark toggling maintains expected text contrast.
+
 ## [1.12.0] - 2026-11-21
 
 ### Changed

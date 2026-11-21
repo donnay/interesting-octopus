@@ -71,7 +71,7 @@ test.describe('Mobile Navigation Drawer & Submenus', () => {
   });
 
   test('switches tabs in Caudex Machina correctly', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/machina/');
 
     // Check that engine header or title renders
     await expect(page.locator('#root')).toBeVisible();
@@ -82,5 +82,34 @@ test.describe('Mobile Navigation Drawer & Submenus', () => {
       await diceTab.click();
       await expect(page.locator('text=Dice Tray').or(page.locator('text=Roll'))).toBeVisible();
     }
+  });
+
+  test('toggles light and dark theme cleanly with proper contrast', async ({ page }) => {
+    await page.goto('/machina/');
+    await page.waitForLoadState('networkidle');
+
+    // Check default dark theme
+    const html = page.locator('html');
+    await expect(html).toHaveClass(/theme-dark/);
+
+    // Click theme toggle button in utility bar
+    const toggleBtn = page.locator('#theme-toggle');
+    await expect(toggleBtn).toBeVisible();
+    await toggleBtn.click();
+
+    // Verify light theme classes applied to html
+    await expect(html).toHaveClass(/theme-light/);
+    await expect(html).toHaveClass(/light/);
+
+    // Verify main card or heading has dark high-contrast color in light mode
+    const mainHeading = page.locator('h2', { hasText: 'CHARACTER GENERATOR' });
+    await expect(mainHeading).toBeVisible();
+    const headingColor = await mainHeading.evaluate((el) => window.getComputedStyle(el).color);
+    // In light mode, heading color should be deep slate (#0f172a / rgb(15, 23, 42)), not white rgb(255, 255, 255)
+    expect(headingColor).toBe('rgb(15, 23, 42)');
+
+    // Toggle back to dark theme
+    await toggleBtn.click();
+    await expect(html).toHaveClass(/theme-dark/);
   });
 });
