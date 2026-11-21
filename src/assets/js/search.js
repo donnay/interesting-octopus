@@ -45,6 +45,24 @@
         resultsContainer.style.display = 'block';
       }
     });
+
+    // Global keyboard shortcut: '/' or 'Cmd/Ctrl + K' focuses search input
+    document.addEventListener('keydown', (e) => {
+      const activeTag = document.activeElement ? document.activeElement.tagName.toLowerCase() : '';
+      if (activeTag === 'input' || activeTag === 'textarea' || (document.activeElement && document.activeElement.isContentEditable)) {
+        if (e.key === 'Escape') {
+          resultsContainer.style.display = 'none';
+          input.blur();
+        }
+        return;
+      }
+
+      if ((e.key === 'k' && (e.metaKey || e.ctrlKey)) || e.key === '/') {
+        e.preventDefault();
+        input.focus();
+        input.select();
+      }
+    });
   }
 
   function renderResults(results, container) {

@@ -6,6 +6,56 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+### Added
+- **Contributability — Monorepo npm Workspaces**:
+  - Configured native npm workspaces (`workspaces: ["engine", "functions"]`) in root [`package.json`](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/package.json).
+  - Enables single-command dependency management and unified developer onboarding (`npm install` from root links portal, engine, and cloud functions).
+- **Contributability — GitLab Issue & Merge Request Templates**:
+  - Added structured GitLab issue templates in [`.gitlab/issue_templates/`](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/.gitlab/issue_templates/):
+    - `Bug_Report.md`: Standardized bug reproduction steps, environment details, and component tagging.
+    - `Rule_Errata.md`: Guided template for proposing rule/lore corrections across Caudex Regulum, Centia, and Universum with excerpt comparison and justification.
+    - `Feature_Request.md`: Structured template for proposing engine and dice tray enhancements.
+  - Added [`.gitlab/merge_request_templates/Default.md`](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/.gitlab/merge_request_templates/Default.md) with an automated contributor quality checklist.
+- **Contributability — Canonical Dossier Template**:
+  - Authored [`docs/dossier_template.md`](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/docs/dossier_template.md) showing standard Nunjucks/Markdown frontmatter, OpenGraph metadata options, heading levels, and table formatting for new lore writers.
+  - Linked template guide in [`CONTRIBUTING.md`](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/CONTRIBUTING.md).
+- **Usability — Global Keyboard Search Shortcut (`Cmd+K` / `/`)**:
+  - Added global hotkey listener (`Cmd+K`, `Ctrl+K`, or `/`) across the entire portal ([`src/assets/js/search.js`](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/src/assets/js/search.js)) and Caudex Machina SPA ([`engine/src/components/SiteHeader.jsx`](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/engine/src/components/SiteHeader.jsx)).
+  - Instantly focuses and selects the search input from anywhere on the site, closing with `Escape`.
+- **Usability — Floating "Back to Top" Button**:
+  - Implemented a smooth floating "Back to Top" button across all lore, rule, and story dossiers ([`src/_includes/layouts/base.njk`](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/src/_includes/layouts/base.njk)).
+  - Appears automatically when scrolling past 400px with gold/dark-mode theme styling and smooth scroll action ([`src/assets/css/main.css`](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/src/assets/css/main.css) and [`src/assets/js/main.js`](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/src/assets/js/main.js)).
+
+### Performance
+- **Speed & Performance — Engine Vendor Bundle Code-Splitting**:
+  - Reconfigured Vite rollup output options in [`engine/vite.config.js`](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/engine/vite.config.js) to eliminate the monolithic 1.54 MB bundle warning.
+  - Granularly split vendor libraries into dedicated cached chunks:
+    - `react-vendor` (160 kB): React 18, React DOM, and React Router.
+    - `firebase-app` (172 kB): Firebase core app and authentication SDK.
+    - `firebase-firestore` (392 kB): Firestore database client.
+    - `genai-vendor` (436 kB): Google GenAI SDK.
+    - `icons-vendor` (19 kB): Lucide React icons.
+    - Main application chunk: reduced from **1,538 kB** down to **356 kB** (a 77% drop in initial application bundle size).
+
+### Added
+- **Usability — Global Keyboard Search Shortcut (`Cmd+K` / `/`)**:
+  - Added global hotkey listener (`Cmd+K`, `Ctrl+K`, or `/`) across the entire portal ([`src/assets/js/search.js`](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/src/assets/js/search.js)) and Caudex Machina SPA ([`engine/src/components/SiteHeader.jsx`](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/engine/src/components/SiteHeader.jsx)).
+  - Instantly focuses and selects the search input from anywhere on the site, closing with `Escape`.
+- **Usability — Floating "Back to Top" Button**:
+  - Implemented a smooth floating "Back to Top" button across all lore, rule, and story dossiers ([`src/_includes/layouts/base.njk`](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/src/_includes/layouts/base.njk)).
+  - Appears automatically when scrolling past 400px with gold/dark-mode theme styling and smooth scroll action ([`src/assets/css/main.css`](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/src/assets/css/main.css) and [`src/assets/js/main.js`](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/src/assets/js/main.js)).
+
+### Performance
+- **Speed & Performance — Engine Vendor Bundle Code-Splitting**:
+  - Reconfigured Vite rollup output options in [`engine/vite.config.js`](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/engine/vite.config.js) to eliminate the monolithic 1.54 MB bundle warning.
+  - Granularly split vendor libraries into dedicated cached chunks:
+    - `react-vendor` (160 kB): React 18, React DOM, and React Router.
+    - `firebase-app` (172 kB): Firebase core app and authentication SDK.
+    - `firebase-firestore` (392 kB): Firestore database client.
+    - `genai-vendor` (436 kB): Google GenAI SDK.
+    - `icons-vendor` (19 kB): Lucide React icons.
+    - Main application chunk: reduced from **1,538 kB** down to **356 kB** (a 77% drop in initial application bundle size).
+
 ## [1.13.0] - 2026-11-21
 
 ### Added

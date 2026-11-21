@@ -441,10 +441,30 @@ document.addEventListener('DOMContentLoaded', function() {
     }
   }
 
+  function initBackToTop() {
+    const btn = document.getElementById('back-to-top');
+    if (!btn) return;
+
+    function handleScroll() {
+      if (window.scrollY > 400) {
+        btn.classList.add('visible');
+      } else {
+        btn.classList.remove('visible');
+      }
+    }
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    btn.addEventListener('click', function(e) {
+      e.preventDefault();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  }
+
   // Also actually call them on load!
   window.addMainNavigationHandlers();
   window.addDocsNavigationHandlers();
   window.addPageNavLinks();
   initActiveNavState();
   initThemeToggle();
+  initBackToTop();
 });

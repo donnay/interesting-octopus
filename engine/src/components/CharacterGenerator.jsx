@@ -337,9 +337,13 @@ export default function CharacterGenerator({ onSaveSuccess }) {
       // Optimize image data URL if present to ensure it complies with Firestore's 1MB limit
       const optimizedImageUrl = await optimizeImageForStorage(imageUrl);
 
+      const parsedSeed = (portraitSeed != null && !isNaN(Number(portraitSeed)))
+        ? Math.abs(Math.floor(Number(portraitSeed)))
+        : null;
+
       const charData = {
-        name,
-        sex,
+        name: (name && name.trim()) ? name.trim().slice(0, 100) : 'Unnamed Traveler',
+        sex: (sex && sex.trim()) ? sex.trim().slice(0, 20) : 'Male',
         raceKey: selectedRaceKey,
         attributes,
         appearance,
@@ -350,11 +354,11 @@ export default function CharacterGenerator({ onSaveSuccess }) {
         enculturedSkills,
         sheetSkills,
         vitals,
-        narrative: narrative || '',
+        narrative: narrative ? narrative.slice(0, 5000) : '',
         imageUrl: optimizedImageUrl || '',
         aiPortrait: optimizedImageUrl || '',
-        portraitPrompt: portraitPrompt || '',
-        portraitSeed: portraitSeed != null ? portraitSeed : null,
+        portraitPrompt: portraitPrompt ? portraitPrompt.slice(0, 2000) : '',
+        portraitSeed: parsedSeed,
         createdAtClient: new Date().toISOString()
       };
 

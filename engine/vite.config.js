@@ -6,7 +6,18 @@ export default defineConfig({
   base: '/machina/',
   plugins: [react()],
   build: {
-    outDir: 'dist'
+    outDir: 'dist',
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          'react-vendor': ['react', 'react-dom', 'react-router-dom'],
+          'firebase-app': ['firebase/app', 'firebase/auth'],
+          'firebase-firestore': ['firebase/firestore'],
+          'genai-vendor': ['@google/genai'],
+          'icons-vendor': ['lucide-react']
+        }
+      }
+    }
   },
   test: {
     globals: true,

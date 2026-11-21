@@ -18,6 +18,7 @@ export default function SiteHeader({
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [searchIndex, setSearchIndex] = useState([]);
   const searchWrapperRef = useRef(null);
+  const searchInputRef = useRef(null);
 
   // Sync mobile menu open class on body for styling backdrop & close on backdrop click
   useEffect(() => {
@@ -82,15 +83,41 @@ export default function SiteHeader({
     setIsSearchOpen(true);
   };
 
-  // Close search dropdown on click outside
+  // Close search dropdown on click outside & support global keyboard shortcut
   useEffect(() => {
     function handleClickOutside(event) {
       if (searchWrapperRef.current && !searchWrapperRef.current.contains(event.target)) {
         setIsSearchOpen(false);
       }
     }
+
+    function handleKeyDown(event) {
+      const activeTag = document.activeElement ? document.activeElement.tagName.toLowerCase() : '';
+      if (activeTag === 'input' || activeTag === 'textarea' || (document.activeElement && document.activeElement.isContentEditable)) {
+        if (event.key === 'Escape') {
+          setIsSearchOpen(false);
+          if (searchInputRef.current) {
+            searchInputRef.current.blur();
+          }
+        }
+        return;
+      }
+
+      if ((event.key === 'k' && (event.metaKey || event.ctrlKey)) || event.key === '/') {
+        event.preventDefault();
+        if (searchInputRef.current) {
+          searchInputRef.current.focus();
+          searchInputRef.current.select();
+        }
+      }
+    }
+
     document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
   }, []);
 
   const toggleSubmenu = (menuName, e) => {
@@ -400,6 +427,7 @@ export default function SiteHeader({
           {/* Search Archives Wrapper */}
           <div className="search-wrapper" ref={searchWrapperRef}>
             <input
+              ref={searchInputRef}
               id="search-input"
               placeholder="Search archives..."
               type="search"

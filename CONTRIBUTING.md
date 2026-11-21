@@ -8,7 +8,7 @@ Thank you for considering contributing to the Genesis Role Playing Game project!
 1. [Code of Conduct](#code-of-conduct)
 2. [Project Architecture](#project-architecture)
 3. [Prerequisites & Development Setup](#prerequisites--development-setup)
-4. [Ways to Contribute](#ways-to-contribute)
+4. [Ways to Contribute & Dossier Templates](#ways-to-contribute--dossier-templates)
 5. [Git Workflow & Branching](#git-workflow--branching)
 6. [Commit Conventions](#commit-conventions)
 7. [Testing & Quality Verification](#testing--quality-verification)
@@ -92,11 +92,12 @@ Open [http://localhost:5173](http://localhost:5173) in your browser.
 
 ---
 
-## Ways to Contribute
+## Ways to Contribute & Dossier Templates
 
-> **Tip**: For substantial features, rule reworks, or architectural changes, please open an issue on GitLab first to discuss your idea before investing significant time writing code or prose.
+> **Tip**: For substantial features, rule reworks, or architectural changes, please open an issue on GitLab first using one of our [Issue Templates](.gitlab/issue_templates/) to discuss your idea before investing significant time writing code or prose.
 
 - **Rulebook & Lore**: Clarifying rules, fixing typos or broken table references in `src/`.
+  - **Dossier Template**: When authoring a new planet, race, technology, or story dossier, refer to [`docs/dossier_template.md`](docs/dossier_template.md) which illustrates the standard frontmatter, layout choices, and table structure.
 - **User Interface & Styling**: Polishing CSS/Tailwind styling across dark and light modes, improving mobile responsiveness, accessibility, and contrast.
 - **Engine Features**: Improving character generation formulas, dice roll mechanics, team management, or export tools in `engine/src/`.
 - **Bug Fixes**: Resolving reported issues or improving cross-browser compatibility.
