@@ -7,15 +7,15 @@ excludeFromSitemap: true
 <style>
   .hero-404 {
     position: relative;
-    min-height: 75vh;
+    min-height: 80vh;
     display: flex;
     align-items: center;
     justify-content: center;
     text-align: center;
-    color: #fff;
-    background: #000;
+    color: #f1f5f9;
+    background: #030712;
     overflow: hidden;
-    padding: 3rem 1.5rem;
+    padding: 4rem 1.5rem;
   }
   .hero-404-bg {
     position: absolute;
@@ -32,66 +32,91 @@ excludeFromSitemap: true
     position: relative;
     z-index: 2;
     padding: 3rem 2.5rem;
-    background: rgba(10, 10, 15, 0.75);
-    border: 1px solid rgba(253, 199, 28, 0.25);
+    background: rgba(11, 15, 25, 0.88);
+    border: 1px solid rgba(253, 199, 28, 0.35);
     border-radius: 12px;
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
     max-width: 640px;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7);
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.8), 0 0 30px rgba(0, 0, 0, 0.5);
   }
   .hero-404 h1 {
-    font-size: 5rem;
+    font-size: 5.5rem;
+    font-weight: 900;
     line-height: 1;
     margin: 0 0 0.5rem 0;
-    color: #fdc71c;
-    text-shadow: 0 0 25px rgba(253, 199, 28, 0.5);
+    color: #fdc71c !important;
+    text-shadow: 0 0 30px rgba(253, 199, 28, 0.55);
   }
   .hero-404 .subtitle {
     font-size: 1.6rem;
     font-weight: 700;
-    color: #fff;
+    color: #f8fafc;
     margin: 0 0 1rem 0;
     letter-spacing: 0.05em;
     text-transform: uppercase;
   }
   .hero-404 p.desc {
-    font-size: 1.15rem;
-    line-height: 1.6;
-    color: #ddd;
-    margin: 0 0 2rem 0;
+    font-size: 1.125rem;
+    line-height: 1.65;
+    color: #cbd5e1;
+    margin: 0 0 2.25rem 0;
   }
   .hero-404 .actions {
     display: flex;
-    gap: 1rem;
+    gap: 1.25rem;
     justify-content: center;
     flex-wrap: wrap;
   }
-  .hero-404 .btn-404 {
-    display: inline-block;
-    padding: 0.85rem 1.75rem;
+  .hero-404 a.btn-404,
+  .hero-404 .button.btn-404 {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.85rem 1.85rem;
+    font-size: 1rem;
     font-weight: 700;
-    text-decoration: none;
+    text-decoration: none !important;
     border-radius: 6px;
     transition: all 0.2s ease-in-out;
   }
-  .hero-404 .btn-primary {
-    background: #fdc71c;
-    color: #111;
+  .hero-404 a.btn-primary,
+  .hero-404 .button.btn-primary {
+    background: #fdc71c !important;
+    color: #0b0f19 !important;
+    border: 1px solid #fdc71c !important;
+    box-shadow: 0 4px 14px rgba(253, 199, 28, 0.35);
   }
-  .hero-404 .btn-primary:hover {
-    background: #ffda55;
+  .hero-404 a.btn-primary:hover,
+  .hero-404 .button.btn-primary:hover {
+    background: #ffe066 !important;
+    color: #000000 !important;
     transform: translateY(-2px);
-    box-shadow: 0 4px 15px rgba(253, 199, 28, 0.4);
+    box-shadow: 0 6px 20px rgba(253, 199, 28, 0.55);
   }
-  .hero-404 .btn-secondary {
-    background: rgba(255, 255, 255, 0.1);
-    color: #fff;
-    border: 1px solid rgba(255, 255, 255, 0.3);
+  .hero-404 a.btn-secondary,
+  .hero-404 .button.btn-secondary {
+    background: rgba(15, 23, 42, 0.7) !important;
+    color: #f8fafc !important;
+    border: 1px solid rgba(255, 255, 255, 0.35) !important;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
   }
-  .hero-404 .btn-secondary:hover {
-    background: rgba(255, 255, 255, 0.2);
+  .hero-404 a.btn-secondary:hover,
+  .hero-404 .button.btn-secondary:hover {
+    background: rgba(253, 199, 28, 0.15) !important;
+    color: #fdc71c !important;
+    border-color: #fdc71c !important;
     transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.6);
+  }
+
+  /* Specific theme-light styling refinement for header/footer harmony */
+  html.theme-light .hero-404-content {
+    background: rgba(15, 23, 42, 0.92);
+    border-color: rgba(253, 199, 28, 0.45);
+  }
+  html.theme-light .hero-404 p.desc {
+    color: #e2e8f0;
   }
 </style>
 
@@ -105,8 +130,8 @@ excludeFromSitemap: true
       Your vessel may have jumped through an unstable wormhole or encountered an Eebek trade blockade.
     </p>
     <div class="actions">
-      <a href="/index.html" class="btn-404 btn-primary">Return to Base</a>
-      <a href="/regulum/index.html" class="btn-404 btn-secondary">Open Rules Manifest</a>
+      <a href="/index.html" class="button btn-404 btn-primary">Return to Base</a>
+      <a href="/regulum/index.html" class="button btn-404 btn-secondary">Open Rules Manifest</a>
     </div>
   </div>
 </section>
