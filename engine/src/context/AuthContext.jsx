@@ -12,6 +12,25 @@ import { auth } from '../firebase';
 
 const AuthContext = createContext(null);
 
+// GA4 Measurement ID
+const GA_MEASUREMENT_ID = 'G-WQ787F9BJ0';
+
+// Dispatch standard GA4 authentication events
+function trackAuthEvent(eventName, method, userUid = null) {
+  if (typeof window !== 'undefined' && typeof window.gtag === 'function') {
+    try {
+      if (userUid) {
+        window.gtag('config', GA_MEASUREMENT_ID, { user_id: userUid });
+      }
+      window.gtag('event', eventName, {
+        method: method
+      });
+    } catch (err) {
+      console.warn('Could not dispatch GA4 auth event:', err);
+    }
+  }
+}
+
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -21,6 +40,11 @@ export function AuthProvider({ children }) {
     const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
       setUser(currentUser);
       setLoading(false);
+      if (currentUser && typeof window !== 'undefined' && typeof window.gtag === 'function') {
+        try {
+          window.gtag('config', GA_MEASUREMENT_ID, { user_id: currentUser.uid });
+        } catch (e) {}
+      }
     });
     return () => unsubscribe();
   }, []);
@@ -29,7 +53,9 @@ export function AuthProvider({ children }) {
     setAuthError(null);
     try {
       const provider = new GoogleAuthProvider();
-      return await signInWithPopup(auth, provider);
+      const result = await signInWithPopup(auth, provider);
+      trackAuthEvent('login', 'Google', result.user?.uid);
+      return result;
     } catch (err) {
       console.error("Google sign in error:", err);
       setAuthError(err.message);
@@ -40,7 +66,9 @@ export function AuthProvider({ children }) {
   const loginWithEmail = async (email, password) => {
     setAuthError(null);
     try {
-      return await signInWithEmailAndPassword(auth, email, password);
+      const result = await signInWithEmailAndPassword(auth, email, password);
+      trackAuthEvent('login', 'Email/Password', result.user?.uid);
+      return result;
     } catch (err) {
       console.error("Email sign in error:", err);
       setAuthError(err.message);
@@ -51,7 +79,9 @@ export function AuthProvider({ children }) {
   const signupWithEmail = async (email, password) => {
     setAuthError(null);
     try {
-      return await createUserWithEmailAndPassword(auth, email, password);
+      const result = await createUserWithEmailAndPassword(auth, email, password);
+      trackAuthEvent('sign_up', 'Email/Password', result.user?.uid);
+      return result;
     } catch (err) {
       console.error("Sign up error:", err);
       setAuthError(err.message);
@@ -62,7 +92,9 @@ export function AuthProvider({ children }) {
   const loginAsGuest = async () => {
     setAuthError(null);
     try {
-      return await signInAnonymously(auth);
+      const result = await signInAnonymously(auth);
+      trackAuthEvent('login', 'Anonymous Guest', result.user?.uid);
+      return result;
     } catch (err) {
       console.error("Guest login error:", err);
       setAuthError(err.message);
@@ -99,4 +131,3 @@ export function AuthProvider({ children }) {
 export function useAuth() {
   return useContext(AuthContext);
 }
-
