@@ -426,6 +426,17 @@ export default function SiteHeader({
                         Dice Roller Tray
                       </a>
                     </li>
+                    <li className={`menu-item ${activeTab === 'flight' || activeTab === 'navigation' ? 'current' : ''}`}>
+                      <a
+                        href="/machina/flight"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          handleEngineTabClick('flight');
+                        }}
+                      >
+                        Flight Calculator
+                      </a>
+                    </li>
                     <li className={`menu-item ${activeTab === 'ai-key' ? 'current' : ''}`}>
                       <a
                         href="/machina/ai-key"

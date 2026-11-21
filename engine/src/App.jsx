@@ -10,6 +10,7 @@ import CharacterSheetView from './components/CharacterSheetView';
 import GeminiKeyModal from './components/GeminiKeyModal';
 import GeminiKeyPage from './components/GeminiKeyPage';
 import TeamsDirectory from './components/TeamsDirectory';
+import FlightCalculator from './components/FlightCalculator';
 import SiteHeader from './components/SiteHeader';
 import SiteFooter from './components/SiteFooter';
 import { getCharacterById, getPublicCharacterById } from './services/characterService';
@@ -233,6 +234,8 @@ function AppContent() {
       navigate('/teams', { replace: true });
     } else if (hash === '#dice' || hash === '#dicetray') {
       navigate('/dice', { replace: true });
+    } else if (hash === '#flight' || hash === '#navigation' || hash === '#astrogation') {
+      navigate('/flight', { replace: true });
     } else if (hash === '#ai-key' || hash === '#key') {
       navigate('/ai-key', { replace: true });
     }
@@ -337,6 +340,14 @@ function AppContent() {
             <Route
               path="/dice"
               element={<DiceRoller />}
+            />
+            <Route
+              path="/flight"
+              element={<FlightCalculator />}
+            />
+            <Route
+              path="/navigation"
+              element={<FlightCalculator />}
             />
             <Route
               path="/ai-key"
