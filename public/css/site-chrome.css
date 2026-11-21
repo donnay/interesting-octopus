@@ -816,6 +816,19 @@ html.dark .theme-icon-dark {
   border-top: 1px solid #1e293b;
   padding: 0 !important;
   color: #94a3b8;
+  font-family: 'Lato', Helvetica, Arial, sans-serif;
+}
+
+#colophon button,
+#colophon input,
+#colophon select,
+#colophon textarea,
+#colophon a,
+#colophon p,
+#colophon span,
+#colophon h3,
+#colophon li {
+  font-family: 'Lato', Helvetica, Arial, sans-serif;
 }
 
 #colophon .inner {
