@@ -25,7 +25,17 @@ The rules and universe of Genesis are organized into books or "caudex":
 
 ## 🚀 Recent Updates & Remaster Highlights
 
-### Version 1.8.0 (2026-11-16) — Caudex Machina Navigation, Portal/Engine Parity & AI Team Portrait Consistency
+### Version 1.14.0 (2026-11-21) — Character Generator Save Ergonomics, Light Theme Contrast, Search Tooltips & Hierarchical Equipment
+- **Interactive Cloud Save Workflow**: Added a duplicate "Save to Cloud" button at the bottom of the Character Generator (after Generative AI portrait generation) and integrated a direct, interactive "Sign In" link inside unauthenticated save alerts to open the Foundation Database modal without losing rolled attributes.
+- **Light Theme Contrast Hardening**: Fixed light mode text contrast on `#masthead` navigation links across Caudex Machina, corrected low-contrast badge and border styling on light-mode Character Sheets, and upgraded the 404 page for WCAG AAA compliance in both light and dark themes.
+- **Search Shortcut Guidance Tooltip**: Added animated tooltip popups informing users of keyboard shortcuts (`Cmd + K`, `Ctrl + K`, `/`, and `Esc`) when search inputs are focused or invoked.
+- **Hierarchical Equipment Subsections**: Reorganized the extensive Technology Equipment chapter into 5 logical categories with nested `<h3>` items, fitting the right-hand Table of Contents neatly on screen, moving Power Suits to Clothing, and placing Equipment Tables at the end of the section.
+- **Reliable Share Links**: Resolved share URL routing with dedicated Cloud Function redirects preventing client-side loops while serving rich social crawler meta previews.
+
+### Version 1.13.0 (2026-11-21) — Social Cards, Homepage Quickstart & Google Analytics 4 Auth Tracking
+- **Social Media Metadata & Default Site Logo Fallback**: Configured high-resolution OpenGraph and Twitter card artwork across all 70 canonical dossiers with unified site logo fallbacks.
+- **Homepage Quickstart Path**: Replaced the generic hero button with a high-contrast two-button quickstart callout (*Read the Introduction* & *Create a Character*).
+- **Google Analytics 4 Auth Tracking**: Embedded privacy-conscious GA4 authentication event tracking across Google, Email/Password, and Anonymous guest logins in Caudex Machina.
 - **Caudex Machina Unified Navigation**: Added the dedicated 'Caudex Machina' top-level navigation dropdown across both the main website and Genesis Engine, featuring deep links to the Character Generator, Universe Archive, Character Vault, Character Teams, Dice Roller Tray, and AI Key Configuration.
 - **Portal & Engine Layout Parity**: Replicated the official Genesis portal header, mobile navigation drawer, responsive search, and footer across `engine.genesisrpg.com` with matched vertical menu positioning and identical logo dimensions.
 - **AI Portrait Seed Consistency for Teams**: Operative portrait generation seeds are stored and reused during team portrait synthesis to ensure facial and racial visual consistency across squads.
