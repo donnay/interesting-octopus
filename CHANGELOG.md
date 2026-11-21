@@ -6,30 +6,39 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+## [1.14.0] - 2026-11-21
+
+### Added
+- **Character Generator — Duplicate "Save to Cloud" Button**:
+  - Added a secondary "Save to Cloud" action button at the bottom of the Character Generator page ([`engine/src/components/CharacterGenerator.jsx`](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/engine/src/components/CharacterGenerator.jsx)) directly following Generative AI image generation.
+  - Allows players to review their rolled character attributes, dossier narrative, and generated portrait before committing to Cloud Firestore without having to scroll back to the top of the page.
+- **Search Tooltip Guidance — Global Keyboard Shortcut Notification**:
+  - Implemented an animated tooltip popup when search is focused or invoked on both the lore portal ([`src/assets/js/search.js`](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/src/assets/js/search.js) & [`public/js/search.js`](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/public/js/search.js)) and the engine header ([`engine/src/components/SiteHeader.jsx`](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/engine/src/components/SiteHeader.jsx)).
+  - Instructs users on keyboard shortcuts (`Cmd + K`, `Ctrl + K`, or `/` to search, `Esc` to close) and auto-dismisses after 4.5 seconds or upon typing.
+- **Usability — Direct Interactive Sign In Link in Cloud Save Notice**:
+  - Updated unauthenticated save warning to `"Please Sign In to save your character to the Foundation Database."` with an interactive Sign In trigger link ([`engine/src/components/CharacterGenerator.jsx`](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/engine/src/components/CharacterGenerator.jsx) & [`engine/src/components/CharacterVault.jsx`](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/engine/src/components/CharacterVault.jsx)).
+  - Directly launches the Foundation Database authentication modal in place, preserving all character rolls, traits, and portraits.
+
 ### Changed
 - **Lore & Technology — Reorganized Equipment into Logical Categories**:
   - Restructured [src/centia/technology/equipment/index.html](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/src/centia/technology/equipment/index.html) into 5 thematic `<h2>` subsections (*Exploration & Wilderness Gear*, *Environmental & Life Support*, *Mobility, Descent & Propulsion*, *Tools, Engineering & Utilities*, and *Provisions & Field Kits*).
   - Nesting all 37 individual items under `<h3>` headings enables a tidy, hierarchical right-hand Table of Contents that fits cleanly on screen and aligns with the navigation patterns in other technology chapters.
+- **Technology Navigation — Relocated Equipment Tables to Bottom**:
+  - Moved the Equipment Tables link in the right-hand/sidebar navigation of [src/centia/technology/](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/src/centia/technology/) to the bottom of the Technology section to establish consistent reference ordering.
+- **Technology & Lore — Relocated Power Suits to Clothing**:
+  - Moved the Power Suits section from equipment to the dedicated clothing and personal protective apparel chapter ([src/centia/technology/clothing/index.html](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/src/centia/technology/clothing/index.html)).
 
-### Added
-- **Contributability — Monorepo npm Workspaces**:
-  - Configured native npm workspaces (`workspaces: ["engine", "functions"]`) in root [`package.json`](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/package.json).
-  - Enables single-command dependency management and unified developer onboarding (`npm install` from root links portal, engine, and cloud functions).
-- **Contributability — GitLab Issue & Merge Request Templates**:
-  - Added structured GitLab issue templates in [`.gitlab/issue_templates/`](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/.gitlab/issue_templates/):
-    - `Bug_Report.md`: Standardized bug reproduction steps, environment details, and component tagging.
-    - `Rule_Errata.md`: Guided template for proposing rule/lore corrections across Caudex Regulum, Centia, and Universum with excerpt comparison and justification.
-    - `Feature_Request.md`: Structured template for proposing engine and dice tray enhancements.
-  - Added [`.gitlab/merge_request_templates/Default.md`](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/.gitlab/merge_request_templates/Default.md) with an automated contributor quality checklist.
-- **Contributability — Canonical Dossier Template**:
-  - Authored [`docs/dossier_template.md`](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/docs/dossier_template.md) showing standard Nunjucks/Markdown frontmatter, OpenGraph metadata options, heading levels, and table formatting for new lore writers.
-  - Linked template guide in [`CONTRIBUTING.md`](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/CONTRIBUTING.md).
-- **Usability — Global Keyboard Search Shortcut (`Cmd+K` / `/`)**:
-  - Added global hotkey listener (`Cmd+K`, `Ctrl+K`, or `/`) across the entire portal ([`src/assets/js/search.js`](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/src/assets/js/search.js)) and Caudex Machina SPA ([`engine/src/components/SiteHeader.jsx`](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/engine/src/components/SiteHeader.jsx)).
-  - Instantly focuses and selects the search input from anywhere on the site, closing with `Escape`.
-- **Usability — Floating "Back to Top" Button**:
-  - Implemented a smooth floating "Back to Top" button across all lore, rule, and story dossiers ([`src/_includes/layouts/base.njk`](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/src/_includes/layouts/base.njk)).
-  - Appears automatically when scrolling past 400px with gold/dark-mode theme styling and smooth scroll action ([`src/assets/css/main.css`](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/src/assets/css/main.css) and [`src/assets/js/main.js`](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/src/assets/js/main.js)).
+### Fixed
+- **Engine Header — Machina Light Mode Menu Text Contrast**:
+  - Resolved contrast issue where `#masthead` navigation links in light mode displayed dark text on black header backgrounds ([`engine/src/index.css`](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/engine/src/index.css)).
+  - Restored crisp light text (`#f8f8fa`) with gold accent hovers (`#fdc71c`) across desktop viewports, matching the lore portal and dark mode appearance.
+- **Engine Sheet — Light Mode Character Sheet Contrast**:
+  - Fixed low-contrast badge, label, and grid styling on light-theme character sheets ([`engine/src/components/CharacterSheetView.jsx`](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/engine/src/components/CharacterSheetView.jsx) and [`engine/src/index.css`](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/engine/src/index.css)).
+  - Upgraded badges, borders, and attribute score panels to high-contrast dark slates (`#0f172a`, `#1e293b`) with clean subtle backdrops.
+- **404 Error Page — Contrast in Light & Dark Themes**:
+  - Redesigned 404 error page ([`src/404.html`](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/src/404.html)) with WCAG AAA contrast compliance across both light (`#0f172a`, `#1e293b`, `#334155`) and dark (`#f8fafc`, `#e2e8f0`, `#94a3b8`) modes.
+- **Character Share Links — Forwarding & Redirection Loop Prevention**:
+  - Updated `/share/:sheetId` routing in [`firebase.json`](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/firebase.json) and Cloud Function logic in [`functions/index.js`](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/functions/index.js) to cleanly redirect humans to `/machina/character/:sheetId` while serving pre-rendered Open Graph tags to social media crawlers.
 
 ### Performance
 - **Speed & Performance — Engine Vendor Bundle Code-Splitting**:
@@ -41,23 +50,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
     - `genai-vendor` (436 kB): Google GenAI SDK.
     - `icons-vendor` (19 kB): Lucide React icons.
     - Main application chunk: reduced from **1,538 kB** down to **356 kB** (a 77% drop in initial application bundle size).
-
-### Added
-- **Usability — Global Keyboard Search Shortcut (`Cmd+K` / `/`)**:
-  - Added global hotkey listener (`Cmd+K`, `Ctrl+K`, or `/`) across the entire portal ([`src/assets/js/search.js`](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/src/assets/js/search.js)) and Caudex Machina SPA ([`engine/src/components/SiteHeader.jsx`](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/engine/src/components/SiteHeader.jsx)).
-  - Instantly focuses and selects the search input from anywhere on the site, closing with `Escape`.
-- **Usability — Floating "Back to Top" Button**:
-  - Implemented a smooth floating "Back to Top" button across all lore, rule, and story dossiers ([`src/_includes/layouts/base.njk`](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/src/_includes/layouts/base.njk)).
-  - Appears automatically when scrolling past 400px with gold/dark-mode theme styling and smooth scroll action ([`src/assets/css/main.css`](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/src/assets/css/main.css) and [`src/assets/js/main.js`](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/src/assets/js/main.js)).
-
-### Performance
-- **Speed & Performance — Engine Vendor Bundle Code-Splitting**:
-  - Reconfigured Vite rollup output options in [`engine/vite.config.js`](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/engine/vite.config.js) to eliminate the monolithic 1.54 MB bundle warning.
-  - Granularly split vendor libraries into dedicated cached chunks:
-    - `react-vendor` (160 kB): React 18, React DOM, and React Router.
-    - `firebase-app` (172 kB): Firebase core app and authentication SDK.
-    - `firebase-firestore` (392 kB): Firestore database client.
-    - `genai-vendor` (436 kB): Google GenAI SDK.
     - `icons-vendor` (19 kB): Lucide React icons.
     - Main application chunk: reduced from **1,538 kB** down to **356 kB** (a 77% drop in initial application bundle size).
 
