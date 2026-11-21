@@ -51,9 +51,30 @@ socialImageHeight: 433
                           coordinates of the origin star and the destination
                           star (in lightyears). Plug the numbers into the
                           following 3D distance equation:
-                          <p style="margin: 0.5rem 0; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; background: var(--bg-code, rgba(0,0,0,0.05)); padding: 0.4rem 0.75rem; border-radius: 4px; display: inline-block;">
-                            <em>D</em> = &radic;((&Delta;<em>X</em>)&sup2; + (&Delta;<em>Y</em>)&sup2; + (&Delta;<em>Z</em>)&sup2;)
-                          </p>
+                          <div style="margin: 0.75rem 0; font-size: 1.2rem; overflow-x: auto; padding: 0.5rem 0;">
+                            <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+                              <mi>D</mi>
+                              <mo>=</mo>
+                              <msqrt>
+                                <mrow>
+                                  <msup>
+                                    <mrow><mo>(</mo><mi mathvariant="normal">&Delta;</mi><mi>X</mi><mo>)</mo></mrow>
+                                    <mn>2</mn>
+                                  </msup>
+                                  <mo>+</mo>
+                                  <msup>
+                                    <mrow><mo>(</mo><mi mathvariant="normal">&Delta;</mi><mi>Y</mi><mo>)</mo></mrow>
+                                    <mn>2</mn>
+                                  </msup>
+                                  <mo>+</mo>
+                                  <msup>
+                                    <mrow><mo>(</mo><mi mathvariant="normal">&Delta;</mi><mi>Z</mi><mo>)</mo></mrow>
+                                    <mn>2</mn>
+                                  </msup>
+                                </mrow>
+                              </msqrt>
+                            </math>
+                          </div>
                         </li>
                         <li>
                           Determine the VelocityMax of your spacecraft. This
