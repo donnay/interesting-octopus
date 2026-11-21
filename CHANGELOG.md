@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+## [1.13.0] - 2026-11-21
+
 ### Added
 - **Social Media Metadata & Default Site Logo Fallback (`og:image`)**:
   - Re-rendered the global default OpenGraph / Twitter card image ([`src/assets/images/og-image.jpg`](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/src/assets/images/og-image.jpg) and [`public/images/og-image.jpg`](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/public/images/og-image.jpg)) to prominently feature the main Genesis site logo centered on a high-contrast dark background (1200x630, standard 1.91:1 social card ratio).
