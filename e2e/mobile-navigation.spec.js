@@ -246,4 +246,23 @@ test.describe('Mobile Navigation Drawer & Submenus', () => {
     const headingColor = await heading.evaluate((el) => window.getComputedStyle(el).color);
     expect(headingColor).toBe('rgb(248, 250, 252)');
   });
+
+  test('homepage hero has two prominent quickstart callout buttons above the fold', async ({ page }) => {
+    await page.goto('/');
+
+    const heroSection = page.locator('#hero');
+    await expect(heroSection).toBeVisible();
+
+    const buttons = heroSection.locator('.block-buttons a.button');
+    await expect(buttons).toHaveCount(2);
+
+    const primaryBtn = buttons.nth(0);
+    await expect(primaryBtn).toHaveText('Read the Introduction');
+    await expect(primaryBtn).toHaveAttribute('href', '/regulum/index.html');
+
+    const secondaryBtn = buttons.nth(1);
+    await expect(secondaryBtn).toHaveText('Create a Character');
+    await expect(secondaryBtn).toHaveAttribute('href', '/regulum/characters/index.html');
+    await expect(secondaryBtn).toHaveClass(/button-secondary/);
+  });
 });
