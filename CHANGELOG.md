@@ -19,6 +19,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
   - Added automated Playwright test verifying identical header background, font, and search typography across both lore pages and `/machina/`.
 
 ### Fixed
+- **Social Media Meta Tags (`og:image` & `twitter:image`)**:
+  - Configured page-specific social media preview images (`socialImage`, `socialImageWidth`, `socialImageHeight`) across all 11 player and alien race lore pages under `src/centia/races/*/` (e.g. `Human` now correctly features `https://genesisrpg.com/images/Human_grey.webp`, Aracnian uses `Aracnian_grey.webp`, etc.).
+  - Added dedicated `socialImage` metadata to all Caudex Universum story articles (`aninterstellarchristmas`, `betweentherocks`, `hellofawaytodie`, `risingsun`, `vaughmariependelton`, `welcometotalemeed`, `writersguidetogenesis`).
+  - Updated `src/_includes/layouts/base.njk` to dynamically inject `socialImageWidth` and `socialImageHeight` when provided, falling back cleanly to default Open Graph banner dimensions (1200x630) for general site pages.
 - **Header Logo Size, Yellow Underline & Utility Menu Styling**:
   - **Logo Sizing Parity**: Enforced `!important` on `.site-logo img` in `src/assets/css/site-chrome.css` (`height: 70px !important; max-height: 72px !important;` on desktop; `height: 64px !important; max-height: 68px !important;` on mobile) so legacy minified rules in `main.css` (`max-height: 46px`) cannot shrink the header logo on lore portal pages.
   - **Unexpected Yellow Underline**: Fixed an issue where the empty `<div id="search-results"></div>` in the header navigation search wrapper was rendered with a default `border: 1px solid #fdc71c` when empty, creating an unexpected yellow line under the right side of the menu on lore pages. Added `display: none` by default to `#search-results` in `src/assets/css/site-chrome.css`, matching the behavior in `/machina/` where search results are only displayed when active search queries exist.
