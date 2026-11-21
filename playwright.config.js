@@ -30,7 +30,7 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: 'cd engine && npm run preview -- --port 5173 --host',
+    command: 'npx serve -p 5173 public -L --no-port-switching',
     url: 'http://localhost:5173/machina/',
     reuseExistingServer: !process.env.CI,
     timeout: 120000,

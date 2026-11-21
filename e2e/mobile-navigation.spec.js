@@ -146,4 +146,43 @@ test.describe('Mobile Navigation Drawer & Submenus', () => {
     const engineSearchFont = await engineSearch.evaluate((el) => window.getComputedStyle(el).fontFamily);
     expect(engineSearchFont.toLowerCase()).toContain('lato');
   });
+
+  test('lore pages in dark mode have high contrast on body, cards, and text', async ({ page }) => {
+    // Navigate to a documentation/lore page in Caudex Regulum
+    await page.goto('/regulum/characters/index.html');
+
+    const html = page.locator('html');
+    // Ensure dark theme is active
+    if (!await html.evaluate((el) => el.classList.contains('theme-dark'))) {
+      const toggle = page.locator('#theme-toggle');
+      if (await toggle.isVisible()) {
+        await toggle.click();
+      }
+    }
+    await expect(html).toHaveClass(/theme-dark/);
+
+    // 1. Verify dark background of body
+    const bodyBg = await page.locator('body').evaluate((el) => window.getComputedStyle(el).backgroundColor);
+    // #0b0f19 -> rgb(11, 15, 25)
+    expect(bodyBg).toBe('rgb(11, 15, 25)');
+
+    // 2. Verify dark card surface of post-inside
+    const postInside = page.locator('.post-inside').first();
+    await expect(postInside).toBeVisible();
+    const postBg = await postInside.evaluate((el) => window.getComputedStyle(el).backgroundColor);
+    // #111827 -> rgb(17, 24, 39)
+    expect(postBg).toBe('rgb(17, 24, 39)');
+
+    // 3. Verify text color of paragraphs inside post-content is light slate (#cbd5e1 -> rgb(203, 213, 225))
+    const pWithText = page.locator('.post-content p', { hasText: 'character' }).first();
+    await expect(pWithText).toBeVisible();
+    const pColor = await pWithText.evaluate((el) => window.getComputedStyle(el).color);
+    expect(pColor).toBe('rgb(203, 213, 225)');
+
+    // 4. Verify heading color is crisp off-white (#f8fafc -> rgb(248, 250, 252) or #f1f5f9 -> rgb(241, 245, 249))
+    const heading = page.locator('.post-title').first();
+    await expect(heading).toBeVisible();
+    const headingColor = await heading.evaluate((el) => window.getComputedStyle(el).color);
+    expect(headingColor).toBe('rgb(248, 250, 252)');
+  });
 });
