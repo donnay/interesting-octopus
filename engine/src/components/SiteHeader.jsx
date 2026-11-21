@@ -16,9 +16,24 @@ export default function SiteHeader({
   const [searchQuery, setSearchQuery] = useState('');
   const [searchResults, setSearchResults] = useState([]);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [showSearchHint, setShowSearchHint] = useState(false);
+  const searchHintTimerRef = useRef(null);
   const [searchIndex, setSearchIndex] = useState([]);
   const searchWrapperRef = useRef(null);
   const searchInputRef = useRef(null);
+
+  const triggerSearchHint = () => {
+    setShowSearchHint(true);
+    if (searchHintTimerRef.current) clearTimeout(searchHintTimerRef.current);
+    searchHintTimerRef.current = setTimeout(() => {
+      setShowSearchHint(false);
+    }, 4500);
+  };
+
+  const dismissSearchHint = () => {
+    setShowSearchHint(false);
+    if (searchHintTimerRef.current) clearTimeout(searchHintTimerRef.current);
+  };
 
   // Sync mobile menu open class on body for styling backdrop & close on backdrop click
   useEffect(() => {
@@ -65,6 +80,7 @@ export default function SiteHeader({
   const handleSearchChange = (e) => {
     const q = e.target.value;
     setSearchQuery(q);
+    dismissSearchHint();
     const trimmed = q.toLowerCase().trim();
     if (trimmed.length < 2) {
       setSearchResults([]);
@@ -88,6 +104,7 @@ export default function SiteHeader({
     function handleClickOutside(event) {
       if (searchWrapperRef.current && !searchWrapperRef.current.contains(event.target)) {
         setIsSearchOpen(false);
+        dismissSearchHint();
       }
     }
 
@@ -96,6 +113,7 @@ export default function SiteHeader({
       if (activeTag === 'input' || activeTag === 'textarea' || (document.activeElement && document.activeElement.isContentEditable)) {
         if (event.key === 'Escape') {
           setIsSearchOpen(false);
+          dismissSearchHint();
           if (searchInputRef.current) {
             searchInputRef.current.blur();
           }
@@ -108,6 +126,7 @@ export default function SiteHeader({
         if (searchInputRef.current) {
           searchInputRef.current.focus();
           searchInputRef.current.select();
+          triggerSearchHint();
         }
       }
     }
@@ -436,8 +455,31 @@ export default function SiteHeader({
               aria-label="Search site"
               value={searchQuery}
               onChange={handleSearchChange}
-              onFocus={() => searchResults.length > 0 && setIsSearchOpen(true)}
+              onFocus={() => {
+                if (searchResults.length > 0) {
+                  setIsSearchOpen(true);
+                } else {
+                  triggerSearchHint();
+                }
+              }}
             />
+            {showSearchHint && (
+              <div id="search-shortcut-hint" className="search-shortcut-hint is-visible">
+                <span>Shortcut: press <kbd>/</kbd> or <kbd>⌘K</kbd> / <kbd>Ctrl+K</kbd> to search anytime</span>
+                <button
+                  type="button"
+                  className="hint-close"
+                  aria-label="Dismiss hint"
+                  title="Dismiss"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    dismissSearchHint();
+                  }}
+                >
+                  ×
+                </button>
+              </div>
+            )}
             {isSearchOpen && searchResults.length > 0 && (
               <div id="search-results" style={{ display: 'block' }}>
                 <div className="search-results-list list-none m-0 p-0">
