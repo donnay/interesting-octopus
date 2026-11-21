@@ -111,4 +111,13 @@ test.describe('Mobile Navigation Drawer & Submenus', () => {
     await toggleBtn.click();
     await expect(html).toHaveClass(/theme-dark/);
   });
+
+  test('search input uses Lato font matching the lore site', async ({ page }) => {
+    await page.goto('/machina/');
+    const searchInput = page.locator('#search-input');
+    await expect(searchInput).toBeVisible();
+
+    const fontFamily = await searchInput.evaluate((el) => window.getComputedStyle(el).fontFamily);
+    expect(fontFamily.toLowerCase()).toContain('lato');
+  });
 });

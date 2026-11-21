@@ -412,25 +412,26 @@ export default function SiteHeader({
             />
             {isSearchOpen && searchResults.length > 0 && (
               <div id="search-results" style={{ display: 'block' }}>
-                <ul className="search-results-list list-none m-0 p-2">
+                <div className="search-results-list list-none m-0 p-0">
                   {searchResults.map((item, idx) => (
-                    <li key={idx} className="p-2 border-b border-slate-700/50 last:border-b-0 hover:bg-slate-800/80 rounded transition">
-                      <a
-                        href={item.url.startsWith('http') ? item.url : `https://genesisrpg.com${item.url}`}
-                        className="text-amber-400 hover:text-amber-300 font-bold block text-sm"
-                        target="_blank"
-                        rel="noreferrer"
-                      >
+                    <a
+                      key={idx}
+                      href={item.url.startsWith('http') ? item.url : `https://genesisrpg.com${item.url}`}
+                      className="search-result-item"
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      <div className="search-result-title">
                         {item.title}
-                      </a>
+                      </div>
                       {item.description && (
-                        <p className="text-xs text-slate-300 m-0 mt-1 line-clamp-2">
+                        <div className="search-result-snippet">
                           {item.description}
-                        </p>
+                        </div>
                       )}
-                    </li>
+                    </a>
                   ))}
-                </ul>
+                </div>
               </div>
             )}
           </div>
