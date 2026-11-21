@@ -1317,6 +1317,35 @@ export default function CharacterGenerator({ onSaveSuccess }) {
             </div>
           </div>
         </div>
+
+        {/* Bottom Save Action Bar */}
+        <div className="bg-[#111726] border border-slate-800 rounded-2xl p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div className="text-center sm:text-left">
+            <h4 className="text-sm font-bold font-mono text-slate-200">
+              Character Ready for Deployment
+            </h4>
+            <p className="text-xs text-slate-400 mt-0.5">
+              Save this character profile to your Foundation Database cloud account to view, edit, print, or share anytime.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3 shrink-0">
+            <button
+              onClick={handleSaveToCloud}
+              disabled={saving || !attributes}
+              className="px-5 py-3 bg-gradient-to-r from-cyan-600 to-teal-500 hover:from-cyan-500 hover:to-teal-400 disabled:opacity-50 text-slate-950 font-bold rounded-xl text-sm flex items-center space-x-2 shadow-lg shadow-cyan-900/30 transition transform active:scale-95 cursor-pointer"
+            >
+              <Save className="w-4 h-4" />
+              <span>{saving ? 'STORING...' : 'SAVE TO CLOUD'}</span>
+            </button>
+          </div>
+        </div>
+
+        {saveStatus && (
+          <div className={`p-3 rounded-xl text-xs font-mono border ${saveStatus.includes('Error') || saveStatus.includes('Please log') ? 'bg-amber-950/40 border-amber-600/50 text-amber-300' : 'bg-emerald-950/40 border-emerald-600/50 text-emerald-300'}`}>
+            {saveStatus}
+          </div>
+        )}
       </div>
       ) : (
         <div className="p-12 text-center bg-[#111726]/50 border border-dashed border-slate-800 rounded-2xl">
