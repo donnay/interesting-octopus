@@ -121,9 +121,22 @@ socialImageHeight: 433
                           Skip manual pen-and-paper math: plan interstellar journeys with our interactive Astrogation Computer in Caudex Machina. Select origin and target star systems, adjust drive power output and core mass, and calculate exact D-Warp time, acceleration limits, and total round-trip voyage duration with live supercritical crunch warnings.
                         </p>
                       </div>
-                      <p>
-                        <img src="../../../images/delta-calc-3.webp" alt="Delta Warp Calc 3">
-                      </p>
+                      <div class="formula-card" style="margin: 1.25rem 0; padding: 1.25rem; background: rgba(15, 23, 42, 0.6); border: 1px solid rgba(148, 163, 184, 0.2); border-radius: 8px; text-align: center;">
+                        <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+                          <mrow>
+                            <msub><mi>Time</mi><mi>warp</mi></msub>
+                            <mo>=</mo>
+                            <mfrac>
+                              <mrow>
+                                <mi>DeltaRatio</mi>
+                                <mo>&times;</mo>
+                                <mi>Distance</mi>
+                              </mrow>
+                              <msub><mi>Velocity</mi><mi>max</mi></msub>
+                            </mfrac>
+                          </mrow>
+                        </math>
+                      </div>
                       <p></p>
                       <h3>Core Mass &amp; DeltaRatio</h3>
                       <p>
@@ -155,16 +168,77 @@ socialImageHeight: 433
                         light years. The ship has 9G inertial dampeners.
                       </p>
                       <h3>D-Warp Time</h3>
-                      <p>
-                        <img src="../../../images/delta-calc-1.webp" alt="Delta Warp Calc 1">
-                      </p>
-                      <p></p>
-                      <h5>=2016 seconds, which is 5.6 hours</h5>
+                      <div class="formula-card" style="margin: 1.25rem 0; padding: 1.25rem; background: rgba(15, 23, 42, 0.6); border: 1px solid rgba(148, 163, 184, 0.2); border-radius: 8px; text-align: center;">
+                        <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+                          <mrow>
+                            <mi>Time</mi>
+                            <mo>=</mo>
+                            <mfrac>
+                              <mrow>
+                                <mrow>
+                                  <mo>(</mo>
+                                  <mn>1.39</mn>
+                                  <mo>&times;</mo>
+                                  <msup>
+                                    <mn>10</mn>
+                                    <mn>&minus;5</mn>
+                                  </msup>
+                                  <mo>)</mo>
+                                </mrow>
+                                <mo>&times;</mo>
+                                <mrow>
+                                  <mo>(</mo>
+                                  <mn>4.35</mn>
+                                  <mo>&times;</mo>
+                                  <msup>
+                                    <mn>10</mn>
+                                    <mn>16</mn>
+                                  </msup>
+                                  <mspace width="0.25em" />
+                                  <mi mathvariant="normal">m</mi>
+                                  <mo>)</mo>
+                                </mrow>
+                              </mrow>
+                              <mrow>
+                                <mn>30,000</mn>
+                                <mspace width="0.25em" />
+                                <mrow>
+                                  <mi mathvariant="normal">m</mi>
+                                  <mo>/</mo>
+                                  <mi mathvariant="normal">s</mi>
+                                </mrow>
+                              </mrow>
+                            </mfrac>
+                          </mrow>
+                        </math>
+                      </div>
+                      <h5>= 2,016 seconds, which is 5.6 hours</h5>
                       <h3>Accel-Decel Time</h3>
-                      <p>
-                        <img src="../../../images/delta-calc-2.webp" alt="Delta Warp Calc 2">
-                      </p>
-                      <p></p>
+                      <div class="formula-card" style="margin: 1.25rem 0; padding: 1.25rem; background: rgba(15, 23, 42, 0.6); border: 1px solid rgba(148, 163, 184, 0.2); border-radius: 8px; text-align: center;">
+                        <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+                          <mrow>
+                            <msub><mi>Time</mi><mrow><mi>accel</mi><mo>/</mo><mi>decel</mi></mrow></msub>
+                            <mo>=</mo>
+                            <mfrac>
+                              <msub><mi>Velocity</mi><mi>max</mi></msub>
+                              <mrow>
+                                <mrow><mo>(</mo><mi>G</mi><mo>+</mo><mn>1</mn><mo>)</mo></mrow>
+                                <mo>&times;</mo>
+                                <mn>4</mn>
+                              </mrow>
+                            </mfrac>
+                            <mo>=</mo>
+                            <mfrac>
+                              <mn>30,000</mn>
+                              <mrow>
+                                <mrow><mo>(</mo><mn>9</mn><mo>+</mo><mn>1</mn><mo>)</mo></mrow>
+                                <mo>&times;</mo>
+                                <mn>4</mn>
+                              </mrow>
+                            </mfrac>
+                          </mrow>
+                        </math>
+                      </div>
                       <h5>= 3.3 hours</h5>
                       <h5>= 5.6 + 3.3 = 8.9 hours</h5>
                       <h3>Total Trip Duration</h3>

@@ -468,14 +468,47 @@
                       <p>
                         All simple motions, such as moving while encumbered, are
                         governed by Newtonian motion equations, the simplest of
-                        which is D = VT. Where D is the distance traveled, V is
-                        the velocity of the object, and T is the time for which
+                        which is <math xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>D</mi><mo>=</mo><mi>V</mi><mo>&times;</mo><mi>T</mi></mrow></math>. Where <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>D</mi></math> is the distance traveled, <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>V</mi></math> is
+                        the velocity of the object, and <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>T</mi></math> is the time for which
                         that object moves at the given velocity. This simple
                         equation can yield information on all the motion that
                         will ever occur in encumbrance, because it can be
-                        re-written as: T = D/V and V = D/T and the original D =
-                        VT You can see by knowing any two of the three terms (D,
-                        V, or T) it is possible to calculate the third. So,
+                        re-written as:
+                      </p>
+                      <div class="formula-card" style="margin: 1.25rem 0; padding: 1.25rem; background: rgba(15, 23, 42, 0.6); border: 1px solid rgba(148, 163, 184, 0.2); border-radius: 8px; display: flex; flex-wrap: wrap; gap: 2rem; justify-content: center; align-items: center;">
+                        <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+                          <mrow>
+                            <mi>D</mi>
+                            <mo>=</mo>
+                            <mi>V</mi>
+                            <mo>&times;</mo>
+                            <mi>T</mi>
+                          </mrow>
+                        </math>
+                        <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+                          <mrow>
+                            <mi>T</mi>
+                            <mo>=</mo>
+                            <mfrac>
+                              <mi>D</mi>
+                              <mi>V</mi>
+                            </mfrac>
+                          </mrow>
+                        </math>
+                        <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+                          <mrow>
+                            <mi>V</mi>
+                            <mo>=</mo>
+                            <mfrac>
+                              <mi>D</mi>
+                              <mi>T</mi>
+                            </mfrac>
+                          </mrow>
+                        </math>
+                      </div>
+                      <p>
+                        You can see by knowing any two of the three terms (<math xmlns="http://www.w3.org/1998/Math/MathML"><mi>D</mi></math>,
+                        <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>V</mi></math>, or <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>T</mi></math>) it is possible to calculate the third. So,
                         deriving information the character wants is a simple
                         matter of plugging in numbers into one or the other of
                         the above equations. The numbers for velocity and time
@@ -827,10 +860,18 @@
                         Simply take the damage percentage as calculated by
                         damage divided by 100 or by the following calculation
                       </p>
-                      <pre><code>  AP =  (number of points remaining in area)
-      ------------------------------------
-      (number of points in the undamaged area)
-</code></pre>
+                      <div class="formula-card" style="margin: 1.25rem 0; padding: 1.25rem; background: rgba(15, 23, 42, 0.6); border: 1px solid rgba(148, 163, 184, 0.2); border-radius: 8px; text-align: center;">
+                        <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+                          <mrow>
+                            <mi>AP</mi>
+                            <mo>=</mo>
+                            <mfrac>
+                              <mtext>number of points remaining in area</mtext>
+                              <mtext>number of points in the undamaged area</mtext>
+                            </mfrac>
+                          </mrow>
+                        </math>
+                      </div>
                       <p>
                         This will give a number less than 1 and multiplying it
                         by the attribute in question or skill base the character
