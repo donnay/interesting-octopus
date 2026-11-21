@@ -175,16 +175,86 @@ socialImageHeight: 2178
                         Nixole's Secondary attributes are calculated by Reese in
                         the following manner.
                       </p>
-                      <p>
-                        Aim = Average (AG, IT, MC)<br>
-                        Aim = Average (63, 56, 53) = 57.3 = 57
-                      </p>
-                      Brawl = Average (PS, AG, CO, PR)<br>
-                      Brawl = Average (55, 63, 43, 49) = 52.5 = 53
-                      <p></p>
-                      Move = Average (PS, AG, CO)<br>
-                      Move = Average (55, 63, 43) = 53.67 = 54
-                      <p></p>
+                      <div class="formula-card" style="margin: 1.25rem 0; padding: 1.25rem; background: rgba(15, 23, 42, 0.6); border: 1px solid rgba(148, 163, 184, 0.2); border-radius: 8px; display: flex; flex-direction: column; gap: 1rem;">
+                        <div>
+                          <p style="margin: 0 0 0.25rem 0; font-weight: 600; color: #94a3b8;">Aim</p>
+                          <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+                            <mrow>
+                              <mi>Aim</mi>
+                              <mo>=</mo>
+                              <mfrac>
+                                <mrow>
+                                  <mi>AG</mi><mo>+</mo><mi>IT</mi><mo>+</mo><mi>MC</mi>
+                                </mrow>
+                                <mn>3</mn>
+                              </mfrac>
+                              <mo>=</mo>
+                              <mfrac>
+                                <mrow>
+                                  <mn>63</mn><mo>+</mo><mn>56</mn><mo>+</mo><mn>53</mn>
+                                </mrow>
+                                <mn>3</mn>
+                              </mfrac>
+                              <mo>=</mo>
+                              <mn>57.3</mn>
+                              <mo>&rarr;</mo>
+                              <mn>57</mn>
+                            </mrow>
+                          </math>
+                        </div>
+                        <div>
+                          <p style="margin: 0 0 0.25rem 0; font-weight: 600; color: #94a3b8;">Brawl</p>
+                          <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+                            <mrow>
+                              <mi>Brawl</mi>
+                              <mo>=</mo>
+                              <mfrac>
+                                <mrow>
+                                  <mi>PS</mi><mo>+</mo><mi>AG</mi><mo>+</mo><mi>CO</mi><mo>+</mo><mi>PR</mi>
+                                </mrow>
+                                <mn>4</mn>
+                              </mfrac>
+                              <mo>=</mo>
+                              <mfrac>
+                                <mrow>
+                                  <mn>55</mn><mo>+</mo><mn>63</mn><mo>+</mo><mn>43</mn><mo>+</mo><mn>49</mn>
+                                </mrow>
+                                <mn>4</mn>
+                              </mfrac>
+                              <mo>=</mo>
+                              <mn>52.5</mn>
+                              <mo>&rarr;</mo>
+                              <mn>53</mn>
+                            </mrow>
+                          </math>
+                        </div>
+                        <div>
+                          <p style="margin: 0 0 0.25rem 0; font-weight: 600; color: #94a3b8;">Move</p>
+                          <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+                            <mrow>
+                              <mi>Move</mi>
+                              <mo>=</mo>
+                              <mfrac>
+                                <mrow>
+                                  <mi>PS</mi><mo>+</mo><mi>AG</mi><mo>+</mo><mi>CO</mi>
+                                </mrow>
+                                <mn>3</mn>
+                              </mfrac>
+                              <mo>=</mo>
+                              <mfrac>
+                                <mrow>
+                                  <mn>55</mn><mo>+</mo><mn>63</mn><mo>+</mo><mn>43</mn>
+                                </mrow>
+                                <mn>3</mn>
+                              </mfrac>
+                              <mo>=</mo>
+                              <mn>53.67</mn>
+                              <mo>&rarr;</mo>
+                              <mn>54</mn>
+                            </mrow>
+                          </math>
+                        </div>
+                      </div>
                       <p></p>
                       <h3>Damage record</h3>
                       <p>
@@ -347,10 +417,33 @@ socialImageHeight: 2178
                         adding the number of experience points (1 for all
                         beginning characters) to the aptitude found as above.
                       </p>
-                      <p>
-                        Power Points = (AG + MS)/3<br>
-                        Power Points = (63 + 53)/3 = 116 / 3 = 38.67 (rounded to 40)
-                      </p>
+                      <div class="formula-card" style="margin: 1.25rem 0; padding: 1.25rem; background: rgba(15, 23, 42, 0.6); border: 1px solid rgba(148, 163, 184, 0.2); border-radius: 8px;">
+                        <p style="margin: 0 0 0.5rem 0; font-weight: 600; color: #94a3b8;">Power Points</p>
+                        <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+                          <mrow>
+                            <mtext>Power Points</mtext>
+                            <mo>=</mo>
+                            <mfrac>
+                              <mrow><mi>AG</mi><mo>+</mo><mi>MS</mi></mrow>
+                              <mn>3</mn>
+                            </mfrac>
+                            <mo>=</mo>
+                            <mfrac>
+                              <mrow><mn>63</mn><mo>+</mo><mn>53</mn></mrow>
+                              <mn>3</mn>
+                            </mfrac>
+                            <mo>=</mo>
+                            <mfrac>
+                              <mn>116</mn>
+                              <mn>3</mn>
+                            </mfrac>
+                            <mo>=</mo>
+                            <mn>38.67</mn>
+                            <mo>&rarr;</mo>
+                            <mn>40</mn>
+                          </mrow>
+                        </math>
+                      </div>
                       <p>
                         Her power points are 40. Reese consults Table #1.10 to find
                         the Focus Reese looks down the 1st column and finds 40

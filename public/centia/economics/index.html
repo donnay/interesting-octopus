@@ -903,12 +903,85 @@
   A.S. = Actual Supply
   P.W. = Price Window 
   E.P. = Equilib. Price
-
-  (1) NUMBER OF UNITS = N.D. = T.D. +/- R.S.
-
-  (2a) if the A.S. <= N.D. then Price / Unit = Base Price * (1 + (N.D. - A.S.) / N.D. * P.W.)
-  (2b) if the A.S. > N.D. then Price / Unit = Base Price * (1 - (A.S. - N.D.) / A.S. * P.W.)                
 </code></pre>
+                      <div class="formula-card" style="margin: 1.25rem 0; padding: 1.25rem; background: rgba(15, 23, 42, 0.6); border: 1px solid rgba(148, 163, 184, 0.2); border-radius: 8px; display: flex; flex-direction: column; gap: 1.25rem; align-items: center;">
+                        <div style="width: 100%; text-align: center;">
+                          <p style="margin: 0 0 0.5rem 0; font-size: 0.9rem; color: #94a3b8; font-family: monospace;">(1) Units Demanded</p>
+                          <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+                            <mrow>
+                              <mtext>NUMBER OF UNITS</mtext>
+                              <mo>=</mo>
+                              <mi>N.D.</mi>
+                              <mo>=</mo>
+                              <mi>T.D.</mi>
+                              <mo>&plusmn;</mo>
+                              <mi>R.S.</mi>
+                            </mrow>
+                          </math>
+                        </div>
+                        <div style="width: 100%; text-align: center;">
+                          <p style="margin: 0 0 0.5rem 0; font-size: 0.9rem; color: #94a3b8; font-family: monospace;">(2a) When Actual Supply &le; Net Demand</p>
+                          <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+                            <mrow>
+                              <mtext>Price / Unit</mtext>
+                              <mo>=</mo>
+                              <mtext>Base Price</mtext>
+                              <mo>&times;</mo>
+                              <mrow>
+                                <mo>[</mo>
+                                <mn>1</mn>
+                                <mo>+</mo>
+                                <mrow>
+                                  <mo>(</mo>
+                                  <mfrac>
+                                    <mrow>
+                                      <mi>N.D.</mi>
+                                      <mo>&minus;</mo>
+                                      <mi>A.S.</mi>
+                                    </mrow>
+                                    <mi>N.D.</mi>
+                                  </mfrac>
+                                  <mo>)</mo>
+                                </mrow>
+                                <mo>&times;</mo>
+                                <mi>P.W.</mi>
+                                <mo>]</mo>
+                              </mrow>
+                            </mrow>
+                          </math>
+                        </div>
+                        <div style="width: 100%; text-align: center;">
+                          <p style="margin: 0 0 0.5rem 0; font-size: 0.9rem; color: #94a3b8; font-family: monospace;">(2b) When Actual Supply &gt; Net Demand</p>
+                          <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+                            <mrow>
+                              <mtext>Price / Unit</mtext>
+                              <mo>=</mo>
+                              <mtext>Base Price</mtext>
+                              <mo>&times;</mo>
+                              <mrow>
+                                <mo>[</mo>
+                                <mn>1</mn>
+                                <mo>&minus;</mo>
+                                <mrow>
+                                  <mo>(</mo>
+                                  <mfrac>
+                                    <mrow>
+                                      <mi>A.S.</mi>
+                                      <mo>&minus;</mo>
+                                      <mi>N.D.</mi>
+                                    </mrow>
+                                    <mi>A.S.</mi>
+                                  </mfrac>
+                                  <mo>)</mo>
+                                </mrow>
+                                <mo>&times;</mo>
+                                <mi>P.W.</mi>
+                                <mo>]</mo>
+                              </mrow>
+                            </mrow>
+                          </math>
+                        </div>
+                      </div>
                       <h2>Basic Trade Rules</h2>
                       <p>
                         The complex social, political and economical factors are
