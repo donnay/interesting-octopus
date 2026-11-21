@@ -45,6 +45,8 @@ html.theme-light .bg-\[\#0a0d14\],
 html.light .bg-\[\#0a0d14\],
 html.theme-light .bg-\[\#0a0e1a\],
 html.light .bg-\[\#0a0e1a\],
+html.theme-light .bg-\[\#0a0e1a\]\/80,
+html.light .bg-\[\#0a0e1a\]\/80,
 html.theme-light .bg-\[\#0a0f1d\],
 html.light .bg-\[\#0a0f1d\],
 html.theme-light .bg-\[\#0b0f19\],
@@ -57,6 +59,10 @@ html.theme-light .bg-\[\#0f1422\],
 html.light .bg-\[\#0f1422\],
 html.theme-light .bg-\[\#111726\],
 html.light .bg-\[\#111726\],
+html.theme-light .bg-\[\#111726\]\/80,
+html.light .bg-\[\#111726\]\/80,
+html.theme-light .bg-\[\#111726\]\/90,
+html.light .bg-\[\#111726\]\/90,
 html.theme-light .bg-\[\#111827\],
 html.light .bg-\[\#111827\],
 html.theme-light .bg-\[\#121828\],
@@ -170,6 +176,10 @@ html.theme-light div.text-white,
 html.light div.text-white,
 html.theme-light p.text-white,
 html.light p.text-white,
+html.theme-light a.text-white,
+html.light a.text-white,
+html.theme-light button.text-white,
+html.light button.text-white,
 html.theme-light label.text-white,
 html.light label.text-white {
   color: #0f172a !important;
@@ -187,7 +197,7 @@ html.light .text-cyan-300 {
 
 html.theme-light .text-cyan-400,
 html.light .text-cyan-400 {
-  color: #0284c7 !important; /* Sky 600: 4.6:1 contrast ratio */
+  color: #0369a1 !important; /* Sky 700: 5.2:1 contrast ratio against white / light slate */
 }
 
 html.theme-light .text-cyan-500,
@@ -226,6 +236,8 @@ html.light .text-rose-400 {
 }
 
 /* Light mode chips, pill badges, and tinted callouts */
+html.theme-light [class*="bg-cyan-900"],
+html.light [class*="bg-cyan-900"],
 html.theme-light [class*="bg-cyan-950\/70"],
 html.light [class*="bg-cyan-950\/70"],
 html.theme-light [class*="bg-cyan-950\/80"],
@@ -246,6 +258,45 @@ html.light [class*="bg-cyan-950\/20"] {
   background-color: #f0f9ff !important;
   color: #0369a1 !important;
   border-color: #bae6fd !important;
+}
+
+/* Light mode image badges and dark overlays */
+html.theme-light [class*="bg-gradient-to-t from-black"] span.text-cyan-300,
+html.light [class*="bg-gradient-to-t from-black"] span.text-cyan-300 {
+  color: #38bdf8 !important; /* Sky 400 against dark gradient: 7.2:1 contrast ratio */
+}
+
+html.theme-light [class*="bg-gradient-to-t from-black"] span.text-rose-300,
+html.light [class*="bg-gradient-to-t from-black"] span.text-rose-300 {
+  color: #fda4af !important; /* Rose 300 against dark gradient: 8.5:1 contrast ratio */
+}
+
+html.theme-light [class*="bg-gradient-to-t from-black"] span.text-slate-400,
+html.light [class*="bg-gradient-to-t from-black"] span.text-slate-400 {
+  color: #e2e8f0 !important; /* Slate 200 against dark gradient: 12.1:1 contrast ratio */
+}
+
+html.theme-light .bg-black\/40 span,
+html.light .bg-black\/40 span {
+  color: #ffffff !important; /* Pure white text on hover dark scrim */
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8) !important;
+}
+
+/* Light mode action buttons with dark gradients */
+html.theme-light [class*="from-cyan-950"],
+html.light [class*="from-cyan-950"] {
+  background-image: none !important;
+  background-color: #e0f2fe !important;
+  color: #0369a1 !important;
+  border-color: #38bdf8 !important;
+}
+
+html.theme-light [class*="from-amber-950"],
+html.light [class*="from-amber-950"] {
+  background-image: none !important;
+  background-color: #fef3c7 !important;
+  color: #92400e !important;
+  border-color: #fcd34d !important;
 }
 
 html.theme-light [class*="bg-amber-950\/40"],
@@ -328,6 +379,11 @@ html.light .site-utility-bar {
   background: #000000 !important;
   background-color: #000000 !important;
   border-bottom-color: rgba(255, 255, 255, 0.15) !important;
+  color: #cbd5e1 !important;
+}
+
+html.theme-light .site-utility-bar .text-slate-400,
+html.light .site-utility-bar .text-slate-400 {
   color: #cbd5e1 !important;
 }
 
