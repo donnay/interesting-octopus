@@ -109,12 +109,13 @@ exports.characterShareMeta = functions.https.onRequest(async (req, res) => {
   }
 
   // Extract sheetId from path or query parameter
-  // Supported formats: /share/:sheetId or /?sheetId=:sheetId
+  // Supported formats: /share/:sheetId, /machina/share/:sheetId, or /?sheetId=:sheetId
   let sheetId = req.query.sheetId;
   if (!sheetId && req.path) {
     const parts = req.path.split("/").filter(Boolean);
-    if (parts.length >= 2 && parts[0] === "share") {
-      sheetId = parts[1];
+    const shareIdx = parts.indexOf("share");
+    if (shareIdx !== -1 && parts.length > shareIdx + 1) {
+      sheetId = parts[shareIdx + 1];
     } else if (parts.length === 1 && parts[0] !== "" && parts[0] !== "index.html") {
       sheetId = parts[0];
     }
@@ -256,7 +257,7 @@ exports.characterShareMeta = functions.https.onRequest(async (req, res) => {
     <!-- Client App Bundle Bootstrapper -->
     <script>
       // Forward directly into client app with sheetId retained
-      window.location.replace('/?sheetId=${encodeURIComponent(sheetId || "")}#sheet');
+      window.location.replace('/machina/share/${encodeURIComponent(sheetId || "")}');
     </script>
   </body>
 </html>`;
@@ -472,7 +473,7 @@ exports.teamShareMeta = functions.https.onRequest(async (req, res) => {
     <!-- Client App Bundle Bootstrapper -->
     <script>
       // Forward directly into client app teams directory with teamId retained
-      window.location.replace('/?teamId=${encodeURIComponent(teamId || "")}#teams');
+      window.location.replace('/machina/teams?teamId=${encodeURIComponent(teamId || "")}');
     </script>
   </body>
 </html>`;

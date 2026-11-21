@@ -1154,4 +1154,62 @@ html.theme-dark .universum-nav-list a:hover {
   }
 }
 
+/* Floating Back-To-Top Button */
+.back-to-top-btn {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 99;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #fdc71c;
+  color: #070a12;
+  border: 1px solid rgba(253, 199, 28, 0.4);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(12px);
+  transition: opacity 0.25s ease, transform 0.25s ease, visibility 0.25s ease, background 0.2s ease;
+  padding: 0;
+}
+
+.back-to-top-btn.visible {
+  opacity: 0.9;
+  visibility: visible;
+  transform: translateY(0);
+}
+
+.back-to-top-btn:hover {
+  opacity: 1;
+  background: #ffe066;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(253, 199, 28, 0.4);
+}
+
+html.theme-dark .back-to-top-btn {
+  background: #0f172a;
+  color: #fdc71c;
+  border: 1px solid #fdc71c;
+}
+
+html.theme-dark .back-to-top-btn:hover {
+  background: #fdc71c;
+  color: #070a12;
+}
+
+@media only screen and (max-width: 640px) {
+  .back-to-top-btn {
+    bottom: 16px;
+    right: 16px;
+    width: 38px;
+    height: 38px;
+  }
+}
+
+
 

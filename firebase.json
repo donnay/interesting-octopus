@@ -248,6 +248,30 @@
       ],
       "rewrites": [
         {
+          "source": "/share-team-image/**",
+          "function": "teamShareImage"
+        },
+        {
+          "source": "/share/team-image/**",
+          "function": "teamShareImage"
+        },
+        {
+          "source": "/share/team/**",
+          "function": "teamShareMeta"
+        },
+        {
+          "source": "/share-team/**",
+          "function": "teamShareMeta"
+        },
+        {
+          "source": "/share-image/**",
+          "function": "characterShareImage"
+        },
+        {
+          "source": "/share/**",
+          "function": "characterShareMeta"
+        },
+        {
           "source": "/machina/share-team-image/**",
           "function": "teamShareImage"
         },

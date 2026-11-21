@@ -17,8 +17,25 @@ export async function saveCharacter(userId, characterData, characterId = null) {
   const charCollection = collection(db, 'users', userId, 'characters');
   const docRef = characterId ? doc(charCollection, characterId) : doc(charCollection);
   
+  // Sanitize payload to eliminate any undefined values or invalid data types before persisting
+  const sanitized = {};
+  for (const [key, value] of Object.entries(characterData || {})) {
+    if (value !== undefined) {
+      sanitized[key] = value;
+    }
+  }
+
+  // Ensure portraitSeed is strictly a number or null if present
+  if ('portraitSeed' in sanitized) {
+    if (sanitized.portraitSeed != null && !isNaN(Number(sanitized.portraitSeed))) {
+      sanitized.portraitSeed = Math.abs(Math.floor(Number(sanitized.portraitSeed)));
+    } else {
+      sanitized.portraitSeed = null;
+    }
+  }
+
   const payload = {
-    ...characterData,
+    ...sanitized,
     id: docRef.id,
     updatedAt: serverTimestamp(),
   };
@@ -27,14 +44,19 @@ export async function saveCharacter(userId, characterData, characterId = null) {
     payload.createdAt = serverTimestamp();
   }
 
-  // Add timeout protection (30s) so calls don't hang indefinitely if network is severely throttled or blocked
-  const savePromise = setDoc(docRef, payload, { merge: true });
-  const timeoutPromise = new Promise((_, reject) =>
-    setTimeout(() => reject(new Error("Database operation timed out. Please check your internet connection or try again.")), 30000)
-  );
+  try {
+    // Add timeout protection (30s) so calls don't hang indefinitely if network is severely throttled or blocked
+    const savePromise = setDoc(docRef, payload, { merge: true });
+    const timeoutPromise = new Promise((_, reject) =>
+      setTimeout(() => reject(new Error("Database operation timed out. Please check your internet connection or try again.")), 30000)
+    );
 
-  await Promise.race([savePromise, timeoutPromise]);
-  return docRef.id;
+    await Promise.race([savePromise, timeoutPromise]);
+    return docRef.id;
+  } catch (err) {
+    console.error("Save character failed for user:", userId, "doc:", docRef.id, "error:", err);
+    throw err;
+  }
 }
 
 export async function getCharacters(userId) {

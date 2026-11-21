@@ -23,6 +23,10 @@
   "author": "",
   "license": "ISC",
   "type": "commonjs",
+  "workspaces": [
+    "engine",
+    "functions"
+  ],
   "bugs": {
     "url": "https://gitlab.com/theengine-public/interesting-octopus/issues"
   },
