@@ -6,6 +6,27 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+## [1.15.0] - 2026-11-21
+
+### Added
+- **Caudex Machina — Star Travel & Delta-Warp Flight Calculator** ([`engine/src/components/FlightCalculator.jsx`](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/engine/src/components/FlightCalculator.jsx)):
+  - Added dedicated interactive astrogation calculator accessible at `/machina/#flight` and direct route `/machina/flight`.
+  - Implements canonical 3D Euclidean space distance calculation, core mass to DeltaRatio adjustments, D-Warp transit calculations, and acceleration/deceleration dampener physics.
+  - Added supercritical drive crunch alerts when DeltaRatio exceeds the canonical $1.39 \times 10^{-8}$ threshold.
+  - Interactive star system selector populated with catalog systems (Sol, Alpha Centauri, Sirius, Vega, Procyon, Tau Ceti, etc.) alongside custom XYZ coordinate inputs.
+  - Integrated Open Graph and Twitter Card social metadata with static pre-rendering ([`engine/scripts/prerender-routes.js`](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/engine/scripts/prerender-routes.js)) featuring the Einstein-Rosen Bridge illustration.
+- **Rulebook Cross-Linking**:
+  - Embedded direct launch card and call-to-action linking the rules in *Star Travel* ([`src/regulum/character-life/star-travel/index.html`](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/src/regulum/character-life/star-travel/index.html)) to the Caudex Machina Flight Calculator.
+
+### Changed
+- **Comprehensive MathML Mathematical Notation**:
+  - Converted legacy raster calculation diagrams (`delta-calc-1.webp`, `delta-calc-2.webp`, `delta-calc-3.webp`) and ASCII monospace blocks across the rulebooks to semantic, accessible, high-resolution MathML (`<math>`):
+    - **Star Travel & Delta-Warp ([`src/regulum/character-life/star-travel/index.html`](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/src/regulum/character-life/star-travel/index.html))**: Rendered 3D distance formula, Delta-warp time equation, Earth-to-Alpha Centauri worked example, and Acceleration/Deceleration G-dampener formula.
+    - **Combat System ([`src/regulum/combat/combat/index.html`](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/src/regulum/combat/combat/index.html))**: Rendered `BRAWLmanship` and `MARKSmanship` target formulas and Damage Percentage division.
+    - **Economics & Planetary Commerce ([`src/centia/economics/index.html`](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/src/centia/economics/index.html))**: Rendered Units Demanded ($N.D. = T.D. \pm R.S.$) and Price Window supply equations ($A.S. \le N.D.$ and $A.S. > N.D.$).
+    - **Character Life & Encumbrance Motion ([`src/regulum/character-life/character-life/index.html`](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/src/regulum/character-life/character-life/index.html))**: Rendered Newtonian velocity-distance-time relationships ($D = V \times T$, $T = D / V$, $V = D / T$) and Ability Percentage (AP) ratio.
+    - **Character Generation Example ([`src/regulum/characters/char-gen-example/index.html`](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/src/regulum/characters/char-gen-example/index.html))**: Formatted secondary attribute calculations (Aim, Brawl, Move) and Power Points division.
+
 ### Fixed & Editorial
 - **Caudex Centia Races & Lore Follow-Up Pass**:
   - **Sooaacoli ([`src/centia/races/sooacoli/index.html`](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/src/centia/races/sooacoli/index.html))**: Removed accidental duplicate Senses/Speech text under Social/Culture, replacing it with authentic clan and nomadic societal lore; repaired OCR asterisks (`sweet, sugary food`), grammatical typos, capitalization, and empty metadata headers.
