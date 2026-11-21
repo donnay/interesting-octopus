@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite",
     "prebuild": "cp -f ../src/assets/search-index.json public/search-index.json 2>/dev/null || true",
-    "build": "npm run prebuild && vite build",
+    "build": "npm run prebuild && vite build && node scripts/prerender-routes.js",
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest"

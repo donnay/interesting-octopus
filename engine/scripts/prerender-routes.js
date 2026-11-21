@@ -1,0 +1,103 @@
+import fs from 'fs';
+import path from 'path';
+import { fileURLToPath } from 'url';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+const distDir = path.resolve(__dirname, '../dist');
+const indexHtmlPath = path.join(distDir, 'index.html');
+
+if (!fs.existsSync(indexHtmlPath)) {
+  console.error('dist/index.html does not exist. Run vite build first.');
+  process.exit(1);
+}
+
+const baseHtml = fs.readFileSync(indexHtmlPath, 'utf8');
+
+// Route-specific metadata definitions for pre-rendered crawler support
+const ROUTES = [
+  {
+    path: 'flight',
+    title: 'Star Travel & Delta-Warp Flight Calculator — Genesis RPG Engine',
+    description: 'Calculate interstellar travel times, 3D Euclidean distances, DWarp core mass-to-power DeltaRatio, and inertial dampening G-limits for space travel in Genesis RPG.',
+    image: 'https://genesisrpg.com/images/space-travel-Einstein-Rosen-Bridge-JGabas-Esteban.webp',
+    imageAlt: 'Einstein-Rosen Bridge wormhole illustration by J.Gabás Esteban',
+    url: 'https://genesisrpg.com/machina/flight'
+  },
+  {
+    path: 'navigation',
+    title: 'Star Travel & Delta-Warp Flight Calculator — Genesis RPG Engine',
+    description: 'Calculate interstellar travel times, 3D Euclidean distances, DWarp core mass-to-power DeltaRatio, and inertial dampening G-limits for space travel in Genesis RPG.',
+    image: 'https://genesisrpg.com/images/space-travel-Einstein-Rosen-Bridge-JGabas-Esteban.webp',
+    imageAlt: 'Einstein-Rosen Bridge wormhole illustration by J.Gabás Esteban',
+    url: 'https://genesisrpg.com/machina/navigation'
+  },
+  {
+    path: 'dice',
+    title: 'Dice Roller Tray — Genesis RPG Engine',
+    description: 'Interactive dice rolling tray for Genesis RPG: roll D100 percentiles, skill check pools, and trauma injury tables with realistic audio and roll logs.',
+    image: 'https://genesisrpg.com/machina/images/og-image.jpg',
+    imageAlt: 'Genesis Engine Character Generator & Player Tools',
+    url: 'https://genesisrpg.com/machina/dice'
+  },
+  {
+    path: 'vault',
+    title: 'Character Vault — Genesis RPG Engine',
+    description: 'Cloud archive of your saved Genesis RPG operative character sheets. Manage, level up, export PDF sheets, and share public links.',
+    image: 'https://genesisrpg.com/machina/images/og-image.jpg',
+    imageAlt: 'Genesis Engine Character Generator & Player Tools',
+    url: 'https://genesisrpg.com/machina/vault'
+  },
+  {
+    path: 'teams',
+    title: 'Character Teams & Squads — Genesis RPG Engine',
+    description: 'Assemble and manage player operative teams, view squad member summaries, and generate shareable tactical group cards.',
+    image: 'https://genesisrpg.com/machina/images/og-image.jpg',
+    imageAlt: 'Genesis Engine Character Generator & Player Tools',
+    url: 'https://genesisrpg.com/machina/teams'
+  },
+  {
+    path: 'universe',
+    title: 'Universe Directory — Genesis RPG Engine',
+    description: 'Browse public operatives created across Foundation and Pleiades space by the Genesis RPG community.',
+    image: 'https://genesisrpg.com/machina/images/og-image.jpg',
+    imageAlt: 'Genesis Engine Character Generator & Player Tools',
+    url: 'https://genesisrpg.com/machina/universe'
+  }
+];
+
+function injectMeta(html, route) {
+  let modified = html;
+
+  // Title
+  modified = modified.replace(/<title>.*?<\/title>/i, `<title>${route.title}</title>`);
+
+  // Meta description
+  modified = modified.replace(/<meta name="description" content=".*?" \/>/i, `<meta name="description" content="${route.description}" />`);
+
+  // Open Graph
+  modified = modified.replace(/<meta property="og:title" content=".*?" \/>/i, `<meta property="og:title" content="${route.title}" />`);
+  modified = modified.replace(/<meta property="og:description" content=".*?" \/>/i, `<meta property="og:description" content="${route.description}" />`);
+  modified = modified.replace(/<meta property="og:url" content=".*?" \/>/i, `<meta property="og:url" content="${route.url}" />`);
+  modified = modified.replace(/<meta property="og:image" content=".*?" \/>/i, `<meta property="og:image" content="${route.image}" />`);
+  modified = modified.replace(/<meta property="og:image:alt" content=".*?" \/>/i, `<meta property="og:image:alt" content="${route.imageAlt}" />`);
+
+  // Twitter Cards
+  modified = modified.replace(/<meta name="twitter:title" content=".*?" \/>/i, `<meta name="twitter:title" content="${route.title}" />`);
+  modified = modified.replace(/<meta name="twitter:description" content=".*?" \/>/i, `<meta name="twitter:description" content="${route.description}" />`);
+  modified = modified.replace(/<meta name="twitter:image" content=".*?" \/>/i, `<meta name="twitter:image" content="${route.image}" />`);
+  modified = modified.replace(/<meta name="twitter:image:alt" content=".*?" \/>/i, `<meta name="twitter:image:alt" content="${route.imageAlt}" />`);
+
+  return modified;
+}
+
+for (const route of ROUTES) {
+  const routeDir = path.join(distDir, route.path);
+  if (!fs.existsSync(routeDir)) {
+    fs.mkdirSync(routeDir, { recursive: true });
+  }
+  const routeHtml = injectMeta(baseHtml, route);
+  fs.writeFileSync(path.join(routeDir, 'index.html'), routeHtml, 'utf8');
+  console.log(`Pre-rendered route HTML with custom social meta: /machina/${route.path}/index.html`);
+}
