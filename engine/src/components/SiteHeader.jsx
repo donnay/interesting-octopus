@@ -327,7 +327,7 @@ export default function SiteHeader({
                   <ul className="submenu">
                     <li className={`menu-item ${activeTab === 'generator' ? 'current' : ''}`}>
                       <a
-                        href="/machina/#generator"
+                        href="/machina/generator"
                         onClick={(e) => {
                           e.preventDefault();
                           handleEngineTabClick('generator');
@@ -338,7 +338,7 @@ export default function SiteHeader({
                     </li>
                     <li className={`menu-item ${activeTab === 'universe' ? 'current' : ''}`}>
                       <a
-                        href="/machina/#universe"
+                        href="/machina/universe"
                         onClick={(e) => {
                           e.preventDefault();
                           handleEngineTabClick('universe');
@@ -349,7 +349,7 @@ export default function SiteHeader({
                     </li>
                     <li className={`menu-item ${activeTab === 'vault' ? 'current' : ''}`}>
                       <a
-                        href="/machina/#vault"
+                        href="/machina/vault"
                         onClick={(e) => {
                           e.preventDefault();
                           handleEngineTabClick('vault');
@@ -360,7 +360,7 @@ export default function SiteHeader({
                     </li>
                     <li className={`menu-item ${activeTab === 'teams' ? 'current' : ''}`}>
                       <a
-                        href="/machina/#teams"
+                        href="/machina/teams"
                         onClick={(e) => {
                           e.preventDefault();
                           handleEngineTabClick('teams');
@@ -371,7 +371,7 @@ export default function SiteHeader({
                     </li>
                     <li className={`menu-item ${activeTab === 'dice' ? 'current' : ''}`}>
                       <a
-                        href="/machina/#dice"
+                        href="/machina/dice"
                         onClick={(e) => {
                           e.preventDefault();
                           handleEngineTabClick('dice');
@@ -382,7 +382,7 @@ export default function SiteHeader({
                     </li>
                     <li className={`menu-item ${activeTab === 'ai-key' ? 'current' : ''}`}>
                       <a
-                        href="/machina/#ai-key"
+                        href="/machina/ai-key"
                         onClick={(e) => {
                           e.preventDefault();
                           handleEngineTabClick('ai-key');

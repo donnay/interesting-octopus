@@ -76,12 +76,29 @@ test.describe('Mobile Navigation Drawer & Submenus', () => {
     // Check that engine header or title renders
     await expect(page.locator('#root')).toBeVisible();
 
-    // Check dice roller button or tab works
-    const diceTab = page.locator('button:has-text("Dice Roller Tray"), a:has-text("Dice Roller Tray"), button:has-text("Dice Roller")').first();
+    // Check dice roller button or tab works and updates URL
+    const diceTab = page.locator('.site-navigation a:has-text("Dice Roller Tray")').first();
     if (await diceTab.isVisible()) {
       await diceTab.click();
-      await expect(page.locator('text=Dice Tray').or(page.locator('text=Roll'))).toBeVisible();
+      await expect(page).toHaveURL(/.*\/machina\/dice/);
+      await expect(page.locator('h2:has-text("GAME MASTER DICE TRAY")')).toBeVisible();
     }
+  });
+
+  test('deep links to specific routes in Caudex Machina directly via React Router', async ({ page }) => {
+    // Test direct navigation to /machina/dice
+    await page.goto('/machina/dice');
+    await expect(page.locator('#root')).toBeVisible();
+    await expect(page.locator('h2:has-text("GAME MASTER DICE TRAY")')).toBeVisible();
+
+    // Test direct navigation to /machina/universe
+    await page.goto('/machina/universe');
+    await expect(page.locator('#root')).toBeVisible();
+    await expect(page.locator('h1:has-text("THE UNIVERSE")')).toBeVisible();
+
+    // Test backward compatibility with legacy hash route /machina/#vault
+    await page.goto('/machina/#vault');
+    await expect(page).toHaveURL(/.*\/machina\/vault/);
   });
 
   test('toggles light and dark theme cleanly with proper contrast', async ({ page }) => {

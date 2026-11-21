@@ -7,6 +7,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 ## [Unreleased]
 
 ### Added
+- **React Router Deep-Linking & Shareable URLs for Caudex Machina (`react-router-dom`)**:
+  - Integrated `react-router-dom` (v6) with `/machina` basename in the Genesis Engine SPA (`engine/src/main.jsx`).
+  - Implemented dynamic routes with dedicated address bar paths:
+    - `/machina/` or `/machina/generator`: Character Generator
+    - `/machina/universe`: Universe Directory
+    - `/machina/vault`: Personal Character Vault
+    - `/machina/teams` and `/machina/teams/:teamId`: Teams Directory with deep-linked squad view
+    - `/machina/character/:sheetId` and `/machina/share/:sheetId`: Standalone Character Sheet view
+    - `/machina/dice`: Game Master Dice Tray
+    - `/machina/ai-key`: Gemini API Key Configuration
+  - Maintained complete backward compatibility for legacy hash links (e.g. `/#vault`, `/#universe`, `/#teams`, `/#dice`, `/#ai-key`, `/?sheetId=...`) automatically redirecting to canonical clean paths.
+  - Added E2E Playwright test coverage verifying dynamic URL address bar synchronization and deep-linking directly into `/machina/dice`, `/machina/universe`, and legacy hash routes.
 - **License Separation & Code License (`LICENSE.md` & `LICENSE-CODE.md`)**:
   - Separated TTRPG game rules, lore, fiction, and artwork (`src/`, CC BY-NC-SA 4.0) from the React, Node, and Cloud Functions software (`engine/`, `functions/`, `scripts/`, MIT).
   - Added standalone `LICENSE-CODE.md` with standard MIT License text for automated license scanners and package indexing.

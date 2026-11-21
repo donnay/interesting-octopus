@@ -1,0 +1,7 @@
+{
+  "public": "public",
+  "cleanUrls": true,
+  "rewrites": [
+    { "source": "/machina/**", "destination": "/machina/index.html" }
+  ]
+}

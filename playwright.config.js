@@ -30,7 +30,7 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: 'npx serve -p 5173 public -L --no-port-switching',
+    command: 'npx serve -p 5173 -c serve.json -L --no-port-switching',
     url: 'http://localhost:5173/machina/',
     reuseExistingServer: !process.env.CI,
     timeout: 120000,
