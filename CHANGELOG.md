@@ -7,6 +7,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 ## [Unreleased]
 
 ### Added
+- **Social Media Metadata & Default Site Logo Fallback (`og:image`)**:
+  - Re-rendered the global default OpenGraph / Twitter card image ([`src/assets/images/og-image.jpg`](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/src/assets/images/og-image.jpg) and [`public/images/og-image.jpg`](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/public/images/og-image.jpg)) to prominently feature the main Genesis site logo centered on a high-contrast dark background (1200x630, standard 1.91:1 social card ratio).
+  - Synchronized the engine SPA's social card image ([`engine/public/images/og-image.jpg`](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/engine/public/images/og-image.jpg)) with the main site logo card.
+  - Audited all 70 lore and rules pages across Caudex Regulum, Caudex Centia, and Caudex Universum:
+    - Added dedicated, high-resolution `socialImage`, `socialImageWidth`, and `socialImageHeight` frontmatter to all 37 pages containing article or lore artwork.
+    - Verified that all pages without dedicated artwork cleanly fall back to the newly created main site logo card.
+    - Verified 100% of generated production pages in `public/` include valid OpenGraph (`og:image`, `og:title`, `og:description`, `og:url`) and Twitter Card (`twitter:image`, `twitter:card`, `twitter:title`, `twitter:description`) tags.
 - **Homepage Hero Copy & Caudex Machina Reference**:
   - Updated hero introduction copy in [`src/index.html`](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/src/index.html#L16-L25) to capitalize 'Caudex' and introduce Caudex Machina alongside Caudex Regulum, Caudex Centia, and Caudex Universum.
 - **Homepage Quickstart Path (#3)**:
