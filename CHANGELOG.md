@@ -7,6 +7,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 ## [Unreleased]
 
 ### Added
+- **License Separation & Code License (`LICENSE.md` & `LICENSE-CODE.md`)**:
+  - Separated TTRPG game rules, lore, fiction, and artwork (`src/`, CC BY-NC-SA 4.0) from the React, Node, and Cloud Functions software (`engine/`, `functions/`, `scripts/`, MIT).
+  - Added standalone `LICENSE-CODE.md` with standard MIT License text for automated license scanners and package indexing.
+  - Clarified non-commercial community permissions for fan sites, virtual tabletop (VTT) modules, and actual-play streams under CC BY-NC-SA 4.0 while reserving statutory commercial/print rights to Inkeptum Ultra Visio.
+  - Updated `CONTRIBUTING.md` to reference `./LICENSE.md` and `./LICENSE-CODE.md`, point consistently to GitLab, add private security disclosure instructions, and advise opening an issue prior to large contributions.
 - **Shared Site Chrome Stylesheet (`site-chrome.css`)**:
   - Extracted all shared header, navigation, hamburger drawer, submenus, search bar, theme toggle, utility bar, and footer CSS into a single-source-of-truth stylesheet: `src/assets/css/site-chrome.css`.
   - Imported `site-chrome.css` in `src/assets/css/main.css` for the Eleventy lore portal and in `engine/src/index.css` for the React engine SPA (`/machina/`), ensuring identical styling and zero duplicate CSS maintenance.
@@ -20,6 +25,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
   - Updated all footer navigation links to use canonical relative paths (`/index.html`, `/regulum/index.html`, etc.) matching the lore site rather than hardcoded legacy domain URLs (`https://genesisrpg.com/...`).
   - Fixed Caudex Centia heading link from `/docs/index.html` to `/centia/index.html`, and updated player/non-player race URLs to canonical `/centia/player-races/index.html` and `/centia/non-player-races/index.html`.
   - Added Playwright end-to-end verification asserting identical footer column count, navigation headings, and site-chrome styling between lore pages and `/machina/`.
+- **Dark Theme Contrast & Readability on Lore Pages (`main.css`)**:
+  - Resolved poor text contrast in dark mode (`html.theme-dark`) across all lore documentation and blog pages.
+  - Set explicit dark background (`#0b0f19`) and Slate-300 text color (`#cbd5e1`) on `html.theme-dark body`, `.site`, and `.site-content` so default typography never falls back to light-theme dark charcoal (`#283040`).
+  - Added explicit Slate-300 overrides for paragraph tags (`p`), list items (`li`), description lists (`dt`, `dd`), table elements (`table`, `td`, `th`), and `.post-content`.
+  - Maintained WCAG AA compliant contrast (>11:1) against card backgrounds (`#111827`) and elevated surfaces.
+  - Added automated Playwright test verifying body background, card background, heading color, and paragraph text color in dark mode on lore pages.
 - **Dark Theme Contrast & Readability on Lore Pages (`main.css`)**:
   - Resolved poor text contrast in dark mode (`html.theme-dark`) across all lore documentation and blog pages.
   - Set explicit dark background (`#0b0f19`) and Slate-300 text color (`#cbd5e1`) on `html.theme-dark body`, `.site`, and `.site-content` so default typography never falls back to light-theme dark charcoal (`#283040`).
