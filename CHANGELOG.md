@@ -14,6 +14,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
   - Added automated Playwright test verifying identical header background, font, and search typography across both lore pages and `/machina/`.
 
 ### Fixed
+- **Dark Theme Contrast & Readability on Lore Pages (`main.css`)**:
+  - Resolved poor text contrast in dark mode (`html.theme-dark`) across all lore documentation and blog pages.
+  - Set explicit dark background (`#0b0f19`) and Slate-300 text color (`#cbd5e1`) on `html.theme-dark body`, `.site`, and `.site-content` so default typography never falls back to light-theme dark charcoal (`#283040`).
+  - Added explicit Slate-300 overrides for paragraph tags (`p`), list items (`li`), description lists (`dt`, `dd`), table elements (`table`, `td`, `th`), and `.post-content`.
+  - Maintained WCAG AA compliant contrast (>11:1) against card backgrounds (`#111827`) and elevated surfaces.
+  - Added automated Playwright test verifying body background, card background, heading color, and paragraph text color in dark mode on lore pages.
 - **Search Archives Typography & CSS Consistency (`/machina/`)**:
   - Aligned search input font-family, font-size, line-height, and placeholder styling in the header of `/machina/` to match the lore site (`'Lato', Helvetica, Arial, sans-serif`).
   - Preloaded and loaded the Google `Lato` font family in `engine/index.html`.

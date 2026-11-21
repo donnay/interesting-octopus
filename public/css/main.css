@@ -307,6 +307,26 @@ html {
    Theme Toggle & Dark Theme Styling
    ========================================================================= */
 
+/* Body & Site Background & Default Typography in Dark Mode */
+html.theme-dark,
+html.theme-dark body {
+  background-color: #0b0f19 !important;
+  color: #cbd5e1 !important;
+}
+
+html.theme-dark .site,
+html.theme-dark .site-content {
+  background-color: transparent !important;
+  color: #cbd5e1 !important;
+}
+
+html.theme-dark p,
+html.theme-dark li,
+html.theme-dark dt,
+html.theme-dark dd {
+  color: #cbd5e1;
+}
+
 /* Typography & Headings */
 html.theme-dark h1,
 html.theme-dark h2,
@@ -373,14 +393,19 @@ html.theme-dark mark {
 }
 
 /* Tables */
+html.theme-dark table {
+  color: #cbd5e1;
+}
+
 html.theme-dark td,
 html.theme-dark th {
   border-bottom: 1px solid #1e293b;
+  color: #cbd5e1;
 }
 
 html.theme-dark th {
   color: #f8fafc;
-  background: rgba(255, 255, 255, 0.02);
+  background: rgba(255, 255, 255, 0.04);
 }
 
 html.theme-dark caption {
@@ -558,6 +583,11 @@ html.theme-dark .post-full .post-content {
   background: #111827;
   border: 1px solid #1e293b;
   box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
+  color: #cbd5e1;
+}
+
+html.theme-dark .post-content {
+  color: #cbd5e1;
 }
 
 html.theme-dark .post.type-docs .post-title,
