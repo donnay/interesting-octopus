@@ -128,7 +128,9 @@ exports.characterShareMeta = functions.https.onRequest(async (req, res) => {
   let bioSummary = "Explore detailed attributes, tactical combat trauma boxes, skills, and gear on the official Genesis RPG Engine.";
   let previewPhoto = "https://genesisrpg.com/machina/images/og-image.jpg";
   let imageType = "image/jpeg";
-  let canonicalUrl = `https://genesisrpg.com/machina${req.originalUrl || req.url}`;
+  const rawPath = req.originalUrl || req.url || "";
+  const cleanPath = rawPath.startsWith("/machina") ? rawPath : `/machina${rawPath}`;
+  let canonicalUrl = `https://genesisrpg.com${cleanPath}`;
 
   if (sheetId && typeof sheetId === "string" && sheetId.length < 128) {
     try {
@@ -257,7 +259,7 @@ exports.characterShareMeta = functions.https.onRequest(async (req, res) => {
     <!-- Client App Bundle Bootstrapper -->
     <script>
       // Forward directly into client app with sheetId retained
-      window.location.replace('/machina/share/${encodeURIComponent(sheetId || "")}');
+      window.location.replace('/machina/character/${encodeURIComponent(sheetId || "")}');
     </script>
   </body>
 </html>`;
