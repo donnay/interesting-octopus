@@ -1127,3 +1127,31 @@ html.theme-dark .universum-nav-list a:hover {
   opacity: 0.9;
 }
 
+/* Race Dossier Hero Image (Option A - Floating Top Right of Content) */
+.race-hero-image {
+  float: right;
+  margin: 0 0 1.5rem 1.75rem;
+  max-width: 240px;
+  text-align: right;
+  clear: right;
+}
+
+.race-hero-image img {
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  border-radius: 6px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  display: inline-block;
+}
+
+@media only screen and (max-width: 768px) {
+  .race-hero-image {
+    float: none;
+    margin: 0 auto 1.5rem auto;
+    max-width: 200px;
+    text-align: center;
+  }
+}
+
+
