@@ -7,6 +7,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 ## [Unreleased]
 
 ### Added
+- **Google Analytics Sign-In & Sign-Up Event Tracking (`engine`)**:
+  - Embedded Google Analytics 4 (`gtag.js`, measurement ID `G-WQ787F9BJ0`) into `engine/index.html` to track user authentication activity inside the Caudex Machina SPA.
+  - Implemented standard GA4 recommended auth events (`login`, `sign_up`) in `engine/src/context/AuthContext.jsx`:
+    - `login` event fired on Google Sign-In (`method: 'Google'`).
+    - `login` event fired on Email/Password Sign-In (`method: 'Email/Password'`).
+    - `sign_up` event fired on new Email/Password Account Creation (`method: 'Email/Password'`).
+    - `login` event fired on Anonymous Guest Access (`method: 'Anonymous Guest'`).
+  - Added user ID configuration (`gtag('set', 'user_id', uid)`) upon authentication state changes to enable privacy-compliant cross-device and cross-session user analytics in GA4.
+
+### Added
 - **React Router Deep-Linking & Shareable URLs for Caudex Machina (`react-router-dom`)**:
   - Integrated `react-router-dom` (v6) with `/machina` basename in the Genesis Engine SPA (`engine/src/main.jsx`).
   - Implemented dynamic routes with dedicated address bar paths:
