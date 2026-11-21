@@ -19,6 +19,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
   - Added automated Playwright test verifying identical header background, font, and search typography across both lore pages and `/machina/`.
 
 ### Fixed
+- **Races Showcase Hyperlinked Images & Dimension Scaling**:
+  - Linked all species showcase card illustrations directly to their respective dossiers across both Player Races (`src/centia/player-races/index.html`) and Non-Player Races (`src/centia/non-player-races/index.html`).
+  - Scaled showcase portrait illustrations to 75% of their card container width (`width: 75%; max-width: 75%`) with horizontal centering and a subtle hover transform in `src/assets/css/main.css`, ensuring balanced visual hierarchy and generous card whitespace.
 - **Social Media Meta Tags (`og:image` & `twitter:image`)**:
   - Configured page-specific social media preview images (`socialImage`, `socialImageWidth`, `socialImageHeight`) across all 11 player and alien race lore pages under `src/centia/races/*/` (e.g. `Human` now correctly features `https://genesisrpg.com/images/Human_grey.webp`, Aracnian uses `Aracnian_grey.webp`, etc.).
   - Added dedicated `socialImage` metadata to all Caudex Universum story articles (`aninterstellarchristmas`, `betweentherocks`, `hellofawaytodie`, `risingsun`, `vaughmariependelton`, `welcometotalemeed`, `writersguidetogenesis`).

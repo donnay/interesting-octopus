@@ -1095,3 +1095,35 @@ html.theme-dark .universum-nav-list a {
 html.theme-dark .universum-nav-list a:hover {
   color: #fdc71c;
 }
+
+/* Races Showcase Galleries (Player & Non-Player Races) */
+#showcase .grid-item-image {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-top: 1.25rem;
+  background: transparent;
+}
+
+#showcase .grid-item-image a {
+  display: inline-block;
+  width: 75%;
+  max-width: 75%;
+  text-decoration: none;
+}
+
+#showcase .grid-item-image img {
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  display: block;
+  margin: 0 auto;
+  border-radius: 4px;
+  transition: transform 0.25s ease, opacity 0.25s ease;
+}
+
+#showcase .grid-item-image a:hover img {
+  transform: scale(1.02);
+  opacity: 0.9;
+}
+
