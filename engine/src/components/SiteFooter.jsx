@@ -168,38 +168,38 @@ export default function SiteFooter() {
           {/* Caudex Machina */}
           <div className="space-y-3">
             <h3 className="font-semibold text-white tracking-wider text-xs uppercase border-b border-slate-800 pb-2">
-              <a href="/#generator" className="hover:text-cyan-400 transition-colors">
+              <a href="/machina/#generator" className="hover:text-cyan-400 transition-colors">
                 Caudex Machina
               </a>
             </h3>
             <ul className="space-y-2 text-xs">
               <li>
-                <a href="/#generator" className="hover:text-cyan-400 text-slate-400 transition-colors">
+                <a href="/machina/#generator" className="hover:text-cyan-400 text-slate-400 transition-colors">
                   Character Generator
                 </a>
               </li>
               <li>
-                <a href="/#universe" className="hover:text-cyan-400 text-slate-400 transition-colors">
+                <a href="/machina/#universe" className="hover:text-cyan-400 text-slate-400 transition-colors">
                   Universe Archive
                 </a>
               </li>
               <li>
-                <a href="/#vault" className="hover:text-cyan-400 text-slate-400 transition-colors">
+                <a href="/machina/#vault" className="hover:text-cyan-400 text-slate-400 transition-colors">
                   Character Vault
                 </a>
               </li>
               <li>
-                <a href="/#teams" className="hover:text-cyan-400 text-slate-400 transition-colors">
+                <a href="/machina/#teams" className="hover:text-cyan-400 text-slate-400 transition-colors">
                   Character Teams
                 </a>
               </li>
               <li>
-                <a href="/#dice" className="hover:text-cyan-400 text-slate-400 transition-colors">
+                <a href="/machina/#dice" className="hover:text-cyan-400 text-slate-400 transition-colors">
                   Dice Roller Tray
                 </a>
               </li>
               <li>
-                <a href="/#ai-key" className="hover:text-cyan-400 text-slate-400 transition-colors">
+                <a href="/machina/#ai-key" className="hover:text-cyan-400 text-slate-400 transition-colors">
                   AI Key Configuration
                 </a>
               </li>

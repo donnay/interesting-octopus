@@ -4,8 +4,8 @@ import { RACE_VISUAL_PROFILES } from '../data/raceVisuals';
 const DEFAULT_META = {
   title: 'Genesis Engine — Game Master & Player Tools',
   description: 'Genesis RPG Engine — Interactive Character Generator, Official Character Sheet Vault, Dice Rolling, AI Portrait Generation, and Game Master narration tools.',
-  url: 'https://engine.genesisrpg.com/',
-  image: 'https://engine.genesisrpg.com/images/og-image.jpg',
+  url: 'https://genesisrpg.com/machina/',
+  image: 'https://genesisrpg.com/machina/images/og-image.jpg',
   imageAlt: 'Genesis Engine Character Generator & Player Tools',
   type: 'website'
 };
@@ -67,16 +67,16 @@ export function updateCharacterShareMeta(character, sheetUrl = null) {
 
   // Convert relative image path to absolute URL if needed
   if (previewPhoto && !previewPhoto.startsWith('http://') && !previewPhoto.startsWith('https://') && !previewPhoto.startsWith('data:')) {
-    const origin = typeof window !== 'undefined' ? window.location.origin : 'https://engine.genesisrpg.com';
+    const origin = typeof window !== 'undefined' ? window.location.origin : 'https://genesisrpg.com';
     previewPhoto = `${origin}${previewPhoto.startsWith('/') ? '' : '/'}${previewPhoto}`;
   }
 
   // If still no valid image or data URI (which social bots reject), fallback to share-image endpoint if ID exists, else high-res engine og-image
   if (previewPhoto && previewPhoto.startsWith('data:') && character.id) {
-    const origin = typeof window !== 'undefined' ? window.location.origin : 'https://engine.genesisrpg.com';
-    previewPhoto = `${origin}/share-image/${character.id}`;
+    const origin = typeof window !== 'undefined' ? window.location.origin : 'https://genesisrpg.com';
+    previewPhoto = `${origin}/machina/share-image/${character.id}`;
   } else if (!previewPhoto || previewPhoto.startsWith('data:')) {
-    previewPhoto = 'https://engine.genesisrpg.com/images/og-image.jpg';
+    previewPhoto = 'https://genesisrpg.com/machina/images/og-image.jpg';
   }
 
   // Compose title and descriptive meta

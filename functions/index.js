@@ -69,21 +69,21 @@ exports.sendContactEmail = functions
 
 // Map of canonical race profiles for fallback social previews
 const RACE_IMAGE_MAP = {
-  aracnian: "https://engine.genesisrpg.com/images/Aracnian_grey.webp",
-  aracnian_blue: "https://engine.genesisrpg.com/images/Aracnian_grey.webp",
-  aracnian_green: "https://engine.genesisrpg.com/images/Aracnian_grey.webp",
-  aracnian_brown: "https://engine.genesisrpg.com/images/Aracnian_grey.webp",
-  eebek: "https://engine.genesisrpg.com/images/Eebek_grey.webp",
-  faborian: "https://engine.genesisrpg.com/images/Faborian_grey.webp",
-  fenbin: "https://engine.genesisrpg.com/images/Fenbin_grey.webp",
-  human: "https://engine.genesisrpg.com/images/Human_grey.webp",
-  krane: "https://engine.genesisrpg.com/images/Krane_grey.webp",
-  lowkaa: "https://engine.genesisrpg.com/images/LowKaa_grey.webp",
-  mahendoshi: "https://engine.genesisrpg.com/images/Mahendoshi_grey.webp",
-  sooacoli: "https://engine.genesisrpg.com/images/Sooaacoli_grey.webp",
-  sooaacoli: "https://engine.genesisrpg.com/images/Sooaacoli_grey.webp",
-  tanaian: "https://engine.genesisrpg.com/images/Tanaian-grey.webp",
-  vjespere: "https://engine.genesisrpg.com/images/vjespere_grey.webp"
+  aracnian: "https://genesisrpg.com/machina/images/Aracnian_grey.webp",
+  aracnian_blue: "https://genesisrpg.com/machina/images/Aracnian_grey.webp",
+  aracnian_green: "https://genesisrpg.com/machina/images/Aracnian_grey.webp",
+  aracnian_brown: "https://genesisrpg.com/machina/images/Aracnian_grey.webp",
+  eebek: "https://genesisrpg.com/machina/images/Eebek_grey.webp",
+  faborian: "https://genesisrpg.com/machina/images/Faborian_grey.webp",
+  fenbin: "https://genesisrpg.com/machina/images/Fenbin_grey.webp",
+  human: "https://genesisrpg.com/machina/images/Human_grey.webp",
+  krane: "https://genesisrpg.com/machina/images/Krane_grey.webp",
+  lowkaa: "https://genesisrpg.com/machina/images/LowKaa_grey.webp",
+  mahendoshi: "https://genesisrpg.com/machina/images/Mahendoshi_grey.webp",
+  sooacoli: "https://genesisrpg.com/machina/images/Sooaacoli_grey.webp",
+  sooaacoli: "https://genesisrpg.com/machina/images/Sooaacoli_grey.webp",
+  tanaian: "https://genesisrpg.com/machina/images/Tanaian-grey.webp",
+  vjespere: "https://genesisrpg.com/machina/images/vjespere_grey.webp"
 };
 
 function escapeHtml(str) {
@@ -125,9 +125,9 @@ exports.characterShareMeta = functions.https.onRequest(async (req, res) => {
   let raceName = "Operative";
   let occupation = "Interstellar Adventurer";
   let bioSummary = "Explore detailed attributes, tactical combat trauma boxes, skills, and gear on the official Genesis RPG Engine.";
-  let previewPhoto = "https://engine.genesisrpg.com/images/og-image.jpg";
+  let previewPhoto = "https://genesisrpg.com/machina/images/og-image.jpg";
   let imageType = "image/jpeg";
-  let canonicalUrl = `https://engine.genesisrpg.com${req.originalUrl || req.url}`;
+  let canonicalUrl = `https://genesisrpg.com/machina${req.originalUrl || req.url}`;
 
   if (sheetId && typeof sheetId === "string" && sheetId.length < 128) {
     try {
@@ -172,10 +172,10 @@ exports.characterShareMeta = functions.https.onRequest(async (req, res) => {
             imageType = match[1];
           }
           const ext = imageType === "image/png" ? ".png" : (imageType === "image/webp" ? ".webp" : ".jpg");
-          previewPhoto = `https://engine.genesisrpg.com/share-image/${sheetId}${ext}`;
+          previewPhoto = `https://genesisrpg.com/machina/share-image/${sheetId}${ext}`;
         } else if (img) {
           if (!img.startsWith("http://") && !img.startsWith("https://")) {
-            previewPhoto = `https://engine.genesisrpg.com${img.startsWith("/") ? "" : "/"}${img}`;
+            previewPhoto = `https://genesisrpg.com/machina${img.startsWith("/") ? "" : "/"}${img}`;
           } else {
             previewPhoto = img;
           }
@@ -287,14 +287,14 @@ exports.characterShareImage = functions.https.onRequest(async (req, res) => {
   }
 
   if (!sheetId || typeof sheetId !== "string" || sheetId.length > 128) {
-    res.redirect(302, "https://engine.genesisrpg.com/images/og-image.jpg");
+    res.redirect(302, "https://genesisrpg.com/machina/images/og-image.jpg");
     return;
   }
 
   try {
     const snap = await admin.firestore().collection("public_characters").doc(sheetId).get();
     if (!snap.exists) {
-      res.redirect(302, "https://engine.genesisrpg.com/images/og-image.jpg");
+      res.redirect(302, "https://genesisrpg.com/machina/images/og-image.jpg");
       return;
     }
 
@@ -318,7 +318,7 @@ exports.characterShareImage = functions.https.onRequest(async (req, res) => {
       res.redirect(302, img);
       return;
     } else if (img) {
-      res.redirect(302, `https://engine.genesisrpg.com${img.startsWith("/") ? "" : "/"}${img}`);
+      res.redirect(302, `https://genesisrpg.com/machina${img.startsWith("/") ? "" : "/"}${img}`);
       return;
     }
 
@@ -329,10 +329,10 @@ exports.characterShareImage = functions.https.onRequest(async (req, res) => {
       return;
     }
 
-    res.redirect(302, "https://engine.genesisrpg.com/images/og-image.jpg");
+    res.redirect(302, "https://genesisrpg.com/machina/images/og-image.jpg");
   } catch (err) {
     console.error("Error serving character share image:", err);
-    res.redirect(302, "https://engine.genesisrpg.com/images/og-image.jpg");
+    res.redirect(302, "https://genesisrpg.com/machina/images/og-image.jpg");
   }
 });
 
@@ -367,9 +367,9 @@ exports.teamShareMeta = functions.https.onRequest(async (req, res) => {
   let formationDate = "";
   let memberCount = 0;
   let membersSummary = "";
-  let previewPhoto = "https://engine.genesisrpg.com/images/og-image.jpg";
+  let previewPhoto = "https://genesisrpg.com/machina/images/og-image.jpg";
   let imageType = "image/jpeg";
-  let canonicalUrl = `https://engine.genesisrpg.com${req.originalUrl || req.url}`;
+  let canonicalUrl = `https://genesisrpg.com/machina${req.originalUrl || req.url}`;
 
   if (teamId && typeof teamId === "string" && teamId.length < 128) {
     try {
@@ -394,11 +394,11 @@ exports.teamShareMeta = functions.https.onRequest(async (req, res) => {
             imageType = match[1];
           }
           const ext = imageType === "image/png" ? ".png" : (imageType === "image/webp" ? ".webp" : ".jpg");
-          previewPhoto = `https://engine.genesisrpg.com/share-team-image/${teamId}${ext}`;
+          previewPhoto = `https://genesisrpg.com/machina/share-team-image/${teamId}${ext}`;
         } else if (img && (img.startsWith("http://") || img.startsWith("https://"))) {
           previewPhoto = img;
         } else if (img) {
-          previewPhoto = `https://engine.genesisrpg.com${img.startsWith("/") ? "" : "/"}${img}`;
+          previewPhoto = `https://genesisrpg.com/machina${img.startsWith("/") ? "" : "/"}${img}`;
         }
       }
     } catch (err) {
@@ -505,14 +505,14 @@ exports.teamShareImage = functions.https.onRequest(async (req, res) => {
   }
 
   if (!teamId || typeof teamId !== "string" || teamId.length > 128) {
-    res.redirect(302, "https://engine.genesisrpg.com/images/og-image.jpg");
+    res.redirect(302, "https://genesisrpg.com/machina/images/og-image.jpg");
     return;
   }
 
   try {
     const snap = await admin.firestore().collection("teams").doc(teamId).get();
     if (!snap.exists) {
-      res.redirect(302, "https://engine.genesisrpg.com/images/og-image.jpg");
+      res.redirect(302, "https://genesisrpg.com/machina/images/og-image.jpg");
       return;
     }
 
@@ -536,13 +536,13 @@ exports.teamShareImage = functions.https.onRequest(async (req, res) => {
       res.redirect(302, img);
       return;
     } else if (img) {
-      res.redirect(302, `https://engine.genesisrpg.com${img.startsWith("/") ? "" : "/"}${img}`);
+      res.redirect(302, `https://genesisrpg.com/machina${img.startsWith("/") ? "" : "/"}${img}`);
       return;
     }
 
-    res.redirect(302, "https://engine.genesisrpg.com/images/og-image.jpg");
+    res.redirect(302, "https://genesisrpg.com/machina/images/og-image.jpg");
   } catch (err) {
     console.error("Error serving team share image:", err);
-    res.redirect(302, "https://engine.genesisrpg.com/images/og-image.jpg");
+    res.redirect(302, "https://genesisrpg.com/machina/images/og-image.jpg");
   }
 });
