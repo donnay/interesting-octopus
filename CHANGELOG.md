@@ -6,6 +6,30 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+### Fixed & Editorial
+- **Caudex Regulum Introduction OCR Restorations ([`src/regulum/index.html`](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/src/regulum/index.html))**:
+  - Restored right-margin words lost during original OCR scan across introductory sections.
+  - Repaired Metric System overview and conversion conventions, correcting table prefixes (`hecto`, `deca`, `milli`, `10⁰`).
+  - Restored dice conventions, percentages (`1:100sd`), and descriptive text.
+- **Caudex Centia Content & Structural Repairs**:
+  - Cleaned misplaced ground transportation text and Dowser animal stats out of *Andromedian Rose* starships ([`src/centia/technology/starships/index.html`](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/src/centia/technology/starships/index.html)).
+  - Completed truncated social structure conclusion and fixed stray OCR asterisks in *Aracnian* race description ([`src/centia/races/aracnian/index.html`](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/src/centia/races/aracnian/index.html)).
+  - Corrected *Economics & Commerce* title, completed Council for Social, Economic, and Political Studies (CSEP) historical sentence, and restored trade formula expressions ([`src/centia/economics/index.html`](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/src/centia/economics/index.html)).
+  - Added pneumatic scaling device description for *Scale Gun* ([`src/centia/technology/equipment/index.html`](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/src/centia/technology/equipment/index.html)).
+  - Titled and formatted *STAN Truck* block and cleaned stray "Stardrives" in *Transportation* ([`src/centia/technology/transportation/index.html`](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/src/centia/technology/transportation/index.html)).
+  - Cleaned empty metadata headers across race files.
+- **Rules, Math & Character Generation Discrepancies**:
+  - Fixed Faborian racial average Agility in Table #1.3 ([`src/regulum/characters/char-gen-tables/index.html`](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/src/regulum/characters/char-gen-tables/index.html)) with clarifying historical note on dropped leading digit.
+  - Reconciled character generation example ([`src/regulum/characters/char-gen-example/index.html`](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/src/regulum/characters/char-gen-example/index.html)) for Nixole's rolled AG (63), Move formula, damage record division quotient (1.075 / 1.08), and Power Points calculation.
+  - Removed spliced Encultured Skills fragment in Secondary Attributes ([`src/regulum/characters/character-generation/index.html`](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/src/regulum/characters/character-generation/index.html)).
+  - Added 3D Euclidean distance formula and reconciled drive core mass figures in *Star Travel* ([`src/regulum/character-life/star-travel/index.html`](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/src/regulum/character-life/star-travel/index.html)).
+  - Corrected *Highligner Data* distance and gravitational physics text in *An Interstellar Christmas* ([`src/universum/aninterstellarchristmas/index.html`](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/src/universum/aninterstellarchristmas/index.html)).
+- **Navigation & Canonical Consistency**:
+  - Standardized "Foreword" across sidebar and Regulm navigation.
+  - Standardized titles: "Welcome to Talemeed", "Hell of a Way to Die", and "Vaughn Marie Pendleton".
+  - Clarified 2068 First Contact and 2084 Deltawarp timeline in Centia overview.
+  - Polished copy and corrected typos across Home, Universum, and lore guides.
+
 ## [1.14.0] - 2026-11-21
 
 ### Added
