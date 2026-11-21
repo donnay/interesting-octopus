@@ -86,7 +86,7 @@ test.describe('Mobile Navigation Drawer & Submenus', () => {
 
   test('toggles light and dark theme cleanly with proper contrast', async ({ page }) => {
     await page.goto('/machina/');
-    await page.waitForLoadState('networkidle');
+    await expect(page.locator('#theme-toggle')).toBeVisible();
 
     // Check default dark theme
     const html = page.locator('html');
@@ -94,7 +94,6 @@ test.describe('Mobile Navigation Drawer & Submenus', () => {
 
     // Click theme toggle button in utility bar
     const toggleBtn = page.locator('#theme-toggle');
-    await expect(toggleBtn).toBeVisible();
     await toggleBtn.click();
 
     // Verify light theme classes applied to html
