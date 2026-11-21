@@ -20,6 +20,37 @@ function setOrUpdateMetaTag(selector, attrName, attrValue, content) {
   element.setAttribute('content', content);
 }
 
+export const FLIGHT_CALCULATOR_META = {
+  title: 'Star Travel & Delta-Warp Flight Calculator — Genesis RPG Engine',
+  description: 'Calculate interstellar travel times, 3D Euclidean distances, DWarp core mass-to-power DeltaRatio, and inertial dampening G-limits for space travel in Genesis RPG.',
+  url: 'https://genesisrpg.com/machina/flight',
+  image: 'https://genesisrpg.com/images/space-travel-Einstein-Rosen-Bridge-JGabas-Esteban.webp',
+  imageAlt: 'Einstein-Rosen Bridge wormhole illustration by J.Gabás Esteban',
+  type: 'website'
+};
+
+/**
+ * Updates document title, Open Graph, and Twitter metadata tags dynamically
+ * for the Flight Calculator.
+ */
+export function updateFlightCalculatorMeta() {
+  if (typeof document === 'undefined') return;
+
+  document.title = FLIGHT_CALCULATOR_META.title;
+  setOrUpdateMetaTag('meta[name="description"]', 'name', 'description', FLIGHT_CALCULATOR_META.description);
+  setOrUpdateMetaTag('meta[property="og:title"]', 'property', 'og:title', FLIGHT_CALCULATOR_META.title);
+  setOrUpdateMetaTag('meta[property="og:description"]', 'property', 'og:description', FLIGHT_CALCULATOR_META.description);
+  setOrUpdateMetaTag('meta[property="og:url"]', 'property', 'og:url', FLIGHT_CALCULATOR_META.url);
+  setOrUpdateMetaTag('meta[property="og:image"]', 'property', 'og:image', FLIGHT_CALCULATOR_META.image);
+  setOrUpdateMetaTag('meta[property="og:image:alt"]', 'property', 'og:image:alt', FLIGHT_CALCULATOR_META.imageAlt);
+  setOrUpdateMetaTag('meta[property="og:type"]', 'property', 'og:type', FLIGHT_CALCULATOR_META.type);
+
+  setOrUpdateMetaTag('meta[name="twitter:title"]', 'name', 'twitter:title', FLIGHT_CALCULATOR_META.title);
+  setOrUpdateMetaTag('meta[name="twitter:description"]', 'name', 'twitter:description', FLIGHT_CALCULATOR_META.description);
+  setOrUpdateMetaTag('meta[name="twitter:image"]', 'name', 'twitter:image', FLIGHT_CALCULATOR_META.image);
+  setOrUpdateMetaTag('meta[name="twitter:image:alt"]', 'name', 'twitter:image:alt', FLIGHT_CALCULATOR_META.imageAlt);
+}
+
 /**
  * Updates document title, Open Graph, and Twitter metadata tags dynamically
  * when viewing a shareable character sheet or modal.

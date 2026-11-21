@@ -1,5 +1,6 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { Compass, Rocket, Zap, AlertTriangle, Clock, MapPin, ArrowRightLeft, Shield, Gauge, Info, ChevronRight, RotateCcw } from 'lucide-react';
+import { updateFlightCalculatorMeta, updateCharacterShareMeta } from '../utils/seoMeta';
 
 // Known Genesis Star Systems presets with galactic coordinates relative to Sol (0,0,0) in light-years
 const PRESET_SYSTEMS = [
@@ -78,6 +79,14 @@ const STANDARD_DELTA_RATIO = 0.0000139; // 1.39 x 10^-5
 const CRITICAL_CRUNCH_THRESHOLD = 0.0000000139; // 1.39 x 10^-8
 
 export default function FlightCalculator() {
+  // Sync page title and social meta tags for Flight Calculator
+  useEffect(() => {
+    updateFlightCalculatorMeta();
+    return () => {
+      updateCharacterShareMeta(null);
+    };
+  }, []);
+
   // Origin Coordinates
   const [originPreset, setOriginPreset] = useState(PRESET_SYSTEMS[0].name);
   const [originX, setOriginX] = useState(PRESET_SYSTEMS[0].x);
