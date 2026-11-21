@@ -86,8 +86,18 @@
           "type": 301
         },
         {
+          "source": "/docs/about",
+          "destination": "/regulum/about/",
+          "type": 301
+        },
+        {
           "source": "/docs/about/:splat*",
           "destination": "/regulum/about/:splat*",
+          "type": 301
+        },
+        {
+          "source": "/docs/characters",
+          "destination": "/regulum/characters/",
           "type": 301
         },
         {
@@ -96,8 +106,18 @@
           "type": 301
         },
         {
+          "source": "/docs/character-life",
+          "destination": "/regulum/character-life/",
+          "type": 301
+        },
+        {
           "source": "/docs/character-life/:splat*",
           "destination": "/regulum/character-life/:splat*",
+          "type": 301
+        },
+        {
+          "source": "/docs/combat",
+          "destination": "/regulum/combat/",
           "type": 301
         },
         {
@@ -106,8 +126,18 @@
           "type": 301
         },
         {
+          "source": "/docs/adventures",
+          "destination": "/regulum/adventures/",
+          "type": 301
+        },
+        {
           "source": "/docs/adventures/:splat*",
           "destination": "/regulum/adventures/:splat*",
+          "type": 301
+        },
+        {
+          "source": "/docs/economics",
+          "destination": "/centia/economics/",
           "type": 301
         },
         {
@@ -116,8 +146,18 @@
           "type": 301
         },
         {
+          "source": "/docs/history",
+          "destination": "/centia/history/",
+          "type": 301
+        },
+        {
           "source": "/docs/history/:splat*",
           "destination": "/centia/history/:splat*",
+          "type": 301
+        },
+        {
+          "source": "/docs/politics",
+          "destination": "/centia/politics/",
           "type": 301
         },
         {
@@ -126,8 +166,18 @@
           "type": 301
         },
         {
+          "source": "/docs/races",
+          "destination": "/centia/races/",
+          "type": 301
+        },
+        {
           "source": "/docs/races/:splat*",
           "destination": "/centia/races/:splat*",
+          "type": 301
+        },
+        {
+          "source": "/docs/star-systems",
+          "destination": "/centia/star-systems/",
           "type": 301
         },
         {
@@ -136,8 +186,18 @@
           "type": 301
         },
         {
+          "source": "/docs/technology",
+          "destination": "/centia/technology/",
+          "type": 301
+        },
+        {
           "source": "/docs/technology/:splat*",
           "destination": "/centia/technology/:splat*",
+          "type": 301
+        },
+        {
+          "source": "/docs/:race(aracnian|eebek|faborian|fenbin|human|krane|lowkaa|mahendoshi|sooacoli|tanaian|vjespere)/:splat*",
+          "destination": "/centia/races/:race/:splat*",
           "type": 301
         },
         {

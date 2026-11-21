@@ -19,12 +19,22 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
   - Added automated Playwright test verifying identical header background, font, and search typography across both lore pages and `/machina/`.
 
 ### Fixed
+- **Legacy Route 301 Redirects (`firebase.json`)**:
+  - Resolved 404 errors reported in analytics by adding explicit 301 redirects for legacy species documentation URLs omitting `/races/` (e.g. `/docs/human/index.html`, `/docs/eebek/`, `/docs/krane/`, `/docs/sooacoli/`, `/docs/fenbin/index.html`) to their canonical paths under `/centia/races/:race/:splat*`.
+  - Added redirects for bare folder paths without trailing slashes or subpaths (e.g. `/docs/about` -> `/regulum/about/`, `/docs/races` -> `/centia/races/`, `/docs/characters`, `/docs/combat`, etc.) so inbound traffic from legacy bookmarks and external referrers seamlessly lands on canonical documentation pages.
 - **Race Dossier Hero Image Layout (Option A - Floating Top Right)**:
   - Repositioned the primary species illustration across all 11 player and non-player race lore pages (`src/centia/races/*/index.html`) to the very top right of the article body text, floating above and alongside the introductory physiology section (`.race-hero-image`).
   - Added responsive CSS styling in `src/assets/css/main.css` (`float: right; max-width: 240px; margin: 0 0 1.5rem 1.75rem`) with soft rounded corners (`border-radius: 6px`) and subtle shadow; adapts cleanly to centered presentation on mobile screens (`<= 768px`).
 - **Races Showcase Hyperlinked Images & Dimension Scaling**:
   - Linked all species showcase card illustrations directly to their respective dossiers across both Player Races (`src/centia/player-races/index.html`) and Non-Player Races (`src/centia/non-player-races/index.html`).
   - Scaled showcase portrait illustrations to 75% of their card container width (`width: 75%; max-width: 75%`) with horizontal centering and a subtle hover transform in `src/assets/css/main.css`, ensuring balanced visual hierarchy and generous card whitespace.
+- **Races Showcase Hyperlinked Images & Dimension Scaling**:
+  - Linked all species showcase card illustrations directly to their respective dossiers across both Player Races (`src/centia/player-races/index.html`) and Non-Player Races (`src/centia/non-player-races/index.html`).
+  - Scaled showcase portrait illustrations to 75% of their card container width (`width: 75%; max-width: 75%`) with horizontal centering and a subtle hover transform in `src/assets/css/main.css`, ensuring balanced visual hierarchy and generous card whitespace.
+- **Social Media Meta Tags (`og:image` & `twitter:image`)**:
+  - Configured page-specific social media preview images (`socialImage`, `socialImageWidth`, `socialImageHeight`) across all 11 player and alien race lore pages under `src/centia/races/*/` (e.g. `Human` now correctly features `https://genesisrpg.com/images/Human_grey.webp`, Aracnian uses `Aracnian_grey.webp`, etc.).
+  - Added dedicated `socialImage` metadata to all Caudex Universum story articles (`aninterstellarchristmas`, `betweentherocks`, `hellofawaytodie`, `risingsun`, `vaughmariependelton`, `welcometotalemeed`, `writersguidetogenesis`).
+  - Updated `src/_includes/layouts/base.njk` to dynamically inject `socialImageWidth` and `socialImageHeight` when provided, falling back cleanly to default Open Graph banner dimensions (1200x630) for general site pages.
 - **Social Media Meta Tags (`og:image` & `twitter:image`)**:
   - Configured page-specific social media preview images (`socialImage`, `socialImageWidth`, `socialImageHeight`) across all 11 player and alien race lore pages under `src/centia/races/*/` (e.g. `Human` now correctly features `https://genesisrpg.com/images/Human_grey.webp`, Aracnian uses `Aracnian_grey.webp`, etc.).
   - Added dedicated `socialImage` metadata to all Caudex Universum story articles (`aninterstellarchristmas`, `betweentherocks`, `hellofawaytodie`, `risingsun`, `vaughmariependelton`, `welcometotalemeed`, `writersguidetogenesis`).
