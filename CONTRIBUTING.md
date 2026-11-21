@@ -1,6 +1,6 @@
 # Contributing to Genesis RPG & Caudex Machina
 
-First off, thank you for considering contributing to the Genesis Role Playing Game project! Whether you are fixing a typo in the game rules, adding lore, polishing the engine interface, or building new interactive tools, your help makes this project better for all players and game masters.
+Thank you for considering contributing to the Genesis Role Playing Game project! Whether you are clarifying rules, fixing typos, adding lore, improving the Caudex Machina engine UI, or building new interactive tools, your contributions make the game better for all players and game masters.
 
 ---
 
@@ -94,7 +94,9 @@ Open [http://localhost:5173](http://localhost:5173) in your browser.
 
 ## Ways to Contribute
 
-- **Rulebook & Lore**: Clarifying rules, fixing typos or broken table references in `src/docs/`.
+> **Tip**: For substantial features, rule reworks, or architectural changes, please open an issue on GitLab first to discuss your idea before investing significant time writing code or prose.
+
+- **Rulebook & Lore**: Clarifying rules, fixing typos or broken table references in `src/`.
 - **User Interface & Styling**: Polishing CSS/Tailwind styling across dark and light modes, improving mobile responsiveness, accessibility, and contrast.
 - **Engine Features**: Improving character generation formulas, dice roll mechanics, team management, or export tools in `engine/src/`.
 - **Bug Fixes**: Resolving reported issues or improving cross-browser compatibility.
@@ -175,13 +177,14 @@ npm test
 - **NEVER commit API keys or private credentials.**
 - Personal Gemini API keys used in the engine are stored client-side in the user's browser `localStorage` and must never be hard-coded into repository files.
 - Firebase service account keys, tokens, and environment secrets must remain outside version control.
-- If you discover a security vulnerability, please contact the maintainers directly rather than opening a public issue.
+- If you discover a security vulnerability, please report it privately via [https://genesisrpg.com/contact/](https://genesisrpg.com/contact/) rather than opening a public issue.
 
 ---
 
 ## Licensing & Copyright
 
 By contributing to this repository:
-- All community contributions submitted via merge requests or issues are provided under the **Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International License (CC BY-NC-SA 4.0)** and may be incorporated by Inkeptum Ultra Visio into official digital and print releases of Genesis.
+- All community content, lore, and game rules contributions submitted via merge requests or issues are provided under the **Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International License (CC BY-NC-SA 4.0)** and may be incorporated by Inkeptum Ultra Visio into official digital and print releases of Genesis.
+- Software and code contributions in `engine/`, `functions/`, and `scripts/` are licensed under the **MIT License** (see [LICENSE-CODE.md](./LICENSE-CODE.md)).
 - All foundational intellectual property, statutory copyright, and exclusive commercial compensation rights for all Genesis materials created prior to online publication — including the 1st Edition (1986), 2nd Edition (1990), and unpublished 3rd Edition manuscripts — are retained in full by Inkeptum Ultra Visio (Kevin D. Clarke & Noel W. Clarke) under the Canadian Copyright Act.
-- Commercial reproduction or monetization in whole or in part without express written permission from Inkeptum Ultra Visio is strictly prohibited. For complete terms, see [LICENSE.md](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/LICENSE.md) and [Copyright & Licensing](https://genesisrpg.com/docs/about/copyright/).
+- Commercial reproduction or monetization in whole or in part without express written permission from Inkeptum Ultra Visio is strictly prohibited. For complete terms, see [LICENSE.md](./LICENSE.md) and [Copyright & Licensing](https://genesisrpg.com/regulum/about/copyright/index.html).
