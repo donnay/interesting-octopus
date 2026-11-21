@@ -6,6 +6,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+## [1.12.0] - 2026-11-21
+
+### Changed
+- **Unified Engine Subpath Routing (`/machina/`)**:
+  - Transitioned the Genesis Game Engine React application from `engine.genesisrpg.com` to `genesisrpg.com/machina/` to unify all Caudex collections (*Caudex Regulum* `/regulum/`, *Caudex Centia* `/centia/`, *Caudex Universum* `/universum/`, and *Caudex Machina* `/machina/`) under a single origin.
+  - Configured Vite `base: '/machina/'` in `engine/vite.config.js` and automated deployment into `public/machina/` during build.
+  - Added Firebase Hosting rewrites in `firebase.json` for `/machina/**` and social card Cloud Functions (`/machina/share/**`, `/machina/share-team/**`, etc.).
+  - Configured a 301 permanent redirect on `genesisrpg-engine` pointing legacy `engine.genesisrpg.com/*` traffic directly to `https://genesisrpg.com/machina/*`.
+  - Updated header, footer, and utility links across the entire portal and engine to use canonical `/machina/` paths.
+
 ## [1.11.0] - 2026-11-19
 
 ### Added

@@ -3,7 +3,7 @@ import { test, expect } from '@playwright/test';
 test.describe('Mobile Navigation Drawer & Submenus', () => {
   test('opens navigation drawer, expands submenus, and interacts cleanly on mobile', async ({ page, isMobile }) => {
     // Navigate to local engine root
-    await page.goto('/');
+    await page.goto('/machina/');
 
     // Wait for header to mount
     await expect(page.locator('.site-header')).toBeVisible();

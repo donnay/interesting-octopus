@@ -185,6 +185,36 @@
           "destination": "/universum/:splat*",
           "type": 301
         }
+      ],
+      "rewrites": [
+        {
+          "source": "/machina/share-team-image/**",
+          "function": "teamShareImage"
+        },
+        {
+          "source": "/machina/share/team-image/**",
+          "function": "teamShareImage"
+        },
+        {
+          "source": "/machina/share/team/**",
+          "function": "teamShareMeta"
+        },
+        {
+          "source": "/machina/share-team/**",
+          "function": "teamShareMeta"
+        },
+        {
+          "source": "/machina/share-image/**",
+          "function": "characterShareImage"
+        },
+        {
+          "source": "/machina/share/**",
+          "function": "characterShareMeta"
+        },
+        {
+          "source": "/machina/**",
+          "destination": "/machina/index.html"
+        }
       ]
     },
     {
@@ -194,6 +224,13 @@
         "firebase.json",
         "**/.*",
         "**/node_modules/**"
+      ],
+      "redirects": [
+        {
+          "source": "/:splat*",
+          "destination": "https://genesisrpg.com/machina/:splat*",
+          "type": 301
+        }
       ],
       "rewrites": [
         {

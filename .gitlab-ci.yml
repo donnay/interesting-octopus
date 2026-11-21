@@ -33,6 +33,7 @@ deploy:
     - npm run build
     - npm test
     - cd engine && npm run build && cd ..
+    - mkdir -p public/machina && rm -rf public/machina/* && cp -r engine/dist/* public/machina/
     - cd functions && npm ci && cd ..
     # Support either FIREBASE_SERVICE_ACCT, FIREBASE_SERVICE_ACCOUNT, or FIREBASE_TOKEN
     - |
