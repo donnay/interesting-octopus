@@ -150,11 +150,29 @@ test.describe('Mobile Navigation Drawer & Submenus', () => {
     const loreFooterCols = await page.goto('/index.html').then(() => page.locator('#colophon .footer-nav-col').count());
     expect(loreFooterCols).toBe(5);
 
+    // Verify logo height and utility bar on lore page
+    const loreLogoHeight = await page.locator('.site-logo img').evaluate((el) => window.getComputedStyle(el).height);
+    expect(loreLogoHeight).toBe('70px');
+
+    const loreUtilityBg = await page.locator('.site-utility-bar').evaluate((el) => window.getComputedStyle(el).backgroundColor);
+    expect(loreUtilityBg).toBe('rgb(0, 0, 0)');
+
+    // Verify no unrendered search-results box is visible
+    const loreSearchResults = page.locator('#search-results');
+    await expect(loreSearchResults).toBeHidden();
+
     await page.goto('/machina/');
     const engineFooter = page.locator('#colophon');
     await expect(engineFooter).toBeVisible();
     const engineFooterCols = await page.locator('#colophon .footer-nav-col').count();
     expect(engineFooterCols).toBe(5);
+
+    // Verify logo height and utility bar on engine page
+    const engineLogoHeight = await page.locator('.site-logo img').evaluate((el) => window.getComputedStyle(el).height);
+    expect(engineLogoHeight).toBe('70px');
+
+    const engineUtilityBg = await page.locator('.site-utility-bar').evaluate((el) => window.getComputedStyle(el).backgroundColor);
+    expect(engineUtilityBg).toBe('rgb(0, 0, 0)');
 
     // Verify footer headings match
     const engineHeadings = await page.locator('#colophon .footer-nav-heading').allTextContents();

@@ -5,15 +5,17 @@
 
 /* Utility Bar Styling */
 .site-utility-bar {
-  background: #000000;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  background: #000000 !important;
+  background-color: #000000 !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
   box-sizing: border-box;
   height: 35px;
 }
 
 html.theme-light .site-utility-bar,
 html.light .site-utility-bar {
-  background-color: #0f172a !important;
+  background: #000000 !important;
+  background-color: #000000 !important;
   border-bottom-color: rgba(255, 255, 255, 0.15) !important;
   color: #cbd5e1 !important;
 }
@@ -81,8 +83,8 @@ html.light .site-utility-bar {
 }
 
 .site-logo img {
-  height: 64px;
-  max-height: 68px;
+  height: 64px !important;
+  max-height: 68px !important;
   width: auto;
   aspect-ratio: 670 / 170;
   object-fit: contain;
@@ -95,8 +97,8 @@ html.light .site-utility-bar {
     min-height: 74px;
   }
   .site-logo img {
-    height: 70px;
-    max-height: 72px;
+    height: 70px !important;
+    max-height: 72px !important;
   }
 }
 
@@ -105,8 +107,8 @@ html.light .site-utility-bar {
     min-height: 74px;
   }
   .site-logo img {
-    height: 70px;
-    max-height: 72px;
+    height: 70px !important;
+    max-height: 72px !important;
     max-width: calc(100vw - 75px);
   }
 }
@@ -660,6 +662,7 @@ html.dark #search-input:focus {
 }
 
 #search-results {
+  display: none;
   position: absolute;
   top: 100%;
   right: 0;

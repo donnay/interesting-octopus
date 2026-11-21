@@ -19,6 +19,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
   - Added automated Playwright test verifying identical header background, font, and search typography across both lore pages and `/machina/`.
 
 ### Fixed
+- **Header Logo Size, Yellow Underline & Utility Menu Styling**:
+  - **Logo Sizing Parity**: Enforced `!important` on `.site-logo img` in `src/assets/css/site-chrome.css` (`height: 70px !important; max-height: 72px !important;` on desktop; `height: 64px !important; max-height: 68px !important;` on mobile) so legacy minified rules in `main.css` (`max-height: 46px`) cannot shrink the header logo on lore portal pages.
+  - **Unexpected Yellow Underline**: Fixed an issue where the empty `<div id="search-results"></div>` in the header navigation search wrapper was rendered with a default `border: 1px solid #fdc71c` when empty, creating an unexpected yellow line under the right side of the menu on lore pages. Added `display: none` by default to `#search-results` in `src/assets/css/site-chrome.css`, matching the behavior in `/machina/` where search results are only displayed when active search queries exist.
+  - **Utility Menu Black Background**: Updated `.site-utility-bar` in both `src/assets/css/site-chrome.css` and `engine/src/index.css` to consistently render with `background: #000000 !important` and `background-color: #000000 !important` in both light and dark modes, matching the main navigation background.
+  - **E2E Test Coverage**: Added Playwright tests in `e2e/mobile-navigation.spec.js` asserting logo height (70px), utility bar background (`rgb(0, 0, 0)`), and search results visibility across both lore portal and engine pages.
 - **Footer Parity & Styling Consistency (`/machina/`)**:
   - Aligned the React engine's `SiteFooter` component (`engine/src/components/SiteFooter.jsx`) with the canonical lore portal footer (`src/_includes/partials/footer.njk`).
   - Switched from Tailwind utility overrides (`bg-black text-slate-400 border-t border-slate-800 ...`) to standard BEM / site-chrome classes (`site-footer outer`, `.inner`, `.site-footer-nav`, `.footer-nav-grid`, `.footer-nav-col`, `.footer-nav-heading`, `.footer-nav-list`, `.sub-footer outer`).
