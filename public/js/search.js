@@ -16,6 +16,40 @@
 
     if (!input || !resultsContainer) return;
 
+    // Search keyboard shortcut popup tooltip
+    let hintPopup = document.getElementById('search-shortcut-hint');
+    if (!hintPopup && input.parentElement) {
+      hintPopup = document.createElement('div');
+      hintPopup.id = 'search-shortcut-hint';
+      hintPopup.className = 'search-shortcut-hint';
+      hintPopup.innerHTML = `
+        <span>Shortcut: press <kbd>/</kbd> or <kbd>⌘K</kbd> / <kbd>Ctrl+K</kbd> to search anytime</span>
+        <button type="button" class="hint-close" aria-label="Dismiss hint" title="Dismiss">×</button>
+      `;
+      input.parentElement.appendChild(hintPopup);
+
+      hintPopup.querySelector('.hint-close').addEventListener('click', (e) => {
+        e.stopPropagation();
+        hideHint();
+      });
+    }
+
+    let hintTimer = null;
+    function showHint() {
+      if (!hintPopup) return;
+      hintPopup.classList.add('is-visible');
+      clearTimeout(hintTimer);
+      hintTimer = setTimeout(() => {
+        hideHint();
+      }, 4500);
+    }
+
+    function hideHint() {
+      if (!hintPopup) return;
+      hintPopup.classList.remove('is-visible');
+      clearTimeout(hintTimer);
+    }
+
     input.addEventListener('input', (e) => {
       const query = e.target.value.toLowerCase().trim();
       if (query.length < 2) {
@@ -23,6 +57,8 @@
         resultsContainer.style.display = 'none';
         return;
       }
+
+      hideHint();
 
       const results = searchIndex.filter(page => {
         return page.title.toLowerCase().includes(query) || 
@@ -33,16 +69,19 @@
       renderResults(results, resultsContainer);
     });
 
-    // Close results when clicking outside
+    // Close results and hint when clicking outside
     document.addEventListener('click', (e) => {
-      if (!input.contains(e.target) && !resultsContainer.contains(e.target)) {
+      if (!input.contains(e.target) && !resultsContainer.contains(e.target) && (!hintPopup || !hintPopup.contains(e.target))) {
         resultsContainer.style.display = 'none';
+        hideHint();
       }
     });
 
     input.addEventListener('focus', () => {
       if (resultsContainer.children.length > 0) {
         resultsContainer.style.display = 'block';
+      } else {
+        showHint();
       }
     });
 
@@ -52,6 +91,7 @@
       if (activeTag === 'input' || activeTag === 'textarea' || (document.activeElement && document.activeElement.isContentEditable)) {
         if (e.key === 'Escape') {
           resultsContainer.style.display = 'none';
+          hideHint();
           input.blur();
         }
         return;
@@ -61,6 +101,7 @@
         e.preventDefault();
         input.focus();
         input.select();
+        showHint();
       }
     });
   }

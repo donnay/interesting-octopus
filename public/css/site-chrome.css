@@ -622,6 +622,94 @@ html.dark .submenu a:hover {
   align-items: center;
 }
 
+/* Keyboard Shortcut Hint Popup/Tooltip */
+.search-shortcut-hint {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  background: #0f172a;
+  border: 1px solid rgba(56, 189, 248, 0.4);
+  border-radius: 8px;
+  padding: 8px 12px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5), 0 0 12px rgba(56, 189, 248, 0.15);
+  color: #e2e8f0;
+  font-family: 'Lato', Helvetica, Arial, sans-serif;
+  font-size: 11px;
+  line-height: 1.4;
+  white-space: nowrap;
+  z-index: 1001;
+  pointer-events: auto;
+  opacity: 0;
+  transform: translateY(-4px);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  display: none;
+}
+
+.search-shortcut-hint.is-visible {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.search-shortcut-hint kbd {
+  display: inline-block;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  padding: 1px 5px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 10px;
+  font-weight: 700;
+  color: #38bdf8;
+  line-height: 1.2;
+}
+
+.search-shortcut-hint .hint-close {
+  background: transparent;
+  border: none;
+  color: #94a3b8;
+  cursor: pointer;
+  padding: 0 0 0 4px;
+  font-size: 14px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  transition: color 0.15s;
+}
+
+.search-shortcut-hint .hint-close:hover {
+  color: #f8fafc;
+}
+
+/* Light Theme overrides for search shortcut hint */
+html.theme-light .search-shortcut-hint,
+html.light .search-shortcut-hint {
+  background: #ffffff !important;
+  border-color: #bae6fd !important;
+  color: #1e293b !important;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.12), 0 0 12px rgba(2, 132, 199, 0.1) !important;
+}
+
+html.theme-light .search-shortcut-hint kbd,
+html.light .search-shortcut-hint kbd {
+  background: #f1f5f9 !important;
+  border-color: #cbd5e1 !important;
+  color: #0369a1 !important;
+}
+
+html.theme-light .search-shortcut-hint .hint-close,
+html.light .search-shortcut-hint .hint-close {
+  color: #64748b !important;
+}
+
+html.theme-light .search-shortcut-hint .hint-close:hover,
+html.light .search-shortcut-hint .hint-close:hover {
+  color: #0f172a !important;
+}
+
 #search-input {
   background: rgba(255, 255, 255, 0.05);
   border: 1px solid rgba(253, 199, 28, 0.3);
