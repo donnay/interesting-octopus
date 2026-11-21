@@ -401,39 +401,41 @@ html.light .bg-slate-800:hover {
   color: #0f172a !important;
 }
 
-/* Light Mode Mobile Navigation Drawer */
-html.theme-light .site-navigation,
-html.light .site-navigation {
-  background: #ffffff !important;
-  box-shadow: -5px 0 25px rgba(0, 0, 0, 0.15) !important;
-}
+/* Light Mode Mobile Navigation Drawer (only on mobile viewports <= 800px) */
+@media only screen and (max-width: 800px) {
+  html.theme-light .site-navigation,
+  html.light .site-navigation {
+    background: #111827 !important;
+    box-shadow: -5px 0 25px rgba(0, 0, 0, 0.4) !important;
+  }
 
-html.theme-light .site-navigation .menu-item a,
-html.light .site-navigation .menu-item a {
-  color: #1e293b !important;
-}
+  html.theme-light .site-navigation .menu-item a,
+  html.light .site-navigation .menu-item a {
+    color: #f8f8fa !important;
+  }
 
-html.theme-light .site-navigation .menu-item a:hover,
-html.light .site-navigation .menu-item a:hover {
-  color: #0284c7 !important;
-}
+  html.theme-light .site-navigation .menu-item a:hover,
+  html.light .site-navigation .menu-item a:hover {
+    color: #fdc71c !important;
+  }
 
-html.theme-light .site-navigation .submenu,
-html.light .site-navigation .submenu {
-  background: #f8fafc !important;
-  border: 1px solid #e2e8f0 !important;
-  border-left: 3px solid #0284c7 !important;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05) !important;
-}
+  html.theme-light .site-navigation .submenu,
+  html.light .site-navigation .submenu {
+    background: #1f2937 !important;
+    border: 1px solid #374151 !important;
+    border-left: 3px solid #fdc71c !important;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2) !important;
+  }
 
-html.theme-light .site-navigation .submenu a,
-html.light .site-navigation .submenu a {
-  color: #334155 !important;
-}
+  html.theme-light .site-navigation .submenu a,
+  html.light .site-navigation .submenu a {
+    color: #cbd5e1 !important;
+  }
 
-html.theme-light .site-navigation .submenu a:hover,
-html.light .site-navigation .submenu a:hover {
-  color: #0284c7 !important;
+  html.theme-light .site-navigation .submenu a:hover,
+  html.light .site-navigation .submenu a:hover {
+    color: #fdc71c !important;
+  }
 }
 
 @keyframes fadeIn {
