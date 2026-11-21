@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { Routes, Route, useNavigate, useLocation, useParams, useSearchParams } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import CharacterGenerator from './components/CharacterGenerator';
 import CharacterVault from './components/CharacterVault';
@@ -14,17 +15,156 @@ import SiteFooter from './components/SiteFooter';
 import { getCharacterById, getPublicCharacterById } from './services/characterService';
 import { hydrateCharacter } from './data/chargenRules';
 import { updateCharacterShareMeta } from './utils/seoMeta';
-import { Dices, Layers, Key, Globe, Users } from 'lucide-react';
+
+// Standalone Character Sheet Page component driven by route params and query params
+function StandaloneCharacterRoute({ onSelectCharacter }) {
+  const { sheetId: paramSheetId } = useParams();
+  const [searchParams] = useSearchParams();
+  const navigate = useNavigate();
+  const { user } = useAuth();
+  const storageKey = searchParams.get('storageKey');
+  const sheetId = paramSheetId || searchParams.get('sheetId');
+
+  const [character, setCharacter] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    let isCancelled = false;
+
+    if (storageKey) {
+      try {
+        const stored = localStorage.getItem(storageKey);
+        if (stored) {
+          const parsed = hydrateCharacter(JSON.parse(stored));
+          if (!isCancelled) {
+            setCharacter(parsed);
+            updateCharacterShareMeta(parsed, window.location.href);
+            setLoading(false);
+          }
+          return;
+        }
+      } catch (err) {
+        console.error('Error reading standalone sheet from localStorage:', err);
+      }
+    }
+
+    if (sheetId) {
+      setLoading(true);
+      getPublicCharacterById(sheetId)
+        .then((pubChar) => {
+          if (isCancelled) return;
+          if (pubChar) {
+            const hydrated = hydrateCharacter(pubChar);
+            setCharacter(hydrated);
+            updateCharacterShareMeta(hydrated, window.location.href);
+            setLoading(false);
+            return;
+          }
+          if (user) {
+            return getCharacterById(user.uid, sheetId).then((userChar) => {
+              if (isCancelled) return;
+              if (userChar) {
+                const hydrated = hydrateCharacter(userChar);
+                setCharacter(hydrated);
+                updateCharacterShareMeta(hydrated, window.location.href);
+              } else {
+                setError('Character record not found or is private.');
+              }
+              setLoading(false);
+            });
+          } else {
+            setError('Character record not found or requires authentication.');
+            setLoading(false);
+          }
+        })
+        .catch((err) => {
+          if (!isCancelled) {
+            console.error('Error fetching character for standalone sheet:', err);
+            setError('Unable to load character record.');
+            setLoading(false);
+          }
+        });
+    } else {
+      setLoading(false);
+    }
+
+    return () => {
+      isCancelled = true;
+      updateCharacterShareMeta(null);
+    };
+  }, [sheetId, storageKey, user]);
+
+  if (loading) {
+    return (
+      <div className="flex-1 flex items-center justify-center py-20">
+        <div className="text-center space-y-3">
+          <div className="w-10 h-10 border-2 border-cyan-500 border-t-transparent rounded-full animate-spin mx-auto"></div>
+          <p className="font-mono text-sm text-cyan-300">Retrieving Genesis Character Sheet...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (error || !character) {
+    return (
+      <div className="flex-1 flex items-center justify-center py-20">
+        <div className="text-center space-y-4 max-w-md px-4">
+          <p className="font-mono text-sm text-rose-400">{error || 'Character record could not be found.'}</p>
+          <button
+            onClick={() => navigate('/vault')}
+            className="px-4 py-2 bg-cyan-600 hover:bg-cyan-500 text-black font-semibold text-xs rounded transition"
+          >
+            Return to Character Vault
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="w-full">
+      <div className="w-full mb-4 flex items-center justify-between">
+        <button
+          onClick={() => navigate('/vault')}
+          className="flex items-center space-x-2 text-xs font-mono text-cyan-400 hover:text-cyan-300 transition"
+        >
+          <span>← Return to Character Vault</span>
+        </button>
+        <span className="text-xs font-mono text-slate-500">Standalone Character Record</span>
+      </div>
+      <CharacterSheetView
+        character={character}
+        onClose={() => navigate('/vault')}
+        isStandalone={true}
+      />
+    </div>
+  );
+}
+
+// Teams Route wrapper to support /teams and /teams/:teamId
+function TeamsRouteWrapper({ onSelectCharacter }) {
+  const { teamId: paramTeamId } = useParams();
+  const [searchParams] = useSearchParams();
+  const initialTeamId = paramTeamId || searchParams.get('teamId') || null;
+
+  return (
+    <TeamsDirectory
+      onSelectCharacter={onSelectCharacter}
+      initialTeamId={initialTeamId}
+    />
+  );
+}
 
 function AppContent() {
   const { user } = useAuth();
-  const [activeTab, setActiveTab] = useState('generator');
+  const navigate = useNavigate();
+  const location = useLocation();
+  const [searchParams] = useSearchParams();
+
   const [isAuthOpen, setIsAuthOpen] = useState(false);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [selectedCharacter, setSelectedCharacter] = useState(null);
   const [isSelectedLoading, setIsSelectedLoading] = useState(false);
-  const [standaloneSheet, setStandaloneSheet] = useState(null);
-  const [isStandaloneLoading, setIsStandaloneLoading] = useState(false);
   const [isGeminiKeyOpen, setIsGeminiKeyOpen] = useState(false);
   const [theme, setTheme] = useState(() => {
     try {
@@ -36,6 +176,10 @@ function AppContent() {
     } catch (e) {}
     return 'theme-dark';
   });
+
+  // Determine current active tab from React Router location
+  const currentPath = location.pathname.replace(/^\//, '') || 'generator';
+  const activeTab = currentPath.split('/')[0] || 'generator';
 
   // Sync theme with document class and localStorage
   useEffect(() => {
@@ -64,11 +208,40 @@ function AppContent() {
     setTheme((prev) => (prev === 'theme-dark' ? 'theme-light' : 'theme-dark'));
   };
 
+  // Backward compatibility: handle legacy hash links (/#vault, /#universe, /#sheet, etc.)
+  useEffect(() => {
+    const hash = window.location.hash;
+    const storageKey = searchParams.get('storageKey');
+    const sheetId = searchParams.get('sheetId');
+    const teamParam = searchParams.get('teamId');
+
+    if (hash === '#sheet' || storageKey || (sheetId && !location.pathname.includes('/character'))) {
+      if (sheetId) {
+        navigate(`/character/${sheetId}`, { replace: true });
+      } else if (storageKey) {
+        navigate(`/character/local?storageKey=${storageKey}`, { replace: true });
+      }
+    } else if (teamParam && !location.pathname.startsWith('/teams')) {
+      navigate(`/teams/${teamParam}`, { replace: true });
+    } else if (hash === '#generator' || hash === '#chargen') {
+      navigate('/generator', { replace: true });
+    } else if (hash === '#universe') {
+      navigate('/universe', { replace: true });
+    } else if (hash === '#vault') {
+      navigate('/vault', { replace: true });
+    } else if (hash === '#teams') {
+      navigate('/teams', { replace: true });
+    } else if (hash === '#dice' || hash === '#dicetray') {
+      navigate('/dice', { replace: true });
+    } else if (hash === '#ai-key' || hash === '#key') {
+      navigate('/ai-key', { replace: true });
+    }
+  }, []);
+
   // Robust handler to open character modal with full faithful character record
   const handleOpenCharacterModal = async (charOrStub) => {
     if (!charOrStub) return;
 
-    // If already fully hydrated with attributes, display immediately
     if (charOrStub.attributes && Object.keys(charOrStub.attributes).length > 0) {
       setSelectedCharacter(hydrateCharacter(charOrStub));
       return;
@@ -81,14 +254,11 @@ function AppContent() {
     }
 
     setIsSelectedLoading(true);
-    // Put a placeholder with basic known data so the modal opens with context
     setSelectedCharacter(hydrateCharacter(charOrStub));
 
     try {
-      // 1. Try public_characters first
       let fullDoc = await getPublicCharacterById(charId);
 
-      // 2. If not public and user is author, fetch from user vault
       if (!fullDoc && user && (charOrStub.userId === user.uid || !charOrStub.userId)) {
         fullDoc = await getCharacterById(user.uid, charId);
       }
@@ -96,7 +266,6 @@ function AppContent() {
       if (fullDoc) {
         setSelectedCharacter(hydrateCharacter(fullDoc));
       } else {
-        // Fallback: keep existing hydrated stub
         setSelectedCharacter(hydrateCharacter(charOrStub));
       }
     } catch (err) {
@@ -106,172 +275,9 @@ function AppContent() {
     }
   };
 
-  // Check for standalone sheet view parameters in URL (e.g. ?sheetId=...&storageKey=...#sheet)
-  useEffect(() => {
-    const urlParams = new URLSearchParams(window.location.search);
-    const hash = window.location.hash;
-    const pathname = window.location.pathname;
-    const storageKey = urlParams.get('storageKey');
-    let sheetId = urlParams.get('sheetId');
-    const teamParam = urlParams.get('teamId');
-
-    // Check for tab route / parameters from URL hash or query params
-    const tabParam = urlParams.get('tab');
-    if (tabParam === 'generator' || hash === '#generator' || hash === '#chargen') {
-      setActiveTab('generator');
-    } else if (tabParam === 'universe' || hash === '#universe') {
-      setActiveTab('universe');
-    } else if (tabParam === 'vault' || hash === '#vault') {
-      setActiveTab('vault');
-    } else if (teamParam || tabParam === 'teams' || hash === '#teams' || pathname.startsWith('/teams')) {
-      setActiveTab('teams');
-    } else if (tabParam === 'dice' || hash === '#dice' || hash === '#dicetray') {
-      setActiveTab('dice');
-    } else if (tabParam === 'ai-key' || tabParam === 'key' || hash === '#ai-key' || hash === '#key') {
-      setActiveTab('ai-key');
-    }
-
-    // Also parse /share/:sheetId if reached via direct link or pushState
-    if (!sheetId && pathname.startsWith('/share/')) {
-      const parts = pathname.split('/').filter(Boolean);
-      if (parts.length >= 2 && parts[0] === 'share') {
-        sheetId = parts[1];
-      }
-    }
-
-    if (hash === '#sheet' || storageKey || sheetId || pathname.startsWith('/share/')) {
-      if (storageKey) {
-        try {
-          const stored = localStorage.getItem(storageKey);
-          if (stored) {
-            const parsedChar = hydrateCharacter(JSON.parse(stored));
-            setStandaloneSheet(parsedChar);
-            updateCharacterShareMeta(parsedChar, window.location.href);
-            return;
-          }
-        } catch (err) {
-          console.error('Error reading standalone sheet from localStorage:', err);
-        }
-      }
-
-      // If not in localStorage but sheetId exists:
-      // 1. Try public_characters first (accessible to everyone without requiring auth)
-      // 2. If not found or if user is signed in, try fetching from user's private vault
-      if (sheetId) {
-        setIsStandaloneLoading(true);
-
-        getPublicCharacterById(sheetId)
-          .then((pubChar) => {
-            if (pubChar) {
-              const hydrated = hydrateCharacter(pubChar);
-              setStandaloneSheet(hydrated);
-              updateCharacterShareMeta(hydrated, window.location.href);
-              return;
-            }
-            if (user) {
-              return getCharacterById(user.uid, sheetId).then((userChar) => {
-                if (userChar) {
-                  const hydrated = hydrateCharacter(userChar);
-                  setStandaloneSheet(hydrated);
-                  updateCharacterShareMeta(hydrated, window.location.href);
-                }
-              });
-            }
-          })
-          .catch((err) => console.error('Error fetching character for standalone sheet:', err))
-          .finally(() => setIsStandaloneLoading(false));
-      }
-    } else {
-      updateCharacterShareMeta(null);
-    }
-  }, [user]);
-
-  // If viewing in standalone sheet mode, render full page character sheet as a normal page with SiteHeader and SiteFooter
-  if (standaloneSheet) {
-    return (
-      <div className="min-h-screen bg-[#070a12] text-slate-100 flex flex-col font-['Rajdhani'] selection:bg-cyan-500 selection:text-black">
-        {/* Site Header matching genesisrpg.com */}
-        <SiteHeader
-          theme={theme}
-          toggleTheme={toggleTheme}
-          onOpenAuth={() => setIsAuthOpen(true)}
-          onOpenGeminiKey={() => setActiveTab('ai-key')}
-          activeTab={activeTab}
-          setActiveTab={(tab) => {
-            setStandaloneSheet(null);
-            updateCharacterShareMeta(null);
-            setActiveTab(tab);
-            window.history.pushState({}, '', `/#${tab}`);
-          }}
-        />
-
-        {/* Main Content Area */}
-        <main className="flex-1 outer py-6 sm:py-8">
-          <div className="inner">
-            <div className="w-full mb-4 flex items-center justify-between">
-              <a
-                href="/#vault"
-                onClick={(e) => {
-                  e.preventDefault();
-                  setStandaloneSheet(null);
-                  updateCharacterShareMeta(null);
-                  setActiveTab('vault');
-                  window.history.pushState({}, '', '/#vault');
-                }}
-                className="flex items-center space-x-2 text-xs font-mono text-cyan-400 hover:text-cyan-300 transition"
-              >
-                <span>← Return to Character Vault</span>
-              </a>
-              <span className="text-xs font-mono text-slate-500">Standalone Character Record</span>
-            </div>
-            <div className="w-full">
-              <CharacterSheetView
-                character={standaloneSheet}
-                onClose={() => {
-                  setStandaloneSheet(null);
-                  updateCharacterShareMeta(null);
-                  setActiveTab('vault');
-                  window.history.pushState({}, '', '/#vault');
-                }}
-                isStandalone={true}
-              />
-            </div>
-          </div>
-        </main>
-
-        {/* Site Footer matching genesisrpg.com */}
-        <SiteFooter />
-
-        {/* Authentication Modal */}
-        <AuthModal isOpen={isAuthOpen} onClose={() => setIsAuthOpen(false)} />
-
-        {/* Gemini API Key Configuration Modal */}
-        <GeminiKeyModal isOpen={isGeminiKeyOpen} onClose={() => setIsGeminiKeyOpen(false)} />
-      </div>
-    );
-  }
-
-  if (isStandaloneLoading) {
-    return (
-      <div className="min-h-screen bg-[#070a12] text-slate-100 flex flex-col font-['Rajdhani'] selection:bg-cyan-500 selection:text-black">
-        <SiteHeader
-          theme={theme}
-          toggleTheme={toggleTheme}
-          onOpenAuth={() => setIsAuthOpen(true)}
-          onOpenGeminiKey={() => setActiveTab('ai-key')}
-          activeTab={activeTab}
-          setActiveTab={setActiveTab}
-        />
-        <div className="flex-1 flex items-center justify-center py-20">
-          <div className="text-center space-y-3">
-            <div className="w-10 h-10 border-2 border-cyan-500 border-t-transparent rounded-full animate-spin mx-auto"></div>
-            <p className="font-mono text-sm text-cyan-300">Retrieving Genesis Character Sheet...</p>
-          </div>
-        </div>
-        <SiteFooter />
-      </div>
-    );
-  }
+  const handleTabChange = (tab) => {
+    navigate(`/${tab}`);
+  };
 
   return (
     <div className="min-h-screen bg-[#070a12] text-slate-100 flex flex-col font-['Rajdhani'] selection:bg-cyan-500 selection:text-black">
@@ -280,43 +286,64 @@ function AppContent() {
         theme={theme}
         toggleTheme={toggleTheme}
         onOpenAuth={() => setIsAuthOpen(true)}
-        onOpenGeminiKey={() => setActiveTab('ai-key')}
+        onOpenGeminiKey={() => navigate('/ai-key')}
         activeTab={activeTab}
-        setActiveTab={setActiveTab}
+        setActiveTab={handleTabChange}
       />
 
-      {/* Main Content Area */}
+      {/* Main Content Area via React Router Routes */}
       <main className="flex-1 outer py-8">
         <div className="inner">
-          {activeTab === 'generator' && (
-            <CharacterGenerator onSaveSuccess={() => setActiveTab('vault')} />
-          )}
-
-          {activeTab === 'universe' && (
-            <UniverseDirectory
-              onSelectCharacter={handleOpenCharacterModal}
+          <Routes>
+            <Route
+              path="/"
+              element={<CharacterGenerator onSaveSuccess={() => navigate('/vault')} />}
             />
-          )}
-
-          {activeTab === 'vault' && (
-            <CharacterVault
-              onSelectCharacter={handleOpenCharacterModal}
+            <Route
+              path="/generator"
+              element={<CharacterGenerator onSaveSuccess={() => navigate('/vault')} />}
             />
-          )}
-
-          {activeTab === 'teams' && (
-            <TeamsDirectory
-              onSelectCharacter={handleOpenCharacterModal}
+            <Route
+              path="/universe"
+              element={<UniverseDirectory onSelectCharacter={handleOpenCharacterModal} />}
             />
-          )}
-
-          {activeTab === 'dice' && (
-            <DiceRoller />
-          )}
-
-          {activeTab === 'ai-key' && (
-            <GeminiKeyPage />
-          )}
+            <Route
+              path="/vault"
+              element={<CharacterVault onSelectCharacter={handleOpenCharacterModal} />}
+            />
+            <Route
+              path="/teams"
+              element={<TeamsRouteWrapper onSelectCharacter={handleOpenCharacterModal} />}
+            />
+            <Route
+              path="/teams/:teamId"
+              element={<TeamsRouteWrapper onSelectCharacter={handleOpenCharacterModal} />}
+            />
+            <Route
+              path="/dice"
+              element={<DiceRoller />}
+            />
+            <Route
+              path="/ai-key"
+              element={<GeminiKeyPage />}
+            />
+            <Route
+              path="/character/:sheetId"
+              element={<StandaloneCharacterRoute onSelectCharacter={handleOpenCharacterModal} />}
+            />
+            <Route
+              path="/character/local"
+              element={<StandaloneCharacterRoute onSelectCharacter={handleOpenCharacterModal} />}
+            />
+            <Route
+              path="/share/:sheetId"
+              element={<StandaloneCharacterRoute onSelectCharacter={handleOpenCharacterModal} />}
+            />
+            <Route
+              path="*"
+              element={<CharacterGenerator onSaveSuccess={() => navigate('/vault')} />}
+            />
+          </Routes>
         </div>
       </main>
 
@@ -348,7 +375,7 @@ function AppContent() {
       {/* Authentication Modal */}
       <AuthModal isOpen={isAuthOpen} onClose={() => setIsAuthOpen(false)} />
 
-      {/* Gemini Nano Banana API Key Configuration Modal */}
+      {/* Gemini API Key Configuration Modal */}
       <GeminiKeyModal isOpen={isGeminiKeyOpen} onClose={() => setIsGeminiKeyOpen(false)} />
     </div>
   );
@@ -361,4 +388,3 @@ export default function App() {
     </AuthProvider>
   );
 }
-
