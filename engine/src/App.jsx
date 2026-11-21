@@ -297,11 +297,21 @@ function AppContent() {
           <Routes>
             <Route
               path="/"
-              element={<CharacterGenerator onSaveSuccess={() => navigate('/vault')} />}
+              element={
+                <CharacterGenerator
+                  onSaveSuccess={() => navigate('/vault')}
+                  onOpenAuth={() => setIsAuthOpen(true)}
+                />
+              }
             />
             <Route
               path="/generator"
-              element={<CharacterGenerator onSaveSuccess={() => navigate('/vault')} />}
+              element={
+                <CharacterGenerator
+                  onSaveSuccess={() => navigate('/vault')}
+                  onOpenAuth={() => setIsAuthOpen(true)}
+                />
+              }
             />
             <Route
               path="/universe"
@@ -309,7 +319,12 @@ function AppContent() {
             />
             <Route
               path="/vault"
-              element={<CharacterVault onSelectCharacter={handleOpenCharacterModal} />}
+              element={
+                <CharacterVault
+                  onSelectCharacter={handleOpenCharacterModal}
+                  onOpenAuth={() => setIsAuthOpen(true)}
+                />
+              }
             />
             <Route
               path="/teams"

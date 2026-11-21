@@ -34,7 +34,7 @@ import { Dices, Save, RefreshCw, CheckCircle, Sparkles, User, Award, ShieldAlert
 import { useAuth } from '../context/AuthContext';
 import { saveCharacter } from '../services/characterService';
 
-export default function CharacterGenerator({ onSaveSuccess }) {
+export default function CharacterGenerator({ onSaveSuccess, onOpenAuth }) {
   const { user } = useAuth();
 
   // Step 1: Character identity & race
@@ -323,7 +323,7 @@ export default function CharacterGenerator({ onSaveSuccess }) {
 
   const handleSaveToCloud = async () => {
     if (!user) {
-      setSaveStatus('Please log in via the top-right button to save characters to your Foundation Database account.');
+      setSaveStatus('auth_required');
       return;
     }
     if (!attributes) {
@@ -414,8 +414,22 @@ export default function CharacterGenerator({ onSaveSuccess }) {
         </div>
 
         {saveStatus && (
-          <div className={`mt-4 p-3 rounded-xl text-xs font-mono border ${saveStatus.includes('Error') || saveStatus.includes('Please log') ? 'bg-amber-950/40 border-amber-600/50 text-amber-300' : 'bg-emerald-950/40 border-emerald-600/50 text-emerald-300'}`}>
-            {saveStatus}
+          <div className={`mt-4 p-3 rounded-xl text-xs font-mono border ${saveStatus === 'auth_required' || saveStatus.includes('Error') || saveStatus.includes('Please generate') ? 'bg-amber-950/40 border-amber-600/50 text-amber-300' : 'bg-emerald-950/40 border-emerald-600/50 text-emerald-300'}`}>
+            {saveStatus === 'auth_required' ? (
+              <span>
+                Please{' '}
+                <button
+                  type="button"
+                  onClick={onOpenAuth}
+                  className="text-cyan-400 hover:text-cyan-300 font-bold underline cursor-pointer inline-flex items-center space-x-0.5"
+                >
+                  Sign In
+                </button>{' '}
+                to save your character to the Foundation Database.
+              </span>
+            ) : (
+              saveStatus
+            )}
           </div>
         )}
       </div>
@@ -1342,8 +1356,22 @@ export default function CharacterGenerator({ onSaveSuccess }) {
         </div>
 
         {saveStatus && (
-          <div className={`p-3 rounded-xl text-xs font-mono border ${saveStatus.includes('Error') || saveStatus.includes('Please log') ? 'bg-amber-950/40 border-amber-600/50 text-amber-300' : 'bg-emerald-950/40 border-emerald-600/50 text-emerald-300'}`}>
-            {saveStatus}
+          <div className={`p-3 rounded-xl text-xs font-mono border ${saveStatus === 'auth_required' || saveStatus.includes('Error') || saveStatus.includes('Please generate') ? 'bg-amber-950/40 border-amber-600/50 text-amber-300' : 'bg-emerald-950/40 border-emerald-600/50 text-emerald-300'}`}>
+            {saveStatus === 'auth_required' ? (
+              <span>
+                Please{' '}
+                <button
+                  type="button"
+                  onClick={onOpenAuth}
+                  className="text-cyan-400 hover:text-cyan-300 font-bold underline cursor-pointer inline-flex items-center space-x-0.5"
+                >
+                  Sign In
+                </button>{' '}
+                to save your character to the Foundation Database.
+              </span>
+            ) : (
+              saveStatus
+            )}
           </div>
         )}
       </div>

@@ -5,7 +5,7 @@ import { RACE_VISUAL_PROFILES } from '../data/raceVisuals';
 import { updateCharacterShareMeta } from '../utils/seoMeta';
 import { Trash2, User, Eye, Shield, Calendar, Award, BookOpen, X, Sparkles, Wand2, FileText, ExternalLink, Share2, Check, Globe, Lock } from 'lucide-react';
 
-export default function CharacterVault({ onSelectCharacter }) {
+export default function CharacterVault({ onSelectCharacter, onOpenAuth }) {
   const { user } = useAuth();
   const [characters, setCharacters] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -139,7 +139,15 @@ export default function CharacterVault({ onSelectCharacter }) {
         <Shield className="w-12 h-12 text-cyan-400 mx-auto mb-3" />
         <h3 className="text-xl font-bold font-['Orbitron'] text-white">AUTHENTICATION REQUIRED</h3>
         <p className="text-sm text-slate-400 mt-2 max-w-md mx-auto">
-          Please sign in via the upper right button to view your saved Genesis characters across devices.
+          Please{' '}
+          <button
+            type="button"
+            onClick={onOpenAuth}
+            className="text-cyan-400 hover:text-cyan-300 font-bold underline cursor-pointer"
+          >
+            Sign In
+          </button>{' '}
+          to view your saved Genesis characters across devices.
         </p>
       </div>
     );
