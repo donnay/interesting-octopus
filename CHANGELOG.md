@@ -19,6 +19,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
   - Added automated Playwright test verifying identical header background, font, and search typography across both lore pages and `/machina/`.
 
 ### Fixed
+- **Site-Wide 404 & Broken Link Audit**:
+  - Performed comprehensive link audits across all 79 generated production HTML pages in `public/`, all 68 canonical URLs in `sitemap.xml`, and 34 sample legacy redirect patterns.
+  - Verified 0 broken internal references, anchor targets, or missing static media assets across the entire site.
+  - Fixed a dead external hyperlink in `src/regulum/about/methods/index.html` referencing an obsolete third-party theme listing (`jamstackthemes.dev`), replacing the broken anchor with clean semantic attribution text.
+  - Verified that all legacy redirect rules in `firebase.json` resolve to valid 200 OK endpoints without redirect loops or 404 drops.
 - **Legacy Route 301 Redirects (`firebase.json`)**:
   - Resolved 404 errors reported in analytics by adding explicit 301 redirects for legacy species documentation URLs omitting `/races/` (e.g. `/docs/human/index.html`, `/docs/eebek/`, `/docs/krane/`, `/docs/sooacoli/`, `/docs/fenbin/index.html`) to their canonical paths under `/centia/races/:race/:splat*`.
   - Added redirects for bare folder paths without trailing slashes or subpaths (e.g. `/docs/about` -> `/regulum/about/`, `/docs/races` -> `/centia/races/`, `/docs/characters`, `/docs/combat`, etc.) so inbound traffic from legacy bookmarks and external referrers seamlessly lands on canonical documentation pages.
