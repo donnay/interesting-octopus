@@ -7,6 +7,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 ## [Unreleased]
 
 ### Added
+- **Homepage Hero Copy & Caudex Machina Reference**:
+  - Updated hero introduction copy in [`src/index.html`](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/src/index.html#L16-L25) to capitalize 'Caudex' and introduce Caudex Machina alongside Caudex Regulum, Caudex Centia, and Caudex Universum.
 - **Homepage Quickstart Path (#3)**:
   - Replaced the single generic hero button with a prominent two-button hero callout above the fold in [`src/index.html`](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/src/index.html#L28-L31).
   - Placed **Read the Introduction** (`/regulum/index.html`, primary button) alongside **Create a Character** (`/regulum/characters/index.html`, secondary button) to guide first-time visitors directly into the highest-retention lore and rules paths.
