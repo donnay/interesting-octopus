@@ -7,6 +7,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 ## [Unreleased]
 
 ### Fixed
+- **Search Archives Typography & CSS Consistency (`/machina/`)**:
+  - Aligned search input font-family, font-size, line-height, and placeholder styling in the header of `/machina/` to match the lore site (`'Lato', Helvetica, Arial, sans-serif`).
+  - Preloaded and loaded the Google `Lato` font family in `engine/index.html`.
+  - Harmonized dropdown search results layout and item typography (`.search-result-item`, `.search-result-title`, `.search-result-snippet`) with the lore portal's search UI.
+  - Added automated Playwright test verifying that `#search-input` inherits the `Lato` font on `/machina/`.
 - **Light Theme Contrast & Readability (`/machina/`)**:
   - Remapped low-contrast pastel highlights to WCAG AA compliant tones in light mode: cyan accents to `#0369a1` / `#0284c7`, amber to `#b45309`, emerald to `#047857`, and rose/red to `#be123c`.
   - Replaced white and light slate text on light card surfaces with deep slate (`#0f172a`, `#1e293b`, `#334155`).

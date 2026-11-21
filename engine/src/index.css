@@ -1115,7 +1115,13 @@ html.dark .submenu a:hover {
   font-size: 0.9em;
   width: 180px;
   transition: all 0.3s ease;
-  font-family: inherit;
+  font-family: 'Lato', Helvetica, Arial, sans-serif !important;
+  line-height: 1.15;
+}
+
+#search-input::placeholder {
+  font-family: 'Lato', Helvetica, Arial, sans-serif !important;
+  color: #94a3b8;
 }
 
 #search-input:focus {
@@ -1126,19 +1132,95 @@ html.dark .submenu a:hover {
   box-shadow: 0 0 10px rgba(253, 199, 28, 0.2);
 }
 
+html.theme-dark #search-input,
+html.dark #search-input {
+  background: rgba(17, 24, 39, 0.8);
+  border-color: rgba(253, 199, 28, 0.3);
+  color: #f8fafc;
+}
+
+html.theme-dark #search-input:focus,
+html.dark #search-input:focus {
+  background: #111827;
+  border-color: #fdc71c;
+}
+
 #search-results {
   position: absolute;
   top: 100%;
   right: 0;
   width: 350px;
-  background: #111827;
-  border: 1px solid #1e293b;
+  background: #1a1a1a;
+  border: 1px solid #fdc71c;
   border-radius: 8px;
   margin-top: 10px;
-  box-shadow: 0 10px 30px rgba(0,0,0,0.7);
+  box-shadow: 0 10px 30px rgba(0,0,0,0.5);
   z-index: 1000;
   max-height: 400px;
   overflow-y: auto;
+  font-family: 'Lato', Helvetica, Arial, sans-serif;
+}
+
+html.theme-dark #search-results,
+html.dark #search-results {
+  background: #0f172a;
+  border-color: #1e293b;
+}
+
+.search-result-item {
+  display: block;
+  padding: 1em;
+  border-bottom: 1px solid rgba(253, 199, 28, 0.1);
+  text-decoration: none;
+  transition: background 0.2s;
+  font-family: 'Lato', Helvetica, Arial, sans-serif;
+}
+
+.search-result-item:last-child {
+  border-bottom: none;
+}
+
+.search-result-item:hover {
+  background: rgba(253, 199, 28, 0.1);
+}
+
+.search-result-title {
+  color: #fdc71c;
+  font-weight: bold;
+  margin-bottom: 0.2em;
+  font-family: 'Lato', Helvetica, Arial, sans-serif;
+}
+
+.search-result-snippet {
+  color: #ccc;
+  font-size: 0.85em;
+  line-height: 1.4;
+  font-family: 'Lato', Helvetica, Arial, sans-serif;
+}
+
+.search-no-results {
+  padding: 1em;
+  color: #888;
+  text-align: center;
+  font-style: italic;
+  font-family: 'Lato', Helvetica, Arial, sans-serif;
+}
+
+html.theme-dark .search-result-item,
+html.dark .search-result-item {
+  border-bottom-color: #1e293b;
+  color: #cbd5e1;
+}
+
+html.theme-dark .search-result-item:hover,
+html.dark .search-result-item:hover {
+  background: rgba(253, 199, 28, 0.1);
+  color: #fdc71c;
+}
+
+html.theme-dark .search-result-title,
+html.dark .search-result-title {
+  color: #fdc71c;
 }
 
 @media (max-width: 800px) {
