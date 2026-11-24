@@ -535,46 +535,6 @@ html.theme-dark .has-gradient .button:not(.button-secondary) {
   color: #000 !important;
 }
 
-/* Header Navigation Active Highlight */
-.site-navigation .menu-item.current > a,
-.site-navigation .menu-item.current-parent > a,
-#masthead .menu-item.current > a,
-#masthead .menu-item.current-parent > a {
-  color: #fdc71c !important;
-}
-
-html.theme-dark .site-navigation .menu-item.current > a,
-html.theme-dark .site-navigation .menu-item.current-parent > a,
-html.theme-dark #masthead .menu-item.current > a,
-html.theme-dark #masthead .menu-item.current-parent > a {
-  color: #fdc71c !important;
-}
-
-/* Header Submenu Dropdown */
-html.theme-dark .submenu {
-  background: #111827;
-  border: 1px solid #1e293b;
-  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.6);
-}
-
-html.theme-dark .submenu .menu-item {
-  color: #cbd5e1;
-}
-
-html.theme-dark .submenu a {
-  color: #cbd5e1 !important;
-}
-
-html.theme-dark .submenu a:hover {
-  color: #fdc71c !important;
-  background: rgba(253, 199, 28, 0.05);
-}
-
-/* Mobile Nav Drawer */
-html.theme-dark .site-navigation {
-  background: #000000;
-}
-
 /* Docs & Blog Layout */
 html.theme-dark .post.type-docs .post-inside,
 html.theme-dark .post.type-post .post-inside,

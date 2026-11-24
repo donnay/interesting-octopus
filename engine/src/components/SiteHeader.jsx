@@ -339,13 +339,13 @@ export default function SiteHeader({
                       <a href="https://genesisrpg.com/universum/writersguidetogenesis/index.html">Writers' Guide to Genesis</a>
                     </li>
                     <li className="menu-item">
-                      <a href="https://genesisrpg.com/universum/vaughmariependelton/index.html">Vaughn Marie Pendelton</a>
+                      <a href="https://genesisrpg.com/universum/vaughmariependelton/index.html">Vaughn Marie Pendleton</a>
                     </li>
                     <li className="menu-item">
-                      <a href="https://genesisrpg.com/universum/welcometotalemeed/index.html">Welcome to Taleneed</a>
+                      <a href="https://genesisrpg.com/universum/welcometotalemeed/index.html">Welcome to Talemeed</a>
                     </li>
                     <li className="menu-item">
-                      <a href="https://genesisrpg.com/universum/hellofawaytodie/index.html">Hell of a way to die</a>
+                      <a href="https://genesisrpg.com/universum/hellofawaytodie/index.html">Hell of a Way to Die</a>
                     </li>
                     <li className="menu-item">
                       <a href="https://genesisrpg.com/universum/betweentherocks/index.html">Between the Rocks!</a>

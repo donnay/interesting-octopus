@@ -13,6 +13,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
   - Added `getAdminOverview` Firebase Callable Cloud Function in [`functions/index.js`](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/functions/index.js) alongside live client-side Firestore aggregation (`users`, `collectionGroup('characters')`, `public_characters`, and `teams`) and automatic user profile syncing on sign-in ([`engine/src/context/AuthContext.jsx`](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/engine/src/context/AuthContext.jsx)).
   - Updated [`firestore.rules`](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/firestore.rules) with `users/{userId}` profile validation and administrative `collectionGroup` read permissions for `characters`.
 
+### Fixed
+- **Mobile Responsive Hamburger Menu Parity (`site-chrome.css`, `main.css`, `engine/src/index.css`)**:
+  - Scoped desktop flex and hover dropdown rules (`.menu`, `.menu-item`, `.menu-item.has-children > a:after`, `.submenu`) strictly inside `@media only screen and (min-width: 801px)` in [`src/assets/css/site-chrome.css`](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/src/assets/css/site-chrome.css) so mobile viewports (`<= 800px`) always render a clean, vertically stacked drawer (`display: block`).
+  - Removed duplicate/conflicting mobile navigation overrides from [`src/assets/css/main.css`](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/src/assets/css/main.css) and [`engine/src/index.css`](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/engine/src/index.css), ensuring every page across the Lore Portal and Caudex Machina (`/machina/`) uses the exact same shared CSS rules, `#0b0f19` drawer background, `#dde0e7` dividers, `#f8f8fa` typography, and crisp white right-angle chevrons (`>`).
+
 ## [1.15.0] - 2026-11-21
 
 ### Added

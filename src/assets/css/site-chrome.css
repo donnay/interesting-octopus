@@ -114,10 +114,6 @@ html.light .site-utility-bar {
 }
 
 /* Navigation & Menus */
-.site-navigation {
-  margin-left: auto;
-}
-
 .menu,
 .submenu {
   list-style: none;
@@ -125,16 +121,7 @@ html.light .site-utility-bar {
   padding: 0;
 }
 
-.menu {
-  align-items: center;
-  display: flex;
-}
-
 .menu-item {
-  display: inline-block;
-  margin: 0 0 0 1.25em;
-  padding-bottom: 0.1875em;
-  padding-top: 0.1875em;
   position: relative;
   color: #fff;
   font-family: 'Lato', Helvetica, Arial, sans-serif;
@@ -146,39 +133,7 @@ html.light .site-utility-bar {
   line-height: 1.5;
   color: #f8f8fa;
   text-decoration: none;
-  padding-top: 0.5em;
-  padding-bottom: 0.5em;
   transition: color 0.2s ease;
-}
-
-.menu-item a:not(.button):hover,
-.menu-item.current > a {
-  color: #fdc71c !important;
-}
-
-.menu-item.has-children > a {
-  padding-right: 15px;
-  position: relative;
-}
-
-.menu-item.has-children > a:after {
-  background: 0;
-  border-color: currentColor;
-  border-style: solid;
-  border-width: 1px 1px 0 0;
-  box-sizing: border-box;
-  content: "";
-  height: 6px;
-  position: absolute;
-  right: 0;
-  top: 50%;
-  width: 6px;
-  transform: translateY(-50%) rotate(135deg);
-}
-
-.menu-item .submenu-toggle,
-.submenu-toggle {
-  display: none;
 }
 
 @media only screen and (min-width: 801px) {
@@ -188,75 +143,122 @@ html.light .site-utility-bar {
   .menu-item .submenu-toggle {
     display: none !important;
   }
-}
 
-/* Dropdown Submenu */
-.submenu {
-  background: #fff;
-  border: 1px solid #dde0e7;
-  border-radius: 3px;
-  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
-  left: 0;
-  min-width: 190px;
-  opacity: 0;
-  padding: 0.5em 0;
-  position: absolute;
-  text-align: left;
-  top: 100%;
-  transition: opacity 0.2s, visibility 0s 0.2s;
-  visibility: hidden;
-  width: max-content;
-  z-index: 99;
-}
+  .site-navigation {
+    margin-left: auto;
+  }
 
-.menu-item.has-children:hover > .submenu,
-.menu-item.has-children:focus-within > .submenu {
-  opacity: 1;
-  transition: margin 0.3s, opacity 0.2s;
-  visibility: visible;
-}
+  .menu {
+    align-items: center;
+    display: flex;
+  }
 
-.submenu .menu-item {
-  display: block;
-  margin: 0;
-  padding: 0 1em;
-  color: #000;
-}
+  .menu-item {
+    display: inline-block;
+    margin: 0 0 0 1.25em;
+    padding-bottom: 0.1875em;
+    padding-top: 0.1875em;
+  }
 
-.submenu a:not(.button-icon) {
-  display: block;
-  color: #283040 !important;
-  font-size: 0.875rem;
-  padding: 0.35em 0;
-}
+  .menu-item a:not(.button) {
+    padding-top: 0.5em;
+    padding-bottom: 0.5em;
+  }
 
-.submenu a:hover {
-  color: #fdc71c !important;
-  background: rgba(253, 199, 28, 0.05);
-}
+  .menu-item a:not(.button):hover,
+  .menu-item.current > a,
+  .menu-item.current-parent > a {
+    color: #fdc71c !important;
+  }
 
-/* Dark mode overrides for submenu */
-html.theme-dark .submenu,
-html.dark .submenu {
-  background: #111827;
-  border: 1px solid #1e293b;
-  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.6);
-}
+  .menu-item.has-children > a {
+    padding-right: 15px;
+    position: relative;
+  }
 
-html.theme-dark .submenu .menu-item,
-html.dark .submenu .menu-item {
-  color: #cbd5e1;
-}
+  .menu-item.has-children > a:after {
+    background: 0;
+    border-color: currentColor;
+    border-style: solid;
+    border-width: 1px 1px 0 0;
+    box-sizing: border-box;
+    content: "";
+    height: 6px;
+    position: absolute;
+    right: 0;
+    top: 50%;
+    width: 6px;
+    transform: translateY(-50%) rotate(135deg);
+  }
 
-html.theme-dark .submenu a,
-html.dark .submenu a {
-  color: #cbd5e1 !important;
-}
+  /* Dropdown Submenu (Desktop) */
+  .submenu {
+    background: #fff;
+    border: 1px solid #dde0e7;
+    border-radius: 3px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+    left: 0;
+    min-width: 190px;
+    opacity: 0;
+    padding: 0.5em 0;
+    position: absolute;
+    text-align: left;
+    top: 100%;
+    transition: opacity 0.2s, visibility 0s 0.2s;
+    visibility: hidden;
+    width: max-content;
+    z-index: 99;
+  }
 
-html.theme-dark .submenu a:hover,
-html.dark .submenu a:hover {
-  color: #fdc71c !important;
-  background: rgba(253, 199, 28, 0.05);
+  .menu-item.has-children:hover > .submenu,
+  .menu-item.has-children:focus-within > .submenu {
+    opacity: 1;
+    transition: margin 0.3s, opacity 0.2s;
+    visibility: visible;
+  }
+
+  .submenu .menu-item {
+    display: block;
+    margin: 0;
+    padding: 0 1em;
+    color: #000;
+  }
+
+  .submenu a:not(.button-icon) {
+    display: block;
+    color: #283040 !important;
+    font-size: 0.875rem;
+    padding: 0.35em 0;
+  }
+
+  .submenu a:hover {
+    color: #fdc71c !important;
+    background: rgba(253, 199, 28, 0.05);
+  }
+
+  /* Dark mode overrides for desktop submenu */
+  html.theme-dark .submenu,
+  html.dark .submenu {
+    background: #111827;
+    border: 1px solid #1e293b;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.6);
+  }
+
+  html.theme-dark .submenu .menu-item,
+  html.dark .submenu .menu-item {
+    color: #cbd5e1;
+  }
+
+  html.theme-dark .submenu a,
+  html.dark .submenu a {
+    color: #cbd5e1 !important;
+  }
+
+  html.theme-dark .submenu a:hover,
+  html.dark .submenu a:hover {
+    color: #fdc71c !important;
+    background: rgba(253, 199, 28, 0.05);
+  }
 }
 
 /* Mobile Menu Icons & Buttons */
@@ -434,13 +436,15 @@ html.dark .submenu a:hover {
   }
 
   .menu {
+    display: block !important;
     padding: calc(3vw + 2.8125em) 3vw 3em;
   }
 
   .menu-item {
-    display: block;
-    margin: 0;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    display: block !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    font-family: 'Lato', Helvetica, Arial, sans-serif;
   }
 
   .menu-item:not(.menu-button) {
@@ -456,11 +460,29 @@ html.dark .submenu a:hover {
     padding: 0.75em 0;
   }
 
-  .menu-item a:not(.button) {
-    display: block;
-    font-size: 15px;
-    font-weight: 600;
-    line-height: 1.5;
+  .menu-item a:not(.button),
+  #masthead .menu-item a:not(.button),
+  .site-navigation .menu-item.current > a,
+  .site-navigation .menu-item.current-parent > a,
+  #masthead .menu-item.current > a,
+  #masthead .menu-item.current-parent > a,
+  body.palette-gold .site-navigation .menu-item.current > a,
+  body.palette-gold #masthead .menu-item.current > a,
+  html.theme-dark .site-navigation .menu-item.current > a,
+  html.theme-dark .site-navigation .menu-item.current-parent > a {
+    display: block !important;
+    font-size: 0.9375em !important;
+    font-weight: 400 !important;
+    line-height: 1.5 !important;
+    color: #f8f8fa !important;
+    padding: 0.75em 0 !important;
+  }
+
+  .menu-item a:not(.button):hover,
+  .menu-item a:not(.button):active,
+  #masthead .menu-item a:not(.button):hover,
+  #masthead .menu-item a:not(.button):active {
+    color: #fdc71c !important;
   }
 
   .menu-item a.button:not(.button-icon) {
@@ -469,6 +491,12 @@ html.dark .submenu a:hover {
 
   .menu-item.has-children > a {
     margin-right: 2em;
+    padding-right: 0;
+  }
+
+  .menu-item.has-children > a:after {
+    display: none !important;
+    content: none !important;
   }
 
   .menu-item .menu-item:first-child {
@@ -480,15 +508,22 @@ html.dark .submenu a:hover {
   }
 
   .menu-item .submenu-toggle {
-    color: #fff;
+    color: #fff !important;
     height: 2.8125em;
     position: absolute;
     right: 0;
     top: 0;
     width: 44px;
-    display: flex;
+    display: flex !important;
     align-items: center;
     justify-content: center;
+  }
+
+  .menu-item .submenu-toggle .icon-angle-right {
+    border-width: 1px 1px 0 0;
+    width: 8px;
+    height: 8px;
+    color: #fff;
   }
 
   .menu-item.active .submenu-toggle .icon-angle-right {
@@ -500,6 +535,13 @@ html.dark .submenu a:hover {
     border-top: 1px solid #f8f8fa;
     display: none;
     padding-left: 1em;
+    background: transparent !important;
+    border-left: 0 !important;
+    border-right: 0 !important;
+    border-bottom: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    margin: 0 !important;
   }
 
   .menu-item.active .submenu {
@@ -535,51 +577,13 @@ html.dark .submenu a:hover {
     z-index: 1001;
   }
 
-  /* Specific mobile enhancements matching portal */
-  .site-navigation .submenu-toggle {
-    color: #fdc71c !important;
-  }
-
-  .site-navigation .submenu-toggle .icon-angle-right {
-    border-width: 2px 2px 0 0;
-    width: 9px;
-    height: 9px;
-    color: #fdc71c;
-  }
-
-  /* Dark Theme Mobile Nav (default in engine, activated by html.theme-dark) */
-  html.theme-dark .site-navigation {
-    background: #0b0f19;
-    box-shadow: -5px 0 25px rgba(0, 0, 0, 0.8);
-  }
-
-  html.theme-dark .site-navigation .submenu {
-    background: #111827;
-    border: 1px solid #1e293b;
-    border-left: 3px solid #fdc71c;
-    border-radius: 4px;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
-    margin: 0.25em 0 0.85em 0.25em;
-    padding: 0.25em 0.75em 0.5em 0.85em;
-  }
-
-  html.theme-dark .site-navigation .submenu .menu-item {
-    border-bottom: 1px solid rgba(30, 41, 59, 0.6);
-  }
-
-  html.theme-dark .site-navigation .submenu .menu-item:last-child {
-    border-bottom: none;
-  }
-
-  html.theme-dark .site-navigation .submenu a,
-  html.dark .site-navigation .submenu a {
-    color: #f1f5f9 !important;
-    font-weight: 500;
-  }
-
-  html.theme-dark .site-navigation .submenu a:hover,
-  html.dark .site-navigation .submenu a:hover {
-    color: #fdc71c !important;
+  /* Dark & Light Theme Mobile Nav Drawer Parity */
+  html.theme-dark .site-navigation,
+  html.dark .site-navigation,
+  html.theme-light .site-navigation,
+  html.light .site-navigation {
+    background: #0b0f19 !important;
+    box-shadow: -5px 0 25px rgba(0, 0, 0, 0.8) !important;
   }
 
   /* Search responsive layout matching portal */

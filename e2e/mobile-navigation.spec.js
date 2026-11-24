@@ -24,6 +24,10 @@ test.describe('Mobile Navigation Drawer & Submenus', () => {
       await expect(drawer).toBeVisible();
       await expect(page.locator('body')).toHaveClass(/menu--opened/);
 
+      // Verify .menu is display: block (vertically stacked, not horizontal flex)
+      const menuDisplay = await drawer.locator('.menu').evaluate((el) => window.getComputedStyle(el).display);
+      expect(menuDisplay).toBe('block');
+
       // 3. Verify top-level navigation links exist and are visible
       const regulumItem = page.locator('.menu-item:has-text("Caudex Regulum")').first();
       await expect(regulumItem).toBeVisible();
