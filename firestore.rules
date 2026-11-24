@@ -4,29 +4,45 @@ rules_version = '2';
 // Assumed Data Model
 // ===============================================================
 //
+// Collection: users/{userId}
+// Document ID: Firebase Auth UID
+// Description: User profile metadata synced upon authentication for administrative inspection.
+//              Readable, creatable, and updatable by the user (userId) OR by Engine Staff / Super Admins.
+//              Deletable only by Engine Staff / Super Admins.
+// Fields for users/{userId}:
+//   - uid: string (required, must match userId, max 128 chars)
+//   - email: string or null (optional, max 255 chars)
+//   - displayName: string or null (optional, max 200 chars)
+//   - photoURL: string or null (optional, max 2000 chars)
+//   - isAnonymous: bool or null (optional)
+//   - emailVerified: bool or null (optional)
+//   - providerIds: list or null (optional, max 20 entries)
+//   - createdAt: timestamp, string (max 60 chars), or null (optional)
+//   - lastLoginAt: timestamp, string (max 60 chars), or null (optional)
+//   - updatedAt: timestamp, string (max 60 chars), or null (optional)
+//
 // Collection: users/{userId}/characters/{characterId}
 // Document ID: auto-generated or client-generated character UUID/alphanumeric string
 // Description: Player character sheets saved by authenticated users in their personal vault.
-//              Readable and creatable by the owner (userId).
-//              Updatable and deletable by the owner (userId) OR by users with @theengine.com login (Super Users/Admins).
+//              Readable by the owner (userId) OR by Engine Staff / Super Admins (including via collectionGroup).
+//              Creatable by the owner (userId).
+//              Updatable and deletable by the owner (userId) OR by Engine Staff / Super Admins.
 //
 // Collection: public_characters/{characterId}
 // Document ID: character UUID/alphanumeric string
 // Description: Universal / Public character sheets readable by all visitors.
 //              Creatable by authenticated users (setting themselves as authorId).
-//              Updatable by the character owner/creator OR by users authenticated with an @theengine.com
-//              email address (Super Users/Admins).
-//              Deletable by the character owner/creator OR by users authenticated with an @theengine.com
-//              email address (Super Users/Admins).
+//              Updatable by the character owner/creator OR by Engine Staff / Super Admins.
+//              Deletable by the character owner/creator OR by Engine Staff / Super Admins.
 //
 // Collection: teams/{teamId}
 // Document ID: team UUID or alphanumeric string
 // Description: Operative teams consisting of one or more characters and participating users.
-//              Readable if public, or if caller is team owner, in userIds, or @theengine.com staff.
+//              Readable if public, or if caller is team owner, in userIds, or Engine Staff / Super Admins.
 //              Creatable by authenticated users where ownerId == request.auth.uid.
 //              Updatable by owner, staff, or team members (userIds), with ownership and visibility
 //              changes restricted to owner and staff only.
-//              Deletable only by the owner or @theengine.com staff.
+//              Deletable only by the owner or Engine Staff / Super Admins.
 //
 // Common Character Fields:
 //   - id: string (optional on create, but if present must equal characterId; immutable on update if present)
@@ -54,11 +70,15 @@ rules_version = '2';
 //   - generalNotes: string (optional, max 5000 characters or null) - Alias for comments/general notes
 //   - notes: map (optional or null, subfields: equipment, weapons, vehicles, comments each max 5000 chars or null)
 //   - isPublic: bool (optional, boolean flag indicating public status)
+//   - userId: string or null (optional, max 255 characters) - Owner user ID metadata
+//   - authorId: string or null (optional on user characters, required on public_characters, max 255 chars)
+//   - authorEmail: string or null (optional, max 255 characters) - Creator email metadata
+//   - authorName: string or null (optional, max 255 characters) - Creator display name metadata
 //   - createdAt: timestamp (optional/serverTimestamp on create; immutable on update if present)
 //   - updatedAt: timestamp (optional/serverTimestamp on create or update)
 //   - createdAtClient: string, timestamp, or null (optional, ISO 8601 string recorded by client, max 50 chars or timestamp)
 //
-// Additional Fields for public_characters:
+// Additional Constraints for public_characters:
 //   - authorId: string (required on public_characters, must match request.auth.uid on create, immutable on update)
 //
 // Fields for teams/{teamId}:
@@ -96,10 +116,14 @@ service cloud.firestore {
     }
 
     // Verifies whether the authenticated user has an email ending in @theengine.com
+    // or is the designated super admin kevindclarke@gmail.com
     function isEngineStaff() {
       return isAuthenticated() &&
         request.auth.token.email != null &&
-        request.auth.token.email.lower().matches('^[^@]+@theengine\\.com$');
+        (
+          request.auth.token.email.lower().matches('^[^@]+@theengine\\.com$') ||
+          request.auth.token.email.lower() == 'kevindclarke@gmail.com'
+        );
     }
 
     function hasOnlyAllowedFields(fields) {
@@ -123,6 +147,40 @@ service cloud.firestore {
         (!('vehicles' in data.notes) || isValidOptionalNoteString(data.notes.vehicles)) &&
         (!('comments' in data.notes) || isValidOptionalNoteString(data.notes.comments))
       );
+    }
+
+    // ===============================================================
+    // User Profile Domain Validators
+    // ===============================================================
+
+    function allowedUserProfileFields() {
+      return [
+        'uid',
+        'email',
+        'displayName',
+        'photoURL',
+        'isAnonymous',
+        'emailVerified',
+        'providerIds',
+        'createdAt',
+        'lastLoginAt',
+        'updatedAt'
+      ];
+    }
+
+    function isValidUserProfile(data, userId) {
+      return hasOnlyAllowedFields(allowedUserProfileFields()) &&
+        hasRequiredFields(['uid']) &&
+        data.uid is string && data.uid == userId && data.uid.size() <= 128 &&
+        (!('email' in data) || data.email == null || (data.email is string && data.email.size() <= 255)) &&
+        (!('displayName' in data) || data.displayName == null || (data.displayName is string && data.displayName.size() <= 200)) &&
+        (!('photoURL' in data) || data.photoURL == null || (data.photoURL is string && data.photoURL.size() <= 2000)) &&
+        (!('isAnonymous' in data) || data.isAnonymous == null || data.isAnonymous is bool) &&
+        (!('emailVerified' in data) || data.emailVerified == null || data.emailVerified is bool) &&
+        (!('providerIds' in data) || data.providerIds == null || (data.providerIds is list && data.providerIds.size() <= 20)) &&
+        (!('createdAt' in data) || data.createdAt == null || data.createdAt is timestamp || (data.createdAt is string && data.createdAt.size() <= 60)) &&
+        (!('lastLoginAt' in data) || data.lastLoginAt == null || data.lastLoginAt is timestamp || (data.lastLoginAt is string && data.lastLoginAt.size() <= 60)) &&
+        (!('updatedAt' in data) || data.updatedAt == null || data.updatedAt is timestamp || (data.updatedAt is string && data.updatedAt.size() <= 60));
     }
 
     // ===============================================================
@@ -156,6 +214,10 @@ service cloud.firestore {
         'generalNotes',
         'notes',
         'isPublic',
+        'userId',
+        'authorId',
+        'authorEmail',
+        'authorName',
         'createdAt',
         'updatedAt',
         'createdAtClient'
@@ -167,7 +229,7 @@ service cloud.firestore {
     }
 
     function allowedPublicCharacterFields() {
-      return baseCharacterFields().concat(['authorId']);
+      return baseCharacterFields();
     }
 
     function requiredCharacterFields() {
@@ -204,6 +266,11 @@ service cloud.firestore {
         (!('createdAtClient' in data) || data.createdAtClient == null || (data.createdAtClient is string && data.createdAtClient.size() <= 50) || data.createdAtClient is timestamp) &&
         // Optional isPublic boolean flag
         (!('isPublic' in data) || data.isPublic == null || data.isPublic is bool) &&
+        // Optional author / user metadata strings
+        (!('userId' in data) || data.userId == null || (data.userId is string && data.userId.size() <= 255)) &&
+        (!('authorId' in data) || data.authorId == null || (data.authorId is string && data.authorId.size() <= 255)) &&
+        (!('authorEmail' in data) || data.authorEmail == null || (data.authorEmail is string && data.authorEmail.size() <= 255)) &&
+        (!('authorName' in data) || data.authorName == null || (data.authorName is string && data.authorName.size() <= 255)) &&
         // Optional timestamps
         (!('createdAt' in data) || data.createdAt is timestamp) &&
         (!('updatedAt' in data) || data.updatedAt is timestamp) &&
@@ -285,24 +352,46 @@ service cloud.firestore {
     }
 
     // ===============================================================
+    // User Profiles Collection
+    // ===============================================================
+    match /users/{userId} {
+      // Only the profile owner or Engine Staff / Super Admins can read a user's profile
+      allow read: if isOwner(userId) || isEngineStaff();
+
+      // Only the profile owner or Engine Staff / Super Admins can create or update a user's profile
+      allow create, update: if (isOwner(userId) || isEngineStaff()) &&
+        isValidUserProfile(request.resource.data, userId);
+
+      // Only Engine Staff / Super Admins can delete a user profile document
+      allow delete: if isEngineStaff();
+    }
+
+    // ===============================================================
+    // Collection Group Rule for Admin Character Inspection
+    // ===============================================================
+    match /{path=**}/characters/{characterId} {
+      allow read: if isEngineStaff();
+    }
+
+    // ===============================================================
     // User Characters Collection (Private Vault)
     // ===============================================================
     match /users/{userId}/characters/{characterId} {
-      // Only the owner / creator of a character can read their own characters
-      allow read: if isOwner(userId);
+      // The owner / creator of a character OR Engine Staff / Super Admins can read characters in the vault
+      allow read: if isOwner(userId) || isEngineStaff();
 
       // Only the owner / creator of a character can create characters in their vault
       allow create: if isOwner(userId) &&
         isValidUserCharacter(request.resource.data, characterId);
 
-      // Updatable by the owner OR by users with @theengine.com login (Super Users/Admins)
+      // Updatable by the owner OR by Engine Staff / Super Admins
       allow update: if (isOwner(userId) || isEngineStaff()) &&
         isValidUserCharacter(request.resource.data, characterId) &&
         // Immutable field protection: if field existed previously, it cannot change
         (!('id' in resource.data) || request.resource.data.id == resource.data.id) &&
         (!('createdAt' in resource.data) || request.resource.data.createdAt == resource.data.createdAt);
 
-      // Deletable by the owner OR by users with @theengine.com login (Super Users/Admins)
+      // Deletable by the owner OR by Engine Staff / Super Admins
       allow delete: if isOwner(userId) || isEngineStaff();
     }
 
@@ -318,7 +407,7 @@ service cloud.firestore {
         request.resource.data.authorId == request.auth.uid &&
         isValidPublicCharacter(request.resource.data, characterId);
 
-      // Updatable by the author/creator OR by users logged in with emails ending in @theengine.com (Super Users/Admins)
+      // Updatable by the author/creator OR by Engine Staff / Super Admins
       allow update: if (resource.data.authorId == request.auth.uid || isEngineStaff()) &&
         request.resource.data.authorId == resource.data.authorId &&
         isValidPublicCharacter(request.resource.data, characterId) &&
@@ -326,7 +415,7 @@ service cloud.firestore {
         (!('id' in resource.data) || request.resource.data.id == resource.data.id) &&
         (!('createdAt' in resource.data) || request.resource.data.createdAt == resource.data.createdAt);
 
-      // Deletable by the author/creator OR by users logged in with emails ending in @theengine.com (Super Users/Admins)
+      // Deletable by the author/creator OR by Engine Staff / Super Admins
       allow delete: if resource.data.authorId == request.auth.uid || isEngineStaff();
     }
 
@@ -338,7 +427,7 @@ service cloud.firestore {
       // 1. Team is public (isPublic == true)
       // 2. Authenticated user is the team owner
       // 3. Authenticated user is a member in userIds
-      // 4. Authenticated user is staff with @theengine.com email
+      // 4. Authenticated user is Engine Staff / Super Admin
       allow read: if (resource.data.isPublic == true) ||
         (isAuthenticated() && (
           resource.data.ownerId == request.auth.uid ||

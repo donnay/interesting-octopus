@@ -1022,6 +1022,8 @@ body.palette-gold #colophon .footer-nav-list a:focus {
   border-top: 1px solid #0f172a; /* border-slate-900 */
   background-color: #000000;
   padding: 1rem 0; /* py-4 */
+  position: relative;
+  z-index: 10;
 }
 
 #colophon .sub-footer .site-footer-inside {
@@ -1079,4 +1081,52 @@ body.palette-gold #colophon .sub-footer .site-info a {
 body.palette-gold #colophon .sub-footer .site-info a:hover,
 body.palette-gold #colophon .sub-footer .site-info a:focus {
   color: #ffffff !important;
+}
+
+/* Discreet Admin Menu link in Sub-Footer */
+#colophon .sub-footer .site-info .admin-footer-link-wrap {
+  display: block;
+  margin-top: 0.25rem;
+  opacity: 0.55;
+  transition: opacity 0.2s ease;
+}
+
+#colophon .sub-footer .site-info .admin-footer-link-wrap:hover,
+#colophon .sub-footer .site-info .admin-footer-link-wrap:focus-within {
+  opacity: 1;
+}
+
+#colophon .sub-footer .site-info .admin-footer-sep {
+  display: none;
+}
+
+@media only screen and (min-width: 640px) {
+  #colophon .sub-footer .site-info .admin-footer-link-wrap {
+    display: inline;
+    margin-top: 0;
+    margin-left: 0.5rem;
+  }
+  #colophon .sub-footer .site-info .admin-footer-sep {
+    display: inline;
+    margin-right: 0.5rem;
+    color: #475569;
+  }
+}
+
+#colophon .sub-footer .site-info a.admin-footer-link,
+body.palette-gold #colophon .sub-footer .site-info a.admin-footer-link {
+  display: inline-block;
+  padding: 2px 4px;
+  color: #64748b !important;
+  text-decoration: none !important;
+  font-size: 0.7rem;
+  letter-spacing: 0.03em;
+}
+
+#colophon .sub-footer .site-info a.admin-footer-link:hover,
+#colophon .sub-footer .site-info a.admin-footer-link:focus,
+body.palette-gold #colophon .sub-footer .site-info a.admin-footer-link:hover,
+body.palette-gold #colophon .sub-footer .site-info a.admin-footer-link:focus {
+  color: #22d3ee !important;
+  text-decoration: underline !important;
 }

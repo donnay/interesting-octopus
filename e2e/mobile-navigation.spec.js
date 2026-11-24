@@ -265,4 +265,20 @@ test.describe('Mobile Navigation Drawer & Submenus', () => {
     await expect(secondaryBtn).toHaveAttribute('href', '/regulum/characters/index.html');
     await expect(secondaryBtn).toHaveClass(/button-secondary/);
   });
+
+  test('discreet Admin Menu link in sub-footer is present and navigates to /machina/admin', async ({ page }) => {
+    await page.goto('/index.html');
+    const loreAdminLink = page.locator('#colophon .sub-footer a.admin-footer-link');
+    await expect(loreAdminLink).toBeVisible();
+    await expect(loreAdminLink).toHaveText('Admin Menu');
+    await expect(loreAdminLink).toHaveAttribute('href', '/machina/admin');
+
+    await page.goto('/machina/');
+    const engineAdminLink = page.locator('#colophon .sub-footer a.admin-footer-link');
+    await expect(engineAdminLink).toBeVisible();
+    await expect(engineAdminLink).toHaveText('Admin Menu');
+    await engineAdminLink.click();
+    await expect(page).toHaveURL(/.*\/machina\/admin/);
+    await expect(page.locator('h1:has-text("ADMINISTRATION CONSOLE")')).toBeVisible();
+  });
 });
