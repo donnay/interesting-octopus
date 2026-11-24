@@ -8,9 +8,44 @@ import {
   signInAnonymously,
   signOut as fbSignOut 
 } from 'firebase/auth';
-import { auth } from '../firebase';
+import { doc, setDoc, serverTimestamp } from 'firebase/firestore';
+import { auth, db } from '../firebase';
 
 const AuthContext = createContext(null);
+
+const ADMIN_EMAILS = ['kevindclarke@gmail.com'];
+
+export function isAdminUser(user) {
+  if (!user || !user.email) return false;
+  const email = user.email.trim().toLowerCase();
+  return email.endsWith('@theengine.com') || ADMIN_EMAILS.includes(email);
+}
+
+async function syncUserProfileToFirestore(currentUser) {
+  if (!currentUser || !currentUser.uid || !db) return;
+  try {
+    const userRef = doc(db, 'users', currentUser.uid);
+    const providerIds = Array.isArray(currentUser.providerData)
+      ? currentUser.providerData.map((p) => p?.providerId).filter(Boolean).slice(0, 20)
+      : [];
+    const payload = {
+      uid: currentUser.uid,
+      email: currentUser.email || null,
+      displayName: currentUser.displayName ? currentUser.displayName.slice(0, 200) : null,
+      photoURL: currentUser.photoURL ? currentUser.photoURL.slice(0, 2000) : null,
+      isAnonymous: Boolean(currentUser.isAnonymous),
+      emailVerified: Boolean(currentUser.emailVerified),
+      providerIds,
+      createdAt: currentUser.metadata?.creationTime || null,
+      lastLoginAt: currentUser.metadata?.lastSignInTime || new Date().toISOString(),
+      updatedAt: serverTimestamp(),
+    };
+    await setDoc(userRef, payload, { merge: true });
+  } catch (err) {
+    // Non-fatal if rules haven't propagated or offline
+    console.debug('User profile sync skipped:', err?.message || err);
+  }
+}
 
 // GA4 Measurement ID
 const GA_MEASUREMENT_ID = 'G-WQ787F9BJ0';
@@ -40,10 +75,13 @@ export function AuthProvider({ children }) {
     const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
       setUser(currentUser);
       setLoading(false);
-      if (currentUser && typeof window !== 'undefined' && typeof window.gtag === 'function') {
-        try {
-          window.gtag('config', GA_MEASUREMENT_ID, { user_id: currentUser.uid });
-        } catch (e) {}
+      if (currentUser) {
+        syncUserProfileToFirestore(currentUser);
+        if (typeof window !== 'undefined' && typeof window.gtag === 'function') {
+          try {
+            window.gtag('config', GA_MEASUREMENT_ID, { user_id: currentUser.uid });
+          } catch (e) {}
+        }
       }
     });
     return () => unsubscribe();
@@ -115,6 +153,7 @@ export function AuthProvider({ children }) {
   return (
     <AuthContext.Provider value={{
       user,
+      isAdmin: isAdminUser(user),
       loading,
       authError,
       loginWithGoogle,

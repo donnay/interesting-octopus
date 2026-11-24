@@ -64,6 +64,14 @@ const ROUTES = [
     image: 'https://genesisrpg.com/machina/images/og-image.jpg',
     imageAlt: 'Genesis Engine Character Generator & Player Tools',
     url: 'https://genesisrpg.com/machina/universe'
+  },
+  {
+    path: 'admin',
+    title: 'Administration Console — Genesis RPG Engine',
+    description: 'Foundation Database Administration Console for Genesis RPG.',
+    image: 'https://genesisrpg.com/machina/images/og-image.jpg',
+    imageAlt: 'Genesis Engine Administration Console',
+    url: 'https://genesisrpg.com/machina/admin'
   }
 ];
 

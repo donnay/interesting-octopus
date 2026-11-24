@@ -6,6 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+### Added
+- **Discreet Footer Admin Menu & Site Administration Console** ([`engine/src/components/AdminDashboard.jsx`](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/engine/src/components/AdminDashboard.jsx), [`engine/src/services/adminService.js`](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/engine/src/services/adminService.js), [`functions/index.js`](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/functions/index.js)):
+  - Added a discreet **Admin Menu** link in the sub-footer across both the Eleventy lore portal ([`src/_includes/partials/footer.njk`](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/src/_includes/partials/footer.njk)) and the Caudex Machina engine ([`engine/src/components/SiteFooter.jsx`](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/engine/src/components/SiteFooter.jsx)) routing to `/machina/admin` (and `/machina/#admin`).
+  - Built the **Foundation Administration Console** (`AdminDashboard.jsx`) gated to authorized administrators (`@theengine.com` and `kevindclarke@gmail.com`) to inspect all site users (registered & guest accounts), their user info (UID, email, display name, auth providers, creation & last activity timestamps), and all records they have created (Private Vault character sheets, Public Universe characters, and Operative Teams).
+  - Added `getAdminOverview` Firebase Callable Cloud Function in [`functions/index.js`](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/functions/index.js) alongside live client-side Firestore aggregation (`users`, `collectionGroup('characters')`, `public_characters`, and `teams`) and automatic user profile syncing on sign-in ([`engine/src/context/AuthContext.jsx`](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/engine/src/context/AuthContext.jsx)).
+  - Updated [`firestore.rules`](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/firestore.rules) with `users/{userId}` profile validation and administrative `collectionGroup` read permissions for `characters`.
+
 ## [1.15.0] - 2026-11-21
 
 ### Added

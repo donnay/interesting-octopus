@@ -549,3 +549,101 @@ exports.teamShareImage = functions.https.onRequest(async (req, res) => {
     res.redirect(302, "https://genesisrpg.com/machina/images/og-image.jpg");
   }
 });
+
+/**
+ * Administrative Callable Function: Returns all Firebase Auth users,
+ * their user metadata, and all created records across Vault, Public Universe, and Teams.
+ * Restricted strictly to authenticated administrators (@theengine.com or kevindclarke@gmail.com).
+ */
+exports.getAdminOverview = functions.https.onCall(async (data, context) => {
+  if (!context.auth || !context.auth.token) {
+    throw new functions.https.HttpsError(
+      "unauthenticated",
+      "Authentication required to access the Administration Console."
+    );
+  }
+
+  const callerEmail = (context.auth.token.email || "").trim().toLowerCase();
+  const isStaff =
+    callerEmail.endsWith("@theengine.com") ||
+    callerEmail === "kevindclarke@gmail.com";
+
+  if (!isStaff) {
+    throw new functions.https.HttpsError(
+      "permission-denied",
+      "Administrator clearance required."
+    );
+  }
+
+  try {
+    // 1. List all Firebase Authentication users
+    const users = [];
+    let nextPageToken;
+    do {
+      const listResult = await admin.auth().listUsers(1000, nextPageToken);
+      listResult.users.forEach((userRecord) => {
+        users.push({
+          uid: userRecord.uid,
+          email: userRecord.email || null,
+          displayName: userRecord.displayName || null,
+          photoURL: userRecord.photoURL || null,
+          emailVerified: Boolean(userRecord.emailVerified),
+          disabled: Boolean(userRecord.disabled),
+          isAnonymous:
+            (!userRecord.email && (!userRecord.providerData || userRecord.providerData.length === 0)),
+          providerIds: (userRecord.providerData || []).map((p) => p.providerId).filter(Boolean),
+          createdAt: userRecord.metadata?.creationTime || null,
+          lastLoginAt: userRecord.metadata?.lastSignInTime || null,
+          source: "firebase-auth"
+        });
+      });
+      nextPageToken = listResult.pageToken;
+    } while (nextPageToken);
+
+    // 2. Fetch Firestore collections in parallel
+    const db = admin.firestore();
+    const [vaultSnap, publicSnap, teamsSnap] = await Promise.all([
+      db.collectionGroup("characters").get(),
+      db.collection("public_characters").get(),
+      db.collection("teams").get()
+    ]);
+
+    const sanitizeCharForTransport = (id, raw, ownerUid) => {
+      const copy = { ...raw, id, ownerUid };
+      // Avoid sending huge base64 strings twice if both imageUrl and aiPortrait are identical
+      if (copy.aiPortrait && copy.imageUrl && copy.aiPortrait === copy.imageUrl) {
+        delete copy.aiPortrait;
+      }
+      return copy;
+    };
+
+    const vaultCharacters = vaultSnap.docs.map((docSnap) => {
+      const parentUserDoc = docSnap.ref.parent && docSnap.ref.parent.parent;
+      const ownerUid = (parentUserDoc && parentUserDoc.id) || docSnap.data().authorId || "unknown";
+      return sanitizeCharForTransport(docSnap.id, docSnap.data(), ownerUid);
+    });
+
+    const publicCharacters = publicSnap.docs.map((docSnap) => {
+      const d = docSnap.data();
+      return sanitizeCharForTransport(docSnap.id, d, d.authorId || "unknown");
+    });
+
+    const teams = teamsSnap.docs.map((docSnap) => ({
+      id: docSnap.id,
+      ...docSnap.data()
+    }));
+
+    return {
+      users,
+      vaultCharacters,
+      publicCharacters,
+      teams
+    };
+  } catch (err) {
+    console.error("Error in getAdminOverview:", err);
+    throw new functions.https.HttpsError(
+      "internal",
+      `Failed to retrieve admin overview: ${err.message}`
+    );
+  }
+});

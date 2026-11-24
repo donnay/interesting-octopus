@@ -1,4 +1,5 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 
 export default function SiteFooter() {
   return (
@@ -165,6 +166,12 @@ export default function SiteFooter() {
                 <a href="https://firebase.google.com/" target="_blank" rel="noopener">
                   Google Firebase
                 </a>
+              </span>
+              <span className="admin-footer-link-wrap">
+                <span className="admin-footer-sep" aria-hidden="true">·</span>
+                <Link to="/admin" className="admin-footer-link" title="Site Administration">
+                  Admin Menu
+                </Link>
               </span>
             </p>
           </div>

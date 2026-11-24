@@ -359,6 +359,9 @@ export default function CharacterGenerator({ onSaveSuccess, onOpenAuth }) {
         aiPortrait: optimizedImageUrl || '',
         portraitPrompt: portraitPrompt ? portraitPrompt.slice(0, 2000) : '',
         portraitSeed: parsedSeed,
+        authorId: user.uid,
+        authorEmail: user.email ? user.email.slice(0, 255) : null,
+        authorName: user.displayName ? user.displayName.slice(0, 200) : null,
         createdAtClient: new Date().toISOString()
       };
 

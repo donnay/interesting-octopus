@@ -11,6 +11,7 @@ import GeminiKeyModal from './components/GeminiKeyModal';
 import GeminiKeyPage from './components/GeminiKeyPage';
 import TeamsDirectory from './components/TeamsDirectory';
 import FlightCalculator from './components/FlightCalculator';
+import AdminDashboard from './components/AdminDashboard';
 import SiteHeader from './components/SiteHeader';
 import SiteFooter from './components/SiteFooter';
 import { getCharacterById, getPublicCharacterById } from './services/characterService';
@@ -238,6 +239,8 @@ function AppContent() {
       navigate('/flight', { replace: true });
     } else if (hash === '#ai-key' || hash === '#key') {
       navigate('/ai-key', { replace: true });
+    } else if (hash === '#admin') {
+      navigate('/admin', { replace: true });
     }
   }, []);
 
@@ -262,8 +265,9 @@ function AppContent() {
     try {
       let fullDoc = await getPublicCharacterById(charId);
 
-      if (!fullDoc && user && (charOrStub.userId === user.uid || !charOrStub.userId)) {
-        fullDoc = await getCharacterById(user.uid, charId);
+      const targetOwnerUid = charOrStub.ownerUid || charOrStub.userId || charOrStub.authorId || user?.uid;
+      if (!fullDoc && user && targetOwnerUid) {
+        fullDoc = await getCharacterById(targetOwnerUid, charId);
       }
 
       if (fullDoc) {
@@ -283,7 +287,7 @@ function AppContent() {
   };
 
   return (
-    <div className="min-h-screen bg-[#070a12] text-slate-100 flex flex-col font-['Rajdhani'] selection:bg-cyan-500 selection:text-black">
+    <div className="site min-h-screen overflow-x-hidden bg-[#070a12] text-slate-100 flex flex-col font-['Rajdhani'] selection:bg-cyan-500 selection:text-black">
       {/* Site Header matching genesisrpg.com */}
       <SiteHeader
         theme={theme}
@@ -352,6 +356,15 @@ function AppContent() {
             <Route
               path="/ai-key"
               element={<GeminiKeyPage />}
+            />
+            <Route
+              path="/admin"
+              element={
+                <AdminDashboard
+                  onSelectCharacter={handleOpenCharacterModal}
+                  onOpenAuth={() => setIsAuthOpen(true)}
+                />
+              }
             />
             <Route
               path="/character/:sheetId"
