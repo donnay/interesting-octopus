@@ -51,13 +51,21 @@ import {
   Maximize2
 } from 'lucide-react';
 
-export default function TeamsDirectory({ onSelectCharacter, initialTeamId }) {
+export default function TeamsDirectory({ onSelectCharacter, initialTeamId, initialView }) {
   const { user } = useAuth();
-  const [activeSubTab, setActiveSubTab] = useState('all'); // 'all' (Universe) or 'my' (User's teams)
+  const [activeSubTab, setActiveSubTab] = useState(initialView === 'my' ? 'my' : 'all'); // 'all' (Universe) or 'my' (User's teams)
   const [teams, setTeams] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [selectedTeam, setSelectedTeam] = useState(null);
+
+  useEffect(() => {
+    if (initialView === 'my') {
+      setActiveSubTab('my');
+    } else if (initialView === 'all') {
+      setActiveSubTab('all');
+    }
+  }, [initialView]);
 
   // Load team directly if initialTeamId or URL parameter ?teamId=... is provided
   useEffect(() => {

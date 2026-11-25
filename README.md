@@ -9,7 +9,7 @@
 [![Node.js](https://img.shields.io/badge/Node.js-20_LTS-339933?logo=node.js&logoColor=white)](https://nodejs.org/)
 [![License: CC BY-NC-ND 4.0](https://img.shields.io/badge/License-CC_BY--NC--ND_4.0-lightgrey.svg)](https://creativecommons.org/licenses/by-nc-nd/4.0/)
 
-> A hard science fiction tabletop role-playing game where adventures are limited only by your imagination! Originally created by high school students in Calgary, Alberta, Canada, remastered into a modern, accessible Jamstack static site, and published for all to enjoy.
+> A hard science fiction tabletop role-playing game where adventures are limited only by your imagination! Originally created by high school students in Calgary, Alberta, Canada, remastered into a modern, accessible site, and published for all to enjoy.
 
 <p align="center">
   <img src="public/GenesisScreenShot.png" width="600" alt="Genesis RPG Screenshot">
@@ -24,6 +24,13 @@ The rules and universe of Genesis are organized into books or "caudex":
 ---
 
 ## 🚀 Recent Updates & Remaster Highlights
+
+### Version 1.16.0 (2026-11-24) — Site Administration Console, Top Utility User Menu, Printable Character Sheet PDF & Rulebook Table Polish
+- **Foundation Administration Console & Discreet Footer Link**: Added a discreet *Admin Menu* link in the sub-footer routing to `/machina/admin`, enabling authorized administrators to inspect all registered and guest site users, authentication telemetry, and created character sheets and operative squads.
+- **Top Utility Bar User Menu**: Added an interactive User Menu dropdown on the Login / User Name button in the top utility bar across both the Lore Portal and Caudex Machina (`/machina/`), housing *My Characters*, *My Teams*, *AI Key Configuration*, and *Log Out*.
+- **Printable PDF Character Sheet Download**: Added the official 2-page printable *Genesis-Character-Sheet.pdf* download button at the top of the Character Sheet page (`/regulum/characters/character-sheet/`).
+- **Mobile Hamburger Menu & Footer Refinements**: Unified mobile navigation drawer CSS in `site-chrome.css` across the entire portal and engine, restored responsive horizontal footer padding, and tightened vertical spacing between footer menu items.
+- **Rulebook Table & Combat Example Polish**: Converted the *Economics & Commerce* currency conversion graphic into a semantic HTML table, aligned all `<pre>` calculation blocks on the *Combat Example* page, repaired *Table #10.5 - Miscellaneous* column alignment, and promoted *Tables #10.24 & #10.25* to top-level `<h2>` TOC headings.
 
 ### Version 1.14.0 (2026-11-21) — Character Generator Save Ergonomics, Light Theme Contrast, Search Tooltips & Hierarchical Equipment
 - **Interactive Cloud Save Workflow**: Added a duplicate "Save to Cloud" button at the bottom of the Character Generator (after Generative AI portrait generation) and integrated a direct, interactive "Sign In" link inside unauthenticated save alerts to open the Foundation Database modal without losing rolled attributes.

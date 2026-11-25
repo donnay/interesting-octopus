@@ -460,6 +460,78 @@ document.addEventListener('DOMContentLoaded', function() {
     });
   }
 
+  function initPortalUserMenu() {
+    const wrapper = document.getElementById('portal-user-menu-wrapper');
+    const btn = document.getElementById('portal-user-menu-btn');
+    const label = document.getElementById('portal-user-menu-label');
+    const dropdown = document.getElementById('portal-user-menu-dropdown');
+    const headerBox = document.getElementById('portal-user-menu-header');
+    const nameEl = document.getElementById('portal-user-menu-name');
+    const emailEl = document.getElementById('portal-user-menu-email');
+    const signInLink = document.getElementById('portal-user-signin-link');
+    const logoutWrap = document.getElementById('portal-user-logout-wrap');
+
+    if (!wrapper || !btn || !dropdown) return;
+
+    function syncAuthUserFromStorage() {
+      try {
+        const raw = localStorage.getItem('genesis_auth_user');
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.uid) {
+            const shortName =
+              parsed.displayName ||
+              (parsed.email ? parsed.email.split('@')[0] : null) ||
+              (parsed.isAnonymous ? 'Guest' : 'Agent');
+            if (label) label.textContent = shortName;
+            if (headerBox) headerBox.style.display = 'block';
+            if (nameEl) {
+              nameEl.textContent =
+                parsed.displayName || (parsed.isAnonymous ? 'Guest Agent' : 'Authenticated Agent');
+            }
+            if (emailEl) {
+              emailEl.textContent = parsed.email || '';
+              emailEl.style.display = parsed.email ? 'block' : 'none';
+            }
+            if (signInLink) signInLink.style.display = 'none';
+            if (logoutWrap) logoutWrap.style.display = 'block';
+            return;
+          }
+        }
+      } catch (e) {}
+
+      if (label) label.textContent = 'SIGN IN';
+      if (headerBox) headerBox.style.display = 'none';
+      if (signInLink) signInLink.style.display = 'flex';
+      if (logoutWrap) logoutWrap.style.display = 'none';
+    }
+
+    syncAuthUserFromStorage();
+    window.addEventListener('storage', syncAuthUserFromStorage);
+
+    btn.addEventListener('click', function(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      const isOpen = dropdown.style.display === 'block';
+      dropdown.style.display = isOpen ? 'none' : 'block';
+      btn.setAttribute('aria-expanded', isOpen ? 'false' : 'true');
+    });
+
+    document.addEventListener('click', function(e) {
+      if (!wrapper.contains(e.target)) {
+        dropdown.style.display = 'none';
+        btn.setAttribute('aria-expanded', 'false');
+      }
+    });
+
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') {
+        dropdown.style.display = 'none';
+        btn.setAttribute('aria-expanded', 'false');
+      }
+    });
+  }
+
   // Also actually call them on load!
   window.addMainNavigationHandlers();
   window.addDocsNavigationHandlers();
@@ -467,4 +539,5 @@ document.addEventListener('DOMContentLoaded', function() {
   initActiveNavState();
   initThemeToggle();
   initBackToTop();
+  initPortalUserMenu();
 });

@@ -10,6 +10,8 @@
   border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
   box-sizing: border-box;
   height: 35px;
+  position: relative;
+  z-index: 60;
 }
 
 html.theme-light .site-utility-bar,
@@ -39,6 +41,111 @@ html.light .site-utility-bar {
   background: rgba(6, 182, 212, 0.1);
   border-color: #22d3ee;
   color: #a5f3fc;
+}
+
+/* User Menu Dropdown in Top Utility Bar */
+.user-menu-wrapper {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.user-menu-dropdown {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  min-width: 210px;
+  background: #0f172a;
+  border: 1px solid rgba(34, 211, 238, 0.35);
+  border-radius: 10px;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.7), 0 0 15px rgba(6, 182, 212, 0.15);
+  padding: 6px;
+  z-index: 1100;
+  font-family: 'Lato', Helvetica, Arial, sans-serif;
+}
+
+.user-menu-header {
+  padding: 8px 10px;
+  border-bottom: 1px solid #1e293b;
+  margin-bottom: 4px;
+}
+
+.user-menu-name {
+  font-size: 12px;
+  font-weight: 700;
+  color: #f8fafc;
+  line-height: 1.3;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.user-menu-email {
+  font-size: 11px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  color: #38bdf8;
+  margin-top: 2px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.user-menu-item,
+#masthead .user-menu-item,
+body.palette-gold .user-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 7px 10px;
+  border-radius: 6px;
+  font-family: 'Lato', Helvetica, Arial, sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  color: #e2e8f0 !important;
+  text-decoration: none !important;
+  background: transparent;
+  border: none;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.user-menu-item:hover,
+.user-menu-item:focus,
+body.palette-gold .user-menu-item:hover,
+body.palette-gold .user-menu-item:focus {
+  background: rgba(34, 211, 238, 0.12);
+  color: #22d3ee !important;
+  text-decoration: none !important;
+}
+
+.user-menu-signin {
+  border-bottom: 1px solid #1e293b;
+  margin-bottom: 4px;
+  padding-bottom: 8px;
+  font-weight: 700;
+  color: #67e8f9 !important;
+}
+
+.user-menu-divider {
+  height: 1px;
+  background: #1e293b;
+  margin: 4px 0;
+}
+
+.user-menu-logout,
+body.palette-gold .user-menu-logout {
+  color: #fda4af !important;
+}
+
+.user-menu-logout:hover,
+.user-menu-logout:focus,
+body.palette-gold .user-menu-logout:hover,
+body.palette-gold .user-menu-logout:focus {
+  background: rgba(244, 63, 94, 0.15);
+  color: #fb7185 !important;
 }
 
 
@@ -906,7 +1013,10 @@ html.dark .theme-icon-dark {
 #colophon.site-footer {
   background-color: #000000 !important;
   border-top: 1px solid #1e293b;
-  padding: 0 !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  padding-left: max(1.5rem, 3vw) !important;
+  padding-right: max(1.5rem, 3vw) !important;
   color: #94a3b8;
   font-family: 'Lato', Helvetica, Arial, sans-serif;
 }
@@ -927,17 +1037,19 @@ html.dark .theme-icon-dark {
   max-width: 80rem; /* max-w-7xl */
   margin-left: auto;
   margin-right: auto;
+  padding-left: 0.5rem;
+  padding-right: 0.5rem;
 }
 
 #colophon .site-footer-nav {
-  padding-top: 2.5rem;   /* py-10 */
-  padding-bottom: 2.5rem;
+  padding-top: 2rem;
+  padding-bottom: 2rem;
 }
 
 #colophon .footer-nav-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 2rem; /* gap-8 */
+  gap: 1.5rem 2rem;
 }
 
 @media only screen and (min-width: 768px) {
@@ -971,8 +1083,8 @@ body.palette-gold #colophon .footer-nav-col:nth-child(5) .footer-nav-list a:focu
   font-weight: 600;
   letter-spacing: 0.05em; /* tracking-wider */
   text-transform: uppercase;
-  margin: 0 0 0.75rem 0; /* space-y-3 */
-  padding-bottom: 0.5rem; /* pb-2 */
+  margin: 0 0 0.5rem 0;
+  padding-bottom: 0.35rem;
   border-bottom: 1px solid #1e293b; /* border-slate-800 */
 }
 
@@ -996,12 +1108,14 @@ body.palette-gold #colophon .footer-nav-heading a:focus {
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 0.5rem; /* space-y-2 */
+  gap: 0.15rem;
 }
 
 #colophon .footer-nav-list li {
-  margin: 0;
-  padding: 0;
+  margin: 0 !important;
+  padding: 0 !important;
+  font-size: 0.75rem;
+  line-height: 1.2;
 }
 
 #colophon .footer-nav-list a,
@@ -1010,7 +1124,9 @@ body.palette-gold #colophon .footer-nav-list a {
   font-size: 0.75rem; /* text-xs */
   text-decoration: none !important;
   transition: color 0.2s ease;
-  line-height: 1.4;
+  line-height: 1.2;
+  display: block;
+  padding: 0;
 }
 
 #colophon .footer-nav-list a:hover,

@@ -285,4 +285,20 @@ test.describe('Mobile Navigation Drawer & Submenus', () => {
     await expect(page).toHaveURL(/.*\/machina\/admin/);
     await expect(page.locator('h1:has-text("ADMINISTRATION CONSOLE")')).toBeVisible();
   });
+
+  test('User Menu in utility bar opens and provides My Characters, My Teams, and AI Key Configuration', async ({ page }) => {
+    await page.goto('/machina/');
+    const userMenuBtn = page.locator('.user-menu-wrapper .utility-login-btn');
+    await expect(userMenuBtn).toBeVisible();
+    await userMenuBtn.click();
+
+    const dropdown = page.locator('.user-menu-dropdown');
+    await expect(dropdown).toBeVisible();
+    await expect(dropdown.locator('text=My Characters')).toBeVisible();
+    await expect(dropdown.locator('text=My Teams')).toBeVisible();
+    await expect(dropdown.locator('text=AI Key Configuration')).toBeVisible();
+
+    await dropdown.locator('text=AI Key Configuration').click();
+    await expect(page).toHaveURL(/.*\/machina\/ai-key/);
+  });
 });

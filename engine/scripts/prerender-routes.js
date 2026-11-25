@@ -72,6 +72,14 @@ const ROUTES = [
     image: 'https://genesisrpg.com/machina/images/og-image.jpg',
     imageAlt: 'Genesis Engine Administration Console',
     url: 'https://genesisrpg.com/machina/admin'
+  },
+  {
+    path: 'ai-key',
+    title: 'AI Key Configuration — Genesis RPG Engine',
+    description: 'Configure your Google Gemini API key for AI character portraits and squad photography in Genesis RPG.',
+    image: 'https://genesisrpg.com/machina/images/og-image.jpg',
+    imageAlt: 'Genesis Engine AI Key Configuration',
+    url: 'https://genesisrpg.com/machina/ai-key'
   }
 ];
 

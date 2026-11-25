@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { User, Sun, Moon } from 'lucide-react';
+import { User, ChevronDown, LogOut, LogIn, Key, Users, FolderKanban } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
 export default function SiteHeader({
@@ -10,9 +10,10 @@ export default function SiteHeader({
   activeTab,
   setActiveTab
 }) {
-  const { user } = useAuth();
+  const { user, logout } = useAuth();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeSubmenus, setActiveSubmenus] = useState({});
+  const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [searchResults, setSearchResults] = useState([]);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
@@ -21,6 +22,7 @@ export default function SiteHeader({
   const [searchIndex, setSearchIndex] = useState([]);
   const searchWrapperRef = useRef(null);
   const searchInputRef = useRef(null);
+  const userMenuRef = useRef(null);
 
   const triggerSearchHint = () => {
     setShowSearchHint(true);
@@ -105,6 +107,9 @@ export default function SiteHeader({
       if (searchWrapperRef.current && !searchWrapperRef.current.contains(event.target)) {
         setIsSearchOpen(false);
         dismissSearchHint();
+      }
+      if (userMenuRef.current && !userMenuRef.current.contains(event.target)) {
+        setUserMenuOpen(false);
       }
     }
 
@@ -196,17 +201,104 @@ export default function SiteHeader({
               <span className="screen-reader-text">Toggle Theme</span>
             </button>
 
-            <button
-              onClick={onOpenAuth}
-              className="px-2.5 py-0.5 bg-black hover:bg-cyan-950/60 border border-cyan-500/30 text-cyan-300 rounded-lg text-[11px] font-mono flex items-center space-x-1.5 transition cursor-pointer"
-              title="User Account Authentication"
-              type="button"
-            >
-              <User className="w-3 h-3 text-cyan-400" />
-              <span className="max-w-[140px] truncate">
-                {user ? (user.displayName || user.email?.split('@')[0] || (user.isAnonymous ? 'Guest' : 'Agent')) : 'SIGN IN'}
-              </span>
-            </button>
+            <div className="user-menu-wrapper" ref={userMenuRef}>
+              <button
+                onClick={() => setUserMenuOpen((prev) => !prev)}
+                className="utility-login-btn cursor-pointer"
+                title="User Account Menu"
+                aria-expanded={userMenuOpen ? 'true' : 'false'}
+                type="button"
+              >
+                <User className="w-3 h-3 text-cyan-400 shrink-0" />
+                <span className="max-w-[140px] truncate">
+                  {user ? (user.displayName || user.email?.split('@')[0] || (user.isAnonymous ? 'Guest' : 'Agent')) : 'SIGN IN'}
+                </span>
+                <ChevronDown className="w-3 h-3 text-cyan-400 shrink-0" />
+              </button>
+
+              {userMenuOpen && (
+                <div className="user-menu-dropdown" role="menu">
+                  {user ? (
+                    <div className="user-menu-header">
+                      <div className="user-menu-name">
+                        {user.displayName || (user.isAnonymous ? 'Guest Agent' : 'Authenticated Agent')}
+                      </div>
+                      {user.email && (
+                        <div className="user-menu-email">{user.email}</div>
+                      )}
+                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      className="user-menu-item user-menu-signin"
+                      onClick={() => {
+                        setUserMenuOpen(false);
+                        onOpenAuth();
+                      }}
+                    >
+                      <LogIn className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
+                      <span>Sign In / Register</span>
+                    </button>
+                  )}
+
+                  <a
+                    href="/machina/vault"
+                    className="user-menu-item"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      setUserMenuOpen(false);
+                      handleEngineTabClick('vault');
+                    }}
+                  >
+                    <FolderKanban className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
+                    <span>My Characters</span>
+                  </a>
+
+                  <a
+                    href="/machina/teams?view=my"
+                    className="user-menu-item"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      setUserMenuOpen(false);
+                      handleEngineTabClick('teams?view=my');
+                    }}
+                  >
+                    <Users className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
+                    <span>My Teams</span>
+                  </a>
+
+                  <a
+                    href="/machina/ai-key"
+                    className="user-menu-item"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      setUserMenuOpen(false);
+                      handleEngineTabClick('ai-key');
+                    }}
+                  >
+                    <Key className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
+                    <span>AI Key Configuration</span>
+                  </a>
+
+                  {user && (
+                    <>
+                      <div className="user-menu-divider"></div>
+                      <button
+                        type="button"
+                        className="user-menu-item user-menu-logout"
+                        onClick={() => {
+                          setUserMenuOpen(false);
+                          logout();
+                        }}
+                      >
+                        <LogOut className="w-3.5 h-3.5 text-rose-400 shrink-0" />
+                        <span>Log Out</span>
+                      </button>
+                    </>
+                  )}
+                </div>
+              )}
+            </div>
           </div>
         </div>
       </div>
@@ -393,17 +485,6 @@ export default function SiteHeader({
                         Universe Archive
                       </a>
                     </li>
-                    <li className={`menu-item ${activeTab === 'vault' ? 'current' : ''}`}>
-                      <a
-                        href="/machina/vault"
-                        onClick={(e) => {
-                          e.preventDefault();
-                          handleEngineTabClick('vault');
-                        }}
-                      >
-                        Character Vault
-                      </a>
-                    </li>
                     <li className={`menu-item ${activeTab === 'teams' ? 'current' : ''}`}>
                       <a
                         href="/machina/teams"
@@ -435,17 +516,6 @@ export default function SiteHeader({
                         }}
                       >
                         Flight Calculator
-                      </a>
-                    </li>
-                    <li className={`menu-item ${activeTab === 'ai-key' ? 'current' : ''}`}>
-                      <a
-                        href="/machina/ai-key"
-                        onClick={(e) => {
-                          e.preventDefault();
-                          handleEngineTabClick('ai-key');
-                        }}
-                      >
-                        AI Key Configuration
                       </a>
                     </li>
                   </ul>

@@ -167,13 +167,72 @@
         <span class="screen-reader-text">Toggle Theme</span>
       </button>
 
-      <a href="/machina/#vault" class="utility-login-btn" style="padding:2px 10px;background:#000000;border:1px solid rgba(6,182,212,0.3);color:#67e8f9;border-radius:8px;font-size:11px;font-family:monospace;display:inline-flex;align-items:center;gap:6px;text-decoration:none;transition:all 0.2s ease;">
-        <svg viewBox="0 0 24 24" width="12" height="12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" style="color:#22d3ee;">
-          <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path>
-          <circle cx="12" cy="7" r="4"></circle>
-        </svg>
-        <span>SIGN IN</span>
-      </a>
+      <div class="user-menu-wrapper" id="portal-user-menu-wrapper">
+        <button id="portal-user-menu-btn" type="button" class="utility-login-btn" aria-expanded="false" title="User Account Menu">
+          <svg viewBox="0 0 24 24" width="12" height="12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" style="color:#22d3ee;flex-shrink:0;">
+            <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path>
+            <circle cx="12" cy="7" r="4"></circle>
+          </svg>
+          <span id="portal-user-menu-label" style="max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">SIGN IN</span>
+          <svg viewBox="0 0 24 24" width="12" height="12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" style="color:#22d3ee;flex-shrink:0;">
+            <polyline points="6 9 12 15 18 9"></polyline>
+          </svg>
+        </button>
+
+        <div id="portal-user-menu-dropdown" class="user-menu-dropdown" role="menu" style="display:none;">
+          <div id="portal-user-menu-header" class="user-menu-header" style="display:none;">
+            <div id="portal-user-menu-name" class="user-menu-name"></div>
+            <div id="portal-user-menu-email" class="user-menu-email"></div>
+          </div>
+
+          <a id="portal-user-signin-link" href="/machina/?auth=1" class="user-menu-item user-menu-signin">
+            <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" style="color:#22d3ee;flex-shrink:0;">
+              <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path>
+              <polyline points="10 17 15 12 10 7"></polyline>
+              <line x1="15" y1="12" x2="3" y2="12"></line>
+            </svg>
+            <span>Sign In / Register</span>
+          </a>
+
+          <a href="/machina/vault" class="user-menu-item">
+            <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" style="color:#22d3ee;flex-shrink:0;">
+              <path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"></path>
+            </svg>
+            <span>My Characters</span>
+          </a>
+
+          <a href="/machina/teams?view=my" class="user-menu-item">
+            <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" style="color:#22d3ee;flex-shrink:0;">
+              <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+              <circle cx="9" cy="7" r="4"></circle>
+              <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
+              <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+            </svg>
+            <span>My Teams</span>
+          </a>
+
+          <a href="/machina/ai-key" class="user-menu-item">
+            <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" style="color:#22d3ee;flex-shrink:0;">
+              <circle cx="7.5" cy="15.5" r="5.5"></circle>
+              <path d="m21 2-9.6 9.6"></path>
+              <path d="m15.5 7.5 3 3L22 7l-3-3"></path>
+            </svg>
+            <span>AI Key Configuration</span>
+          </a>
+
+          <div id="portal-user-logout-wrap" style="display:none;">
+            <div class="user-menu-divider"></div>
+            <a id="portal-user-logout-link" href="/machina/?logout=1" class="user-menu-item user-menu-logout">
+              <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" style="color:#fb7185;flex-shrink:0;">
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                <polyline points="16 17 21 12 16 7"></polyline>
+                <line x1="21" y1="12" x2="9" y2="12"></line>
+              </svg>
+              <span>Log Out</span>
+            </a>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 </div>
@@ -290,9 +349,6 @@
                             <a href="/machina/#universe">Universe Archive</a>
                           </li>
                           <li class="menu-item">
-                            <a href="/machina/#vault">Character Vault</a>
-                          </li>
-                          <li class="menu-item">
                             <a href="/machina/#teams">Character Teams</a>
                           </li>
                           <li class="menu-item">
@@ -300,9 +356,6 @@
                           </li>
                           <li class="menu-item">
                             <a href="/machina/#flight">Flight Calculator</a>
-                          </li>
-                          <li class="menu-item">
-                            <a href="/machina/#ai-key">AI Key Configuration</a>
                           </li>
                         </ul>
                       </li>
@@ -1307,750 +1360,750 @@
     </thead>
     <tbody>
       <tr>
-        <td style="text-align: left;"></td>
-        <td style="text-align: left;">Acid Neutralizer        1 vial of various super-bases.</td>
+        <td style="text-align: left;">Acid Neutralizer</td>
+        <td style="text-align: left;">1 vial of various super-bases.</td>
         <td style="text-align: right;">.1 kg</td>
         <td style="text-align: center;">B</td>
         <td style="text-align: right;">12</td>
       </tr>
       <tr>
-        <td style="text-align: left;"></td>
-        <td style="text-align: left;">Altitude Rocket         Used to lift up to 100 kg of cargo to orbit.</td>
+        <td style="text-align: left;">Altitude Rocket</td>
+        <td style="text-align: left;">Used to lift up to 100 kg of cargo to orbit.</td>
         <td style="text-align: right;">155 kg</td>
         <td style="text-align: center;">C</td>
         <td style="text-align: right;">1,200</td>
       </tr>
       <tr>
-        <td style="text-align: left;"></td>
-        <td style="text-align: left;">Audio Ampufactors        Sound wave amplification and filtering set.</td>
+        <td style="text-align: left;">Audio Ampufactors</td>
+        <td style="text-align: left;">Sound wave amplification and filtering set.</td>
         <td style="text-align: right;">.1 kg</td>
         <td style="text-align: center;">C</td>
         <td style="text-align: right;">237</td>
       </tr>
       <tr>
-        <td style="text-align: left;"></td>
-        <td style="text-align: left;">Axe               Force cutting tool.</td>
+        <td style="text-align: left;">Axe</td>
+        <td style="text-align: left;">Force cutting tool.</td>
         <td style="text-align: right;">1 kg</td>
         <td style="text-align: center;">A</td>
         <td style="text-align: right;">12</td>
       </tr>
       <tr>
-        <td style="text-align: left;"></td>
-        <td style="text-align: left;">Batt, micro           Energy stores for use in very small items.</td>
+        <td style="text-align: left;">Batt, micro</td>
+        <td style="text-align: left;">Energy stores for use in very small items.</td>
         <td style="text-align: right;">NA</td>
         <td style="text-align: center;">A</td>
         <td style="text-align: right;">1</td>
       </tr>
       <tr>
-        <td style="text-align: left;"></td>
-        <td style="text-align: left;">, size A           ...for use in small equipment and weapons.</td>
+        <td style="text-align: left; padding-left: 1.5rem;">, size A</td>
+        <td style="text-align: left;">...for use in small equipment and weapons.</td>
         <td style="text-align: right;">.1 kg</td>
         <td style="text-align: center;">A</td>
         <td style="text-align: right;">5</td>
       </tr>
       <tr>
-        <td style="text-align: left;"></td>
-        <td style="text-align: left;">, size B           ...for use in larger equipment and weapons.</td>
+        <td style="text-align: left; padding-left: 1.5rem;">, size B</td>
+        <td style="text-align: left;">...for use in larger equipment and weapons.</td>
         <td style="text-align: right;">1 kg</td>
         <td style="text-align: center;">B</td>
         <td style="text-align: right;">20</td>
       </tr>
       <tr>
-        <td style="text-align: left;"></td>
-        <td style="text-align: left;">, size C           ...for use in most vehicles.</td>
+        <td style="text-align: left; padding-left: 1.5rem;">, size C</td>
+        <td style="text-align: left;">...for use in most vehicles.</td>
         <td style="text-align: right;">10 kg</td>
         <td style="text-align: center;">B</td>
         <td style="text-align: right;">85</td>
       </tr>
       <tr>
-        <td style="text-align: left;"></td>
-        <td style="text-align: left;">, size D           ...for use in aircraft and grav vehicles.</td>
+        <td style="text-align: left; padding-left: 1.5rem;">, size D</td>
+        <td style="text-align: left;">...for use in aircraft and grav vehicles.</td>
         <td style="text-align: right;">75 kg</td>
         <td style="text-align: center;">C</td>
         <td style="text-align: right;">160</td>
       </tr>
       <tr>
-        <td style="text-align: left;"></td>
-        <td style="text-align: left;">, macro           ...for use in starships.</td>
+        <td style="text-align: left; padding-left: 1.5rem;">, macro</td>
+        <td style="text-align: left;">...for use in starships.</td>
         <td style="text-align: right;">500 kg</td>
         <td style="text-align: center;">D</td>
         <td style="text-align: right;">780</td>
       </tr>
       <tr>
-        <td style="text-align: left;"></td>
-        <td style="text-align: left;">Batt Charger         Will restore life to dead batts when connected to a power source.</td>
+        <td style="text-align: left;">Batt Charger</td>
+        <td style="text-align: left;">Will restore life to dead batts when connected to a power source.</td>
         <td style="text-align: right;">.1 kg</td>
         <td style="text-align: center;">A</td>
         <td style="text-align: right;">34</td>
       </tr>
       <tr>
-        <td style="text-align: left;"></td>
-        <td style="text-align: left;">Bedroll             A thermally insulated ground blanket.</td>
+        <td style="text-align: left;">Bedroll</td>
+        <td style="text-align: left;">A thermally insulated ground blanket.</td>
         <td style="text-align: right;">2 kg</td>
         <td style="text-align: center;">A</td>
         <td style="text-align: right;">9</td>
       </tr>
       <tr>
-        <td style="text-align: left;"></td>
-        <td style="text-align: left;">Brace / Jack          A 2 m hydraulic or pneumatic strut. Holds 5 T.</td>
+        <td style="text-align: left;">Brace / Jack</td>
+        <td style="text-align: left;">A 2 m hydraulic or pneumatic strut. Holds 5 T.</td>
         <td style="text-align: right;">10 kg</td>
         <td style="text-align: center;">B</td>
         <td style="text-align: right;">21</td>
       </tr>
       <tr>
-        <td style="text-align: left;">Bug / Micro Listener       Tiny listening device often disguised as an insect.</td>
-        <td style="text-align: left;"></td>
+        <td style="text-align: left;">Bug / Micro Listener</td>
+        <td style="text-align: left;">Tiny listening device often disguised as an insect.</td>
         <td style="text-align: right;">NA</td>
         <td style="text-align: center;">C</td>
         <td style="text-align: right;">63</td>
       </tr>
       <tr>
-        <td style="text-align: left;"></td>
-        <td style="text-align: left;">Chain 10 m of metallic chain link.</td>
+        <td style="text-align: left;">Chain</td>
+        <td style="text-align: left;">10 m of metallic chain link.</td>
         <td style="text-align: right;">5 kg</td>
         <td style="text-align: center;">A</td>
         <td style="text-align: right;">7</td>
       </tr>
       <tr>
-        <td style="text-align: left;"></td>
-        <td style="text-align: left;">Chamaeleon Screen        An environment adapting holomation devise.</td>
+        <td style="text-align: left;">Chamaeleon Screen</td>
+        <td style="text-align: left;">An environment adapting holomation devise.</td>
         <td style="text-align: right;">3 kg</td>
         <td style="text-align: center;">D</td>
         <td style="text-align: right;">3,500</td>
       </tr>
       <tr>
-        <td style="text-align: left;"></td>
-        <td style="text-align: left;">Chronometre / Watch       Timepiece adjustable to any zone or world.</td>
+        <td style="text-align: left;">Chronometre / Watch</td>
+        <td style="text-align: left;">Timepiece adjustable to any zone or world.</td>
         <td style="text-align: right;">NA</td>
         <td style="text-align: center;">A</td>
         <td style="text-align: right;">5</td>
       </tr>
       <tr>
-        <td style="text-align: left;"></td>
-        <td style="text-align: left;">Climbing Gear          Assorted hooks, hammers and crampons.</td>
+        <td style="text-align: left;">Climbing Gear</td>
+        <td style="text-align: left;">Assorted hooks, hammers and crampons.</td>
         <td style="text-align: right;">15 kg</td>
         <td style="text-align: center;">A</td>
         <td style="text-align: right;">205</td>
       </tr>
       <tr>
-        <td style="text-align: left;"></td>
-        <td style="text-align: left;">Colony Seed           Specially bred crop seed for 1000 m². Unlimited.</td>
+        <td style="text-align: left;">Colony Seed</td>
+        <td style="text-align: left;">Specially bred crop seed for 1000 m². Unlimited.</td>
         <td style="text-align: right;">5 kg</td>
         <td style="text-align: center;">B</td>
         <td style="text-align: right;">50</td>
       </tr>
       <tr>
-        <td style="text-align: left;"></td>
-        <td style="text-align: left;">Commpac, standard        A communicator pac for on-planet use.</td>
+        <td style="text-align: left;">Commpac, standard</td>
+        <td style="text-align: left;">A communicator pac for on-planet use.</td>
         <td style="text-align: right;">3 kg</td>
         <td style="text-align: center;">B</td>
         <td style="text-align: right;">275</td>
       </tr>
       <tr>
-        <td style="text-align: left;"></td>
-        <td style="text-align: left;">, long          A powerful commpac for use in-system.</td>
+        <td style="text-align: left; padding-left: 1.5rem;">, long</td>
+        <td style="text-align: left;">A powerful commpac for use in-system.</td>
         <td style="text-align: right;">5 kg</td>
         <td style="text-align: center;">C</td>
         <td style="text-align: right;">1,151</td>
       </tr>
       <tr>
-        <td style="text-align: left;"></td>
-        <td style="text-align: left;">Compass, magnetic        Will point to the magnetic north pole.</td>
+        <td style="text-align: left;">Compass, magnetic</td>
+        <td style="text-align: left;">Will point to the magnetic north pole.</td>
         <td style="text-align: right;">.1 kg</td>
         <td style="text-align: center;">A</td>
         <td style="text-align: right;">1</td>
       </tr>
       <tr>
-        <td style="text-align: left;"></td>
-        <td style="text-align: left;">, geographic       Will find the geographic north pole.</td>
+        <td style="text-align: left; padding-left: 1.5rem;">, geographic</td>
+        <td style="text-align: left;">Will find the geographic north pole.</td>
         <td style="text-align: right;">.2 kg</td>
         <td style="text-align: center;">B</td>
         <td style="text-align: right;">7</td>
       </tr>
       <tr>
-        <td style="text-align: left;"></td>
-        <td style="text-align: left;">, stellar        Uses immobile quasars to find galactic north.</td>
+        <td style="text-align: left; padding-left: 1.5rem;">, stellar</td>
+        <td style="text-align: left;">Uses immobile quasars to find galactic north.</td>
         <td style="text-align: right;">.4 kg</td>
         <td style="text-align: center;">D</td>
         <td style="text-align: right;">62</td>
       </tr>
       <tr>
-        <td style="text-align: left;"></td>
-        <td style="text-align: left;">Condenser            Liquefies atmospheric water vapor.</td>
+        <td style="text-align: left;">Condenser</td>
+        <td style="text-align: left;">Liquefies atmospheric water vapor.</td>
         <td style="text-align: right;">2 kg</td>
         <td style="text-align: center;">A</td>
         <td style="text-align: right;">25</td>
       </tr>
       <tr>
-        <td style="text-align: left;"></td>
-        <td style="text-align: left;">Detonator            Manual or remote.</td>
+        <td style="text-align: left;">Detonator</td>
+        <td style="text-align: left;">Manual or remote.</td>
         <td style="text-align: right;">.1 kg</td>
         <td style="text-align: center;">A</td>
         <td style="text-align: right;">3</td>
       </tr>
       <tr>
-        <td style="text-align: left;"></td>
-        <td style="text-align: left;">Diving Gear           Assorted regulators, flippers and weights.</td>
+        <td style="text-align: left;">Diving Gear</td>
+        <td style="text-align: left;">Assorted regulators, flippers and weights.</td>
         <td style="text-align: right;">7 kg</td>
         <td style="text-align: center;">A</td>
         <td style="text-align: right;">200</td>
       </tr>
       <tr>
-        <td style="text-align: left;"></td>
-        <td style="text-align: left;">Distress Beacon         An electronic signaling device. Range 16.3 lyrs.</td>
+        <td style="text-align: left;">Distress Beacon</td>
+        <td style="text-align: left;">An electronic signaling device. Range 16.3 lyrs.</td>
         <td style="text-align: right;">1 kg</td>
         <td style="text-align: center;">A</td>
         <td style="text-align: right;">253</td>
       </tr>
       <tr>
-        <td style="text-align: left;"></td>
-        <td style="text-align: left;">Fire Extinguisher        Sprays chemical foam to suffocate flames.</td>
+        <td style="text-align: left;">Fire Extinguisher</td>
+        <td style="text-align: left;">Sprays chemical foam to suffocate flames.</td>
         <td style="text-align: right;">4 kg</td>
         <td style="text-align: center;">A</td>
         <td style="text-align: right;">11</td>
       </tr>
       <tr>
-        <td style="text-align: left;"></td>
-        <td style="text-align: left;">Flares10 photochemical signaling devices.</td>
+        <td style="text-align: left;">Flares</td>
+        <td style="text-align: left;">10 photochemical signaling devices.</td>
         <td style="text-align: right;">1 kg</td>
         <td style="text-align: center;">A</td>
         <td style="text-align: right;">1</td>
       </tr>
       <tr>
-        <td style="text-align: left;"></td>
-        <td style="text-align: left;">Floodlight           Fills areas will visible or near visible light.</td>
+        <td style="text-align: left;">Floodlight</td>
+        <td style="text-align: left;">Fills areas will visible or near visible light.</td>
         <td style="text-align: right;">4 kg</td>
         <td style="text-align: center;">A</td>
         <td style="text-align: right;">24</td>
       </tr>
       <tr>
-        <td style="text-align: left;"></td>
-        <td style="text-align: left;">Food Processor         Turns organic matter into racially edible wafers.</td>
+        <td style="text-align: left;">Food Processor</td>
+        <td style="text-align: left;">Turns organic matter into racially edible wafers.</td>
         <td style="text-align: right;">3 kg</td>
         <td style="text-align: center;">B</td>
         <td style="text-align: right;">126</td>
       </tr>
       <tr>
-        <td style="text-align: left;"></td>
-        <td style="text-align: left;">Gas Mask             Air filtering device. Can be attached to gaspac.</td>
+        <td style="text-align: left;">Gas Mask</td>
+        <td style="text-align: left;">Air filtering device. Can be attached to gaspac.</td>
         <td style="text-align: right;">.5 kg</td>
         <td style="text-align: center;">A</td>
         <td style="text-align: right;">51</td>
       </tr>
       <tr>
-        <td style="text-align: left;"></td>
-        <td style="text-align: left;">Gill  Removes oxygen from water for breathing.</td>
+        <td style="text-align: left;">Gill</td>
+        <td style="text-align: left;">Removes oxygen from water for breathing.</td>
         <td style="text-align: right;">.1 kg</td>
         <td style="text-align: center;">B</td>
         <td style="text-align: right;">71</td>
       </tr>
       <tr>
-        <td style="text-align: left;"></td>
-        <td style="text-align: left;">Grapnel             Fires a securing bolt trailing 30 m of line.</td>
+        <td style="text-align: left;">Grapnel</td>
+        <td style="text-align: left;">Fires a securing bolt trailing 30 m of line.</td>
         <td style="text-align: right;">4.5 kg</td>
         <td style="text-align: center;">A</td>
         <td style="text-align: right;">62</td>
       </tr>
       <tr>
-        <td style="text-align: left;"></td>
-        <td style="text-align: left;">Grav Belt            Anti-gravity belt developed for Vjesperé.</td>
+        <td style="text-align: left;">Grav Belt</td>
+        <td style="text-align: left;">Anti-gravity belt developed for Vjesperé.</td>
         <td style="text-align: right;">5 kg</td>
         <td style="text-align: center;">D</td>
         <td style="text-align: right;">875</td>
       </tr>
       <tr>
-        <td style="text-align: left;"></td>
-        <td style="text-align: left;">Gravplat            Anti-gravity cargo trolley. Holds 1500 kg.</td>
+        <td style="text-align: left;">Gravplat</td>
+        <td style="text-align: left;">Anti-gravity cargo trolley. Holds 1500 kg.</td>
         <td style="text-align: right;">25 kg</td>
         <td style="text-align: center;">B</td>
         <td style="text-align: right;">606</td>
       </tr>
       <tr>
-        <td style="text-align: left;"></td>
-        <td style="text-align: left;">Handlight            A powerful, self charging flashlight.</td>
+        <td style="text-align: left;">Handlight</td>
+        <td style="text-align: left;">A powerful, self charging flashlight.</td>
         <td style="text-align: right;">.1 kg</td>
         <td style="text-align: center;">A</td>
         <td style="text-align: right;">2</td>
       </tr>
       <tr>
-        <td style="text-align: left;"></td>
-        <td style="text-align: left;">Heat Disk            Soft heating devices activated by water.</td>
+        <td style="text-align: left;">Heat Disk</td>
+        <td style="text-align: left;">Soft heating devices activated by water.</td>
         <td style="text-align: right;">.3 kg</td>
         <td style="text-align: center;">A</td>
         <td style="text-align: right;">5</td>
       </tr>
       <tr>
-        <td style="text-align: left;"></td>
-        <td style="text-align: left;">Holojector           A hologram projector.</td>
+        <td style="text-align: left;">Holojector</td>
+        <td style="text-align: left;">A hologram projector.</td>
         <td style="text-align: right;">1.5 kg</td>
         <td style="text-align: center;">B</td>
         <td style="text-align: right;">35</td>
       </tr>
       <tr>
-        <td style="text-align: left;"></td>
-        <td style="text-align: left;">Holocam             A hologram recorder. Both motion and still.</td>
+        <td style="text-align: left;">Holocam</td>
+        <td style="text-align: left;">A hologram recorder. Both motion and still.</td>
         <td style="text-align: right;">1 kg</td>
         <td style="text-align: center;">B</td>
         <td style="text-align: right;">105</td>
       </tr>
       <tr>
-        <td style="text-align: left;"></td>
-        <td style="text-align: left;">Hydrocracker, small       Splits water up into its component parts</td>
+        <td style="text-align: left;">Hydrocracker, small</td>
+        <td style="text-align: left;">Splits water up into its component parts</td>
         <td style="text-align: right;">10 kg</td>
         <td style="text-align: center;">B</td>
         <td style="text-align: right;">200</td>
       </tr>
       <tr>
-        <td style="text-align: left;"></td>
-        <td style="text-align: left;">, large       for use in hydra burners. Fills ½, 1 or 5 fuel</td>
+        <td style="text-align: left; padding-left: 1.5rem;">, large</td>
+        <td style="text-align: left;">for use in hydra burners. Fills ½, 1 or 5 fuel</td>
         <td style="text-align: right;">20 kg</td>
         <td style="text-align: center;">C</td>
         <td style="text-align: right;">350</td>
       </tr>
       <tr>
-        <td style="text-align: left;"></td>
-        <td style="text-align: left;">, industrial     cells per hour.</td>
+        <td style="text-align: left; padding-left: 1.5rem;">, industrial</td>
+        <td style="text-align: left;">cells per hour.</td>
         <td style="text-align: right;">40 kg</td>
         <td style="text-align: center;">D</td>
         <td style="text-align: right;">609</td>
       </tr>
       <tr>
-        <td style="text-align: left;"></td>
-        <td style="text-align: left;">Imager / Camera         An audio/visual recorder/display.</td>
+        <td style="text-align: left;">Imager / Camera</td>
+        <td style="text-align: left;">An audio/visual recorder/display.</td>
         <td style="text-align: right;">.3 kg</td>
         <td style="text-align: center;">A</td>
         <td style="text-align: right;">63</td>
       </tr>
       <tr>
-        <td style="text-align: left;"></td>
-        <td style="text-align: left;">Kits, Electrokit        Electronics tools and upkeep.</td>
+        <td style="text-align: left;">Kits, Electrokit</td>
+        <td style="text-align: left;">Electronics tools and upkeep.</td>
         <td style="text-align: right;">4 kg</td>
         <td style="text-align: center;">A</td>
         <td style="text-align: right;">80</td>
       </tr>
       <tr>
-        <td style="text-align: left;"></td>
-        <td style="text-align: left;">Hygenekit         Cooking, eating utensils and toiletry.</td>
+        <td style="text-align: left; padding-left: 1.5rem;">Hygenekit</td>
+        <td style="text-align: left;">Cooking, eating utensils and toiletry.</td>
         <td style="text-align: right;">7 kg</td>
         <td style="text-align: center;">A</td>
         <td style="text-align: right;">47</td>
       </tr>
       <tr>
-        <td style="text-align: left;"></td>
-        <td style="text-align: left;">Enviro Kit         Basic field laboratory.</td>
+        <td style="text-align: left; padding-left: 1.5rem;">Enviro Kit</td>
+        <td style="text-align: left;">Basic field laboratory.</td>
         <td style="text-align: right;">5 kg</td>
         <td style="text-align: center;">A</td>
         <td style="text-align: right;">92</td>
       </tr>
       <tr>
-        <td style="text-align: left;"></td>
-        <td style="text-align: left;">Personakit        Artists make-up ... useful for disguise.</td>
+        <td style="text-align: left; padding-left: 1.5rem;">Personakit</td>
+        <td style="text-align: left;">Artists make-up ... useful for disguise.</td>
         <td style="text-align: right;">2 kg</td>
         <td style="text-align: center;">B</td>
         <td style="text-align: right;">73</td>
       </tr>
       <tr>
-        <td style="text-align: left;"></td>
-        <td style="text-align: left;">Toolkit          Mechanical tools for vehicles and machinery.</td>
+        <td style="text-align: left; padding-left: 1.5rem;">Toolkit</td>
+        <td style="text-align: left;">Mechanical tools for vehicles and machinery.</td>
         <td style="text-align: right;">8 kg</td>
         <td style="text-align: center;">A</td>
         <td style="text-align: right;">122</td>
       </tr>
       <tr>
-        <td style="text-align: left;"></td>
-        <td style="text-align: left;">Webkit          Weapon upkeep and repair tools.</td>
+        <td style="text-align: left; padding-left: 1.5rem;">Webkit</td>
+        <td style="text-align: left;">Weapon upkeep and repair tools.</td>
         <td style="text-align: right;">3 kg</td>
         <td style="text-align: center;">A</td>
         <td style="text-align: right;">61</td>
       </tr>
       <tr>
-        <td style="text-align: left;"></td>
-        <td style="text-align: left;">Laser Printer          Will print a hardcopy for any electronic device.</td>
+        <td style="text-align: left;">Laser Printer</td>
+        <td style="text-align: left;">Will print a hardcopy for any electronic device.</td>
         <td style="text-align: right;">1 kg</td>
         <td style="text-align: center;">A</td>
         <td style="text-align: right;">66</td>
       </tr>
       <tr>
-        <td style="text-align: left;"></td>
-        <td style="text-align: left;">Lifejacket, liquid       Insulting body gloves that keep victims afloat.</td>
+        <td style="text-align: left;">Lifejacket, liquid</td>
+        <td style="text-align: left;">Insulting body gloves that keep victims afloat.</td>
         <td style="text-align: right;">3 kg</td>
         <td style="text-align: center;">A</td>
         <td style="text-align: right;">37</td>
       </tr>
       <tr>
-        <td style="text-align: left;"></td>
-        <td style="text-align: left;">, gaseous       Gravity harness which floats to safer levels.</td>
+        <td style="text-align: left; padding-left: 1.5rem;">, gaseous</td>
+        <td style="text-align: left;">Gravity harness which floats to safer levels.</td>
         <td style="text-align: right;">4 kg</td>
         <td style="text-align: center;">B</td>
         <td style="text-align: right;">55</td>
       </tr>
       <tr>
-        <td style="text-align: left;"></td>
-        <td style="text-align: left;">, vacuum       Emergency space bubble. 12 hours of air.</td>
+        <td style="text-align: left; padding-left: 1.5rem;">, vacuum</td>
+        <td style="text-align: left;">Emergency space bubble. 12 hours of air.</td>
         <td style="text-align: right;">5 kg</td>
         <td style="text-align: center;">B</td>
         <td style="text-align: right;">73</td>
       </tr>
       <tr>
-        <td style="text-align: left;"></td>
-        <td style="text-align: left;">, orbital       A cross between gaseous and vacuum.</td>
+        <td style="text-align: left; padding-left: 1.5rem;">, orbital</td>
+        <td style="text-align: left;">A cross between gaseous and vacuum.</td>
         <td style="text-align: right;">9 kg</td>
         <td style="text-align: center;">C</td>
         <td style="text-align: right;">141</td>
       </tr>
       <tr>
-        <td style="text-align: left;"></td>
-        <td style="text-align: left;">Light Ampufactors        Light amplifying, filtering binoculars.</td>
+        <td style="text-align: left;">Light Ampufactors</td>
+        <td style="text-align: left;">Light amplifying, filtering binoculars.</td>
         <td style="text-align: right;">.1 kg</td>
         <td style="text-align: center;">C</td>
         <td style="text-align: right;">175</td>
       </tr>
       <tr>
-        <td style="text-align: left;"></td>
-        <td style="text-align: left;">MakeoverA bioproduct disguise kit. Same race only.</td>
+        <td style="text-align: left;">Makeover</td>
+        <td style="text-align: left;">A bioproduct disguise kit. Same race only.</td>
         <td style="text-align: right;">.5 kg</td>
         <td style="text-align: center;">E</td>
         <td style="text-align: right;">209</td>
       </tr>
       <tr>
-        <td style="text-align: left;"></td>
-        <td style="text-align: left;">Machete            Large cutting blade.</td>
+        <td style="text-align: left;">Machete</td>
+        <td style="text-align: left;">Large cutting blade.</td>
         <td style="text-align: right;">1 kg</td>
         <td style="text-align: center;">A</td>
         <td style="text-align: right;">14</td>
       </tr>
       <tr>
-        <td style="text-align: left;"></td>
-        <td style="text-align: left;">Pac Frame            Reinforced plastic frames for up to 5 pacs.</td>
+        <td style="text-align: left;">Pac Frame</td>
+        <td style="text-align: left;">Reinforced plastic frames for up to 5 pacs.</td>
         <td style="text-align: right;">1 kg</td>
         <td style="text-align: center;">A</td>
         <td style="text-align: right;">2</td>
       </tr>
       <tr>
-        <td style="text-align: left;"></td>
-        <td style="text-align: left;">Personal Teletranciever     Two-way holophones or walkie-talkies (PTs).</td>
+        <td style="text-align: left;">Personal Teletranciever</td>
+        <td style="text-align: left;">Two-way holophones or walkie-talkies (PTs).</td>
         <td style="text-align: right;">.1 kg</td>
         <td style="text-align: center;">B</td>
         <td style="text-align: right;">32</td>
       </tr>
       <tr>
-        <td style="text-align: left;"></td>
-        <td style="text-align: left;">Photomatch / Lighter      A small finger laser for igniting combustibles.</td>
+        <td style="text-align: left;">Photomatch / Lighter</td>
+        <td style="text-align: left;">A small finger laser for igniting combustibles.</td>
         <td style="text-align: right;">NA</td>
         <td style="text-align: center;">A</td>
         <td style="text-align: right;">1</td>
       </tr>
       <tr>
-        <td style="text-align: left;"></td>
-        <td style="text-align: left;">Power Adaptor          Will allow a batt devise to draw directly from a power source.</td>
+        <td style="text-align: left;">Power Adaptor</td>
+        <td style="text-align: left;">Will allow a batt devise to draw directly from a power source.</td>
         <td style="text-align: right;">.3 kg</td>
         <td style="text-align: center;">B</td>
         <td style="text-align: right;">22</td>
       </tr>
       <tr>
-        <td style="text-align: left;"></td>
-        <td style="text-align: left;">Power Generator, Hydroburner  A small hydrogen burning electric engine.</td>
+        <td style="text-align: left;">Power Generator, Hydroburner</td>
+        <td style="text-align: left;">A small hydrogen burning electric engine.</td>
         <td style="text-align: right;">25 kg</td>
         <td style="text-align: center;">B</td>
         <td style="text-align: right;">300</td>
       </tr>
       <tr>
-        <td style="text-align: left;"></td>
-        <td style="text-align: left;">, Micro Fusion  A desktop electric fusion plant.</td>
+        <td style="text-align: left; padding-left: 1.5rem;">, Micro Fusion</td>
+        <td style="text-align: left;">A desktop electric fusion plant.</td>
         <td style="text-align: right;">40 kg</td>
         <td style="text-align: center;">C</td>
         <td style="text-align: right;">1,200</td>
       </tr>
       <tr>
-        <td style="text-align: left;"></td>
-        <td style="text-align: left;">, Solar Array  A 10 m² flexible, photovoltaic mat.</td>
+        <td style="text-align: left; padding-left: 1.5rem;">, Solar Array</td>
+        <td style="text-align: left;">A 10 m² flexible, photovoltaic mat.</td>
         <td style="text-align: right;">10 kg</td>
         <td style="text-align: center;">A</td>
         <td style="text-align: right;">104</td>
       </tr>
       <tr>
-        <td style="text-align: left;"></td>
-        <td style="text-align: left;">Powergrid            5 m of high tech electric fence.</td>
+        <td style="text-align: left;">Powergrid</td>
+        <td style="text-align: left;">5 m of high tech electric fence.</td>
         <td style="text-align: right;">6 kg</td>
         <td style="text-align: center;">C</td>
         <td style="text-align: right;">113</td>
       </tr>
       <tr>
-        <td style="text-align: left;"></td>
-        <td style="text-align: left;">Reducer Mask          Aids breathing in high pressure atmospheres.</td>
+        <td style="text-align: left;">Reducer Mask</td>
+        <td style="text-align: left;">Aids breathing in high pressure atmospheres.</td>
         <td style="text-align: right;">1 kg</td>
         <td style="text-align: center;">A</td>
         <td style="text-align: right;">55</td>
       </tr>
       <tr>
-        <td style="text-align: left;"></td>
-        <td style="text-align: left;">Respirator           Aids breathing in low pressure atmospheres.</td>
+        <td style="text-align: left;">Respirator</td>
+        <td style="text-align: left;">Aids breathing in low pressure atmospheres.</td>
         <td style="text-align: right;">1 kg</td>
         <td style="text-align: center;">A</td>
         <td style="text-align: right;">65</td>
       </tr>
       <tr>
-        <td style="text-align: left;"></td>
-        <td style="text-align: left;">Rope, normal          10 m of fabric weave.</td>
+        <td style="text-align: left;">Rope, normal</td>
+        <td style="text-align: left;">10 m of fabric weave.</td>
         <td style="text-align: right;">5 kg</td>
         <td style="text-align: center;">A</td>
         <td style="text-align: right;">2</td>
       </tr>
       <tr>
-        <td style="text-align: left;"></td>
-        <td style="text-align: left;">, superior         10 m of bound multi spline</td>
+        <td style="text-align: left; padding-left: 1.5rem;">, superior</td>
+        <td style="text-align: left;">10 m of bound multi spline</td>
         <td style="text-align: right;">.3 kg</td>
         <td style="text-align: center;">A</td>
         <td style="text-align: right;">5</td>
       </tr>
       <tr>
-        <td style="text-align: left;"></td>
-        <td style="text-align: left;">, synth           A biostring C4 liquid dispenser.</td>
+        <td style="text-align: left; padding-left: 1.5rem;">, synth</td>
+        <td style="text-align: left;">A biostring C4 liquid dispenser.</td>
         <td style="text-align: right;">5 kg</td>
         <td style="text-align: center;">B</td>
         <td style="text-align: right;">10</td>
       </tr>
       <tr>
-        <td style="text-align: left;"></td>
-        <td style="text-align: left;">Satellite Uplink        Allow tight-beam communication with orbit.</td>
+        <td style="text-align: left;">Satellite Uplink</td>
+        <td style="text-align: left;">Allow tight-beam communication with orbit.</td>
         <td style="text-align: right;">3 kg</td>
         <td style="text-align: center;">B</td>
         <td style="text-align: right;">68</td>
       </tr>
       <tr>
-        <td style="text-align: left;"></td>
-        <td style="text-align: left;">Sensor, hand          All have active and passive modes, and</td>
+        <td style="text-align: left;">Sensor, hand</td>
+        <td style="text-align: left;">All have active and passive modes, and</td>
         <td style="text-align: right;">.7 kg</td>
         <td style="text-align: center;">C</td>
         <td style="text-align: right;">275</td>
       </tr>
       <tr>
-        <td style="text-align: left;"></td>
-        <td style="text-align: left;">, box           are sensitive to specific stimuli --</td>
+        <td style="text-align: left; padding-left: 1.5rem;">, box</td>
+        <td style="text-align: left;">are sensitive to specific stimuli --</td>
         <td style="text-align: right;">5 kg</td>
         <td style="text-align: center;">D</td>
         <td style="text-align: right;">1,235</td>
       </tr>
       <tr>
-        <td style="text-align: left;"></td>
-        <td style="text-align: left;">, pad / point       heat, radiation, etc. Price is per stimuli.</td>
+        <td style="text-align: left; padding-left: 1.5rem;">, pad / point</td>
+        <td style="text-align: left;">heat, radiation, etc. Price is per stimuli.</td>
         <td style="text-align: right;">1.4 kg</td>
         <td style="text-align: center;">B</td>
         <td style="text-align: right;">115</td>
       </tr>
       <tr>
-        <td style="text-align: left;"></td>
-        <td style="text-align: left;">Sensor Blanket         Hides 2 cubic m from active sensors.</td>
+        <td style="text-align: left;">Sensor Blanket</td>
+        <td style="text-align: left;">Hides 2 cubic m from active sensors.</td>
         <td style="text-align: right;">2 kg</td>
         <td style="text-align: center;">R</td>
         <td style="text-align: right;">875</td>
       </tr>
       <tr>
-        <td style="text-align: left;"></td>
-        <td style="text-align: left;">Servoskeliton          An external body frame to enhance strength.</td>
+        <td style="text-align: left;">Servoskeliton</td>
+        <td style="text-align: left;">An external body frame to enhance strength.</td>
         <td style="text-align: right;">13 kg</td>
         <td style="text-align: center;">C</td>
         <td style="text-align: right;">705</td>
       </tr>
       <tr>
-        <td style="text-align: left;"></td>
-        <td style="text-align: left;">Smoke Grenade          A multi-coloured gas signaling device.</td>
+        <td style="text-align: left;">Smoke Grenade</td>
+        <td style="text-align: left;">A multi-coloured gas signaling device.</td>
         <td style="text-align: right;">.2 kg</td>
         <td style="text-align: center;">A</td>
         <td style="text-align: right;">4</td>
       </tr>
       <tr>
-        <td style="text-align: left;"></td>
-        <td style="text-align: left;">Snow Gear            Assorted snowshoes, goggles, etc.</td>
+        <td style="text-align: left;">Snow Gear</td>
+        <td style="text-align: left;">Assorted snowshoes, goggles, etc.</td>
         <td style="text-align: right;">10 kg</td>
         <td style="text-align: center;">A</td>
         <td style="text-align: right;">202</td>
       </tr>
       <tr>
-        <td style="text-align: left;"></td>
-        <td style="text-align: left;">Sonic Cuffs           An ultrasonic neural restraint device.</td>
+        <td style="text-align: left;">Sonic Cuffs</td>
+        <td style="text-align: left;">An ultrasonic neural restraint device.</td>
         <td style="text-align: right;">1 kg</td>
         <td style="text-align: center;">B</td>
         <td style="text-align: right;">112</td>
       </tr>
       <tr>
-        <td style="text-align: left;"></td>
-        <td style="text-align: left;">Survival Knife         Wilderness cutting tool. Hollow storage handle.</td>
+        <td style="text-align: left;">Survival Knife</td>
+        <td style="text-align: left;">Wilderness cutting tool. Hollow storage handle.</td>
         <td style="text-align: right;">1 kg</td>
         <td style="text-align: center;">A</td>
         <td style="text-align: right;">19</td>
       </tr>
       <tr>
-        <td style="text-align: left;"></td>
-        <td style="text-align: left;">Tarp              2 by 3 metre multi spline 14 sheet.</td>
+        <td style="text-align: left;">Tarp</td>
+        <td style="text-align: left;">2 by 3 metre multi spline 14 sheet.</td>
         <td style="text-align: right;">.5 kg</td>
         <td style="text-align: center;">A</td>
         <td style="text-align: right;">3</td>
       </tr>
       <tr>
-        <td style="text-align: left;"></td>
-        <td style="text-align: left;">Tent, 1 to 4 being       Watertight, pressurized and insulated</td>
+        <td style="text-align: left;">Tent, 1 to 4 being</td>
+        <td style="text-align: left;">Watertight, pressurized and insulated</td>
         <td style="text-align: right;">5 kg</td>
         <td style="text-align: center;">A</td>
         <td style="text-align: right;">50</td>
       </tr>
       <tr>
-        <td style="text-align: left;"></td>
-        <td style="text-align: left;">, 4 to 8 being        domes that collapse into the space of a</td>
+        <td style="text-align: left; padding-left: 1.5rem;">, 4 to 8 being</td>
+        <td style="text-align: left;">domes that collapse into the space of a</td>
         <td style="text-align: right;">10 kg</td>
         <td style="text-align: center;">A</td>
         <td style="text-align: right;">100</td>
       </tr>
       <tr>
-        <td style="text-align: left;"></td>
-        <td style="text-align: left;">, 8 to 12 being       small backpack.</td>
+        <td style="text-align: left; padding-left: 1.5rem;">, 8 to 12 being</td>
+        <td style="text-align: left;">small backpack.</td>
         <td style="text-align: right;">15 kg</td>
         <td style="text-align: center;">A</td>
         <td style="text-align: right;">201</td>
       </tr>
       <tr>
-        <td style="text-align: left;"></td>
-        <td style="text-align: left;">Thermal Blanket         A multi spline 56 heat reflective sheet.</td>
+        <td style="text-align: left;">Thermal Blanket</td>
+        <td style="text-align: left;">A multi spline 56 heat reflective sheet.</td>
         <td style="text-align: right;">.1 kg</td>
         <td style="text-align: center;">A</td>
         <td style="text-align: right;">5</td>
       </tr>
       <tr>
-        <td style="text-align: left;"></td>
-        <td style="text-align: left;">Thruster            Compressed gas jet canister for moving in zero G.</td>
+        <td style="text-align: left;">Thruster</td>
+        <td style="text-align: left;">Compressed gas jet canister for moving in zero G.</td>
         <td style="text-align: right;">2 kg</td>
         <td style="text-align: center;">B</td>
         <td style="text-align: right;">8</td>
       </tr>
       <tr>
-        <td style="text-align: left;"></td>
-        <td style="text-align: left;">Tools, Force Hammer       For making those minor adjustments...</td>
+        <td style="text-align: left;">Tools, Force Hammer</td>
+        <td style="text-align: left;">For making those minor adjustments...</td>
         <td style="text-align: right;">1.5 kg</td>
         <td style="text-align: center;">A</td>
         <td style="text-align: right;">9</td>
       </tr>
       <tr>
-        <td style="text-align: left;"></td>
-        <td style="text-align: left;">, Ionic Bonding Tape    Super adhesive that stick to any surface.</td>
+        <td style="text-align: left; padding-left: 1.5rem;">, Ionic Bonding Tape</td>
+        <td style="text-align: left;">Super adhesive that stick to any surface.</td>
         <td style="text-align: right;">NA</td>
         <td style="text-align: center;">A</td>
         <td style="text-align: right;">14</td>
       </tr>
       <tr>
-        <td style="text-align: left;"></td>
-        <td style="text-align: left;">, Laser Torch        For cutting, drilling and welding.</td>
+        <td style="text-align: left; padding-left: 1.5rem;">, Laser Torch</td>
+        <td style="text-align: left;">For cutting, drilling and welding.</td>
         <td style="text-align: right;">1 kg</td>
         <td style="text-align: center;">B</td>
         <td style="text-align: right;">38</td>
       </tr>
       <tr>
-        <td style="text-align: left;"></td>
-        <td style="text-align: left;">, Power Pry Bar       For making more of those minor adjustments...</td>
+        <td style="text-align: left; padding-left: 1.5rem;">, Power Pry Bar</td>
+        <td style="text-align: left;">For making more of those minor adjustments...</td>
         <td style="text-align: right;">2 kg</td>
         <td style="text-align: center;">A</td>
         <td style="text-align: right;">11</td>
       </tr>
       <tr>
-        <td style="text-align: left;"></td>
-        <td style="text-align: left;">, Rotary Tool       Multiple heads for all screws, nuts, etc.</td>
+        <td style="text-align: left; padding-left: 1.5rem;">, Rotary Tool</td>
+        <td style="text-align: left;">Multiple heads for all screws, nuts, etc.</td>
         <td style="text-align: right;">.7 kg</td>
         <td style="text-align: center;">A</td>
         <td style="text-align: right;">18</td>
       </tr>
       <tr>
-        <td style="text-align: left;"></td>
-        <td style="text-align: left;">, Seamer Field, IBI/S   Suppressed and induces ionic chemical bonds for perfect cuts and welds -- glasses, salts, etc.</td>
+        <td style="text-align: left; padding-left: 1.5rem;">, Seamer Field, IBI/S</td>
+        <td style="text-align: left;">Suppressed and induces ionic chemical bonds for perfect cuts and welds -- glasses, salts, etc.</td>
         <td style="text-align: right;">3 kg</td>
         <td style="text-align: center;">D</td>
         <td style="text-align: right;">260</td>
       </tr>
       <tr>
-        <td style="text-align: left; padding-left: 1.5rem;">, MBI/S          As above, but metallic bonds -- steel, alloys, etc.</td>
-        <td style="text-align: left;"></td>
+        <td style="text-align: left; padding-left: 3.0rem;">, MBI/S</td>
+        <td style="text-align: left;">As above, but metallic bonds -- steel, alloys, etc.</td>
         <td style="text-align: right;">3 kg</td>
         <td style="text-align: center;">C</td>
         <td style="text-align: right;">190</td>
       </tr>
       <tr>
-        <td style="text-align: left;"></td>
-        <td style="text-align: left;">, Sonic Saw/Drill     For cutting and drilling typical surfaces.</td>
+        <td style="text-align: left; padding-left: 1.5rem;">, Sonic Saw/Drill</td>
+        <td style="text-align: left;">For cutting and drilling typical surfaces.</td>
         <td style="text-align: right;">.7 kg</td>
         <td style="text-align: center;">A</td>
         <td style="text-align: right;">22</td>
       </tr>
       <tr>
-        <td style="text-align: left;"></td>
-        <td style="text-align: left;">Transmitter Locator       Electronic tracer bug.</td>
+        <td style="text-align: left;">Transmitter Locator</td>
+        <td style="text-align: left;">Electronic tracer bug.</td>
         <td style="text-align: right;">.1 kg</td>
         <td style="text-align: center;">C</td>
         <td style="text-align: right;">33</td>
       </tr>
       <tr>
-        <td style="text-align: left;"></td>
-        <td style="text-align: left;">Visor, Sun           Protects from visible brightness.</td>
+        <td style="text-align: left;">Visor, Sun</td>
+        <td style="text-align: left;">Protects from visible brightness.</td>
         <td style="text-align: right;">.1 kg</td>
         <td style="text-align: center;">A</td>
         <td style="text-align: right;">6</td>
       </tr>
       <tr>
-        <td style="text-align: left;"></td>
-        <td style="text-align: left;">, Night          For seeing in dim visible light.</td>
+        <td style="text-align: left; padding-left: 1.5rem;">, Night</td>
+        <td style="text-align: left;">For seeing in dim visible light.</td>
         <td style="text-align: right;">.2 kg</td>
         <td style="text-align: center;">A</td>
         <td style="text-align: right;">18</td>
       </tr>
       <tr>
-        <td style="text-align: left;"></td>
-        <td style="text-align: left;">, IR            See infrared or heat.</td>
+        <td style="text-align: left; padding-left: 1.5rem;">, IR</td>
+        <td style="text-align: left;">See infrared or heat.</td>
         <td style="text-align: right;">.3 kg</td>
         <td style="text-align: center;">B</td>
         <td style="text-align: right;">31</td>
       </tr>
       <tr>
-        <td style="text-align: left;"></td>
-        <td style="text-align: left;">, High Energy       See ultraviolet, X-ray and higher. Radioactives.</td>
+        <td style="text-align: left; padding-left: 1.5rem;">, High Energy</td>
+        <td style="text-align: left;">See ultraviolet, X-ray and higher. Radioactives.</td>
         <td style="text-align: right;">.4 kg</td>
         <td style="text-align: center;">C</td>
         <td style="text-align: right;">55</td>
       </tr>
       <tr>
-        <td style="text-align: left;"></td>
-        <td style="text-align: left;">, Radio          Low energy waves. Allow one to see force items.</td>
+        <td style="text-align: left; padding-left: 1.5rem;">, Radio</td>
+        <td style="text-align: left;">Low energy waves. Allow one to see force items.</td>
         <td style="text-align: right;">.5 kg</td>
         <td style="text-align: center;">D</td>
         <td style="text-align: right;">74</td>
       </tr>
       <tr>
-        <td style="text-align: left; padding-left: 1.5rem;">, Microscopic       Magnifies objects less than .1 m away up to 1000x.</td>
-        <td style="text-align: left;"></td>
+        <td style="text-align: left; padding-left: 1.5rem;">, Microscopic</td>
+        <td style="text-align: left;">Magnifies objects less than .1 m away up to 1000x.</td>
         <td style="text-align: right;">.3 kg</td>
         <td style="text-align: center;">C</td>
         <td style="text-align: right;">47</td>
       </tr>
       <tr>
-        <td style="text-align: left;"></td>
-        <td style="text-align: left;">, Macroscopic       Magnifies objects more than 1 m away up to 1000x.</td>
+        <td style="text-align: left; padding-left: 1.5rem;">, Macroscopic</td>
+        <td style="text-align: left;">Magnifies objects more than 1 m away up to 1000x.</td>
         <td style="text-align: right;">.3 kg</td>
         <td style="text-align: center;">C</td>
         <td style="text-align: right;">63</td>
       </tr>
       <tr>
-        <td style="text-align: left;"></td>
-        <td style="text-align: left;">, combo          Any 3.</td>
+        <td style="text-align: left; padding-left: 1.5rem;">, combo</td>
+        <td style="text-align: left;">Any 3.</td>
         <td style="text-align: right;">sum</td>
         <td style="text-align: center;">D</td>
         <td style="text-align: right;">sum*1.5</td>
       </tr>
       <tr>
-        <td style="text-align: left;"></td>
-        <td style="text-align: left;">Water Purifier         Filters and detoxifies water for most races.</td>
+        <td style="text-align: left;">Water Purifier</td>
+        <td style="text-align: left;">Filters and detoxifies water for most races.</td>
         <td style="text-align: right;">4 kg</td>
         <td style="text-align: center;">B</td>
         <td style="text-align: right;">74</td>
       </tr>
       <tr>
-        <td style="text-align: left;"></td>
-        <td style="text-align: left;">Wire              10 metres of strong superconducting material.</td>
+        <td style="text-align: left;">Wire</td>
+        <td style="text-align: left;">10 metres of strong superconducting material.</td>
         <td style="text-align: right;">.1 kg</td>
         <td style="text-align: center;">A</td>
         <td style="text-align: right;">4</td>
@@ -5474,7 +5527,7 @@
     </tbody>
   </table>
 </div>
-<h3 id="24_travel_class_multipliers" style="margin-top: 1.5rem;">Table #10.24 - Space Transport Travel Class Multipliers</h3>
+<h2 id="24_travel_class_multipliers" style="margin-top: 1.5rem;">Table #10.24 - Space Transport Travel Class Multipliers</h2>
 <div class="responsive-table">
   <table>
     <thead>
@@ -5507,7 +5560,7 @@
     </tbody>
   </table>
 </div>
-                      <h3 id="25_availability_codes">Table #10.25 - Availability Codes</h3>
+                      <h2 id="25_availability_codes">Table #10.25 - Availability Codes</h2>
                       <table>
                         <thead>
                           <tr>
@@ -5656,10 +5709,9 @@
           <ul class="footer-nav-list">
             <li><a href="/machina/#generator">Character Generator</a></li>
             <li><a href="/machina/#universe">Universe Archive</a></li>
-            <li><a href="/machina/#vault">Character Vault</a></li>
             <li><a href="/machina/#teams">Character Teams</a></li>
             <li><a href="/machina/#dice">Dice Roller Tray</a></li>
-            <li><a href="/machina/#ai-key">AI Key Configuration</a></li>
+            <li><a href="/machina/#flight">Flight Calculator</a></li>
           </ul>
         </div>
       </div>

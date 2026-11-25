@@ -75,6 +75,21 @@ export function AuthProvider({ children }) {
     const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
       setUser(currentUser);
       setLoading(false);
+      try {
+        if (currentUser) {
+          localStorage.setItem(
+            'genesis_auth_user',
+            JSON.stringify({
+              uid: currentUser.uid,
+              displayName: currentUser.displayName || null,
+              email: currentUser.email || null,
+              isAnonymous: Boolean(currentUser.isAnonymous)
+            })
+          );
+        } else {
+          localStorage.removeItem('genesis_auth_user');
+        }
+      } catch (e) {}
       if (currentUser) {
         syncUserProfileToFirestore(currentUser);
         if (typeof window !== 'undefined' && typeof window.gtag === 'function') {
