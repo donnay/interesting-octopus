@@ -11,6 +11,7 @@ import GeminiKeyModal from './components/GeminiKeyModal';
 import GeminiKeyPage from './components/GeminiKeyPage';
 import TeamsDirectory from './components/TeamsDirectory';
 import FlightCalculator from './components/FlightCalculator';
+import CombatWizard from './components/CombatWizard';
 import AdminDashboard from './components/AdminDashboard';
 import SiteHeader from './components/SiteHeader';
 import SiteFooter from './components/SiteFooter';
@@ -250,6 +251,8 @@ function AppContent() {
       navigate('/dice', { replace: true });
     } else if (hash === '#flight' || hash === '#navigation' || hash === '#astrogation') {
       navigate('/flight', { replace: true });
+    } else if (hash === '#combat' || hash === '#wizard') {
+      navigate('/combat', { replace: true });
     } else if (hash === '#ai-key' || hash === '#key') {
       navigate('/ai-key', { replace: true });
     } else if (hash === '#admin') {
@@ -365,6 +368,10 @@ function AppContent() {
             <Route
               path="/navigation"
               element={<FlightCalculator />}
+            />
+            <Route
+              path="/combat"
+              element={<CombatWizard />}
             />
             <Route
               path="/ai-key"
