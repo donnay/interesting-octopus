@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+### Changed
+- **Flight Calculator & Dice Roller Page Width Parity** (`engine/src/components/FlightCalculator.jsx`, `engine/src/components/DiceRoller.jsx`):
+  - Removed narrower `max-w-6xl` and `max-w-4xl` container constraints so both tools span the full `.inner` container width consistently with all other *Caudex Machina* pages.
+
 ## [1.18.1] - 2026-11-24
 
 ### Changed
