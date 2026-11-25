@@ -2,12 +2,14 @@ import { describe, expect, it } from 'vitest';
 import {
   advanceTurnOrRound,
   applyTriage,
+  buildDamageRecord,
   calcTable3_1,
   calcTable3_2,
   calcTable3_3,
   createCustomEncounter,
   createPresetEncounter,
   getWoundStats,
+  normalizeSpeciesName,
   previewToHit,
   resolveAttackAndDamage,
   resolvePrimaryAttack,
@@ -265,5 +267,13 @@ describe('Canonical Edge Cases & Procedure Rules', () => {
     });
     expect(init.lockedOutIds).toContain('vaughn');
     expect(init.initiativeOrder).toEqual(['nixole']);
+  });
+
+  it('Edge Case E: Supports full chargen species set (Fenbin, Gliff, Sooaacoli, Tsoegorthin)', () => {
+    expect(normalizeSpeciesName('fenbin')).toBe('Fenbin');
+    expect(normalizeSpeciesName('aracnian_blue')).toBe('Blue Aracnian');
+    const titanSegs = buildDamageRecord('Tsoegorthin', 585);
+    expect(titanSegs.upperTorso?.max).toBe(118);
+    expect(titanSegs.tail?.max).toBe(10);
   });
 });

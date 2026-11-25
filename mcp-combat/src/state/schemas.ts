@@ -9,11 +9,15 @@ export const CanonicalSpeciesNameSchema = z.enum([
   'Low Kaa',
   'Blue Aracnian',
   'Eebek',
+  'Fenbin',
+  'Gliff',
   'Krane',
   'Faborian',
   'Mahendoshi',
-  'Vjesperé',
+  'Sooaacoli',
   'Tanaian',
+  'Tsoegorthin',
+  'Vjesperé',
   'Sentry Construct'
 ]);
 

@@ -496,6 +496,28 @@ export default function SiteHeader({
                         Character Teams
                       </a>
                     </li>
+                    <li className={`menu-item ${activeTab === 'adventure' ? 'current' : ''}`}>
+                      <a
+                        href="/machina/adventure"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          handleEngineTabClick('adventure');
+                        }}
+                      >
+                        Adventure Setup
+                      </a>
+                    </li>
+                    <li className={`menu-item ${activeTab === 'life' || activeTab === 'character-life' ? 'current' : ''}`}>
+                      <a
+                        href="/machina/life"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          handleEngineTabClick('life');
+                        }}
+                      >
+                        Character Life
+                      </a>
+                    </li>
                     <li className={`menu-item ${activeTab === 'dice' ? 'current' : ''}`}>
                       <a
                         href="/machina/dice"

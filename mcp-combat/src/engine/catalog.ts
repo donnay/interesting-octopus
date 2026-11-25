@@ -108,6 +108,45 @@ export const RACES: Record<CanonicalSpeciesName, SpeciesSpec> = {
       'Nitrogen-breathing; ULF telepathic wave communication; 4-armed torso.'
     ]
   },
+  Fenbin: {
+    code: 'Fe',
+    name: 'Fenbin',
+    avg: { PS: 25, AG: 200, CO: 135, PR: 80, AIM: 100, BRAWL: 85, MOVE: 120 },
+    terrainClassShift: 2,
+    profileMod: 12,
+    baseDP: {
+      head: 27,
+      neck: 8,
+      upperTorso: 25,
+      midTorso: 21,
+      lowerTorso: 33,
+      leftArm: 24,
+      rightArm: 24,
+      leftLeg: 42,
+      rightLeg: 42
+    },
+    traits: ['Six-limbed chitinous arachnid-like build (0.9–1.3m) with padded agility feet.']
+  },
+  Gliff: {
+    code: 'Gl',
+    name: 'Gliff',
+    avg: { PS: 85, AG: 30, CO: 70, PR: 40, AIM: 43, BRAWL: 56, MOVE: 62 },
+    terrainClassShift: 1,
+    profileMod: 5,
+    baseDP: {
+      head: 27,
+      neck: 22,
+      upperTorso: 31,
+      midTorso: 24,
+      lowerTorso: 25,
+      tail: 8,
+      leftArm: 14,
+      rightArm: 14,
+      leftLeg: 54,
+      rightLeg: 54
+    },
+    traits: ['Compact technical species with prehensile tail and heavy-limb durability.']
+  },
   Krane: {
     code: 'Kr',
     name: 'Krane',
@@ -170,6 +209,24 @@ export const RACES: Record<CanonicalSpeciesName, SpeciesSpec> = {
       'Compact stature: +18 Target Racial Profile (harder to hit!), +3 Terrain Classes when shooting through brush.'
     ]
   },
+  Sooaacoli: {
+    code: 'So',
+    name: 'Sooaacoli',
+    avg: { PS: 35, AG: 60, CO: 30, PR: 55, AIM: 53, BRAWL: 45, MOVE: 42 },
+    terrainClassShift: 2,
+    profileMod: 10,
+    baseDP: {
+      head: 20,
+      upperTorso: 35,
+      midTorso: 33,
+      lowerTorso: 33,
+      leftArm: 20,
+      rightArm: 20,
+      leftLeg: 36,
+      rightLeg: 36
+    },
+    traits: ['Amphibious-terrestrial morphology with compact profile and plasma specialization.']
+  },
   'Vjesperé': {
     code: 'Vj',
     name: 'Vjesperé',
@@ -207,6 +264,26 @@ export const RACES: Record<CanonicalSpeciesName, SpeciesSpec> = {
     },
     traits: ['Malleable liquid-metal upper cone & hover-pod lower chassis; requires no vital gas.']
   },
+  Tsoegorthin: {
+    code: 'Ts',
+    name: 'Tsoegorthin',
+    avg: { PS: 940, AG: 15, CO: 585, PR: 25, AIM: 38, BRAWL: 391, MOVE: 513 },
+    terrainClassShift: -2,
+    profileMod: -6,
+    baseDP: {
+      head: 153,
+      neck: 130,
+      upperTorso: 118,
+      midTorso: 132,
+      lowerTorso: 164,
+      tail: 10,
+      leftArm: 87,
+      rightArm: 87,
+      leftLeg: 128,
+      rightLeg: 128
+    },
+    traits: ['Massive 4m+ titan with extreme strength (PS 940), tough hide, and Towering Reach (-2 Terrain Classes).']
+  },
   'Sentry Construct': {
     code: 'Sg',
     name: 'Sentry Construct',
@@ -227,9 +304,22 @@ export function normalizeSpeciesName(name: string): CanonicalSpeciesName {
   }
   const normalized = name.trim().toLowerCase();
   if (normalized === 'vjespere' || normalized === 'vjesperé') return 'Vjesperé';
-  if (normalized === 'aracnian' || normalized === 'blue aracnian') return 'Blue Aracnian';
+  if (
+    normalized === 'aracnian' ||
+    normalized === 'blue aracnian' ||
+    normalized === 'aracnian_blue' ||
+    normalized === 'aracnian_green' ||
+    normalized === 'aracnian_brown' ||
+    normalized.startsWith('aracnian')
+  ) {
+    return 'Blue Aracnian';
+  }
   if (normalized === 'eebeck' || normalized === 'eebek') return 'Eebek';
   if (normalized === 'low kaa' || normalized === 'lowkaa') return 'Low Kaa';
+  if (normalized === 'fenbin') return 'Fenbin';
+  if (normalized === 'gliff') return 'Gliff';
+  if (normalized === 'sooaacoli' || normalized === 'sooacoli') return 'Sooaacoli';
+  if (normalized === 'tsoegorthin') return 'Tsoegorthin';
   if (normalized === 'sentry construct' || normalized === 'sphere gun') return 'Sentry Construct';
   for (const key of Object.keys(RACES) as CanonicalSpeciesName[]) {
     if (key.toLowerCase() === normalized) return key;

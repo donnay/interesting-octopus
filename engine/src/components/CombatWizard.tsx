@@ -1,4 +1,5 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
+import { ADVENTURE_HANDOFF_STORAGE_KEY } from '../data/adventuresCatalog';
 import {
   Shield,
   Crosshair,
@@ -105,10 +106,48 @@ interface DamageOutcomeState {
 const rollD100 = () => Math.floor(Math.random() * 100) + 1;
 const rollD10 = () => Math.floor(Math.random() * 10) + 1;
 
+interface AdventureHandoffPayload {
+  active?: boolean;
+  teamName?: string;
+  adventureTitle?: string;
+  sceneTitle?: string;
+  encounterState: EncounterState;
+  defaultAttackerId?: string;
+  defaultTargetId?: string;
+  narration?: {
+    title: string;
+    text: string;
+    coachTip: string;
+  };
+}
+
+function readAdventureHandoff(): AdventureHandoffPayload | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    const raw = window.sessionStorage?.getItem(ADVENTURE_HANDOFF_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as AdventureHandoffPayload;
+    if (!parsed?.encounterState?.combatants?.length) return null;
+    const fromAdventure = new URLSearchParams(window.location.search).get('from') === 'adventure';
+    if (parsed.active || fromAdventure) {
+      return parsed;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
 export default function CombatWizard() {
+  const [adventureHandoff, setAdventureHandoff] = useState<AdventureHandoffPayload | null>(() =>
+    readAdventureHandoff()
+  );
+
   // Theme & Engine Configuration
   const [darkMode, setDarkMode] = useState(true);
-  const [procedure, setProcedure] = useState<ProcedureTier>(2);
+  const [procedure, setProcedure] = useState<ProcedureTier>(
+    () => adventureHandoff?.encounterState?.procedure || 2
+  );
   const [diceMode, setDiceMode] = useState<'engine' | 'tabletop'>('engine');
   const [showBailoutMenu, setShowBailoutMenu] = useState(false);
   const [showAddModal, setShowAddModal] = useState(false);
@@ -116,15 +155,29 @@ export default function CombatWizard() {
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
   // Encounter State
-  const [presetKey, setPresetKey] = useState<'carakuss' | 'andromedian'>('carakuss');
-  const [encounter, setEncounter] = useState<EncounterState>(() => createPresetEncounter('carakuss', 2));
+  const [presetKey, setPresetKey] = useState<'carakuss' | 'andromedian' | 'adventure'>(() =>
+    adventureHandoff ? 'adventure' : 'carakuss'
+  );
+  const [encounter, setEncounter] = useState<EncounterState>(() =>
+    adventureHandoff
+      ? structuredClone(adventureHandoff.encounterState)
+      : createPresetEncounter('carakuss', 2)
+  );
   const [round, setRound] = useState<number>(1);
-  const [step, setStep] = useState<CombatStep>(1);
+  const [step, setStep] = useState<CombatStep>(() =>
+    adventureHandoff ? adventureHandoff.encounterState.step : 1
+  );
 
   // Combat Selection & Step Resolution State
-  const [attackerId, setAttackerId] = useState<string>('vaughn');
-  const [targetId, setTargetId] = useState<string>('nixole');
-  const [expandedAnatomyId, setExpandedAnatomyId] = useState<string | null>('nixole');
+  const [attackerId, setAttackerId] = useState<string>(
+    () => adventureHandoff?.defaultAttackerId || 'vaughn'
+  );
+  const [targetId, setTargetId] = useState<string>(
+    () => adventureHandoff?.defaultTargetId || 'nixole'
+  );
+  const [expandedAnatomyId, setExpandedAnatomyId] = useState<string | null>(
+    () => adventureHandoff?.defaultTargetId || 'nixole'
+  );
   const [surpriseWinnerId, setSurpriseWinnerId] = useState<string | null>(null);
   const [surpriseResults, setSurpriseResults] = useState<SurpriseRollEntry[] | null>(null);
   const [initiativeOrder, setInitiativeOrder] = useState<string[]>([]);
@@ -155,21 +208,39 @@ export default function CombatWizard() {
   });
 
   // GM Storyteller Feed & Chronological Combat Log
-  const [narration, setNarration] = useState({
-    title: 'Scene Framing — Read Aloud to Your Table',
-    text: 'Cold pre-dawn mist clings to the Carakuss clearing at 8°C as the planet’s three red moons sink behind the canopy. Nixole keeps watch beside the dying camp thermal-unit while K’tchk sleeps nearby—unaware that 5.5 meters away in the brush, Vaughn is raising a Fusion Rifle to her shoulder.',
-    coachTip:
-      'Start Round 1 with Step 1 (Surprise) to see if Vaughn gets the drop on Nixole—or switch Complexity above to dial between Space Opera and full Hardcore Simulation!'
-  });
-
-  const [combatLog, setCombatLog] = useState<CombatLogEntry[]>([
-    {
-      id: 'init-1',
-      round: 1,
-      tag: 'SCENE',
-      text: 'Encounter loaded: Carakuss Dawn Ambush (Range: 5.5m, Terrain Class 3).'
+  const [narration, setNarration] = useState(() =>
+    adventureHandoff?.narration || {
+      title: 'Scene Framing — Read Aloud to Your Table',
+      text: 'Cold pre-dawn mist clings to the Carakuss clearing at 8°C as the planet’s three red moons sink behind the canopy. Nixole keeps watch beside the dying camp thermal-unit while K’tchk sleeps nearby—unaware that 5.5 meters away in the brush, Vaughn is raising a Fusion Rifle to her shoulder.',
+      coachTip:
+        'Start Round 1 with Step 1 (Surprise) to see if Vaughn gets the drop on Nixole—or switch Complexity above to dial between Space Opera and full Hardcore Simulation!'
     }
-  ]);
+  );
+
+  const [combatLog, setCombatLog] = useState<CombatLogEntry[]>(() =>
+    adventureHandoff?.encounterState?.combatLog || [
+      {
+        id: 'init-1',
+        round: 1,
+        tag: 'SCENE',
+        text: 'Encounter loaded: Carakuss Dawn Ambush (Range: 5.5m, Terrain Class 3).'
+      }
+    ]
+  );
+
+  // Clear one-shot active flag after initial consumption so later manual visits start normally
+  useEffect(() => {
+    if (adventureHandoff?.active && typeof window !== 'undefined') {
+      try {
+        window.sessionStorage?.setItem(
+          ADVENTURE_HANDOFF_STORAGE_KEY,
+          JSON.stringify({ ...adventureHandoff, active: false })
+        );
+      } catch {
+        // Ignore storage errors
+      }
+    }
+  }, [adventureHandoff]);
 
   // Add Combatant Modal Form State
   const [newNpc, setNewNpc] = useState<{
@@ -215,9 +286,34 @@ export default function CombatWizard() {
   };
 
   // Load or Reset Encounter
-  const loadEncounterPreset = (key: 'carakuss' | 'andromedian') => {
-    const fresh = createPresetEncounter(key, procedure);
-    setPresetKey(key);
+  const loadEncounterPreset = (key: 'carakuss' | 'andromedian' | 'adventure') => {
+    if (key === 'adventure' && adventureHandoff) {
+      const fresh = structuredClone(adventureHandoff.encounterState);
+      setPresetKey('adventure');
+      setEncounter(fresh);
+      setProcedure(fresh.procedure);
+      setRound(1);
+      setStep(fresh.step);
+      const firstHostile = fresh.combatants.find((c) => c.faction === 'hostile') || fresh.combatants[0];
+      const firstParty = fresh.combatants.find((c) => c.faction === 'party') || fresh.combatants[0];
+      setAttackerId(adventureHandoff.defaultAttackerId || firstParty.id);
+      setTargetId(adventureHandoff.defaultTargetId || firstHostile.id);
+      setExpandedAnatomyId(adventureHandoff.defaultTargetId || firstHostile.id);
+      setSurpriseWinnerId(null);
+      setSurpriseResults(null);
+      setInitiativeOrder([]);
+      setInitiativeRolls(null);
+      setHitOutcome(null);
+      setDamageOutcome(null);
+      setSelectedManeuver('none');
+      if (adventureHandoff.narration) setNarration(adventureHandoff.narration);
+      setCombatLog(fresh.combatLog || []);
+      return;
+    }
+
+    const safePreset = key === 'andromedian' ? 'andromedian' : 'carakuss';
+    const fresh = createPresetEncounter(safePreset, procedure);
+    setPresetKey(safePreset);
     setEncounter(fresh);
     setRound(1);
     const startStep: CombatStep = fresh.inMediaRes ? 2 : 1;
@@ -236,7 +332,7 @@ export default function CombatWizard() {
     setSelectedManeuver('none');
     setAimedSegment(firstParty.segments.rightArm ? 'rightArm' : 'upperTorso');
 
-    if (key === 'andromedian') {
+    if (safePreset === 'andromedian') {
       setNarration({
         title: 'In Media Res — Docking Bay 7 Skirmish!',
         text: 'Warning klaxons wail across Minarus Docking Bay 7! Smuggler crates provide scattered cover 12 meters from the ramp of the Andromedian Rose as a Syndicate patrol and a floating 12cm Sphere Sentry lock bio-sensors onto your squad.',
@@ -1206,10 +1302,17 @@ export default function CombatWizard() {
 
             <select
               value={presetKey}
-              onChange={(e) => loadEncounterPreset(e.target.value as 'carakuss' | 'andromedian')}
+              onChange={(e) =>
+                loadEncounterPreset(e.target.value as 'carakuss' | 'andromedian' | 'adventure')
+              }
               aria-label="Select Canonical Encounter"
               className={`px-2.5 py-1.5 rounded-lg border text-xs font-medium ${ui.input}`}
             >
+              {adventureHandoff && (
+                <option value="adventure">
+                  Active Scene: {adventureHandoff.sceneTitle || 'Adventure Scene'}
+                </option>
+              )}
               <option value="carakuss">Preset: Carakuss Dawn Ambush (Rulebook)</option>
               <option value="andromedian">Preset: Andromedian Rose Docking Bay</option>
             </select>

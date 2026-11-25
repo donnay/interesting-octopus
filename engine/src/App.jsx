@@ -12,6 +12,8 @@ import GeminiKeyPage from './components/GeminiKeyPage';
 import TeamsDirectory from './components/TeamsDirectory';
 import FlightCalculator from './components/FlightCalculator';
 import CombatWizard from './components/CombatWizard';
+import AdventureSetup from './components/AdventureSetup';
+import CharacterLife from './components/CharacterLife';
 import AdminDashboard from './components/AdminDashboard';
 import SiteHeader from './components/SiteHeader';
 import SiteFooter from './components/SiteFooter';
@@ -247,6 +249,10 @@ function AppContent() {
       navigate('/vault', { replace: true });
     } else if (hash === '#teams') {
       navigate('/teams', { replace: true });
+    } else if (hash === '#adventure' || hash === '#adventure-setup') {
+      navigate('/adventure', { replace: true });
+    } else if (hash === '#life' || hash === '#character-life') {
+      navigate('/life', { replace: true });
     } else if (hash === '#dice' || hash === '#dicetray') {
       navigate('/dice', { replace: true });
     } else if (hash === '#flight' || hash === '#navigation' || hash === '#astrogation') {
@@ -356,6 +362,33 @@ function AppContent() {
             <Route
               path="/teams/:teamId"
               element={<TeamsRouteWrapper onSelectCharacter={handleOpenCharacterModal} />}
+            />
+            <Route
+              path="/adventure"
+              element={
+                <AdventureSetup
+                  onSelectCharacter={handleOpenCharacterModal}
+                  onOpenAuth={() => setIsAuthOpen(true)}
+                />
+              }
+            />
+            <Route
+              path="/life"
+              element={
+                <CharacterLife
+                  onSelectCharacter={handleOpenCharacterModal}
+                  onOpenAuth={() => setIsAuthOpen(true)}
+                />
+              }
+            />
+            <Route
+              path="/character-life"
+              element={
+                <CharacterLife
+                  onSelectCharacter={handleOpenCharacterModal}
+                  onOpenAuth={() => setIsAuthOpen(true)}
+                />
+              }
             />
             <Route
               path="/dice"
