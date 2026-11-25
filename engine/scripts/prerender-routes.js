@@ -34,6 +34,22 @@ const ROUTES = [
     url: 'https://genesisrpg.com/machina/combat'
   },
   {
+    path: 'adventure',
+    title: 'Adventure Setup & Scene Briefing — Genesis RPG Engine',
+    description: 'Select an operative team, choose a canonical Genesis RPG adventure, and launch tactical scenes directly into the Caudex Machina Combat Wizard.',
+    image: 'https://genesisrpg.com/images/Adventures.webp',
+    imageAlt: 'Alien landscape from Genesis RPG Adventures',
+    url: 'https://genesisrpg.com/machina/adventure'
+  },
+  {
+    path: 'life',
+    title: 'Character Life & Hazard Resolution — Genesis RPG Engine',
+    description: 'Resolve canonical Genesis RPG Character Life events—encumbered marches, heat and cold exposure, gravity shifts, wounds, and skill trials—for your team and active scene.',
+    image: 'https://genesisrpg.com/images/Adventures2.webp',
+    imageAlt: 'Genesis RPG Character Life & Frontier Survival',
+    url: 'https://genesisrpg.com/machina/life'
+  },
+  {
     path: 'navigation',
     title: 'Star Travel & Delta-Warp Flight Calculator — Genesis RPG Engine',
     description: 'Calculate interstellar travel times, 3D Euclidean distances, DWarp core mass-to-power DeltaRatio, and inertial dampening G-limits for space travel in Genesis RPG.',

@@ -16,6 +16,10 @@ export function getStoredGeminiApiKey() {
   return '';
 }
 
+export function hasStoredGeminiApiKey() {
+  return Boolean(getStoredGeminiApiKey().trim());
+}
+
 export function setStoredGeminiApiKey(key) {
   if (key) {
     localStorage.setItem(LOCAL_STORAGE_KEY, key.trim());
@@ -94,4 +98,55 @@ export async function generateGeminiNanoBananaPortrait(prompt, customApiKey = nu
   }
 
   throw lastError || new Error('No image returned from Gemini Nano Banana model.');
+}
+
+/**
+ * Optional Gemini storytelling enhancement for Character Life roll readouts.
+ * Formats a concise, evocative tabletop GM read-aloud weaving in canonical character
+ * attributes, race, age, active adventure scene, and dice outcome.
+ */
+export async function generateCharacterLifeNarration({
+  eventTitle,
+  adventureTitle,
+  sceneTitle,
+  sceneAmbient,
+  results = []
+}) {
+  const apiKey = getStoredGeminiApiKey().trim();
+  if (!apiKey) {
+    throw new Error('MISSING_KEY: No Google Gemini API key configured.');
+  }
+
+  const ai = new GoogleGenAI({ apiKey });
+  const digest = results
+    .map((r) => {
+      const c = r.character;
+      return `- ${c.name} (${c.speciesLabel}, Age ${c.age} [${c.ageBracket}], ${c.occupation}; PS ${c.stats.PS}, AG ${c.stats.AG}, CO ${c.stats.CO}, PR ${c.stats.PR}, MOVE ${c.stats.MOVE}; Armor: ${c.armorName}): Roll ${r.roll} vs ${r.targetPct}% -> ${r.outcomeLabel}. Key effects: ${r.metrics.map((m) => `${m.label}: ${m.value}`).join(', ')}.`;
+    })
+    .join('\n');
+
+  const prompt = [
+    'You are an atmospheric Genesis RPG Game Master reading out the consequences of a Character Life event at the table.',
+    `Adventure: ${adventureTitle || 'Genesis Frontier'}`,
+    `Scene: ${sceneTitle || 'Active Operations'} (${sceneAmbient || 'Frontier environment'})`,
+    `Character Life Event: ${eventTitle}`,
+    'Operatives & Exact Rulebook Outcomes:',
+    digest,
+    'Write a vivid 1-paragraph (3-5 sentence) read-aloud description naming each character and grounding how their species biology, age/life stage, attributes, and gear shape how they physically experience this result in the scene. Do not alter any numeric roll or rule outcome.'
+  ].join('\n\n');
+
+  const response = await ai.models.generateContent({
+    model: 'gemini-2.5-flash',
+    contents: prompt
+  });
+
+  const text =
+    response?.text ||
+    response?.candidates?.[0]?.content?.parts?.map((p) => p.text || '').join('') ||
+    '';
+
+  if (!text.trim()) {
+    throw new Error('Gemini did not return narration text.');
+  }
+  return text.trim();
 }

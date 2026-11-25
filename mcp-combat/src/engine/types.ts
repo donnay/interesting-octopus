@@ -10,11 +10,15 @@ export type CanonicalSpeciesName =
   | 'Low Kaa'
   | 'Blue Aracnian'
   | 'Eebek'
+  | 'Fenbin'
+  | 'Gliff'
   | 'Krane'
   | 'Faborian'
   | 'Mahendoshi'
-  | 'Vjesperé'
+  | 'Sooaacoli'
   | 'Tanaian'
+  | 'Tsoegorthin'
+  | 'Vjesperé'
   | 'Sentry Construct';
 
 export type SegmentKey =

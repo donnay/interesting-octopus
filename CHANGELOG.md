@@ -6,6 +6,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+## [1.18.0] - 2026-11-24
+
+### Added
+- **Caudex Machina — Character Life (`/machina/life` & `#life`)** (`engine/src/components/CharacterLife.jsx`, `engine/src/data/characterLifeEngine.js`):
+  - Added *Character Life* to the *Caudex Machina* menu and pre-rendered crawler routing (`/machina/life` & `/machina/#life`), automatically syncing the Team, hydrated Characters, Adventure, and Scene selected in *Adventure Setup*.
+  - Supports selecting **One**, **Some**, or **All** deployed characters, rolling `1:100sd` (digital auto-roll or physical tabletop dice input) across 7 canonical *Caudex Regulum — Chapter 2* events (*Encumbered Walk & Table #2.9*, *Heat Exposure & Tables #2.10/#2.11*, *Cold Exposure*, *Gravity Shift & Table #2.7*, *Wounds/Shock & Healing*, *Skill/Focus Trial & Tables #2.1/#2.6*, *Racial Aging & Table #2.8*), and generating vivid readouts tailored to each character's attributes, xenobiology, age bracket, gear, and active scene—with browser *Read Aloud* voice synthesis and optional Gemini AI narration (`generateCharacterLifeNarration` in `engine/src/services/geminiService.js`).
+- **Caudex Machina — Adventure Setup (`/machina/adventure` & `#adventure`)** (`engine/src/components/AdventureSetup.jsx`, `engine/src/data/adventuresCatalog.js`):
+  - Added a guided 3-step *Adventure Setup & Scene Briefing* wizard under the *Caudex Machina* menu (`1. Select Team -> 2. Select Adventure -> 3. Select Scene`) with support for saved Vault/User Teams, public Universe Teams, and built-in Canonical Starter Squads.
+  - Hydrates full character records (`attributes`, `secondaryStats`, `damagePoints`), lets users inspect character sheets, customize per-operative weapons/armor/alertness, select canonical Genesis Adventures & Scenarios (*The Andromedian Rose*, *Sedna Rendezvous*, *Carakuss Frontier*), preview deck schematics and 3-senses read-aloud intros, copy `machina_create_encounter` MCP JSON payloads, and launch scenes directly into `CombatWizard.tsx` or `CharacterLife.jsx`.
+  - Expanded `mcp-combat/src/engine/` (`catalog.ts`, `types.ts`, `schemas.ts`) with canonical Table #1.3/#1.5 profiles for `Fenbin`, `Gliff`, `Sooaacoli`, and `Tsoegorthin` plus chargen `raceKey` normalization so every player species deploys seamlessly.
+
 ## [1.17.0] - 2026-11-24
 
 ### Added
@@ -1009,3 +1020,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **Codebase Cleanup**: Removed Gatsby source files and build tools to leave a 100% static project structure.
 - **Firebase Deployment**: Initial setup and deployment to Firebase Hosting.
 - **Multi-Remote Support**: Configured concurrent synchronization with GitHub and GitLab.
+
+[unreleased]: https://gitlab.com/theengine-public/interesting-octopus/-/compare/v1.18.0...HEAD
+[1.18.0]: https://gitlab.com/theengine-public/interesting-octopus/-/compare/v1.17.0...v1.18.0

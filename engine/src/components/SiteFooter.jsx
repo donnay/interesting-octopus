@@ -128,6 +128,12 @@ export default function SiteFooter() {
                   <a href="/machina/#teams">Character Teams</a>
                 </li>
                 <li>
+                  <a href="/machina/#adventure">Adventure Setup</a>
+                </li>
+                <li>
+                  <a href="/machina/#life">Character Life</a>
+                </li>
+                <li>
                   <a href="/machina/#dice">Dice Roller Tray</a>
                 </li>
                 <li>
