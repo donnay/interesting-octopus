@@ -99,7 +99,7 @@ export default function AuthModal({ isOpen, onClose }) {
               className="w-full py-2.5 px-4 bg-red-950/40 hover:bg-red-900/60 text-red-300 border border-red-700/50 rounded-xl font-mono text-sm flex items-center justify-center space-x-2 transition"
             >
               <LogOut className="w-4 h-4" />
-              <span>DISCONNECT IDENTITY</span>
+              <span>LOG OUT</span>
             </button>
           </div>
         ) : (

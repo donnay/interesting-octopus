@@ -6,7 +6,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+## [1.16.0] - 2026-11-24
+
 ### Added
+- **Printable PDF Character Sheet Download** ([`src/regulum/characters/character-sheet/index.html`](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/src/regulum/characters/character-sheet/index.html), [`src/assets/images/Genesis-Character-Sheet.pdf`](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/src/assets/images/Genesis-Character-Sheet.pdf)):
+  - Added the official 2-page printable Genesis RPG Character Sheet PDF (`Genesis-Character-Sheet.pdf`) and a prominent download link at the top of the Character Sheet page (`/regulum/characters/character-sheet/`).
+- **Top Utility Bar User Menu** ([`engine/src/components/SiteHeader.jsx`](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/engine/src/components/SiteHeader.jsx), [`src/_includes/partials/header.njk`](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/src/_includes/partials/header.njk), [`src/assets/js/main.js`](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/src/assets/js/main.js), [`src/assets/css/site-chrome.css`](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/src/assets/css/site-chrome.css)):
+  - Added an interactive **User Menu** dropdown anchored to the Login / User Name button in the top utility bar across both the Lore Portal and Caudex Machina (`/machina/`).
+  - Relocated **My Characters** (formerly *Character Vault*) and **AI Key Configuration** from *Caudex Machina* into the User Menu.
+  - Added **My Teams** (`/machina/teams?view=my`) to the User Menu while retaining **Character Teams** under *Caudex Machina*.
+  - Moved the account disconnect action into the User Menu and renamed it to **Log Out**.
 - **Discreet Footer Admin Menu & Site Administration Console** ([`engine/src/components/AdminDashboard.jsx`](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/engine/src/components/AdminDashboard.jsx), [`engine/src/services/adminService.js`](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/engine/src/services/adminService.js), [`functions/index.js`](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/functions/index.js)):
   - Added a discreet **Admin Menu** link in the sub-footer across both the Eleventy lore portal ([`src/_includes/partials/footer.njk`](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/src/_includes/partials/footer.njk)) and the Caudex Machina engine ([`engine/src/components/SiteFooter.jsx`](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/engine/src/components/SiteFooter.jsx)) routing to `/machina/admin` (and `/machina/#admin`).
   - Built the **Foundation Administration Console** (`AdminDashboard.jsx`) gated to authorized administrators (`@theengine.com` and `kevindclarke@gmail.com`) to inspect all site users (registered & guest accounts), their user info (UID, email, display name, auth providers, creation & last activity timestamps), and all records they have created (Private Vault character sheets, Public Universe characters, and Operative Teams).
@@ -14,9 +23,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
   - Updated [`firestore.rules`](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/firestore.rules) with `users/{userId}` profile validation and administrative `collectionGroup` read permissions for `characters`.
 
 ### Fixed
+- **Equipment Tables (#10.5, #10.24 & #10.25) Alignment & TOC Hierarchy** ([`src/centia/technology/equipment-tables/index.html`](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/src/centia/technology/equipment-tables/index.html)):
+  - Repaired *Table #10.5 - Miscellaneous* where 104 rows had empty `Item` cells with `Item` + `Notes` concatenated in Column 2 and 3 rows (`Bug / Micro Listener`, `, MBI/S`, `, Microscopic`) had empty `Notes` cells, cleanly separating `Item` and `Notes` across all 107 rows to match the rest of the equipment tables.
+  - Promoted *Table #10.24 - Space Transport Travel Class Multipliers* and *Table #10.25 - Availability Codes* headings from `<h3>` to `<h2>` so they appear at the top level of the right-hand on-this-page navigation alongside all other tables.
+- **Currency Conversions Semantic Table** ([`src/centia/economics/index.html`](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/src/centia/economics/index.html)):
+  - Converted the legacy `conversions.webp` raster graphic under *Conversions* into a standard, accessible HTML `<table>` for Bolb, Dit, Free League Coin, and Rupee exchange rates.
+- **Combat Example `<pre>` Formatting Cleanup** ([`src/regulum/combat/combat-example/index.html`](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/src/regulum/combat/combat-example/index.html)):
+  - Re-aligned all `<pre><code>` calculation blocks across *Surprise*, *Primary Attack*, *Action*, *Percent to Hit*, and *Damage* with consistent procedure headings, uniform indentation, aligned numeric columns, and total dividers.
 - **Mobile Responsive Hamburger Menu Parity (`site-chrome.css`, `main.css`, `engine/src/index.css`)**:
   - Scoped desktop flex and hover dropdown rules (`.menu`, `.menu-item`, `.menu-item.has-children > a:after`, `.submenu`) strictly inside `@media only screen and (min-width: 801px)` in [`src/assets/css/site-chrome.css`](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/src/assets/css/site-chrome.css) so mobile viewports (`<= 800px`) always render a clean, vertically stacked drawer (`display: block`).
   - Removed duplicate/conflicting mobile navigation overrides from [`src/assets/css/main.css`](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/src/assets/css/main.css) and [`engine/src/index.css`](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/engine/src/index.css), ensuring every page across the Lore Portal and Caudex Machina (`/machina/`) uses the exact same shared CSS rules, `#0b0f19` drawer background, `#dde0e7` dividers, `#f8f8fa` typography, and crisp white right-angle chevrons (`>`).
+- **Footer Horizontal Padding & Compact Item Spacing** ([`src/assets/css/site-chrome.css`](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/src/assets/css/site-chrome.css)):
+  - Restored responsive horizontal padding (`max(1.5rem, 3vw)`) on `#colophon.site-footer` so footer column headings and links never sit flush against the left window edge, and tightened `.footer-nav-list` vertical item spacing (`gap: 0.15rem`, `line-height: 1.2`).
 
 ## [1.15.0] - 2026-11-21
 

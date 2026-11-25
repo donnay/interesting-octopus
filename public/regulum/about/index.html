@@ -167,13 +167,72 @@
         <span class="screen-reader-text">Toggle Theme</span>
       </button>
 
-      <a href="/machina/#vault" class="utility-login-btn" style="padding:2px 10px;background:#000000;border:1px solid rgba(6,182,212,0.3);color:#67e8f9;border-radius:8px;font-size:11px;font-family:monospace;display:inline-flex;align-items:center;gap:6px;text-decoration:none;transition:all 0.2s ease;">
-        <svg viewBox="0 0 24 24" width="12" height="12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" style="color:#22d3ee;">
-          <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path>
-          <circle cx="12" cy="7" r="4"></circle>
-        </svg>
-        <span>SIGN IN</span>
-      </a>
+      <div class="user-menu-wrapper" id="portal-user-menu-wrapper">
+        <button id="portal-user-menu-btn" type="button" class="utility-login-btn" aria-expanded="false" title="User Account Menu">
+          <svg viewBox="0 0 24 24" width="12" height="12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" style="color:#22d3ee;flex-shrink:0;">
+            <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path>
+            <circle cx="12" cy="7" r="4"></circle>
+          </svg>
+          <span id="portal-user-menu-label" style="max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">SIGN IN</span>
+          <svg viewBox="0 0 24 24" width="12" height="12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" style="color:#22d3ee;flex-shrink:0;">
+            <polyline points="6 9 12 15 18 9"></polyline>
+          </svg>
+        </button>
+
+        <div id="portal-user-menu-dropdown" class="user-menu-dropdown" role="menu" style="display:none;">
+          <div id="portal-user-menu-header" class="user-menu-header" style="display:none;">
+            <div id="portal-user-menu-name" class="user-menu-name"></div>
+            <div id="portal-user-menu-email" class="user-menu-email"></div>
+          </div>
+
+          <a id="portal-user-signin-link" href="/machina/?auth=1" class="user-menu-item user-menu-signin">
+            <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" style="color:#22d3ee;flex-shrink:0;">
+              <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path>
+              <polyline points="10 17 15 12 10 7"></polyline>
+              <line x1="15" y1="12" x2="3" y2="12"></line>
+            </svg>
+            <span>Sign In / Register</span>
+          </a>
+
+          <a href="/machina/vault" class="user-menu-item">
+            <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" style="color:#22d3ee;flex-shrink:0;">
+              <path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"></path>
+            </svg>
+            <span>My Characters</span>
+          </a>
+
+          <a href="/machina/teams?view=my" class="user-menu-item">
+            <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" style="color:#22d3ee;flex-shrink:0;">
+              <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+              <circle cx="9" cy="7" r="4"></circle>
+              <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
+              <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+            </svg>
+            <span>My Teams</span>
+          </a>
+
+          <a href="/machina/ai-key" class="user-menu-item">
+            <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" style="color:#22d3ee;flex-shrink:0;">
+              <circle cx="7.5" cy="15.5" r="5.5"></circle>
+              <path d="m21 2-9.6 9.6"></path>
+              <path d="m15.5 7.5 3 3L22 7l-3-3"></path>
+            </svg>
+            <span>AI Key Configuration</span>
+          </a>
+
+          <div id="portal-user-logout-wrap" style="display:none;">
+            <div class="user-menu-divider"></div>
+            <a id="portal-user-logout-link" href="/machina/?logout=1" class="user-menu-item user-menu-logout">
+              <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" style="color:#fb7185;flex-shrink:0;">
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                <polyline points="16 17 21 12 16 7"></polyline>
+                <line x1="21" y1="12" x2="9" y2="12"></line>
+              </svg>
+              <span>Log Out</span>
+            </a>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 </div>
@@ -290,9 +349,6 @@
                             <a href="/machina/#universe">Universe Archive</a>
                           </li>
                           <li class="menu-item">
-                            <a href="/machina/#vault">Character Vault</a>
-                          </li>
-                          <li class="menu-item">
                             <a href="/machina/#teams">Character Teams</a>
                           </li>
                           <li class="menu-item">
@@ -300,9 +356,6 @@
                           </li>
                           <li class="menu-item">
                             <a href="/machina/#flight">Flight Calculator</a>
-                          </li>
-                          <li class="menu-item">
-                            <a href="/machina/#ai-key">AI Key Configuration</a>
                           </li>
                         </ul>
                       </li>
@@ -527,10 +580,9 @@
           <ul class="footer-nav-list">
             <li><a href="/machina/#generator">Character Generator</a></li>
             <li><a href="/machina/#universe">Universe Archive</a></li>
-            <li><a href="/machina/#vault">Character Vault</a></li>
             <li><a href="/machina/#teams">Character Teams</a></li>
             <li><a href="/machina/#dice">Dice Roller Tray</a></li>
-            <li><a href="/machina/#ai-key">AI Key Configuration</a></li>
+            <li><a href="/machina/#flight">Flight Calculator</a></li>
           </ul>
         </div>
       </div>

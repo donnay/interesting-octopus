@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" href="/machina/images/favicon/favicon.ico">
+    <link rel="apple-touch-icon" sizes="180x180" href="/machina/images/favicon/apple-touch-icon.webp">
+    <link rel="icon" type="image/png" sizes="32x32" href="/machina/images/favicon/favicon-32x32.webp">
+    <link rel="icon" type="image/png" sizes="16x16" href="/machina/images/favicon/favicon-16x16.webp">
+    <link rel="manifest" href="/machina/images/favicon/site.webmanifest">
+    <link rel="mask-icon" href="/machina/images/favicon/safari-pinned-tab.svg" color="#5bbad5">
+    <meta name="apple-mobile-web-app-title" content="Genesis">
+    <meta name="application-name" content="Genesis">
+    <meta name="msapplication-TileColor" content="#da532c">
+    <meta name="theme-color" content="#ffffff">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI Key Configuration — Genesis RPG Engine</title>
+    <script>
+      (function() {
+        try {
+          var stored = localStorage.getItem('genesis_theme');
+          var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = stored || (prefersDark ? 'theme-dark' : 'theme-light');
+          if (theme === 'theme-light') {
+            document.documentElement.classList.add('theme-light', 'light');
+            document.documentElement.classList.remove('theme-dark', 'dark');
+          } else {
+            document.documentElement.classList.add('theme-dark', 'dark');
+            document.documentElement.classList.remove('theme-light', 'light');
+          }
+        } catch (e) {}
+      })();
+    </script>
+    <meta name="description" content="Configure your Google Gemini API key for AI character portraits and squad photography in Genesis RPG." />
+
+    <!-- Open Graph / Facebook / Discord / LinkedIn -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Genesis RPG Engine" />
+    <meta property="og:title" content="AI Key Configuration — Genesis RPG Engine" />
+    <meta property="og:description" content="Configure your Google Gemini API key for AI character portraits and squad photography in Genesis RPG." />
+    <meta property="og:url" content="https://genesisrpg.com/machina/ai-key" />
+    <meta property="og:image" content="https://genesisrpg.com/machina/images/og-image.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Genesis Engine AI Key Configuration" />
+
+    <!-- Twitter / X -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="AI Key Configuration — Genesis RPG Engine" />
+    <meta name="twitter:description" content="Configure your Google Gemini API key for AI character portraits and squad photography in Genesis RPG." />
+    <meta name="twitter:image" content="https://genesisrpg.com/machina/images/og-image.jpg" />
+    <meta name="twitter:image:alt" content="Genesis Engine AI Key Configuration" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,400;0,700;1,400;1,700&display=swap">
+    <link href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,400;0,700;1,400;1,700&family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <!-- Google tag (gtag.js) - Google Analytics -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WQ787F9BJ0"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { dataLayer.push(arguments); }
+      gtag("js", new Date());
+      gtag("config", "G-WQ787F9BJ0");
+    </script>
+    <script type="module" crossorigin src="/machina/assets/index-DoRZ-QMJ.js"></script>
+    <link rel="modulepreload" crossorigin href="/machina/assets/react-vendor-TpIan2zV.js">
+    <link rel="modulepreload" crossorigin href="/machina/assets/firebase-app-BzLwIf1Q.js">
+    <link rel="modulepreload" crossorigin href="/machina/assets/firebase-firestore-C3MwthQi.js">
+    <link rel="modulepreload" crossorigin href="/machina/assets/genai-vendor-CFrPAKOd.js">
+    <link rel="modulepreload" crossorigin href="/machina/assets/icons-vendor-BVRaOw-5.js">
+    <link rel="stylesheet" crossorigin href="/machina/assets/index-BYgPIfRD.css">
+  </head>
+  <body class="min-h-screen antialiased selection:bg-cyan-500 selection:text-black">
+    <div id="root"></div>
+  </body>
+</html>
+

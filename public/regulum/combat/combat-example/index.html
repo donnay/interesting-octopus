@@ -167,13 +167,72 @@
         <span class="screen-reader-text">Toggle Theme</span>
       </button>
 
-      <a href="/machina/#vault" class="utility-login-btn" style="padding:2px 10px;background:#000000;border:1px solid rgba(6,182,212,0.3);color:#67e8f9;border-radius:8px;font-size:11px;font-family:monospace;display:inline-flex;align-items:center;gap:6px;text-decoration:none;transition:all 0.2s ease;">
-        <svg viewBox="0 0 24 24" width="12" height="12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" style="color:#22d3ee;">
-          <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path>
-          <circle cx="12" cy="7" r="4"></circle>
-        </svg>
-        <span>SIGN IN</span>
-      </a>
+      <div class="user-menu-wrapper" id="portal-user-menu-wrapper">
+        <button id="portal-user-menu-btn" type="button" class="utility-login-btn" aria-expanded="false" title="User Account Menu">
+          <svg viewBox="0 0 24 24" width="12" height="12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" style="color:#22d3ee;flex-shrink:0;">
+            <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path>
+            <circle cx="12" cy="7" r="4"></circle>
+          </svg>
+          <span id="portal-user-menu-label" style="max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">SIGN IN</span>
+          <svg viewBox="0 0 24 24" width="12" height="12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" style="color:#22d3ee;flex-shrink:0;">
+            <polyline points="6 9 12 15 18 9"></polyline>
+          </svg>
+        </button>
+
+        <div id="portal-user-menu-dropdown" class="user-menu-dropdown" role="menu" style="display:none;">
+          <div id="portal-user-menu-header" class="user-menu-header" style="display:none;">
+            <div id="portal-user-menu-name" class="user-menu-name"></div>
+            <div id="portal-user-menu-email" class="user-menu-email"></div>
+          </div>
+
+          <a id="portal-user-signin-link" href="/machina/?auth=1" class="user-menu-item user-menu-signin">
+            <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" style="color:#22d3ee;flex-shrink:0;">
+              <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path>
+              <polyline points="10 17 15 12 10 7"></polyline>
+              <line x1="15" y1="12" x2="3" y2="12"></line>
+            </svg>
+            <span>Sign In / Register</span>
+          </a>
+
+          <a href="/machina/vault" class="user-menu-item">
+            <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" style="color:#22d3ee;flex-shrink:0;">
+              <path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"></path>
+            </svg>
+            <span>My Characters</span>
+          </a>
+
+          <a href="/machina/teams?view=my" class="user-menu-item">
+            <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" style="color:#22d3ee;flex-shrink:0;">
+              <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+              <circle cx="9" cy="7" r="4"></circle>
+              <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
+              <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+            </svg>
+            <span>My Teams</span>
+          </a>
+
+          <a href="/machina/ai-key" class="user-menu-item">
+            <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" style="color:#22d3ee;flex-shrink:0;">
+              <circle cx="7.5" cy="15.5" r="5.5"></circle>
+              <path d="m21 2-9.6 9.6"></path>
+              <path d="m15.5 7.5 3 3L22 7l-3-3"></path>
+            </svg>
+            <span>AI Key Configuration</span>
+          </a>
+
+          <div id="portal-user-logout-wrap" style="display:none;">
+            <div class="user-menu-divider"></div>
+            <a id="portal-user-logout-link" href="/machina/?logout=1" class="user-menu-item user-menu-logout">
+              <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" style="color:#fb7185;flex-shrink:0;">
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                <polyline points="16 17 21 12 16 7"></polyline>
+                <line x1="21" y1="12" x2="9" y2="12"></line>
+              </svg>
+              <span>Log Out</span>
+            </a>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 </div>
@@ -290,9 +349,6 @@
                             <a href="/machina/#universe">Universe Archive</a>
                           </li>
                           <li class="menu-item">
-                            <a href="/machina/#vault">Character Vault</a>
-                          </li>
-                          <li class="menu-item">
                             <a href="/machina/#teams">Character Teams</a>
                           </li>
                           <li class="menu-item">
@@ -300,9 +356,6 @@
                           </li>
                           <li class="menu-item">
                             <a href="/machina/#flight">Flight Calculator</a>
-                          </li>
-                          <li class="menu-item">
-                            <a href="/machina/#ai-key">AI Key Configuration</a>
                           </li>
                         </ul>
                       </li>
@@ -477,64 +530,71 @@
                         Vaughn is being run by Nicole.
                       </p>
                       <h3>Surprise</h3>
-                      <pre><code>   1: Vaughn's PERCEPTION attribute is          53
-       Nicole rolls a 21              - 21
-       she is 32 under Vaughn's PERCEPTION       32
+                      <pre><code>Procedure 1:
+  Vaughn's PERCEPTION attribute is                  53
+  Nicole rolls a 21                               - 21
+                                                  ----
+  She is 32 under Vaughn's PERCEPTION               32
 
-     Nixole's PERCEPTION attribute is          49
-       Reese rolls a 46               - 46
-       he is 3 under Nixole's PERCEPTION        3
-</code></pre>
+  Nixole's PERCEPTION attribute is                  49
+  Reese rolls a 46                                - 46
+                                                  ----
+  She is 3 under Nixole's PERCEPTION                 3</code></pre>
                       <div class="note">
                         Vaughn gets SURPRISE because she was more under her
                         PERCEPTION than Nixole.
                       </div>
-                      <pre><code>   2: Vaughn has an Alertness Condition of "Expecting"
-       therefore her A.C. percentile is 80.      80
-       her PERCEPTION is 53             + 53
-       the total is 133                133
-       the average is 67 (133 divided by 2)      67
-       Nicole rolls a 21              - 21
-       she is therefore 46 under            46
+                      <pre><code>Procedure 2:
+  Vaughn has an Alertness Condition of "Expecting"
+  Therefore her A.C. percentile is 80               80
+  Her PERCEPTION is 53                            + 53
+                                                  ----
+  The total is 133                                 133
+  The average is 67 (133 divided by 2)              67
+  Nicole rolls a 21                               - 21
+                                                  ----
+  She is therefore 46 under                         46
 
-     Nixole has an Alertness Condition of "Focused"
-       therefore her A.C. percentile is 75. and    75
-       her PERCEPTION is 49             + 49
-       the total is 124                124
-       the average is 62 (124 divided by 2)      62
-       Reese rolls a 46               - 46
-       he is therefore 16 under            16
-</code></pre>
+  Nixole has an Alertness Condition of "Focused"
+  Therefore her A.C. percentile is 75, and          75
+  Her PERCEPTION is 49                            + 49
+                                                  ----
+  The total is 124                                 124
+  The average is 62 (124 divided by 2)              62
+  Reese rolls a 46                                - 46
+                                                  ----
+  She is therefore 16 under                         16</code></pre>
                       <div class="note">
                         Vaughn gets SURPRISE because she was more under her
                         PERCEPTION than Nixole.
                       </div>
-                      <pre><code>   3: Under this procedure each player, even the sleeping ones,
-   gets a chance to have the first attack. Primal attack 2 rolls
-   for the sleeping members of Nixole's party are ridiculous due
-   to their low PERCEPTIONS, when averaged with the A.C. percentile
-   for sleeping a -10 the results are as follows: 27, 17, 7 and 81.
-   The only exception is the Aracnians' 81 value, as was stated above
-   he is very likely to wake at the slightest sound. However, if
-   the any sleeping characters successfully roll under their values
-   they will awaken as well. You should decide how much they wake
-   up, by how much they roll under their Alertness Condition.
-   The Aracnian is almost certain to be wide awake, He may
-   however dismiss the disturbance and go back to sleep.
-</code></pre>
+                      <pre><code>Procedure 3:
+  Under this procedure each player, even the sleeping ones,
+  gets a chance to have the first attack. Primary Attack 2 rolls
+  for the sleeping members of Nixole's party are ridiculous due
+  to their low PERCEPTIONS; when averaged with the A.C. percentile
+  for sleeping (-10), the results are as follows: 27, 17, 7, and 81.
+
+  The only exception is the Aracnian's 81 value; as was stated above,
+  he is very likely to wake at the slightest sound. However, if
+  any of the sleeping characters successfully roll under their values
+  they will awaken as well. You should decide how much they wake
+  up by how much they roll under their Alertness Condition.
+  The Aracnian is almost certain to be wide awake; he may,
+  however, dismiss the disturbance and go back to sleep.</code></pre>
                       <div class="note">
                         Vaughn gets SURPRISE because she was more under the
                         average than Nixole.
                       </div>
                       <h3>Primary Attack</h3>
-                      <pre><code>  1:,2:Nicole rolls a 1:100sd
-       the result is 41             41
+                      <pre><code>Procedures 1 &amp; 2:
+  Nicole rolls a 1:100sd
+  The result is 41                                  41
 
-     Reese rolls a 1:100sd
-       the result is 68             68
+  Reese rolls a 1:100sd
+  The result is 68                                  68
 
-     Compare the results       cf. 41 vs. 68
-</code></pre>
+  Compare the results                     cf. 41 vs. 68</code></pre>
                       <div class="note">
                         RESULT: From the values you should be able to deduce
                         that in the first round Vaughn has the one and only
@@ -547,59 +607,60 @@
                         ACTION) they have.
                       </div>
                       <h3>Action</h3>
-                      <pre><code>  Procedure Examples:
-    2:Vaughn's APs is equal to her AGILITY     50
-     Nixole's APs is equal to her AGILITY     63
-</code></pre>
+                      <pre><code>Procedure 2:
+  Vaughn's APs are equal to her AGILITY             50
+  Nixole's APs are equal to her AGILITY             63</code></pre>
                       <div class="note">
                         Vaughn fires her weapon and Nixole remains sitting.
                       </div>
                       <h3>Percent to Hit</h3>
-                      <pre><code>    1:Vaughn is using a fusion rifle
-       It's WEP DIF is 55             55
-       Her AIM is 67              + 67
-       The total is 122             122
-       The average and her MARKSmanship
-       is 61 (122 divided by 2)          61
+                      <pre><code>Procedure 1:
+  Vaughn is using a fusion rifle
+  Its WEP DIF is 55                                 55
+  Her AIM is 67                                   + 67
+                                                  ----
+  The total is 122                                 122
+  The average and her MARKSmanship
+  is 61 (122 divided by 2)                          61
 
-     Nicole rolls a 1:100sd the result is 35    35
+  Nicole rolls a 1:100sd; the result is 35          35
 
-    2:Vaughn is using a fusion rifle       
-       her MARKSmanship is 61           61
-       The range is 5.5 metres          5.5
-       therefore 78 is his PERCENT TO HIT     78
-       (MARKSmanship vs. RANGE on Table #3.1)
+Procedure 2:
+  Vaughn is using a fusion rifle
+  Her MARKSmanship is 61                            61
+  The range is 5.5 metres                          5.5
+  Therefore 78 is her PERCENT TO HIT                78
+  (MARKSmanship vs. RANGE on Table #3.1)
 
-     Nicole rolls a 1:100sd the result is 35    35
+  Nicole rolls a 1:100sd; the result is 35          35
 
-    3:1) PERCENT TO HIT  
+Procedure 3:
+  1) PERCENT TO HIT
      Vaughn is using a fusion rifle
-       her MARKSmanship is 61           61
-       The range is 5.5 metres          5.5
-       therefore 78 is his PERCENT TO HIT     78
-       (MARKSmanship vs. RANGE on Table #3.1)  
+     Her MARKSmanship is 61                         61
+     The range is 5.5 metres                       5.5
+     Therefore 78 is her PERCENT TO HIT             78
+     (MARKSmanship vs. RANGE on Table #3.1)
 
-     Nicole player rolls a 1:100sd the result is  35
+     Nicole rolls a 1:100sd; the result is 35       35
 
- 2) PERCENT AGAINST
+  2) PERCENT AGAINST
+     The conditions add up to an
+     Adversity Modifier of 19                       19
+     The range is 5.5 metres                       5.5
+     Therefore 15 is her PERCENT AGAINST            15
+     (ADVERSITY MOD. vs. RANGE on Table #3.2)
 
-   The conditions of add up to an
-   Adversity Modifier of           19
-   The range is 5.5 metres          5.5
-   therefore 15 is his PERCENT AGAINST    15
-  (ADVERSITY MOD. vs. RANGE on Table #3.2)
+  3) SUBTRACTION
+     Subtract the PERCENT AGAINST                 - 15
+     from the PERCENT TO HIT                      + 78
+                                                  ----
+     Therefore Vaughn's TO HIT is                   63
 
- 3) SUBTRACTION
-
-     Subtract the PERCENT AGAINST     -15
-     from the PERCENT TO HIT       + 78
-     Therefore Vaughn's TO HIT is      63
-
-Vaughn's player rolls a 1:100sd
-
-     the result is a 35           35
-     therefore he is 28 below her TO HIT  28
-</code></pre>
+     Vaughn's player rolls a 1:100sd
+     The result is a 35                           - 35
+                                                  ----
+     Therefore she is 28 below her TO HIT           28</code></pre>
                       <div class="important">
                         <strong>SHE HAS HIT !!!!</strong> because Nicole rolled
                         more than 20 under her TO HIT.<br>
@@ -613,11 +674,11 @@ Vaughn's player rolls a 1:100sd
                       </div>
                       <h3>Damage</h3>
                       <h4>Tissue</h4>
-                      <pre><code>     The Wep Mod of a fusion rifle is    215
-     cross reference versus the range     5.5
-     (from Table #3.3)
-     the result is 27 (25+1+1)        27
-</code></pre>
+                      <pre><code>  The Wep Mod of a fusion rifle is                 215
+  Cross-reference versus the range                 5.5
+  (from Table #3.3)
+                                                  ----
+  The result is 27 (25 + 1 + 1)                     27</code></pre>
                       <p>
                         This is the number of points of damage that was done to
                         the body part, in this case Nixoles' shoulder. Nixoles'
@@ -719,10 +780,9 @@ Vaughn's player rolls a 1:100sd
           <ul class="footer-nav-list">
             <li><a href="/machina/#generator">Character Generator</a></li>
             <li><a href="/machina/#universe">Universe Archive</a></li>
-            <li><a href="/machina/#vault">Character Vault</a></li>
             <li><a href="/machina/#teams">Character Teams</a></li>
             <li><a href="/machina/#dice">Dice Roller Tray</a></li>
-            <li><a href="/machina/#ai-key">AI Key Configuration</a></li>
+            <li><a href="/machina/#flight">Flight Calculator</a></li>
           </ul>
         </div>
       </div>

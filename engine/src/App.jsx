@@ -149,17 +149,19 @@ function TeamsRouteWrapper({ onSelectCharacter }) {
   const { teamId: paramTeamId } = useParams();
   const [searchParams] = useSearchParams();
   const initialTeamId = paramTeamId || searchParams.get('teamId') || null;
+  const initialView = searchParams.get('view') || null;
 
   return (
     <TeamsDirectory
       onSelectCharacter={onSelectCharacter}
       initialTeamId={initialTeamId}
+      initialView={initialView}
     />
   );
 }
 
 function AppContent() {
-  const { user } = useAuth();
+  const { user, logout } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const [searchParams] = useSearchParams();
@@ -216,6 +218,17 @@ function AppContent() {
     const storageKey = searchParams.get('storageKey');
     const sheetId = searchParams.get('sheetId');
     const teamParam = searchParams.get('teamId');
+    const authParam = searchParams.get('auth');
+    const logoutParam = searchParams.get('logout');
+
+    if (logoutParam === '1') {
+      logout();
+      navigate(location.pathname, { replace: true });
+      return;
+    }
+    if (authParam === '1') {
+      setIsAuthOpen(true);
+    }
 
     if (hash === '#sheet' || storageKey || (sheetId && !location.pathname.includes('/character'))) {
       if (sheetId) {

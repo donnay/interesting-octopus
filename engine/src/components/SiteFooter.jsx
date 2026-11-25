@@ -125,16 +125,13 @@ export default function SiteFooter() {
                   <a href="/machina/#universe">Universe Archive</a>
                 </li>
                 <li>
-                  <a href="/machina/#vault">Character Vault</a>
-                </li>
-                <li>
                   <a href="/machina/#teams">Character Teams</a>
                 </li>
                 <li>
                   <a href="/machina/#dice">Dice Roller Tray</a>
                 </li>
                 <li>
-                  <a href="/machina/#ai-key">AI Key Configuration</a>
+                  <a href="/machina/#flight">Flight Calculator</a>
                 </li>
               </ul>
             </div>
