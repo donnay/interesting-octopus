@@ -122,25 +122,25 @@ export default function SiteFooter() {
                   <a href="/machina/#generator">Character Generator</a>
                 </li>
                 <li>
-                  <a href="/machina/#universe">Universe Archive</a>
-                </li>
-                <li>
-                  <a href="/machina/#teams">Character Teams</a>
-                </li>
-                <li>
                   <a href="/machina/#adventure">Adventure Setup</a>
                 </li>
                 <li>
                   <a href="/machina/#life">Character Life</a>
                 </li>
                 <li>
-                  <a href="/machina/#dice">Dice Roller Tray</a>
+                  <a href="/machina/#combat">Combat Wizard</a>
                 </li>
-                <li>
+                <li className="menu-group-start">
                   <a href="/machina/#flight">Flight Calculator</a>
                 </li>
                 <li>
-                  <a href="/machina/#combat">Combat Wizard</a>
+                  <a href="/machina/#universe">Personalities</a>
+                </li>
+                <li>
+                  <a href="/machina/#teams">Squads</a>
+                </li>
+                <li className="menu-group-start">
+                  <a href="/machina/#dice">Dice Roller Tray</a>
                 </li>
               </ul>
             </div>

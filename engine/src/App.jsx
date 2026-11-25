@@ -243,11 +243,11 @@ function AppContent() {
       navigate(`/teams/${teamParam}`, { replace: true });
     } else if (hash === '#generator' || hash === '#chargen') {
       navigate('/generator', { replace: true });
-    } else if (hash === '#universe') {
+    } else if (hash === '#universe' || hash === '#personalities') {
       navigate('/universe', { replace: true });
     } else if (hash === '#vault') {
       navigate('/vault', { replace: true });
-    } else if (hash === '#teams') {
+    } else if (hash === '#teams' || hash === '#squads') {
       navigate('/teams', { replace: true });
     } else if (hash === '#adventure' || hash === '#adventure-setup') {
       navigate('/adventure', { replace: true });
@@ -347,6 +347,10 @@ function AppContent() {
               element={<UniverseDirectory onSelectCharacter={handleOpenCharacterModal} />}
             />
             <Route
+              path="/personalities"
+              element={<UniverseDirectory onSelectCharacter={handleOpenCharacterModal} />}
+            />
+            <Route
               path="/vault"
               element={
                 <CharacterVault
@@ -357,6 +361,10 @@ function AppContent() {
             />
             <Route
               path="/teams"
+              element={<TeamsRouteWrapper onSelectCharacter={handleOpenCharacterModal} />}
+            />
+            <Route
+              path="/squads"
               element={<TeamsRouteWrapper onSelectCharacter={handleOpenCharacterModal} />}
             />
             <Route

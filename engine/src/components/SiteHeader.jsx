@@ -474,28 +474,6 @@ export default function SiteHeader({
                         Character Generator
                       </a>
                     </li>
-                    <li className={`menu-item ${activeTab === 'universe' ? 'current' : ''}`}>
-                      <a
-                        href="/machina/universe"
-                        onClick={(e) => {
-                          e.preventDefault();
-                          handleEngineTabClick('universe');
-                        }}
-                      >
-                        Universe Archive
-                      </a>
-                    </li>
-                    <li className={`menu-item ${activeTab === 'teams' ? 'current' : ''}`}>
-                      <a
-                        href="/machina/teams"
-                        onClick={(e) => {
-                          e.preventDefault();
-                          handleEngineTabClick('teams');
-                        }}
-                      >
-                        Character Teams
-                      </a>
-                    </li>
                     <li className={`menu-item ${activeTab === 'adventure' ? 'current' : ''}`}>
                       <a
                         href="/machina/adventure"
@@ -518,18 +496,18 @@ export default function SiteHeader({
                         Character Life
                       </a>
                     </li>
-                    <li className={`menu-item ${activeTab === 'dice' ? 'current' : ''}`}>
+                    <li className={`menu-item ${activeTab === 'combat' || activeTab === 'wizard' ? 'current' : ''}`}>
                       <a
-                        href="/machina/dice"
+                        href="/machina/combat"
                         onClick={(e) => {
                           e.preventDefault();
-                          handleEngineTabClick('dice');
+                          handleEngineTabClick('combat');
                         }}
                       >
-                        Dice Roller Tray
+                        Combat Wizard
                       </a>
                     </li>
-                    <li className={`menu-item ${activeTab === 'flight' || activeTab === 'navigation' ? 'current' : ''}`}>
+                    <li className={`menu-item menu-group-start ${activeTab === 'flight' || activeTab === 'navigation' ? 'current' : ''}`}>
                       <a
                         href="/machina/flight"
                         onClick={(e) => {
@@ -540,15 +518,37 @@ export default function SiteHeader({
                         Flight Calculator
                       </a>
                     </li>
-                    <li className={`menu-item ${activeTab === 'combat' || activeTab === 'wizard' ? 'current' : ''}`}>
+                    <li className={`menu-item ${activeTab === 'universe' || activeTab === 'personalities' ? 'current' : ''}`}>
                       <a
-                        href="/machina/combat"
+                        href="/machina/universe"
                         onClick={(e) => {
                           e.preventDefault();
-                          handleEngineTabClick('combat');
+                          handleEngineTabClick('universe');
                         }}
                       >
-                        Combat Wizard
+                        Personalities
+                      </a>
+                    </li>
+                    <li className={`menu-item ${activeTab === 'teams' || activeTab === 'squads' ? 'current' : ''}`}>
+                      <a
+                        href="/machina/teams"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          handleEngineTabClick('teams');
+                        }}
+                      >
+                        Squads
+                      </a>
+                    </li>
+                    <li className={`menu-item menu-group-start ${activeTab === 'dice' ? 'current' : ''}`}>
+                      <a
+                        href="/machina/dice"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          handleEngineTabClick('dice');
+                        }}
+                      >
+                        Dice Roller Tray
                       </a>
                     </li>
                   </ul>

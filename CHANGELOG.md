@@ -6,6 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+## [1.18.1] - 2026-11-24
+
+### Changed
+- **Caudex Machina Menu Reorganization & Renaming** (`engine/src/components/SiteHeader.jsx`, `engine/src/components/SiteFooter.jsx`, `src/_includes/partials/header.njk`, `src/_includes/partials/footer.njk`, `src/assets/css/site-chrome.css`):
+  - Reordered the *Caudex Machina* submenu and footer links into three logical groups: Core Adventure Workflow (`Character Generator`, `Adventure Setup`, `Character Life`, `Combat Wizard`), Tools & Registries (`Flight Calculator`, `Personalities`, `Squads`), and Utility (`Dice Roller Tray`).
+  - Renamed *Universe Archive* to **Personalities** and *Character Teams* to **Squads** (retaining `/universe` and `/teams` routes plus `#personalities` and `#squads` aliases).
+
 ## [1.18.0] - 2026-11-24
 
 ### Added
@@ -1021,5 +1028,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **Firebase Deployment**: Initial setup and deployment to Firebase Hosting.
 - **Multi-Remote Support**: Configured concurrent synchronization with GitHub and GitLab.
 
-[unreleased]: https://gitlab.com/theengine-public/interesting-octopus/-/compare/v1.18.0...HEAD
+[unreleased]: https://gitlab.com/theengine-public/interesting-octopus/-/compare/v1.18.1...HEAD
+[1.18.1]: https://gitlab.com/theengine-public/interesting-octopus/-/compare/v1.18.0...v1.18.1
 [1.18.0]: https://gitlab.com/theengine-public/interesting-octopus/-/compare/v1.17.0...v1.18.0

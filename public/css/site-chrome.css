@@ -331,6 +331,12 @@ body.palette-gold .user-menu-logout:focus {
     color: #000;
   }
 
+  .submenu .menu-item.menu-group-start {
+    margin-top: 0.35em;
+    padding-top: 0.35em;
+    border-top: 1px solid #e2e8f0;
+  }
+
   .submenu a:not(.button-icon) {
     display: block;
     color: #283040 !important;
@@ -354,6 +360,11 @@ body.palette-gold .user-menu-logout:focus {
   html.theme-dark .submenu .menu-item,
   html.dark .submenu .menu-item {
     color: #cbd5e1;
+  }
+
+  html.theme-dark .submenu .menu-item.menu-group-start,
+  html.dark .submenu .menu-item.menu-group-start {
+    border-top-color: #1e293b;
   }
 
   html.theme-dark .submenu a,
@@ -1116,6 +1127,12 @@ body.palette-gold #colophon .footer-nav-heading a:focus {
   padding: 0 !important;
   font-size: 0.75rem;
   line-height: 1.2;
+}
+
+#colophon .footer-nav-list li.menu-group-start {
+  margin-top: 0.45rem !important;
+  padding-top: 0.35rem !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 #colophon .footer-nav-list a,
