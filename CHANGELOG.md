@@ -6,6 +6,22 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+## [1.17.0] - 2026-11-24
+
+### Added
+- **Caudex Machina Canonical Combat Engine, MCP Server & REST/OpenAPI 3.1 Service (`mcp-combat/`)**:
+  - Extracted canonical Genesis RPG combat tables (`RACES`, `SEGMENT_LABELS`, `WEAPONS`, `ARMORS`, `ALERTNESS_STATES`, `TERRAIN_CLASSES`, `STANCES`, `MELEE_MANEUVERS`, presets) and deterministic combat resolution (`calcTable3_1`, `calcTable3_2`, `calcTable3_3`, `resolveRandomHitSegment`, `getWoundStats`, and 5-step state machine) into a zero-dependency TypeScript single source of truth ([`mcp-combat/src/engine/`](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/mcp-combat/src/engine/index.ts)) with pluggable `CombatTableProvider`.
+  - Built dual stateful (`encounter_id` in-memory + optional JSON persistence) and stateless (`encounter_state` JSON pass-through) session management with strict Zod schemas ([`mcp-combat/src/state/`](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/mcp-combat/src/state/store.ts)).
+  - Implemented MCP server (`@modelcontextprotocol/sdk` + `zod`) registering 2 prompts (`genesis-gm-conductor`, `explain-procedure-tiers`), 5 `machina://` resources, and 9 self-discoverable `machina_*` tools ([`mcp-combat/src/server/mcpServer.ts`](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/mcp-combat/src/server/mcpServer.ts)).
+  - Added dual transports: `stdio` ([`mcp-combat/src/stdio.ts`](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/mcp-combat/src/stdio.ts)) with [`mcp-combat/mcp-config.json`](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/mcp-combat/mcp-config.json), and HTTP ([`mcp-combat/src/http.ts`](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/mcp-combat/src/http.ts)) serving Streamable HTTP (`/mcp`), OpenAPI 3.1.0 (`/openapi.json`), REST tool endpoints (`/api/tools/:toolName`), `/api/resources`, and `/llms.txt`.
+  - Added canonical Carakuss Dawn Ambush, edge-case, state, and MCP/HTTP integration tests in [`mcp-combat/tests/`](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/mcp-combat/tests/engine.canonical.test.ts).
+- **Interactive Combat Wizard UI Integration (`/machina/combat` & `#combat`)** ([`engine/src/components/CombatWizard.tsx`](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/engine/src/components/CombatWizard.tsx)):
+  - Integrated the typed React Combat Wizard & Newbie GM Co-Pilot importing directly from `mcp-combat/src/engine/` so web UI and MCP server share one source of truth, and wired navigation links & pre-rendered `/machina/combat` routing across Caudex Machina and the Eleventy portal.
+
+### Fixed
+- **GitLab CI Concurrent Deploy Serialization** ([`.gitlab-ci.yml`](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/.gitlab-ci.yml)):
+  - Added `resource_group: production` to the `deploy:` job and included `mcp-combat` install/build steps so simultaneous branch and tag pipelines serialize Firebase deployments cleanly and avoid Cloud Functions `FAILED_PRECONDITION` (`code: 9`) update collisions.
+
 ## [1.16.0] - 2026-11-24
 
 ### Added

@@ -19,11 +19,17 @@ The rules and universe of Genesis are organized into books or "caudex":
 - **Caudex Regulum**: The Book of Rules (Mechanics, Character Creation, Combat, Star Travel).
 - **Caudex Centia**: The Book of Knowledge (Species, Technology, Star Systems, History, Politics).
 - **Caudex Universum**: The Book of Stories (Canonical short fiction and historical vignettes).
-- **Caudex Machina**: TheEngine (Interactive Character Generator, Cloud Vault, Character Teams, Universe Archive, Dice Roller Tray, AI Key Configuration).
+- **Caudex Machina**: TheEngine (Interactive Character Generator, Cloud Vault, Character Teams, Universe Archive, Dice Roller Tray, Flight Calculator, Combat Wizard, AI Key Configuration).
 
 ---
 
 ## 🚀 Recent Updates & Remaster Highlights
+
+### Version 1.17.0 (2026-11-24) — Caudex Machina Combat Wizard, Canonical Combat Engine & MCP / OpenAPI Service
+- **Caudex Machina Core Combat Engine (`mcp-combat/src/engine/`)**: Extracted canonical Genesis RPG combat tables, racial profiles, weapons/armors, and 5-step combat mechanics into a zero-dependency TypeScript single source of truth with a swappable `CombatTableProvider`.
+- **Self-Discoverable MCP & REST/OpenAPI 3.1 Server (`mcp-combat/`)**: Added `@modelcontextprotocol/sdk` server over `stdio` and Streamable HTTP (`/mcp`) alongside `/openapi.json` (OpenAPI 3.1.0), `/api/tools/:toolName`, `/api/resources`, and `/llms.txt`, supporting both stateful (`encounter_id`) and stateless (`encounter_state`) sessions.
+- **Interactive Combat Wizard UI (`/machina/combat`)**: Integrated the React Combat Wizard & Newbie GM Co-Pilot importing directly from `mcp-combat/src/engine/` and wired pre-rendered navigation across Caudex Machina and the Lore Portal.
+- **CI Deploy Serialization**: Added `resource_group: production` in `.gitlab-ci.yml` to serialize concurrent branch and tag Firebase deployments cleanly.
 
 ### Version 1.16.0 (2026-11-24) — Site Administration Console, Top Utility User Menu, Printable Character Sheet PDF & Rulebook Table Polish
 - **Foundation Administration Console & Discreet Footer Link**: Added a discreet *Admin Menu* link in the sub-footer routing to `/machina/admin`, enabling authorized administrators to inspect all registered and guest site users, authentication telemetry, and created character sheets and operative squads.

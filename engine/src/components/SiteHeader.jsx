@@ -518,6 +518,17 @@ export default function SiteHeader({
                         Flight Calculator
                       </a>
                     </li>
+                    <li className={`menu-item ${activeTab === 'combat' || activeTab === 'wizard' ? 'current' : ''}`}>
+                      <a
+                        href="/machina/combat"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          handleEngineTabClick('combat');
+                        }}
+                      >
+                        Combat Wizard
+                      </a>
+                    </li>
                   </ul>
                 </li>
               </ul>

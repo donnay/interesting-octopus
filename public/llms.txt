@@ -5,7 +5,8 @@
 ## Machine-Readable Resources for AI Agents & LLMs
 - **Full Text Canonical Compendium**: [llms-full.txt](https://genesisrpg.com/llms-full.txt) (130+ KB full-text rules, species, combat tables, star travel physics, and story canon)
 - **JSON Search Index**: [search-index.json](https://genesisrpg.com/search-index.json) (Structured JSON containing all 62+ canonical pages, URLs, descriptions, and full text)
-- **Web App & Digital Tools**: [Genesis RPG Engine](https://app.genesisrpg.com) (Digital Character Sheet, Character Generator, and GM tooling)
+- **Web App & Digital Tools**: [Genesis RPG Engine](https://app.genesisrpg.com) (Digital Character Sheet, Character Generator, Combat Wizard at `/machina/combat`, and GM tooling)
+- **Combat Engine MCP & OpenAPI Service (`mcp-combat/`)**: Model Context Protocol (`stdio` + Streamable HTTP `/mcp`) and REST/OpenAPI 3.1.0 (`/openapi.json`, `/llms.txt`) server exposing the canonical 5-step Genesis RPG combat state machine (`machina_create_encounter`, `machina_step1_surprise`, `machina_step2_primary_attack`, `machina_step3_action_ap`, `machina_step4_preview_to_hit`, `machina_step4_and_5_resolve_attack`, `machina_apply_triage`, `machina_advance_turn_or_round`)
 - **Sitemap**: [sitemap.xml](https://genesisrpg.com/sitemap.xml)
 
 ---

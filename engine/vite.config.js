@@ -5,6 +5,11 @@ import react from '@vitejs/plugin-react'
 export default defineConfig({
   base: '/machina/',
   plugins: [react()],
+  server: {
+    fs: {
+      allow: ['..']
+    }
+  },
   build: {
     outDir: 'dist',
     rollupOptions: {

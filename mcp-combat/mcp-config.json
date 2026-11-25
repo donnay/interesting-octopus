@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "caudex-machina-combat-stdio": {
+      "command": "node",
+      "args": [
+        "/Users/kevinclarke/code/GenesisRPG/interesting-octopus/mcp-combat/dist/stdio.js"
+      ],
+      "env": {
+        "CAUDEX_STATE_FILE": "/tmp/caudex-machina-encounters.json"
+      }
+    },
+    "caudex-machina-combat-http": {
+      "url": "http://localhost:8787/mcp"
+    }
+  }
+}

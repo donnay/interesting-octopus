@@ -133,6 +133,9 @@ export default function SiteFooter() {
                 <li>
                   <a href="/machina/#flight">Flight Calculator</a>
                 </li>
+                <li>
+                  <a href="/machina/#combat">Combat Wizard</a>
+                </li>
               </ul>
             </div>
           </div>
