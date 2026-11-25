@@ -243,7 +243,7 @@ export default function FlightCalculator() {
   }, [originX, originY, originZ, destX, destY, destZ, vMax, power, coreMass, dampeners, isRoundTrip]);
 
   return (
-    <div className="w-full max-w-6xl mx-auto space-y-8 py-4">
+    <div className="w-full space-y-6 animate-fadeIn">
       {/* Astrogation Computer Hero Header */}
       <div className="bg-gradient-to-r from-slate-900 via-slate-900/90 to-cyan-950/40 border border-cyan-500/30 rounded-2xl p-6 sm:p-8 relative overflow-hidden shadow-2xl">
         <div className="absolute top-0 right-0 w-96 h-96 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none -mr-20 -mt-20"></div>

@@ -36,7 +36,7 @@ export default function DiceRoller() {
   };
 
   return (
-    <div className="space-y-6 animate-fadeIn max-w-4xl mx-auto">
+    <div className="w-full space-y-6 animate-fadeIn">
       <div className="bg-[#111726] border border-slate-800 rounded-2xl p-6 shadow-xl">
         <div className="flex items-center space-x-2 text-cyan-400 font-mono text-xs uppercase tracking-wider mb-2">
           <Dices className="w-4 h-4" />
