@@ -41,10 +41,11 @@ import {
   Minus,
   RotateCcw,
   Zap,
-  Users
+  Users,
+  ShoppingBag
 } from 'lucide-react';
 
-export default function CharacterSheetView({ character: initialChar, onClose, isStandalone = true }) {
+export default function CharacterSheetView({ character: initialChar, onClose, onOpenShop, isStandalone = true }) {
   const { user } = useAuth();
   const [character, setCharacter] = useState(() => hydrateCharacter(initialChar));
   const [activeSkillCategory, setActiveSkillCategory] = useState('ALL');
@@ -886,6 +887,25 @@ export default function CharacterSheetView({ character: initialChar, onClose, is
                 <Share2 className="w-4 h-4 text-cyan-400" />
               )}
               <span>{shareStatus || (isSharing ? 'Sharing...' : 'Share Record')}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                if (onOpenShop) {
+                  onOpenShop(character);
+                } else {
+                  try {
+                    sessionStorage.setItem('genesis_shop_target_char', JSON.stringify(character));
+                  } catch {}
+                  window.location.href = `/machina/shop?characterId=${encodeURIComponent(character.id || '')}`;
+                }
+              }}
+              className="px-3.5 py-2 bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-300 rounded-xl text-xs font-mono flex items-center space-x-1.5 transition cursor-pointer"
+              title="Open Foundation Outfitter & Exchange with this Character"
+            >
+              <ShoppingBag className="w-4 h-4 text-amber-400" />
+              <span>Outfit in Shop</span>
             </button>
 
             <button
@@ -1796,6 +1816,23 @@ export default function CharacterSheetView({ character: initialChar, onClose, is
             )}
             <button
               type="button"
+              onClick={() => {
+                if (onOpenShop) {
+                  onOpenShop(character);
+                } else {
+                  try {
+                    sessionStorage.setItem('genesis_shop_target_char', JSON.stringify(character));
+                  } catch {}
+                  window.location.href = `/machina/shop?characterId=${encodeURIComponent(character.id || '')}`;
+                }
+              }}
+              className="px-3.5 py-2 bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-300 font-mono text-xs font-bold uppercase rounded-xl transition flex items-center space-x-1.5 cursor-pointer"
+            >
+              <ShoppingBag className="w-3.5 h-3.5" />
+              <span>Shop Gear</span>
+            </button>
+            <button
+              type="button"
               onClick={handleSaveNotes}
               disabled={isSavingNotes}
               className="px-4 py-2 bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-black font-black font-mono text-xs uppercase rounded-xl transition flex items-center space-x-1.5 shadow-md shadow-cyan-500/20 disabled:opacity-50 cursor-pointer"
@@ -1805,6 +1842,31 @@ export default function CharacterSheetView({ character: initialChar, onClose, is
             </button>
           </div>
         </div>
+
+        {/* Outfitter Requisition Summary Banner (when items purchased in Shop) */}
+        {Array.isArray(character.vitals?.inventory) && character.vitals.inventory.length > 0 && (
+          <div className="p-3.5 rounded-xl bg-amber-950/20 border border-amber-500/30 space-y-2 text-xs">
+            <div className="flex flex-wrap items-center justify-between gap-2 font-mono">
+              <span className="text-amber-300 font-bold uppercase tracking-wider flex items-center gap-1.5">
+                <ShoppingBag className="w-3.5 h-3.5" />
+                <span>Outfitter Locker ({character.vitals.inventory.reduce((acc, it) => acc + (it.quantity || 1), 0)} items)</span>
+              </span>
+              <span className="text-cyan-300">
+                Carried Gear Mass: <strong>{character.vitals.carriedMassKg ?? 0} kg</strong>
+              </span>
+            </div>
+            <div className="flex flex-wrap gap-1.5">
+              {character.vitals.inventory.map((it) => (
+                <span
+                  key={`${it.id}-${it.mode || 'buy'}`}
+                  className="px-2 py-0.5 rounded bg-[#0a0d14] border border-slate-700 font-mono text-[11px] text-slate-200"
+                >
+                  {it.name} ×{it.quantity || 1}
+                </span>
+              ))}
+            </div>
+          </div>
+        )}
 
         {/* Notes Tabs */}
         <div className="flex flex-wrap gap-2 pt-1 border-b border-slate-800 pb-3">

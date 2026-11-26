@@ -16,7 +16,7 @@ import {
   deleteTeam,
   buildTeamGroupPhotoPrompt
 } from '../services/teamService';
-import { getCharacters, getPublicCharacterById, getCharacterById } from '../services/characterService';
+import { getCharacters, resolveFullCharacterById } from '../services/characterService';
 import { hydrateCharacter } from '../data/chargenRules';
 import { generateGeminiNanoBananaPortrait, getStoredGeminiApiKey } from '../services/geminiService';
 import { optimizeImageForStorage } from '../utils/imageOptimizer';
@@ -1011,29 +1011,24 @@ export default function TeamsDirectory({ onSelectCharacter, initialTeamId, initi
                           if (loadingOperativeId) return;
                           setLoadingOperativeId(m.characterId);
                           try {
-                            // 1. Try public_characters first
-                            let charDoc = await getPublicCharacterById(m.characterId);
+                            const fallbackStub = {
+                              id: m.characterId,
+                              name: m.name,
+                              raceKey: m.raceKey || 'human',
+                              sex: m.sex || 'M',
+                              imageUrl: m.imageUrl || '',
+                              vitals: {
+                                occupationName: m.occupationName || 'Operative'
+                              }
+                            };
 
-                            // 2. If not found in public_characters and user is viewing their own character, check private vault
-                            if (!charDoc && user && user.uid === m.userId) {
-                              charDoc = await getCharacterById(user.uid, m.characterId);
-                            }
+                            const charDoc = await resolveFullCharacterById(m.characterId, {
+                              userUid: user?.uid,
+                              ownerUid: m.userId,
+                              fallbackStub
+                            });
 
-                            // 3. Fallback: build standard operative record using member metadata
-                            if (!charDoc) {
-                              charDoc = {
-                                id: m.characterId,
-                                name: m.name,
-                                raceKey: m.raceKey || 'human',
-                                sex: m.sex || 'M',
-                                imageUrl: m.imageUrl || '',
-                                vitals: {
-                                  occupationName: m.occupationName || 'Operative'
-                                }
-                              };
-                            }
-
-                            const hydrated = hydrateCharacter(charDoc);
+                            const hydrated = hydrateCharacter(charDoc || fallbackStub);
 
                             if (onSelectCharacter) {
                               onSelectCharacter(hydrated);

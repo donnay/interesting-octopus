@@ -188,6 +188,7 @@ export default function AdventureSetup({ onSelectCharacter, onOpenAuth }) {
                   ...fullDoc,
                   id: fullDoc.id || cid,
                   characterId: cid,
+                  imageUrl: fullDoc.imageUrl || fullDoc.aiPortrait || member.imageUrl || '',
                   occupationName:
                     fullDoc.vitals?.occupationName ||
                     fullDoc.occupationName ||

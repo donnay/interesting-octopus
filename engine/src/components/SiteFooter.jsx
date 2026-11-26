@@ -122,6 +122,9 @@ export default function SiteFooter() {
                   <a href="/machina/#generator">Character Generator</a>
                 </li>
                 <li>
+                  <a href="/machina/#shop">Outfitter &amp; Shop</a>
+                </li>
+                <li>
                   <a href="/machina/#adventure">Adventure Setup</a>
                 </li>
                 <li>

@@ -34,6 +34,22 @@ const ROUTES = [
     url: 'https://genesisrpg.com/machina/combat'
   },
   {
+    path: 'shop',
+    title: 'Foundation Outfitter & Exchange — Genesis RPG Engine',
+    description: 'Acquire canonical Genesis RPG equipment, weapons, armour, pharmaceuticals, vehicles, and starport transit using Alliance Financial Trust Dit-Disk balances.',
+    image: 'https://genesisrpg.com/images/Genesis-dit-disc.webp',
+    imageAlt: 'Genesis RPG Alliance Financial Trust Dit-Disk',
+    url: 'https://genesisrpg.com/machina/shop'
+  },
+  {
+    path: 'outfitter',
+    title: 'Foundation Outfitter & Exchange — Genesis RPG Engine',
+    description: 'Acquire canonical Genesis RPG equipment, weapons, armour, pharmaceuticals, vehicles, and starport transit using Alliance Financial Trust Dit-Disk balances.',
+    image: 'https://genesisrpg.com/images/Genesis-dit-disc.webp',
+    imageAlt: 'Genesis RPG Alliance Financial Trust Dit-Disk',
+    url: 'https://genesisrpg.com/machina/outfitter'
+  },
+  {
     path: 'adventure',
     title: 'Adventure Setup & Scene Briefing — Genesis RPG Engine',
     description: 'Select an operative team, choose a canonical Genesis RPG adventure, and launch tactical scenes directly into the Caudex Machina Combat Wizard.',

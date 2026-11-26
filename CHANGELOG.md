@@ -6,9 +6,23 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+### Added
+- **Caudex Machina — Outfitter & Genesis Shopping Experience (`/machina/shop` & `#shop`)** (`engine/src/components/GenesisShop.jsx`, `engine/src/data/shoppingCatalog.js`, `engine/scripts/generate-shopping-catalog.mjs`):
+  - Built an interactive Genesis storefront extracting 605 canonical items and services across *Caudex Centia* Tables `#10.1`–`#10.23` (`src/centia/technology/equipment-tables/index.html`) with full-text search, category/table filters, sortable columns, and Table `#10.25` Availability Code market gating (`A`–`E`, `R`, `X`).
+  - Implemented canonical *Caudex Centia — Economics & Commerce* currency conversions (`Dit Đ`, `Bolb`, `Free League Coin`, `Rupee`), planetary supply/demand pricing formulas (Equations `2a`/`2b`), and a Table `#10.23`/`#10.24` Space Transport & Orbital Ferry ticket calculator.
+  - Integrated Dit-Disk wallet debits/refunds, Operative Locker equip/resale controls, Cloud Firestore persistence (`updateCharacterShopping`), carried personal mass (`kg`) handoff to `CharacterLife.jsx`, combat weapon/armor loadout inference in `adventuresCatalog.js`, and quick-launch entry points across the home page (`src/index.html`), `CharacterGenerator.jsx`, `CharacterSheetView.jsx`, and site navigation (`SiteHeader.jsx`, `SiteFooter.jsx`, `header.njk`, `footer.njk`, `prerender-routes.js`).
+
 ### Changed
 - **Flight Calculator & Dice Roller Page Width Parity** (`engine/src/components/FlightCalculator.jsx`, `engine/src/components/DiceRoller.jsx`):
   - Removed narrower `max-w-6xl` and `max-w-4xl` container constraints so both tools span the full `.inner` container width consistently with all other *Caudex Machina* pages.
+
+### Fixed
+- **Character Sheet Hydration, Vault Precedence & Public Mirror Sync** (`engine/src/services/characterService.js`, `engine/src/data/chargenRules.js`, `engine/src/App.jsx`, `engine/src/components/TeamsDirectory.jsx`, `engine/src/components/AdventureSetup.jsx`, `engine/src/components/CharacterLife.jsx`, `firestore.rules`):
+  - Updated standalone character routes (`/machina/character/:sheetId` & `/share/:sheetId`), modal sheets, and squad operative lookups via `resolveFullCharacterById` to prioritize the signed-in owner's Vault record (`users/{uid}/characters/{id}`) and local Outfitter ledger (`genesis_shop_ledger_*`) over stale `public_characters` stubs, recover missing portraits from public team rosters, and self-heal stale `public_characters` mirrors in the background.
+  - Normalized legacy character vitals (`occupation`, string `height`/`weight`/`age`, and `wealth`) inside `hydrateCharacter`, sanitized transient UI fields before Firestore writes, and updated `firestore.rules` to support legacy `raceName`/`occupation` fields and safe `authorId` backfill on legacy `public_characters` documents.
+- **Standalone `/share/:sheetId` & `/share/team/:teamId` Routing and Auth Resolution** (`serve.json`, `engine/src/main.jsx`, `engine/src/App.jsx`):
+  - Added `/share/**` and `/share-team/**` SPA rewrites in `serve.json` alongside client-side URL normalization in `main.jsx` so standalone character and squad share links resolve cleanly without 404 errors in local/static servers when Cloud Functions SSR redirects are absent.
+  - Updated `StandaloneCharacterRoute` to clear stale errors and wait for Firebase Auth initialization before falling back to private vault lookup.
 
 ## [1.18.1] - 2026-11-24
 

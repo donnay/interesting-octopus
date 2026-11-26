@@ -549,3 +549,137 @@ html.light .bg-slate-800:hover {
   width: 1px;
   word-wrap: normal !important;
 }
+
+/* =========================================================================
+   Outfitter & Shopping Table + Native <dialog> Styling
+   ========================================================================= */
+.shop-table-wrapper {
+  overflow: auto;
+  max-inline-size: 100%;
+  max-block-size: min(680px, 78vh);
+  container-type: inline-size;
+}
+
+.shop-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.shop-table thead {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 2;
+  background-color: #0f1422;
+}
+
+html.theme-light .shop-table thead,
+html.light .shop-table thead {
+  background-color: #f1f5f9 !important;
+}
+
+.shop-table th:has(> button) {
+  padding: 0;
+}
+
+.shop-table th > button {
+  min-block-size: 40px;
+  width: 100%;
+  padding: 0.65rem 0.75rem;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-weight: 700;
+  text-align: left;
+  background: transparent;
+  cursor: pointer;
+}
+
+.shop-table th > button:focus-visible {
+  outline: 3px solid #22d3ee;
+  outline-offset: -3px;
+}
+
+@container (width < 640px) {
+  .shop-table,
+  .shop-table thead,
+  .shop-table tbody,
+  .shop-table tr,
+  .shop-table th,
+  .shop-table td {
+    display: block;
+  }
+
+  .shop-table thead {
+    display: none;
+  }
+
+  .shop-table tbody tr {
+    margin-block-end: 0.875rem;
+    border: 1px solid rgba(148, 163, 184, 0.25);
+    border-radius: 0.75rem;
+    padding: 0.75rem;
+    background-color: rgba(10, 13, 20, 0.75);
+  }
+
+  html.theme-light .shop-table tbody tr,
+  html.light .shop-table tbody tr {
+    background-color: #ffffff !important;
+    border-color: #cbd5e1 !important;
+  }
+
+  .shop-table tbody th[scope="row"] {
+    padding: 0 0 0.5rem 0;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+    margin-bottom: 0.5rem;
+  }
+
+  .shop-table tbody td {
+    padding: 0.3rem 0;
+    text-align: left !important;
+    border: 0;
+  }
+
+  .shop-table tbody td[data-label]::before {
+    content: attr(data-label) ": ";
+    font-weight: 700;
+    color: #94a3b8;
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-inline-end: 0.35rem;
+  }
+
+  html.theme-light .shop-table tbody td[data-label]::before,
+  html.light .shop-table tbody td[data-label]::before {
+    color: #475569 !important;
+  }
+}
+
+dialog.shop-dialog:modal {
+  overscroll-behavior: contain;
+  max-width: min(920px, 94vw);
+  width: 100%;
+  max-height: 90vh;
+  margin: auto;
+  padding: 0;
+  border-radius: 1rem;
+  border: 1px solid rgba(34, 211, 238, 0.4);
+  background-color: #0b0f19;
+  color: #e2e8f0;
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.75);
+}
+
+dialog.shop-dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background-color: rgba(2, 6, 23, 0.78);
+  backdrop-filter: blur(3px);
+}
+
+html.theme-light dialog.shop-dialog[open],
+html.light dialog.shop-dialog[open] {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+  border-color: #38bdf8 !important;
+}

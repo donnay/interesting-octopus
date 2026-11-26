@@ -49,6 +49,9 @@ rules_version = '2';
 //   - name: string (required, 1 to 100 characters) - Character name
 //   - sex: string (required, 1 to 20 characters, e.g. "Male", "Female", "Other")
 //   - raceKey: string (required, 1 to 50 characters, e.g. "human", "krrk")
+//   - raceName: string or null (optional legacy/display field, max 100 characters)
+//   - occupation: string or null (optional legacy/display field, max 200 characters)
+//   - occupationName: string or null (optional legacy/display field, max 200 characters)
 //   - attributes: map (required, primary attributes object ps, ag, co, pr, ws, it, mc, in, baseIn, appearance)
 //   - appearance: number or map (optional, table #1-4 appearance roll result or description)
 //   - appearanceInfo: map (optional, appearance metadata / modifiers)
@@ -79,7 +82,9 @@ rules_version = '2';
 //   - createdAtClient: string, timestamp, or null (optional, ISO 8601 string recorded by client, max 50 chars or timestamp)
 //
 // Additional Constraints for public_characters:
-//   - authorId: string (required on public_characters, must match request.auth.uid on create, immutable on update)
+//   - authorId: string (required on public_characters create/update; must match request.auth.uid on create;
+//               immutable on update once set; legacy public_characters missing authorId may be updated/backfilled
+//               or deleted only by Engine Staff / Super Admins or the character's Vault owner)
 //
 // Fields for teams/{teamId}:
 //   - id: string (optional, must match teamId if present, immutable on update)
@@ -193,6 +198,9 @@ service cloud.firestore {
         'name',
         'sex',
         'raceKey',
+        'raceName',
+        'occupation',
+        'occupationName',
         'attributes',
         'appearance',
         'appearanceInfo',
@@ -244,6 +252,10 @@ service cloud.firestore {
         data.name is string && data.name.size() > 0 && data.name.size() <= 100 &&
         data.sex is string && data.sex.size() > 0 && data.sex.size() <= 20 &&
         data.raceKey is string && data.raceKey.size() > 0 && data.raceKey.size() <= 50 &&
+        // Optional legacy / display identification strings
+        (!('raceName' in data) || data.raceName == null || (data.raceName is string && data.raceName.size() <= 100)) &&
+        (!('occupation' in data) || data.occupation == null || (data.occupation is string && data.occupation.size() <= 200)) &&
+        (!('occupationName' in data) || data.occupationName == null || (data.occupationName is string && data.occupationName.size() <= 200)) &&
         // Primary attributes map
         data.attributes is map &&
         // Optional narrative & portrait generation fields
@@ -407,16 +419,49 @@ service cloud.firestore {
         request.resource.data.authorId == request.auth.uid &&
         isValidPublicCharacter(request.resource.data, characterId);
 
-      // Updatable by the author/creator OR by Engine Staff / Super Admins
-      allow update: if (resource.data.authorId == request.auth.uid || isEngineStaff()) &&
-        request.resource.data.authorId == resource.data.authorId &&
+      // Updatable by the author/creator, by Engine Staff / Super Admins,
+      // or (for legacy records missing authorId) by the character's Vault owner backfilling authorId
+      allow update: if isAuthenticated() &&
+        (
+          (
+            'authorId' in resource.data && resource.data.authorId != null &&
+            (resource.data.authorId == request.auth.uid || isEngineStaff()) &&
+            'authorId' in request.resource.data &&
+            request.resource.data.authorId == resource.data.authorId
+          ) ||
+          (
+            (!('authorId' in resource.data) || resource.data.authorId == null) &&
+            (
+              isEngineStaff() ||
+              (
+                exists(/databases/$(database)/documents/users/$(request.auth.uid)/characters/$(characterId)) &&
+                'authorId' in request.resource.data &&
+                request.resource.data.authorId == request.auth.uid
+              )
+            )
+          )
+        ) &&
         isValidPublicCharacter(request.resource.data, characterId) &&
         // Immutable field protection: if field existed previously, it cannot change
-        (!('id' in resource.data) || request.resource.data.id == resource.data.id) &&
-        (!('createdAt' in resource.data) || request.resource.data.createdAt == resource.data.createdAt);
+        (!('id' in resource.data) || ('id' in request.resource.data && request.resource.data.id == resource.data.id)) &&
+        (!('createdAt' in resource.data) || ('createdAt' in request.resource.data && request.resource.data.createdAt == resource.data.createdAt));
 
-      // Deletable by the author/creator OR by Engine Staff / Super Admins
-      allow delete: if resource.data.authorId == request.auth.uid || isEngineStaff();
+      // Deletable by the author/creator, by Engine Staff / Super Admins,
+      // or (for legacy records missing authorId) by the character's Vault owner
+      allow delete: if isAuthenticated() &&
+        (
+          (
+            'authorId' in resource.data && resource.data.authorId != null &&
+            (resource.data.authorId == request.auth.uid || isEngineStaff())
+          ) ||
+          (
+            (!('authorId' in resource.data) || resource.data.authorId == null) &&
+            (
+              isEngineStaff() ||
+              exists(/databases/$(database)/documents/users/$(request.auth.uid)/characters/$(characterId))
+            )
+          )
+        );
     }
 
     // ===============================================================
