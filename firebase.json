@@ -248,6 +248,14 @@
       ],
       "rewrites": [
         {
+          "source": "/api/public-directory",
+          "function": "publicDirectoryFeed"
+        },
+        {
+          "source": "/machina/api/public-directory",
+          "function": "publicDirectoryFeed"
+        },
+        {
           "source": "/share-team-image/**",
           "function": "teamShareImage"
         },
@@ -317,6 +325,14 @@
         }
       ],
       "rewrites": [
+        {
+          "source": "/api/public-directory",
+          "function": "publicDirectoryFeed"
+        },
+        {
+          "source": "/machina/api/public-directory",
+          "function": "publicDirectoryFeed"
+        },
         {
           "source": "/share-team-image/**",
           "function": "teamShareImage"

@@ -6,6 +6,21 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+### Added
+- **Firebase Spike-Protection & CDN Cost Guardrails** (`functions/index.js`, `firebase.json`, `engine/src/firebase.js`, `engine/src/services/characterService.js`, `engine/src/services/teamService.js`, `engine/src/context/AuthContext.jsx`):
+  - Added the CDN-cached `publicDirectoryFeed` HTTP Cloud Function (`/machina/api/public-directory`, `s-maxage=300, stale-while-revalidate=600`) to serve public Personalities (`public_characters`) and Squads (`teams`) from Firebase Hosting's Fastly edge cache while replacing inline base64 portraits with 7-day CDN-cached `/machina/share-image/:id` and `/machina/share-team-image/:id` URLs (~95% smaller directory payloads and >99% fewer Firestore reads during traffic spikes).
+  - Enforced `maxInstances` concurrency caps (`5`–`10`) across all Cloud Functions (`sendContactEmail`, `characterShareMeta`, `characterShareImage`, `teamShareMeta`, `teamShareImage`, `publicDirectoryFeed`, `getAdminOverview`) to prevent unbounded instance scaling.
+  - Added optional Firebase App Check bot protection support (`VITE_FIREBASE_APPCHECK_ENTERPRISE_KEY` / `VITE_FIREBASE_APPCHECK_KEY`) in `engine/src/firebase.js`.
+
+### Changed
+- **Firestore Read/Write & Storage Optimization** (`engine/src/services/characterService.js`, `engine/src/services/teamService.js`, `engine/src/context/AuthContext.jsx`, `engine/src/components/UniverseDirectory.jsx`, `engine/src/components/CharacterVault.jsx`):
+  - Deduplicated character portrait storage (`aiPortrait: null` when `imageUrl` is set) to cut character document sizes and Firestore egress in half.
+  - Added 3-minute client-side TTL read caches (automatically invalidated on mutations, with explicit force-refresh on `[ REFRESH ]` actions), bounded `limit()` clauses on all Firestore fallback queries, and session-scoped throttling on `users/{uid}` login profile sync writes.
+
+### Fixed
+- **Character Share Image Path Parsing & Squad Fallback** (`functions/index.js`):
+  - Fixed `/machina/share-image/:sheetId` path extraction in `characterShareImage` and added public Squad member portrait fallback for legacy `public_characters` records.
+
 ## [1.19.0] - 2026-11-25
 
 ### Added

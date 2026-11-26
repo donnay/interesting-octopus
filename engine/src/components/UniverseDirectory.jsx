@@ -13,11 +13,13 @@ export default function UniverseDirectory({ onSelectCharacter }) {
   const [selectedRace, setSelectedRace] = useState('ALL');
   const [copyStatus, setCopyStatus] = useState({});
 
-  const fetchUniverse = async () => {
+  const fetchUniverse = async (forceRefresh = false) => {
     setLoading(true);
     setError('');
     try {
-      const data = await getUniverseCharacters(100);
+      const data = forceRefresh
+        ? await getUniverseCharacters(60, { forceRefresh: true })
+        : await getUniverseCharacters(60);
       const hydrated = data.map(c => hydrateCharacter(c));
       setCharacters(hydrated);
     } catch (err) {
@@ -29,7 +31,7 @@ export default function UniverseDirectory({ onSelectCharacter }) {
   };
 
   useEffect(() => {
-    fetchUniverse();
+    fetchUniverse(false);
   }, []);
 
   const openSheetInNewTab = (char, e) => {
@@ -114,7 +116,7 @@ export default function UniverseDirectory({ onSelectCharacter }) {
           </div>
 
           <button
-            onClick={fetchUniverse}
+            onClick={() => fetchUniverse(true)}
             disabled={loading}
             className="px-3.5 py-2 bg-[#121828] hover:bg-cyan-950/60 border border-cyan-500/40 text-cyan-300 rounded-xl text-xs font-mono flex items-center space-x-2 transition cursor-pointer self-start md:self-auto shrink-0"
             title="Refresh Universe Catalog"

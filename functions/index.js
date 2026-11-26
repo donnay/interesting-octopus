@@ -8,7 +8,7 @@ admin.initializeApp();
 const mailgun = new Mailgun(formData);
 
 exports.sendContactEmail = functions
-  .runWith({ secrets: ["MAILGUN_API_KEY", "MAILGUN_DOMAIN", "MAILGUN_REGION"] })
+  .runWith({ secrets: ["MAILGUN_API_KEY", "MAILGUN_DOMAIN", "MAILGUN_REGION"], maxInstances: 5 })
   .https.onCall(async (data, context) => {
   const { name, email, message } = data;
 
@@ -102,7 +102,9 @@ function escapeHtml(str) {
  * (Discord, Facebook, Twitter/X, iMessage, WhatsApp, Slack, LinkedIn) display
  * rich preview cards with character/team name, photo, race/purpose, and roster.
  */
-exports.characterShareMeta = functions.https.onRequest(async (req, res) => {
+exports.characterShareMeta = functions
+  .runWith({ maxInstances: 10 })
+  .https.onRequest(async (req, res) => {
   // If path is a team share request (/share/team/:teamId), seamlessly delegate to team share handler
   if (req.path && req.path.includes("/team")) {
     return exports.teamShareMeta(req, res);
@@ -273,12 +275,15 @@ exports.characterShareMeta = functions.https.onRequest(async (req, res) => {
  * When characters have user-uploaded or AI-generated base64 portraits stored in Firestore,
  * this endpoint decodes and streams the raw binary image buffer with appropriate Content-Type and caching headers.
  */
-exports.characterShareImage = functions.https.onRequest(async (req, res) => {
+exports.characterShareImage = functions
+  .runWith({ maxInstances: 10 })
+  .https.onRequest(async (req, res) => {
   let sheetId = req.query.sheetId;
   if (!sheetId && req.path) {
     const parts = req.path.split("/").filter(Boolean);
-    if (parts.length >= 2 && parts[0] === "share-image") {
-      sheetId = parts[1];
+    const shareImgIdx = parts.indexOf("share-image");
+    if (shareImgIdx !== -1 && parts.length > shareImgIdx + 1) {
+      sheetId = parts[shareImgIdx + 1];
     } else if (parts.length === 1 && parts[0] !== "" && parts[0] !== "index.html") {
       sheetId = parts[0];
     }
@@ -302,7 +307,29 @@ exports.characterShareImage = functions.https.onRequest(async (req, res) => {
     }
 
     const char = snap.data() || {};
-    const img = char.imageUrl || char.aiPortrait;
+    let img = char.imageUrl || char.aiPortrait;
+
+    // Fallback to public team roster portrait if legacy public_characters record lacked imageUrl
+    if (!img) {
+      try {
+        const teamSnap = await admin
+          .firestore()
+          .collection("teams")
+          .where("isPublic", "==", true)
+          .where("memberIds", "array-contains", sheetId)
+          .limit(1)
+          .get();
+        if (!teamSnap.empty) {
+          const members = teamSnap.docs[0].data()?.members || [];
+          const matchMember = members.find((m) => m.characterId === sheetId && m.imageUrl);
+          if (matchMember?.imageUrl) {
+            img = matchMember.imageUrl;
+          }
+        }
+      } catch (teamErr) {
+        console.warn("Team image fallback skipped:", teamErr);
+      }
+    }
 
     if (img && img.startsWith("data:")) {
       const match = img.match(/^data:([^;]+);base64,(.+)$/);
@@ -345,7 +372,9 @@ exports.characterShareImage = functions.https.onRequest(async (req, res) => {
  * (Discord, Facebook, Twitter/X, iMessage, WhatsApp, Slack, LinkedIn) display
  * rich preview cards with squad name, mission profile, operative roster, and group portrait.
  */
-exports.teamShareMeta = functions.https.onRequest(async (req, res) => {
+exports.teamShareMeta = functions
+  .runWith({ maxInstances: 10 })
+  .https.onRequest(async (req, res) => {
   let teamId = req.query.teamId;
   if (!teamId && req.path) {
     const parts = req.path.split("/").filter(Boolean);
@@ -488,7 +517,9 @@ exports.teamShareMeta = functions.https.onRequest(async (req, res) => {
  * Server endpoint to stream team group portraits for rich social previews (iMessage, Threads, Discord, Twitter, Facebook).
  * Decodes and streams custom uploaded or Gemini Nano Banana AI-generated base64 portraits.
  */
-exports.teamShareImage = functions.https.onRequest(async (req, res) => {
+exports.teamShareImage = functions
+  .runWith({ maxInstances: 10 })
+  .https.onRequest(async (req, res) => {
   let teamId = req.query.teamId;
   if (!teamId && req.path) {
     const parts = req.path.split("/").filter(Boolean);
@@ -551,11 +582,129 @@ exports.teamShareImage = functions.https.onRequest(async (req, res) => {
 });
 
 /**
+ * CDN-cached JSON feed for public Personalities (`public_characters`) and Squads (`teams`).
+ * Offloads viral public directory & character sheet reads to Firebase Hosting's Fastly CDN edge
+ * (`s-maxage=300, stale-while-revalidate=600`) and replaces inline base64 portraits with
+ * 7-day CDN-cached `/machina/share-image/:id` and `/machina/share-team-image/:id` URLs.
+ */
+exports.publicDirectoryFeed = functions
+  .runWith({ maxInstances: 10, memory: "256MB" })
+  .https.onRequest(async (req, res) => {
+    res.set("Access-Control-Allow-Origin", "*");
+    res.set("Access-Control-Allow-Methods", "GET, HEAD, OPTIONS");
+    if (req.method === "OPTIONS") {
+      res.status(204).send("");
+      return;
+    }
+    if (req.method !== "GET" && req.method !== "HEAD") {
+      res.status(405).json({ error: "Method not allowed" });
+      return;
+    }
+
+    const type = String(req.query.type || "characters").toLowerCase();
+    const rawLimit = parseInt(String(req.query.limit || "60"), 10);
+    const db = admin.firestore();
+
+    const toVersionParam = (updatedAt) => {
+      if (!updatedAt) return "";
+      const sec = updatedAt._seconds || updatedAt.seconds || (updatedAt.toMillis ? Math.floor(updatedAt.toMillis() / 1000) : 0);
+      return sec ? `?v=${sec}` : "";
+    };
+
+    const slimCharacter = (id, data) => {
+      const copy = { ...data, id };
+      const img = copy.imageUrl || copy.aiPortrait || "";
+      const ver = toVersionParam(copy.updatedAt);
+      delete copy.aiPortrait;
+      if (img && img.startsWith("data:")) {
+        copy.imageUrl = `/machina/share-image/${encodeURIComponent(id)}${ver}`;
+      } else if (img) {
+        copy.imageUrl = img;
+      }
+      return copy;
+    };
+
+    const slimTeam = (id, data) => {
+      const copy = { ...data, id };
+      const ver = toVersionParam(copy.updatedAt);
+      if (copy.imageUrl && copy.imageUrl.startsWith("data:")) {
+        copy.imageUrl = `/machina/share-team-image/${encodeURIComponent(id)}${ver}`;
+      }
+      if (Array.isArray(copy.members)) {
+        copy.members = copy.members.map((m) => {
+          if (m && typeof m.imageUrl === "string" && m.imageUrl.startsWith("data:") && m.imageUrl.length > 35000 && m.characterId) {
+            return {
+              ...m,
+              imageUrl: `/machina/share-image/${encodeURIComponent(m.characterId)}${ver}`
+            };
+          }
+          return m;
+        });
+      }
+      return copy;
+    };
+
+    try {
+      if (type === "character") {
+        const sheetId = String(req.query.id || "").trim();
+        if (!sheetId || sheetId.length > 128) {
+          res.status(400).json({ error: "Invalid character id" });
+          return;
+        }
+        const snap = await db.collection("public_characters").doc(sheetId).get();
+        if (!snap.exists) {
+          res.set("Cache-Control", "public, max-age=30, s-maxage=60");
+          res.status(404).json({ character: null });
+          return;
+        }
+        res.set("Cache-Control", "public, max-age=60, s-maxage=300, stale-while-revalidate=600");
+        res.status(200).json({ character: slimCharacter(snap.id, snap.data() || {}) });
+        return;
+      }
+
+      if (type === "teams") {
+        const safeLimit = Math.min(Math.max(Number.isFinite(rawLimit) ? rawLimit : 50, 1), 60);
+        const snap = await db
+          .collection("teams")
+          .where("isPublic", "==", true)
+          .limit(safeLimit)
+          .get();
+        const teams = snap.docs.map((d) => slimTeam(d.id, d.data() || {}));
+        res.set("Cache-Control", "public, max-age=60, s-maxage=300, stale-while-revalidate=600");
+        res.status(200).json({ teams });
+        return;
+      }
+
+      // Default: type === "characters"
+      const safeLimit = Math.min(Math.max(Number.isFinite(rawLimit) ? rawLimit : 60, 1), 100);
+      let snap;
+      try {
+        snap = await db
+          .collection("public_characters")
+          .orderBy("updatedAt", "desc")
+          .limit(safeLimit)
+          .get();
+      } catch {
+        snap = await db.collection("public_characters").limit(safeLimit).get();
+      }
+
+      const characters = snap.docs.map((d) => slimCharacter(d.id, d.data() || {}));
+      res.set("Cache-Control", "public, max-age=60, s-maxage=300, stale-while-revalidate=600");
+      res.status(200).json({ characters });
+    } catch (err) {
+      console.error("Error in publicDirectoryFeed:", err);
+      res.status(500).json({ error: "Failed to load public directory feed" });
+    }
+  });
+
+/**
  * Administrative Callable Function: Returns all Firebase Auth users,
  * their user metadata, and all created records across Vault, Public Universe, and Teams.
  * Restricted strictly to authenticated administrators (@theengine.com or kevindclarke@gmail.com).
  */
-exports.getAdminOverview = functions.https.onCall(async (data, context) => {
+exports.getAdminOverview = functions
+  .runWith({ maxInstances: 5 })
+  .https.onCall(async (data, context) => {
   if (!context.auth || !context.auth.token) {
     throw new functions.https.HttpsError(
       "unauthenticated",

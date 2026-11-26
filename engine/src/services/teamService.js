@@ -14,6 +14,51 @@ import {
   serverTimestamp
 } from 'firebase/firestore';
 import { createThumbnailForStorage } from '../utils/imageOptimizer';
+import { sanitizeCharacterForFirestore, invalidateCharacterCaches } from './characterService';
+
+const TEAM_CACHE_TTL_MS = 3 * 60 * 1000;
+const teamMemoryCache = new Map();
+
+function getCachedTeamEntry(key) {
+  const entry = teamMemoryCache.get(key);
+  if (!entry) return null;
+  if (Date.now() > entry.expiresAt) {
+    teamMemoryCache.delete(key);
+    return null;
+  }
+  return entry.value;
+}
+
+function setCachedTeamEntry(key, value, ttlMs = TEAM_CACHE_TTL_MS) {
+  teamMemoryCache.set(key, {
+    value,
+    expiresAt: Date.now() + ttlMs
+  });
+  return value;
+}
+
+export function invalidateTeamCaches(teamId = null, userId = null) {
+  for (const key of Array.from(teamMemoryCache.keys())) {
+    if (
+      key.startsWith('public_teams_') ||
+      key.startsWith('char_teams_') ||
+      (teamId && key.includes(teamId)) ||
+      (userId && key.includes(userId))
+    ) {
+      teamMemoryCache.delete(key);
+    }
+  }
+}
+
+function canUseCdnTeamsFeed() {
+  if (typeof window === 'undefined' || typeof fetch !== 'function') return false;
+  if (import.meta.env?.MODE === 'test' || import.meta.env?.VITEST) return false;
+  const host = window.location?.hostname || '';
+  if (!host || host === 'localhost' || host === '127.0.0.1' || host.endsWith('.local')) {
+    return false;
+  }
+  return true;
+}
 
 /**
  * Service for Genesis Character Teams
@@ -54,13 +99,15 @@ export async function createTeam(user, { name, purpose, notes, formationDate, in
       const publicRef = doc(db, 'public_characters', initialCharacter.id);
       const publicSnap = await getDoc(publicRef);
       if (!publicSnap.exists()) {
+        const cleanChar = sanitizeCharacterForFirestore(initialCharacter);
         await setDoc(publicRef, {
-          ...initialCharacter,
+          ...cleanChar,
           id: initialCharacter.id,
           authorId: user.uid,
           isPublic: true,
           updatedAt: serverTimestamp()
         }, { merge: true });
+        invalidateCharacterCaches(initialCharacter.id, user.uid);
       }
     } catch (pubErr) {
       console.warn('Could not mirror initial operative to public_characters:', pubErr);
@@ -86,29 +133,40 @@ export async function createTeam(user, { name, purpose, notes, formationDate, in
   };
 
   await setDoc(teamDoc, teamData);
+  invalidateTeamCaches(teamDoc.id, user.uid);
   return { ...teamData, id: teamDoc.id };
 }
 
-export async function getTeamById(teamId) {
+export async function getTeamById(teamId, { forceRefresh = false } = {}) {
   if (!teamId) return null;
+  const cacheKey = `team_${teamId}`;
+  if (!forceRefresh) {
+    const cached = getCachedTeamEntry(cacheKey);
+    if (cached) return cached;
+  }
   const docRef = doc(db, 'teams', teamId);
   const snap = await getDoc(docRef);
   if (!snap.exists()) return null;
-  return { id: snap.id, ...snap.data() };
+  return setCachedTeamEntry(cacheKey, { id: snap.id, ...snap.data() });
 }
 
-export async function getUserTeams(userId) {
+export async function getUserTeams(userId, { forceRefresh = false } = {}) {
   if (!userId) return [];
+  const cacheKey = `user_teams_${userId}`;
+  if (!forceRefresh) {
+    const cached = getCachedTeamEntry(cacheKey);
+    if (cached) return cached;
+  }
   const teamsRef = collection(db, 'teams');
 
   // Query teams where user is owner or a member
   try {
-    const q1 = query(teamsRef, where('userIds', 'array-contains', userId));
+    const q1 = query(teamsRef, where('userIds', 'array-contains', userId), limit(100));
     const snap1 = await getDocs(q1);
     const teams = snap1.docs.map(d => ({ id: d.id, ...d.data() }));
 
     // Also get teams where user is owner (in case members array was empty)
-    const q2 = query(teamsRef, where('ownerId', '==', userId));
+    const q2 = query(teamsRef, where('ownerId', '==', userId), limit(100));
     const snap2 = await getDocs(q2);
     snap2.docs.forEach(d => {
       if (!teams.some(t => t.id === d.id)) {
@@ -116,27 +174,50 @@ export async function getUserTeams(userId) {
       }
     });
 
-    return teams.sort((a, b) => {
+    const sorted = teams.sort((a, b) => {
       const timeA = a.updatedAt?.seconds || 0;
       const timeB = b.updatedAt?.seconds || 0;
       return timeB - timeA;
     });
+    return setCachedTeamEntry(cacheKey, sorted);
   } catch (err) {
     console.error('Error fetching user teams:', err);
     return [];
   }
 }
 
-export async function getPublicTeams(maxCount = 50) {
+export async function getPublicTeams(maxCount = 50, { forceRefresh = false } = {}) {
+  const safeLimit = Math.min(Math.max(Number(maxCount) || 50, 1), 60);
+  const cacheKey = `public_teams_${safeLimit}`;
+  if (!forceRefresh) {
+    const cached = getCachedTeamEntry(cacheKey);
+    if (cached) return cached;
+  }
+
+  if (canUseCdnTeamsFeed()) {
+    try {
+      const res = await fetch(`/machina/api/public-directory?type=teams&limit=${safeLimit}`);
+      const contentType = res.headers.get('content-type') || '';
+      if (res.ok && contentType.includes('application/json')) {
+        const json = await res.json();
+        if (Array.isArray(json?.teams)) {
+          return setCachedTeamEntry(cacheKey, json.teams);
+        }
+      }
+    } catch {
+      // Fall back seamlessly to direct Firestore query
+    }
+  }
+
   const teamsRef = collection(db, 'teams');
   try {
     const q = query(
       teamsRef,
       where('isPublic', '==', true),
-      limit(maxCount)
+      limit(safeLimit)
     );
     const snap = await getDocs(q);
-    return snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    return setCachedTeamEntry(cacheKey, snap.docs.map(d => ({ id: d.id, ...d.data() })));
   } catch (err) {
     console.error('Error fetching public teams:', err);
     return [];
@@ -151,6 +232,7 @@ export async function updateTeamDetails(teamId, details) {
     updatedAt: serverTimestamp()
   };
   await updateDoc(docRef, payload);
+  invalidateTeamCaches(teamId);
   return true;
 }
 
@@ -161,6 +243,7 @@ export async function updateTeamImage(teamId, imageUrl) {
     imageUrl: imageUrl || '',
     updatedAt: serverTimestamp()
   });
+  invalidateTeamCaches(teamId);
   return true;
 }
 
@@ -211,18 +294,21 @@ export async function addCharacterToTeam(teamId, user, character) {
     const publicRef = doc(db, 'public_characters', character.id);
     const publicSnap = await getDoc(publicRef);
     if (!publicSnap.exists()) {
+      const cleanChar = sanitizeCharacterForFirestore(character);
       await setDoc(publicRef, {
-        ...character,
+        ...cleanChar,
         id: character.id,
         authorId: user.uid,
         isPublic: true,
         updatedAt: serverTimestamp()
       }, { merge: true });
+      invalidateCharacterCaches(character.id, user.uid);
     }
   } catch (pubErr) {
     console.warn('Could not mirror team operative to public_characters:', pubErr);
   }
 
+  invalidateTeamCaches(teamId, user.uid);
   return updatedMembers;
 }
 
@@ -248,6 +334,7 @@ export async function removeCharacterFromTeam(teamId, characterId) {
     updatedAt: serverTimestamp()
   });
 
+  invalidateTeamCaches(teamId);
   return updatedMembers;
 }
 
@@ -286,6 +373,7 @@ export async function inviteUserToTeam(teamId, inviterUser, targetEmail) {
     updatedAt: serverTimestamp()
   });
 
+  invalidateTeamCaches(teamId);
   return newInvitation;
 }
 
@@ -303,6 +391,7 @@ export async function cancelInvitation(teamId, invitationId) {
     updatedAt: serverTimestamp()
   });
 
+  invalidateTeamCaches(teamId);
   return true;
 }
 
@@ -322,6 +411,8 @@ export async function transferTeamOwnership(teamId, currentOwnerUid, newOwnerUid
     updatedAt: serverTimestamp()
   });
 
+  invalidateTeamCaches(teamId, currentOwnerUid);
+  invalidateTeamCaches(teamId, newOwnerUid);
   return true;
 }
 
@@ -329,6 +420,7 @@ export async function deleteTeam(teamId) {
   if (!teamId) throw new Error('Team ID required.');
   const docRef = doc(db, 'teams', teamId);
   await deleteDoc(docRef);
+  invalidateTeamCaches(teamId);
   return true;
 }
 
@@ -337,11 +429,15 @@ export async function deleteTeam(teamId) {
  */
 export async function getTeamsForCharacter(characterId) {
   if (!characterId) return [];
+  const cacheKey = `char_teams_${characterId}`;
+  const cached = getCachedTeamEntry(cacheKey);
+  if (cached) return cached;
+
   const teamsRef = collection(db, 'teams');
   try {
-    const q = query(teamsRef, where('memberIds', 'array-contains', characterId));
+    const q = query(teamsRef, where('memberIds', 'array-contains', characterId), limit(50));
     const snap = await getDocs(q);
-    return snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    return setCachedTeamEntry(cacheKey, snap.docs.map(d => ({ id: d.id, ...d.data() })));
   } catch (err) {
     console.error('Error fetching teams for character:', err);
     return [];

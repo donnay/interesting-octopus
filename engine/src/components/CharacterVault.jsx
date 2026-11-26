@@ -100,7 +100,7 @@ export default function CharacterVault({ onSelectCharacter, onOpenAuth }) {
     }
   };
 
-  const fetchVault = async () => {
+  const fetchVault = async (forceRefresh = false) => {
     if (!user) {
       setLoading(false);
       return;
@@ -108,7 +108,9 @@ export default function CharacterVault({ onSelectCharacter, onOpenAuth }) {
     setLoading(true);
     setError('');
     try {
-      const data = await getCharacters(user.uid);
+      const data = forceRefresh
+        ? await getCharacters(user.uid, { forceRefresh: true })
+        : await getCharacters(user.uid);
       setCharacters(data);
     } catch (err) {
       console.error(err);
@@ -119,7 +121,7 @@ export default function CharacterVault({ onSelectCharacter, onOpenAuth }) {
   };
 
   useEffect(() => {
-    fetchVault();
+    fetchVault(false);
   }, [user]);
 
   const handleDelete = async (charId, e) => {
@@ -171,7 +173,7 @@ export default function CharacterVault({ onSelectCharacter, onOpenAuth }) {
           </p>
         </div>
         <button
-          onClick={fetchVault}
+          onClick={() => fetchVault(true)}
           className="text-xs font-mono text-cyan-400 hover:text-cyan-300 transition"
         >
           [ REFRESH ARCHIVES ]

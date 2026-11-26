@@ -1,4 +1,5 @@
 import { initializeApp } from 'firebase/app';
+import { initializeAppCheck, ReCaptchaEnterpriseProvider, ReCaptchaV3Provider } from 'firebase/app-check';
 import { getAuth } from 'firebase/auth';
 import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager } from 'firebase/firestore';
 import { getFunctions } from 'firebase/functions';
@@ -14,6 +15,24 @@ const firebaseConfig = {
 };
 
 export const app = initializeApp(firebaseConfig);
+
+// Optional Firebase App Check bot/abuse protection (activated automatically when VITE_FIREBASE_APPCHECK_KEY is set)
+const appCheckEnterpriseKey = import.meta.env?.VITE_FIREBASE_APPCHECK_ENTERPRISE_KEY;
+const appCheckV3Key = import.meta.env?.VITE_FIREBASE_APPCHECK_KEY;
+if (typeof window !== 'undefined' && (appCheckEnterpriseKey || appCheckV3Key)) {
+  try {
+    const provider = appCheckEnterpriseKey
+      ? new ReCaptchaEnterpriseProvider(appCheckEnterpriseKey)
+      : new ReCaptchaV3Provider(appCheckV3Key);
+    initializeAppCheck(app, {
+      provider,
+      isTokenAutoRefreshEnabled: true,
+    });
+  } catch (err) {
+    console.warn('Firebase App Check initialization skipped:', err?.message || err);
+  }
+}
+
 export const auth = getAuth(app);
 export const functions = getFunctions(app);
 export const db = initializeFirestore(app, {
