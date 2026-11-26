@@ -23,6 +23,14 @@ export function isAdminUser(user) {
 
 async function syncUserProfileToFirestore(currentUser) {
   if (!currentUser || !currentUser.uid || !db) return;
+  const sessionSyncKey = `genesis_profile_synced_${currentUser.uid}`;
+  if (typeof window !== 'undefined') {
+    try {
+      if (window.sessionStorage?.getItem(sessionSyncKey) === '1') {
+        return;
+      }
+    } catch {}
+  }
   try {
     const userRef = doc(db, 'users', currentUser.uid);
     const providerIds = Array.isArray(currentUser.providerData)
@@ -41,6 +49,11 @@ async function syncUserProfileToFirestore(currentUser) {
       updatedAt: serverTimestamp(),
     };
     await setDoc(userRef, payload, { merge: true });
+    if (typeof window !== 'undefined') {
+      try {
+        window.sessionStorage?.setItem(sessionSyncKey, '1');
+      } catch {}
+    }
   } catch (err) {
     // Non-fatal if rules haven't propagated or offline
     console.debug('User profile sync skipped:', err?.message || err);

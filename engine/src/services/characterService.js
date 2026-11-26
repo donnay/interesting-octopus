@@ -8,11 +8,54 @@ import {
   query, 
   where,
   orderBy, 
+  limit,
   serverTimestamp 
 } from 'firebase/firestore';
 import { db } from '../firebase';
 
 const SHOP_LEDGER_PREFIX = 'genesis_shop_ledger_';
+const QUERY_CACHE_TTL_MS = 3 * 60 * 1000; // 3-minute client read cache to curb repeat Firestore reads
+const characterMemoryCache = new Map();
+
+function getCachedEntry(key) {
+  const entry = characterMemoryCache.get(key);
+  if (!entry) return null;
+  if (Date.now() > entry.expiresAt) {
+    characterMemoryCache.delete(key);
+    return null;
+  }
+  return entry.value;
+}
+
+function setCachedEntry(key, value, ttlMs = QUERY_CACHE_TTL_MS) {
+  characterMemoryCache.set(key, {
+    value,
+    expiresAt: Date.now() + ttlMs
+  });
+  return value;
+}
+
+export function invalidateCharacterCaches(characterId = null, userId = null) {
+  for (const key of Array.from(characterMemoryCache.keys())) {
+    if (
+      key.startsWith('universe_') ||
+      (characterId && key.includes(characterId)) ||
+      (userId && key.includes(userId))
+    ) {
+      characterMemoryCache.delete(key);
+    }
+  }
+}
+
+function canUseCdnDirectoryFeed() {
+  if (typeof window === 'undefined' || typeof fetch !== 'function') return false;
+  if (import.meta.env?.MODE === 'test' || import.meta.env?.VITEST) return false;
+  const host = window.location?.hostname || '';
+  if (!host || host === 'localhost' || host === '127.0.0.1' || host.endsWith('.local')) {
+    return false;
+  }
+  return true;
+}
 
 const ALLOWED_CHARACTER_FIRESTORE_KEYS = new Set([
   'id',
@@ -66,6 +109,14 @@ export function sanitizeCharacterForFirestore(characterData) {
     } else {
       sanitized.portraitSeed = null;
     }
+  }
+
+  // Deduplicate inline base64 portraits so we never store & transfer two 200KB strings per document
+  if (sanitized.aiPortrait && !sanitized.imageUrl) {
+    sanitized.imageUrl = sanitized.aiPortrait;
+    sanitized.aiPortrait = null;
+  } else if (sanitized.imageUrl && sanitized.aiPortrait && sanitized.aiPortrait === sanitized.imageUrl) {
+    sanitized.aiPortrait = null;
   }
 
   return sanitized;
@@ -191,6 +242,7 @@ export async function saveCharacter(userId, characterData, characterId = null) {
       await syncUpdateToPublicMirror(userId, docRef.id, sanitized);
     }
 
+    invalidateCharacterCaches(docRef.id, userId);
     return docRef.id;
   } catch (err) {
     console.error("Save character failed for user:", userId, "doc:", docRef.id, "error:", err);
@@ -198,16 +250,24 @@ export async function saveCharacter(userId, characterData, characterId = null) {
   }
 }
 
-export async function getCharacters(userId) {
+export async function getCharacters(userId, { forceRefresh = false } = {}) {
   if (!userId) return [];
+  const cacheKey = `user_chars_${userId}`;
+  if (!forceRefresh) {
+    const cached = getCachedEntry(cacheKey);
+    if (cached) return cached.map((c) => mergeWithLocalShopState(c));
+  }
+
   const charCollection = collection(db, 'users', userId, 'characters');
-  const q = query(charCollection, orderBy('updatedAt', 'desc'));
+  const q = query(charCollection, orderBy('updatedAt', 'desc'), limit(200));
   const snapshot = await getDocs(q);
   
-  return snapshot.docs.map(doc => mergeWithLocalShopState({
+  const rawDocs = snapshot.docs.map(doc => ({
     id: doc.id,
     ...doc.data()
   }));
+  setCachedEntry(cacheKey, rawDocs);
+  return rawDocs.map(c => mergeWithLocalShopState(c));
 }
 
 export async function updateCharacterNotes(userId, characterId, notesData) {
@@ -220,6 +280,7 @@ export async function updateCharacterNotes(userId, characterId, notesData) {
   };
   await setDoc(docRef, payload, { merge: true });
   await syncUpdateToPublicMirror(userId, characterId, sanitizedNotes);
+  invalidateCharacterCaches(characterId, userId);
   return true;
 }
 
@@ -236,6 +297,7 @@ export async function updateCharacterShopping(userId, characterId, shoppingUpdat
 
   await setDoc(docRef, { ...cleanFields, updatedAt: serverTimestamp() }, { merge: true });
   await syncUpdateToPublicMirror(userId, characterId, cleanFields);
+  invalidateCharacterCaches(characterId, userId);
   return true;
 }
 
@@ -245,6 +307,7 @@ export async function updateCharacterNarrative(userId, characterId, narrative) {
   const cleanFields = { narrative: narrative || '' };
   await setDoc(docRef, { ...cleanFields, updatedAt: serverTimestamp() }, { merge: true });
   await syncUpdateToPublicMirror(userId, characterId, cleanFields);
+  invalidateCharacterCaches(characterId, userId);
   return true;
 }
 
@@ -254,19 +317,22 @@ export async function updateCharacterSkills(userId, characterId, sheetSkills) {
   const cleanFields = { sheetSkills };
   await setDoc(docRef, { ...cleanFields, updatedAt: serverTimestamp() }, { merge: true });
   await syncUpdateToPublicMirror(userId, characterId, cleanFields);
+  invalidateCharacterCaches(characterId, userId);
   return true;
 }
 
 export async function updateCharacterImage(userId, characterId, imageUrl, portraitSeed = null) {
   if (!userId || !characterId) throw new Error("Authentication and character ID required to update image.");
   const docRef = doc(db, 'users', userId, 'characters', characterId);
+  // Store portrait once in `imageUrl` and clear duplicate `aiPortrait` to halve document storage & egress
   const cleanFields = {
     imageUrl,
-    aiPortrait: imageUrl,
+    aiPortrait: null,
     ...(portraitSeed != null ? { portraitSeed } : {})
   };
   await setDoc(docRef, { ...cleanFields, updatedAt: serverTimestamp() }, { merge: true });
   await syncUpdateToPublicMirror(userId, characterId, cleanFields);
+  invalidateCharacterCaches(characterId, userId);
   return true;
 }
 
@@ -276,6 +342,7 @@ export async function updateCharacterDamage(userId, characterId, damagePoints) {
   const cleanFields = { damagePoints };
   await setDoc(docRef, { ...cleanFields, updatedAt: serverTimestamp() }, { merge: true });
   await syncUpdateToPublicMirror(userId, characterId, cleanFields);
+  invalidateCharacterCaches(characterId, userId);
   return true;
 }
 
@@ -283,17 +350,21 @@ export async function deleteCharacter(userId, characterId) {
   if (!userId || !characterId) return;
   const docRef = doc(db, 'users', userId, 'characters', characterId);
   await deleteDoc(docRef);
+  invalidateCharacterCaches(characterId, userId);
 }
 
 export async function getCharacterById(userId, characterId) {
   if (!userId || !characterId) return null;
+  const cacheKey = `vault_char_${userId}_${characterId}`;
+  const cached = getCachedEntry(cacheKey);
+  if (cached) return mergeWithLocalShopState(cached);
+
   const docRef = doc(db, 'users', userId, 'characters', characterId);
   const snap = await getDoc(docRef);
   if (!snap.exists()) return null;
-  return mergeWithLocalShopState({
-    id: snap.id,
-    ...snap.data()
-  });
+  const raw = { id: snap.id, ...snap.data() };
+  setCachedEntry(cacheKey, raw);
+  return mergeWithLocalShopState(raw);
 }
 
 export async function publishCharacterToPublic(userId, characterData, characterId = null) {
@@ -323,6 +394,7 @@ export async function publishCharacterToPublic(userId, characterData, characterI
     console.warn("Could not sync isPublic status to user vault:", err);
   }
 
+  invalidateCharacterCaches(targetId, userId);
   return targetId;
 }
 
@@ -345,18 +417,39 @@ export async function unpublishCharacterFromPublic(userId, characterId) {
     console.warn("Could not update isPublic on user vault copy:", err);
   }
 
+  invalidateCharacterCaches(characterId, userId);
   return true;
 }
 
 export async function getPublicCharacterById(characterId) {
   if (!characterId) return null;
+  const cacheKey = `pub_char_${characterId}`;
+  const cached = getCachedEntry(cacheKey);
+  if (cached) return mergeWithLocalShopState(cached);
+
+  if (canUseCdnDirectoryFeed()) {
+    try {
+      const res = await fetch(`/machina/api/public-directory?type=character&id=${encodeURIComponent(characterId)}`);
+      if (res.status === 404) return null;
+      const contentType = res.headers.get('content-type') || '';
+      if (res.ok && contentType.includes('application/json')) {
+        const json = await res.json();
+        if (json?.character) {
+          setCachedEntry(cacheKey, json.character);
+          return mergeWithLocalShopState(json.character);
+        }
+      }
+    } catch {
+      // Fall back seamlessly to direct Firestore read
+    }
+  }
+
   const docRef = doc(db, 'public_characters', characterId);
   const snap = await getDoc(docRef);
   if (!snap.exists()) return null;
-  return mergeWithLocalShopState({
-    id: snap.id,
-    ...snap.data()
-  });
+  const raw = { id: snap.id, ...snap.data() };
+  setCachedEntry(cacheKey, raw);
+  return mergeWithLocalShopState(raw);
 }
 
 /**
@@ -458,32 +551,58 @@ export async function resolveFullCharacterById(
   return merged;
 }
 
-export async function getUniverseCharacters(limitCount = 60) {
+export async function getUniverseCharacters(limitCount = 60, { forceRefresh = false } = {}) {
+  const safeLimit = Math.min(Math.max(Number(limitCount) || 60, 1), 100);
+  const cacheKey = `universe_chars_${safeLimit}`;
+  if (!forceRefresh) {
+    const cached = getCachedEntry(cacheKey);
+    if (cached) return cached.map((c) => mergeWithLocalShopState(c));
+  }
+
+  // 1. In production, read through Fastly CDN-cached endpoint (s-maxage=300) to avoid N Firestore reads per visitor
+  if (canUseCdnDirectoryFeed()) {
+    try {
+      const url = `/machina/api/public-directory?type=characters&limit=${safeLimit}`;
+      const res = await fetch(url);
+      const contentType = res.headers.get('content-type') || '';
+      if (res.ok && contentType.includes('application/json')) {
+        const json = await res.json();
+        if (Array.isArray(json?.characters)) {
+          setCachedEntry(cacheKey, json.characters);
+          return json.characters.map((c) => mergeWithLocalShopState(c));
+        }
+      }
+    } catch {
+      // Fall back seamlessly to bounded Firestore query
+    }
+  }
+
+  // 2. Bounded Firestore fallback (strictly capped by limit(safeLimit) so we never scan the full collection)
   try {
     const pubCol = collection(db, 'public_characters');
-    // Fetch with fallback if compound index is building or not present
     let snapshot;
     try {
-      const q = query(pubCol, orderBy('updatedAt', 'desc'));
+      const q = query(pubCol, orderBy('updatedAt', 'desc'), limit(safeLimit));
       snapshot = await getDocs(q);
     } catch (orderErr) {
-      console.warn("Ordering by updatedAt failed (possibly no index), falling back to unordered getDocs:", orderErr);
-      snapshot = await getDocs(pubCol);
+      console.warn("Ordering by updatedAt failed (possibly no index), falling back to bounded unordered getDocs:", orderErr);
+      snapshot = await getDocs(query(pubCol, limit(safeLimit)));
     }
 
-    const characters = snapshot.docs.map(doc => mergeWithLocalShopState({
+    const rawChars = snapshot.docs.map(doc => ({
       id: doc.id,
       ...doc.data()
     }));
 
-    // In-memory sort fallback just in case
-    characters.sort((a, b) => {
+    rawChars.sort((a, b) => {
       const timeA = a.updatedAt?.toMillis ? a.updatedAt.toMillis() : (a.updatedAt?.seconds ? a.updatedAt.seconds * 1000 : 0);
       const timeB = b.updatedAt?.toMillis ? b.updatedAt.toMillis() : (b.updatedAt?.seconds ? b.updatedAt.seconds * 1000 : 0);
       return timeB - timeA;
     });
 
-    return characters.slice(0, limitCount);
+    const sliced = rawChars.slice(0, safeLimit);
+    setCachedEntry(cacheKey, sliced);
+    return sliced.map((c) => mergeWithLocalShopState(c));
   } catch (err) {
     console.error("Failed to fetch universe characters:", err);
     return [];
