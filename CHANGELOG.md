@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+## [1.19.0] - 2026-11-25
+
 ### Added
 - **Caudex Machina — Outfitter & Genesis Shopping Experience (`/machina/shop` & `#shop`)** (`engine/src/components/GenesisShop.jsx`, `engine/src/data/shoppingCatalog.js`, `engine/scripts/generate-shopping-catalog.mjs`):
   - Built an interactive Genesis storefront extracting 605 canonical items and services across *Caudex Centia* Tables `#10.1`–`#10.23` (`src/centia/technology/equipment-tables/index.html`) with full-text search, category/table filters, sortable columns, and Table `#10.25` Availability Code market gating (`A`–`E`, `R`, `X`).
@@ -1046,6 +1048,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **Firebase Deployment**: Initial setup and deployment to Firebase Hosting.
 - **Multi-Remote Support**: Configured concurrent synchronization with GitHub and GitLab.
 
-[unreleased]: https://gitlab.com/theengine-public/interesting-octopus/-/compare/v1.18.1...HEAD
+[unreleased]: https://gitlab.com/theengine-public/interesting-octopus/-/compare/v1.19.0...HEAD
+[1.19.0]: https://gitlab.com/theengine-public/interesting-octopus/-/compare/v1.18.1...v1.19.0
 [1.18.1]: https://gitlab.com/theengine-public/interesting-octopus/-/compare/v1.18.0...v1.18.1
 [1.18.0]: https://gitlab.com/theengine-public/interesting-octopus/-/compare/v1.17.0...v1.18.0
