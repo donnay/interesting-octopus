@@ -30,11 +30,13 @@ import {
 } from '../services/geminiService';
 import { optimizeImageForStorage } from '../utils/imageOptimizer';
 import GeminiKeyModal from './GeminiKeyModal';
-import { Dices, Save, RefreshCw, CheckCircle, Sparkles, User, Award, ShieldAlert, HeartPulse, BookOpen, Layers, Wand2, Image as ImageIcon, FileText, Key, AlertCircle, ExternalLink, Upload } from 'lucide-react';
+import { Dices, Save, RefreshCw, CheckCircle, Sparkles, User, Award, ShieldAlert, HeartPulse, BookOpen, Layers, Wand2, Image as ImageIcon, FileText, Key, AlertCircle, ExternalLink, Upload, ShoppingBag } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { saveCharacter } from '../services/characterService';
 
-export default function CharacterGenerator({ onSaveSuccess, onOpenAuth }) {
+const SHOP_DRAFT_CHAR_KEY = 'genesis_shop_draft_character';
+
+export default function CharacterGenerator({ onSaveSuccess, onOpenAuth, onOpenShop }) {
   const { user } = useAuth();
 
   // Step 1: Character identity & race
@@ -130,6 +132,75 @@ export default function CharacterGenerator({ onSaveSuccess, onOpenAuth }) {
 
   const [saving, setSaving] = useState(false);
   const [saveStatus, setSaveStatus] = useState('');
+  const [draftInventoryNotes, setDraftInventoryNotes] = useState({
+    equipmentNotes: '',
+    weaponsNotes: '',
+    vehiclesNotes: '',
+    notes: null
+  });
+
+  // Restore character draft if returning from Outfitter & Shop
+  React.useEffect(() => {
+    try {
+      const raw = sessionStorage.getItem(SHOP_DRAFT_CHAR_KEY);
+      if (!raw) return;
+      const saved = JSON.parse(raw);
+      if (!saved || !saved.attributes) return;
+      if (saved.name) setName(saved.name);
+      if (saved.sex) setSex(saved.sex);
+      if (saved.raceKey) setSelectedRaceKey(saved.raceKey);
+      if (saved.vitals?.occupationId) setSelectedOccupation(saved.vitals.occupationId);
+      setAttributes(saved.attributes);
+      if (saved.appearance != null) setAppearance(saved.appearance);
+      if (saved.appearanceInfo) setAppearanceInfo(saved.appearanceInfo);
+      if (saved.secondaryStats) setSecondaryStats(saved.secondaryStats);
+      if (saved.damagePoints) setDamagePoints(saved.damagePoints);
+      if (saved.bgSkills) setBgSkills(saved.bgSkills);
+      if (Array.isArray(saved.enculturedSkills)) setEnculturedSkills(saved.enculturedSkills);
+      if (Array.isArray(saved.sheetSkills)) setSheetSkills(saved.sheetSkills);
+      if (saved.vitals) setVitals(saved.vitals);
+      if (saved.narrative) setNarrative(saved.narrative);
+      setDraftInventoryNotes({
+        equipmentNotes: saved.equipmentNotes || '',
+        weaponsNotes: saved.weaponsNotes || '',
+        vehiclesNotes: saved.vehiclesNotes || '',
+        notes: saved.notes || null
+      });
+    } catch (err) {
+      console.warn('Could not restore draft character from shop session:', err);
+    }
+  }, []);
+
+  const handleOpenDraftShop = () => {
+    if (!attributes || !vitals) return;
+    const draftPayload = {
+      id: 'draft-character',
+      name: (name && name.trim()) ? name.trim().slice(0, 100) : 'New Traveler',
+      sex: (sex && sex.trim()) ? sex.trim().slice(0, 20) : 'Female',
+      raceKey: selectedRaceKey,
+      attributes,
+      appearance,
+      appearanceInfo,
+      secondaryStats,
+      damagePoints,
+      bgSkills,
+      enculturedSkills,
+      sheetSkills,
+      vitals,
+      narrative,
+      ...draftInventoryNotes
+    };
+    try {
+      sessionStorage.setItem(SHOP_DRAFT_CHAR_KEY, JSON.stringify(draftPayload));
+    } catch (err) {
+      console.warn('Could not cache draft character for shop:', err);
+    }
+    if (onOpenShop) {
+      onOpenShop(draftPayload);
+    } else {
+      window.location.href = '/machina/shop?source=draft';
+    }
+  };
 
   // Handle Random Race Roll (Table #1-1)
   const rollRandomRace = () => {
@@ -354,6 +425,10 @@ export default function CharacterGenerator({ onSaveSuccess, onOpenAuth }) {
         enculturedSkills,
         sheetSkills,
         vitals,
+        equipmentNotes: draftInventoryNotes.equipmentNotes || undefined,
+        weaponsNotes: draftInventoryNotes.weaponsNotes || undefined,
+        vehiclesNotes: draftInventoryNotes.vehiclesNotes || undefined,
+        notes: draftInventoryNotes.notes || undefined,
         narrative: narrative ? narrative.slice(0, 5000) : '',
         imageUrl: optimizedImageUrl || '',
         aiPortrait: optimizedImageUrl || '',
@@ -412,6 +487,16 @@ export default function CharacterGenerator({ onSaveSuccess, onOpenAuth }) {
             >
               <Save className="w-4 h-4" />
               <span>{saving ? 'STORING...' : 'SAVE TO CLOUD'}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={handleOpenDraftShop}
+              disabled={!attributes || !vitals}
+              className="px-4 py-3 bg-amber-500/15 hover:bg-amber-500/25 disabled:opacity-50 text-amber-300 border border-amber-500/40 rounded-xl text-sm font-semibold flex items-center space-x-2 transition cursor-pointer"
+            >
+              <ShoppingBag className="w-4 h-4" />
+              <span>OUTFIT IN SHOP</span>
             </button>
           </div>
         </div>
@@ -809,9 +894,18 @@ export default function CharacterGenerator({ onSaveSuccess, onOpenAuth }) {
                     <span className="text-slate-400">Mass:</span>
                     <span className="text-white font-bold">{vitals.mass} kg</span>
                   </div>
-                  <div className="p-2.5 bg-[#0a0d14] border border-slate-800 rounded-lg flex justify-between">
-                    <span className="text-slate-400">Starting Wealth:</span>
-                    <span className="text-amber-400 font-bold">{vitals.wealth.toLocaleString()} Đ</span>
+                  <div className="p-2.5 bg-[#0a0d14] border border-slate-800 rounded-lg flex items-center justify-between gap-2">
+                    <div>
+                      <span className="text-slate-400">Starting Wealth: </span>
+                      <span className="text-amber-400 font-bold">{vitals.wealth.toLocaleString()} Đ</span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={handleOpenDraftShop}
+                      className="px-2 py-1 bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/40 rounded text-[10px] font-bold uppercase cursor-pointer"
+                    >
+                      Shop (Đ)
+                    </button>
                   </div>
                 </div>
               </div>

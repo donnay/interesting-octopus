@@ -39,6 +39,7 @@ import {
   MapPin,
   RotateCcw,
   Shield,
+  ShoppingBag,
   Snowflake,
   Sparkles,
   Swords,
@@ -250,6 +251,7 @@ export default function CharacterLife({ onSelectCharacter, onOpenAuth }) {
                   ...fullDoc,
                   id: fullDoc.id || cid,
                   characterId: cid,
+                  imageUrl: fullDoc.imageUrl || fullDoc.aiPortrait || member.imageUrl || '',
                   occupationName:
                     fullDoc.vitals?.occupationName ||
                     fullDoc.occupationName ||
@@ -364,6 +366,27 @@ export default function CharacterLife({ onSelectCharacter, onOpenAuth }) {
     }
     return effectiveCharacters.filter((c) => someCharIds.includes(c.characterId || c.id));
   }, [effectiveCharacters, targetScope, singleCharId, someCharIds]);
+
+  const shopGearMassKg = useMemo(() => {
+    const masses = targetedCharacters
+      .map((c) => {
+        const cid = c.characterId || c.id;
+        let ledgerMass = null;
+        try {
+          const raw = cid && window.localStorage?.getItem(`genesis_shop_ledger_${cid}`);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed?.vitals?.carriedMassKg != null) {
+              ledgerMass = Number(parsed.vitals.carriedMassKg);
+            }
+          }
+        } catch {}
+        return Number(c.vitals?.carriedMassKg ?? ledgerMass ?? 0);
+      })
+      .filter((m) => m > 0);
+    if (masses.length === 0) return 0;
+    return Math.round(Math.max(...masses) * 100) / 100;
+  }, [targetedCharacters]);
 
   // Keep active context synchronized when user tweaks Team / Adventure / Scene here
   useEffect(() => {
@@ -1037,9 +1060,30 @@ export default function CharacterLife({ onSelectCharacter, onOpenAuth }) {
             {eventId === 'encumbered_walk' && (
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 p-4 rounded-xl border border-slate-800 bg-slate-950/60">
                 <div className="flex flex-col gap-1">
-                  <label htmlFor="param-load-kg" className="text-xs font-mono text-slate-300">
-                    Pack &amp; Gear Load (kg)
-                  </label>
+                  <div className="flex items-center justify-between gap-2">
+                    <label htmlFor="param-load-kg" className="text-xs font-mono text-slate-300">
+                      Pack &amp; Gear Load (kg)
+                    </label>
+                    <div className="flex items-center gap-1.5">
+                      {shopGearMassKg > 0 && (
+                        <button
+                          type="button"
+                          onClick={() => updateParam('loadKg', shopGearMassKg)}
+                          className="px-2 py-0.5 rounded bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-[10px] font-mono text-amber-300 cursor-pointer"
+                        >
+                          Use Shop Gear ({shopGearMassKg} kg)
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => navigate('/shop')}
+                        className="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[10px] font-mono text-cyan-300 inline-flex items-center gap-1 cursor-pointer"
+                      >
+                        <ShoppingBag className="w-3 h-3" aria-hidden="true" />
+                        <span>Shop</span>
+                      </button>
+                    </div>
+                  </div>
                   <input
                     id="param-load-kg"
                     name="loadKg"
@@ -1169,9 +1213,20 @@ export default function CharacterLife({ onSelectCharacter, onOpenAuth }) {
                     </select>
                   </div>
                   <div className="flex flex-col gap-1">
-                    <label htmlFor="param-heat-load" className="text-xs font-mono text-slate-300">
-                      Carried Mass (kg)
-                    </label>
+                    <div className="flex items-center justify-between gap-2">
+                      <label htmlFor="param-heat-load" className="text-xs font-mono text-slate-300">
+                        Carried Mass (kg)
+                      </label>
+                      {shopGearMassKg > 0 && (
+                        <button
+                          type="button"
+                          onClick={() => updateParam('loadKg', shopGearMassKg)}
+                          className="px-2 py-0.5 rounded bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-[10px] font-mono text-amber-300 cursor-pointer"
+                        >
+                          Use {shopGearMassKg} kg
+                        </button>
+                      )}
+                    </div>
                     <input
                       id="param-heat-load"
                       name="loadKg"

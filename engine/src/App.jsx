@@ -14,19 +14,20 @@ import FlightCalculator from './components/FlightCalculator';
 import CombatWizard from './components/CombatWizard';
 import AdventureSetup from './components/AdventureSetup';
 import CharacterLife from './components/CharacterLife';
+import GenesisShop from './components/GenesisShop';
 import AdminDashboard from './components/AdminDashboard';
 import SiteHeader from './components/SiteHeader';
 import SiteFooter from './components/SiteFooter';
-import { getCharacterById, getPublicCharacterById } from './services/characterService';
+import { resolveFullCharacterById, mergeWithLocalShopState } from './services/characterService';
 import { hydrateCharacter } from './data/chargenRules';
 import { updateCharacterShareMeta } from './utils/seoMeta';
 
 // Standalone Character Sheet Page component driven by route params and query params
-function StandaloneCharacterRoute({ onSelectCharacter }) {
+function StandaloneCharacterRoute({ onSelectCharacter, onOpenShop }) {
   const { sheetId: paramSheetId } = useParams();
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   const storageKey = searchParams.get('storageKey');
   const sheetId = paramSheetId || searchParams.get('sheetId');
 
@@ -43,6 +44,7 @@ function StandaloneCharacterRoute({ onSelectCharacter }) {
         if (stored) {
           const parsed = hydrateCharacter(JSON.parse(stored));
           if (!isCancelled) {
+            setError(null);
             setCharacter(parsed);
             updateCharacterShareMeta(parsed, window.location.href);
             setLoading(false);
@@ -55,33 +57,28 @@ function StandaloneCharacterRoute({ onSelectCharacter }) {
     }
 
     if (sheetId) {
+      if (authLoading) {
+        setLoading(true);
+        return;
+      }
       setLoading(true);
-      getPublicCharacterById(sheetId)
-        .then((pubChar) => {
+      setError(null);
+      resolveFullCharacterById(sheetId, { userUid: user?.uid })
+        .then((resolved) => {
           if (isCancelled) return;
-          if (pubChar) {
-            const hydrated = hydrateCharacter(pubChar);
+          if (resolved) {
+            const hydrated = hydrateCharacter(resolved);
+            setError(null);
             setCharacter(hydrated);
             updateCharacterShareMeta(hydrated, window.location.href);
-            setLoading(false);
-            return;
-          }
-          if (user) {
-            return getCharacterById(user.uid, sheetId).then((userChar) => {
-              if (isCancelled) return;
-              if (userChar) {
-                const hydrated = hydrateCharacter(userChar);
-                setCharacter(hydrated);
-                updateCharacterShareMeta(hydrated, window.location.href);
-              } else {
-                setError('Character record not found or is private.');
-              }
-              setLoading(false);
-            });
           } else {
-            setError('Character record not found or requires authentication.');
-            setLoading(false);
+            setError(
+              user
+                ? 'Character record not found or is private.'
+                : 'Character record not found or requires authentication.'
+            );
           }
+          setLoading(false);
         })
         .catch((err) => {
           if (!isCancelled) {
@@ -98,7 +95,7 @@ function StandaloneCharacterRoute({ onSelectCharacter }) {
       isCancelled = true;
       updateCharacterShareMeta(null);
     };
-  }, [sheetId, storageKey, user]);
+  }, [sheetId, storageKey, user, authLoading]);
 
   if (loading) {
     return (
@@ -141,6 +138,7 @@ function StandaloneCharacterRoute({ onSelectCharacter }) {
       <CharacterSheetView
         character={character}
         onClose={() => navigate('/vault')}
+        onOpenShop={onOpenShop}
         isStandalone={true}
       />
     </div>
@@ -259,6 +257,8 @@ function AppContent() {
       navigate('/flight', { replace: true });
     } else if (hash === '#combat' || hash === '#wizard') {
       navigate('/combat', { replace: true });
+    } else if (hash === '#shop' || hash === '#outfitter' || hash === '#store') {
+      navigate('/shop', { replace: true });
     } else if (hash === '#ai-key' || hash === '#key') {
       navigate('/ai-key', { replace: true });
     } else if (hash === '#admin') {
@@ -270,37 +270,53 @@ function AppContent() {
   const handleOpenCharacterModal = async (charOrStub) => {
     if (!charOrStub) return;
 
-    if (charOrStub.attributes && Object.keys(charOrStub.attributes).length > 0) {
-      setSelectedCharacter(hydrateCharacter(charOrStub));
-      return;
-    }
-
+    const initialHydrated = hydrateCharacter(mergeWithLocalShopState(charOrStub));
     const charId = charOrStub.id || charOrStub.characterId;
-    if (!charId) {
-      setSelectedCharacter(hydrateCharacter(charOrStub));
+    if (!charId || String(charId).startsWith('starter-') || charId === 'draft-character') {
+      setSelectedCharacter(initialHydrated);
       return;
     }
 
     setIsSelectedLoading(true);
-    setSelectedCharacter(hydrateCharacter(charOrStub));
+    setSelectedCharacter(initialHydrated);
 
     try {
-      let fullDoc = await getPublicCharacterById(charId);
-
       const targetOwnerUid = charOrStub.ownerUid || charOrStub.userId || charOrStub.authorId || user?.uid;
-      if (!fullDoc && user && targetOwnerUid) {
-        fullDoc = await getCharacterById(targetOwnerUid, charId);
-      }
+      const fullDoc = await resolveFullCharacterById(charId, {
+        userUid: user?.uid,
+        ownerUid: targetOwnerUid,
+        fallbackStub: charOrStub
+      });
 
       if (fullDoc) {
         setSelectedCharacter(hydrateCharacter(fullDoc));
       } else {
-        setSelectedCharacter(hydrateCharacter(charOrStub));
+        setSelectedCharacter(initialHydrated);
       }
     } catch (err) {
       console.error('Error fetching character for modal view:', err);
     } finally {
       setIsSelectedLoading(false);
+    }
+  };
+
+  const handleOpenShopForCharacter = (charData) => {
+    try {
+      if (charData) {
+        const key = charData.id === 'draft-character' ? 'genesis_shop_draft_character' : 'genesis_shop_target_char';
+        sessionStorage.setItem(key, JSON.stringify(charData));
+      }
+    } catch (err) {
+      console.warn('Could not store shop handoff character:', err);
+    }
+    setSelectedCharacter(null);
+    setIsSelectedLoading(false);
+    if (charData?.id === 'draft-character') {
+      navigate('/shop?source=draft');
+    } else if (charData?.id) {
+      navigate(`/shop?characterId=${encodeURIComponent(charData.id)}`);
+    } else {
+      navigate('/shop');
     }
   };
 
@@ -330,6 +346,7 @@ function AppContent() {
                 <CharacterGenerator
                   onSaveSuccess={() => navigate('/vault')}
                   onOpenAuth={() => setIsAuthOpen(true)}
+                  onOpenShop={handleOpenShopForCharacter}
                 />
               }
             />
@@ -339,6 +356,7 @@ function AppContent() {
                 <CharacterGenerator
                   onSaveSuccess={() => navigate('/vault')}
                   onOpenAuth={() => setIsAuthOpen(true)}
+                  onOpenShop={handleOpenShopForCharacter}
                 />
               }
             />
@@ -415,6 +433,24 @@ function AppContent() {
               element={<CombatWizard />}
             />
             <Route
+              path="/shop"
+              element={
+                <GenesisShop
+                  onSelectCharacter={handleOpenCharacterModal}
+                  onOpenAuth={() => setIsAuthOpen(true)}
+                />
+              }
+            />
+            <Route
+              path="/outfitter"
+              element={
+                <GenesisShop
+                  onSelectCharacter={handleOpenCharacterModal}
+                  onOpenAuth={() => setIsAuthOpen(true)}
+                />
+              }
+            />
+            <Route
               path="/ai-key"
               element={<GeminiKeyPage />}
             />
@@ -429,15 +465,19 @@ function AppContent() {
             />
             <Route
               path="/character/:sheetId"
-              element={<StandaloneCharacterRoute onSelectCharacter={handleOpenCharacterModal} />}
+              element={<StandaloneCharacterRoute onSelectCharacter={handleOpenCharacterModal} onOpenShop={handleOpenShopForCharacter} />}
             />
             <Route
               path="/character/local"
-              element={<StandaloneCharacterRoute onSelectCharacter={handleOpenCharacterModal} />}
+              element={<StandaloneCharacterRoute onSelectCharacter={handleOpenCharacterModal} onOpenShop={handleOpenShopForCharacter} />}
+            />
+            <Route
+              path="/share/team/:teamId"
+              element={<TeamsRouteWrapper onSelectCharacter={handleOpenCharacterModal} />}
             />
             <Route
               path="/share/:sheetId"
-              element={<StandaloneCharacterRoute onSelectCharacter={handleOpenCharacterModal} />}
+              element={<StandaloneCharacterRoute onSelectCharacter={handleOpenCharacterModal} onOpenShop={handleOpenShopForCharacter} />}
             />
             <Route
               path="*"
@@ -463,6 +503,7 @@ function AppContent() {
                 setSelectedCharacter(null);
                 setIsSelectedLoading(false);
               }}
+              onOpenShop={handleOpenShopForCharacter}
               isStandalone={false}
             />
           </div>

@@ -625,6 +625,60 @@ export function hydrateCharacter(raw) {
   const attrs = char.attributes;
   const raceKey = (char.raceKey || 'human').toLowerCase();
   const sex = char.sex || 'Female';
+  const sexField = sex.toLowerCase() === 'female' || sex.toLowerCase() === 'f' ? 'female' : 'male';
+
+  // 0. Normalize portrait aliases and legacy vitals schema (occupation, height "1.53m", weight "72kg", string age/wealth)
+  const resolvedImage = char.imageUrl || char.aiPortrait || '';
+  if (resolvedImage) {
+    char.imageUrl = char.imageUrl || resolvedImage;
+    char.aiPortrait = char.aiPortrait || resolvedImage;
+  }
+
+  const rawVitals = char.vitals || {};
+  const parseNumericMetric = (val, fallback) => {
+    if (typeof val === 'number' && Number.isFinite(val)) return val;
+    if (typeof val === 'string' && val.trim() !== '') {
+      const cleaned = parseFloat(val.replace(/[^0-9.-]+/g, ''));
+      if (Number.isFinite(cleaned)) return cleaned;
+    }
+    return fallback;
+  };
+
+  const defaultHeight = (HEIGHT_TABLE_12[raceKey] || HEIGHT_TABLE_12.human)[sexField];
+  const defaultMass = (MASS_TABLE_10[raceKey] || MASS_TABLE_10.human)[sexField];
+  const defaultAge = (STARTING_AGE_TABLE_13[raceKey] || STARTING_AGE_TABLE_13.human).typical;
+
+  const occupationName =
+    rawVitals.occupationName ||
+    rawVitals.occupation ||
+    char.occupationName ||
+    char.occupation ||
+    'Spacer';
+
+  const matchedOcc = OCCUPATIONS_TABLE_14.find(
+    (o) =>
+      o.id === rawVitals.occupationId ||
+      o.name.toLowerCase() === String(occupationName).toLowerCase()
+  );
+
+  const normalizedWealth =
+    rawVitals.wealth !== undefined && rawVitals.wealth !== null && rawVitals.wealth !== ''
+      ? parseNumericMetric(rawVitals.wealth, 0)
+      : char.wealth !== undefined && char.wealth !== null && char.wealth !== ''
+        ? parseNumericMetric(char.wealth, 0)
+        : 0;
+
+  char.vitals = {
+    ...rawVitals,
+    occupationName,
+    ...(rawVitals.occupationId || matchedOcc?.id
+      ? { occupationId: rawVitals.occupationId || matchedOcc.id }
+      : {}),
+    age: parseNumericMetric(rawVitals.age ?? char.age, defaultAge),
+    height: parseNumericMetric(rawVitals.height ?? char.height, defaultHeight),
+    mass: parseNumericMetric(rawVitals.mass ?? rawVitals.weight ?? char.mass ?? char.weight, defaultMass),
+    wealth: normalizedWealth
+  };
 
   // 1. Ensure Secondary Stats (AIM, BRAWL, MOVE)
   if (!char.secondaryStats || char.secondaryStats.aim === undefined || char.secondaryStats.brawl === undefined || char.secondaryStats.move === undefined) {

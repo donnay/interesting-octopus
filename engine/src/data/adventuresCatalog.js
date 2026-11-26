@@ -29,7 +29,7 @@ export const STARTER_TEAMS = [
         raceKey: 'lowkaa',
         sex: 'Female',
         occupationName: 'Investigator (CCOP Field Agent)',
-        vitals: { age: 21, occupationName: 'Investigator (CCOP Field Agent)' },
+        vitals: { age: 21, occupationName: 'Investigator (CCOP Field Agent)', wealth: 820 },
         attributes: { ps: 55, ag: 63, co: 43, pr: 49, ws: 55, it: 58, mc: 56, in: 52 },
         secondaryStats: { aim: 57, brawl: 52, move: 53 },
         defaultWeaponId: 'stingRay',
@@ -44,7 +44,7 @@ export const STARTER_TEAMS = [
         raceKey: 'human',
         sex: 'Male',
         occupationName: 'Explorer (Scout)',
-        vitals: { age: 23, occupationName: 'Explorer (Scout)' },
+        vitals: { age: 23, occupationName: 'Explorer (Scout)', wealth: 740 },
         attributes: { ps: 58, ag: 58, co: 54, pr: 52, ws: 58, it: 67, mc: 67, in: 55 },
         secondaryStats: { aim: 64, brawl: 56, move: 57 },
         defaultWeaponId: 'stormHvlcmg',
@@ -59,7 +59,7 @@ export const STARTER_TEAMS = [
         raceKey: 'eebek',
         sex: 'Other',
         occupationName: 'Specialist (Medic)',
-        vitals: { age: 44, occupationName: 'Specialist (Medic)' },
+        vitals: { age: 44, occupationName: 'Specialist (Medic)', wealth: 1150 },
         attributes: { ps: 68, ag: 38, co: 280, pr: 40, ws: 62, it: 60, mc: 58, in: 60 },
         secondaryStats: { aim: 52, brawl: 96, move: 125 },
         defaultWeaponId: 'screamer',
@@ -84,7 +84,7 @@ export const STARTER_TEAMS = [
         raceKey: 'eebek',
         sex: 'Male',
         occupationName: 'P.S.F. Security Officer',
-        vitals: { age: 48, occupationName: 'P.S.F. Security Officer' },
+        vitals: { age: 48, occupationName: 'P.S.F. Security Officer', wealth: 890 },
         attributes: { ps: 80, ag: 40, co: 292, pr: 40, ws: 78, it: 79, mc: 67, in: 50 },
         secondaryStats: { aim: 62, brawl: 137, move: 53 },
         defaultWeaponId: 'policeLaser',
@@ -99,7 +99,7 @@ export const STARTER_TEAMS = [
         raceKey: 'human',
         sex: 'Male',
         occupationName: 'Explorer (Pilot)',
-        vitals: { age: 27, occupationName: 'Explorer (Pilot)' },
+        vitals: { age: 27, occupationName: 'Explorer (Pilot)', wealth: 780 },
         attributes: { ps: 53, ag: 70, co: 75, pr: 75, ws: 76, it: 78, mc: 76, in: 56 },
         secondaryStats: { aim: 75, brawl: 66, move: 66 },
         defaultWeaponId: 'autolaser',
@@ -114,7 +114,7 @@ export const STARTER_TEAMS = [
         raceKey: 'eebek',
         sex: 'Female',
         occupationName: 'Medical Officer',
-        vitals: { age: 39, occupationName: 'Medical Officer' },
+        vitals: { age: 39, occupationName: 'Medical Officer', wealth: 1080 },
         attributes: { ps: 67, ag: 45, co: 263, pr: 60, ws: 68, it: 90, mc: 90, in: 57 },
         secondaryStats: { aim: 75, brawl: 125, move: 57 },
         defaultWeaponId: 'autolaser',
@@ -129,7 +129,7 @@ export const STARTER_TEAMS = [
         raceKey: 'vjespere',
         sex: 'Male',
         occupationName: 'Specialist (Biological / Ecological)',
-        vitals: { age: 52, occupationName: 'Specialist (Biological / Ecological)' },
+        vitals: { age: 52, occupationName: 'Specialist (Biological / Ecological)', wealth: 960 },
         attributes: { ps: 92, ag: 107, co: 127, pr: 71, ws: 87, it: 90, mc: 91, in: 90 },
         secondaryStats: { aim: 96, brawl: 99, move: 90 },
         defaultWeaponId: 'screamer',
@@ -154,7 +154,7 @@ export const STARTER_TEAMS = [
         raceKey: 'lowkaa',
         sex: 'Female',
         occupationName: 'Freelance / CCOP Investigator',
-        vitals: { age: 21, occupationName: 'Freelance / CCOP Investigator' },
+        vitals: { age: 21, occupationName: 'Freelance / CCOP Investigator', wealth: 820 },
         attributes: { ps: 55, ag: 63, co: 43, pr: 49, ws: 55, it: 54, mc: 54, in: 50 },
         secondaryStats: { aim: 57, brawl: 52, move: 53 },
         defaultWeaponId: 'stingRay',
@@ -169,7 +169,7 @@ export const STARTER_TEAMS = [
         raceKey: 'aracnian_blue',
         sex: 'Male',
         occupationName: 'Explorer (Scout)',
-        vitals: { age: 29, occupationName: 'Explorer (Scout)' },
+        vitals: { age: 29, occupationName: 'Explorer (Scout)', wealth: 640 },
         attributes: { ps: 65, ag: 345, co: 145, pr: 170, ws: 60, it: 50, mc: 49, in: 55 },
         secondaryStats: { aim: 148, brawl: 182, move: 185 },
         defaultWeaponId: 'autolaser',
@@ -697,9 +697,22 @@ export function inferDefaultLoadout(rawChar) {
   const race = normalizeSpeciesName(char.raceKey || char.race || 'Human');
   const notes = `${char.weaponsNotes || ''} ${char.notes?.weapons || ''} ${char.equipmentNotes || ''}`.toLowerCase();
   const occ = `${char.occupationName || char.vitals?.occupationName || ''}`.toLowerCase();
+  const inv = Array.isArray(char.vitals?.inventory) ? char.vitals.inventory : [];
 
-  let weaponId = char.defaultWeaponId || 'autolaser';
-  if (!char.defaultWeaponId) {
+  const invWeapon = inv.find((item) => item?.combatWeaponId && WEAPONS[item.combatWeaponId]);
+  const invArmor = inv.find((item) => item?.combatArmorId && ARMORS[item.combatArmorId]);
+
+  const equippedWeaponId =
+    char.vitals?.equippedWeaponId && WEAPONS[char.vitals.equippedWeaponId]
+      ? char.vitals.equippedWeaponId
+      : invWeapon?.combatWeaponId || null;
+  const equippedArmorId =
+    char.vitals?.equippedArmorId && ARMORS[char.vitals.equippedArmorId]
+      ? char.vitals.equippedArmorId
+      : invArmor?.combatArmorId || null;
+
+  let weaponId = equippedWeaponId || char.defaultWeaponId || 'autolaser';
+  if (!equippedWeaponId && !char.defaultWeaponId) {
     if (notes.includes('fusion')) weaponId = 'fusionRifle';
     else if (notes.includes('sting')) weaponId = 'stingRay';
     else if (notes.includes('hvlcmg') || notes.includes('storm')) weaponId = 'stormHvlcmg';
@@ -711,8 +724,8 @@ export function inferDefaultLoadout(rawChar) {
     else if (race === 'Vjesperé' || occ.includes('medic')) weaponId = 'screamer';
   }
 
-  let armorId = char.defaultArmorId || 'vacSuit';
-  if (!char.defaultArmorId) {
+  let armorId = equippedArmorId || char.defaultArmorId || 'vacSuit';
+  if (!equippedArmorId && !char.defaultArmorId) {
     if (notes.includes('prism')) armorId = 'prismSuit';
     else if (notes.includes('living')) armorId = 'livingArmor';
     else if (notes.includes('vest') || notes.includes('ablative') || notes.includes('ballistic')) armorId = 'armoredVest';

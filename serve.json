@@ -2,6 +2,8 @@
   "public": "public",
   "cleanUrls": true,
   "rewrites": [
+    { "source": "/share/**", "destination": "/machina/index.html" },
+    { "source": "/share-team/**", "destination": "/machina/index.html" },
     { "source": "/machina/**", "destination": "/machina/index.html" }
   ]
 }
