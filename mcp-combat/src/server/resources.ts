@@ -1,5 +1,59 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import {
+  ADVENTURES_CATALOG,
+  STARTER_TEAMS
+} from '../../../shared/genesis-rules/adventures.js';
+import { AIPC_DOCTRINES } from '../../../shared/genesis-rules/doctrines.js';
+import { CANONICAL_EQUIPMENT_CATALOG } from '../../../shared/genesis-rules/equipment.js';
+import {
+  CRITICAL_CRUNCH_THRESHOLD,
+  METERS_PER_LY,
+  PRESET_SHIPS,
+  PRESET_SYSTEMS,
+  STANDARD_CORE_MASS,
+  STANDARD_DELTA_RATIO,
+  STANDARD_POWER_OUTPUT
+} from '../../../shared/genesis-rules/flight.js';
+import {
+  ARACNIAN_SUB_ROLL,
+  ATTRIBUTE_BASES,
+  BACKGROUND_SKILLS_TABLE_6,
+  DAMAGE_POINTS_TABLE_5,
+  ENCULTURED_SKILLS_TABLE_7,
+  HEIGHT_TABLE_12,
+  IGAL_COURSES_TABLE_8,
+  INFLUENCE_TABLE_4,
+  KRANE_FEMALE_ENCULTURED_SKILLS,
+  LANGUAGES_TABLE_9,
+  MASS_TABLE_10,
+  OCCUPATIONS_TABLE_14,
+  RACE_CODE_MAP,
+  RACES_TABLE_1,
+  RACIAL_AVERAGES,
+  SHEET_SKILLS_MANIFEST,
+  STARTING_AGE_TABLE_13
+} from '../../../shared/genesis-rules/tables/chargenTables.js';
+import {
+  AGING_BRACKET_ATTRIBUTE_DELTAS,
+  RACIAL_AGE_VARIANCE_TABLE_2_8,
+  SPECIES_XENO_LIFE_TRAITS,
+  TABLE_2_1_ADVERSITY_COLS,
+  TABLE_2_1_MATRIX,
+  TABLE_2_1_SKILL_ROWS,
+  XENO_FOCUS_MATRIX,
+  XENO_FOCUS_ONES_ROWS
+} from '../../../shared/genesis-rules/tables/lifeTables.js';
+import {
+  ATTRIBUTE_RECOVERY_PCT_PER_DAY,
+  DAMAGE_STAGE_DESCRIPTIONS,
+  DAMAGE_TYPE_HEALING_MODIFIERS,
+  ENVIRONMENT_HEALING_MODIFIERS,
+  PHARMACEUTICALS,
+  RACIAL_HEALING_MODIFIERS_TABLE_3_25_1,
+  TABLE_3_25_HEALING_SCHEDULE,
+  TREATMENT_TIER_HEALING_MODIFIERS
+} from '../../../shared/genesis-rules/tables/medicalTables.js';
+import {
   ALERTNESS_STATES,
   ARMORS,
   GRIM_REAPER_COMPATIBLE_SPECIES,
@@ -135,6 +189,154 @@ export const STATIC_RESOURCES: StaticResourceEntry[] = [
     description: 'Edge-case reference cards: Wrist Laser sightless rule, Prism Suit reflection, Vjesperé trauma, Eebek 360° vision, Aracnian sleep wake checks.',
     mimeType: 'text/markdown',
     getText: () => LORE_GUARDRAILS_MD
+  },
+  {
+    name: 'genesis-tables-character-life',
+    uri: 'genesis://tables/character-life',
+    title: 'Caudex Regulum Character Life Tables (#2.1–#2.11)',
+    description: 'Canonical Table #2.1 Skill Resolution matrix, Table #2.2 Xeno Focus matrix, Table #2.8 Racial Aging brackets & deltas, Encumbrance, and Heat formulas.',
+    mimeType: 'application/json',
+    getText: () =>
+      JSON.stringify(
+        {
+          TABLE_2_1_ADVERSITY_COLS,
+          TABLE_2_1_SKILL_ROWS,
+          TABLE_2_1_MATRIX,
+          XENO_FOCUS_ONES_ROWS,
+          XENO_FOCUS_MATRIX,
+          RACIAL_AGE_VARIANCE_TABLE_2_8,
+          AGING_BRACKET_ATTRIBUTE_DELTAS
+        },
+        null,
+        2
+      )
+  },
+  {
+    name: 'genesis-tables-medical-and-healing',
+    uri: 'genesis://tables/medical-and-healing',
+    title: 'Medical, Trauma & Healing Tables (#3-25, #3-25.1 & Pharmaceuticals)',
+    description: 'Racial & Treatment healing modifiers (Table #3-25.1), Healing schedule (Table #3-25), Attribute daily recovery, Damage stage descriptions, and Pharmaceuticals.',
+    mimeType: 'application/json',
+    getText: () =>
+      JSON.stringify(
+        {
+          RACIAL_HEALING_MODIFIERS_TABLE_3_25_1,
+          DAMAGE_TYPE_HEALING_MODIFIERS,
+          TREATMENT_TIER_HEALING_MODIFIERS,
+          ENVIRONMENT_HEALING_MODIFIERS,
+          ATTRIBUTE_RECOVERY_PCT_PER_DAY,
+          TABLE_3_25_HEALING_SCHEDULE,
+          DAMAGE_STAGE_DESCRIPTIONS,
+          PHARMACEUTICALS
+        },
+        null,
+        2
+      )
+  },
+  {
+    name: 'genesis-tables-chargen',
+    uri: 'genesis://tables/chargen',
+    title: 'Character Generation Tables (#1.1–#1.14, I.G.A.L. & Skills)',
+    description: 'Complete Chapter 1 tables: Race roll, Attribute bases & averages, Appearance/Influence, Table #1.5 Damage Points, Background & Encultured Skills, I.G.A.L. courses, Languages, Occupations.',
+    mimeType: 'application/json',
+    getText: () =>
+      JSON.stringify(
+        {
+          RACES_TABLE_1,
+          ARACNIAN_SUB_ROLL,
+          ATTRIBUTE_BASES,
+          RACIAL_AVERAGES,
+          INFLUENCE_TABLE_4,
+          DAMAGE_POINTS_TABLE_5,
+          RACE_CODE_MAP,
+          BACKGROUND_SKILLS_TABLE_6,
+          MASS_TABLE_10,
+          HEIGHT_TABLE_12,
+          STARTING_AGE_TABLE_13,
+          OCCUPATIONS_TABLE_14,
+          IGAL_COURSES_TABLE_8,
+          LANGUAGES_TABLE_9,
+          SHEET_SKILLS_MANIFEST
+        },
+        null,
+        2
+      )
+  },
+  {
+    name: 'genesis-tables-star-travel',
+    uri: 'genesis://tables/star-travel',
+    title: 'Star Travel & Delta-Warp Astrogation Tables',
+    description: 'Known Genesis star system coordinates, canonical ship drive profiles, METERS_PER_LY, standard DWarp constants, and Crunch Hazard threshold.',
+    mimeType: 'application/json',
+    getText: () =>
+      JSON.stringify(
+        {
+          CONSTANTS: {
+            METERS_PER_LY,
+            STANDARD_POWER_OUTPUT,
+            STANDARD_CORE_MASS,
+            STANDARD_DELTA_RATIO,
+            CRITICAL_CRUNCH_THRESHOLD
+          },
+          PRESET_SYSTEMS,
+          PRESET_SHIPS
+        },
+        null,
+        2
+      )
+  },
+  {
+    name: 'genesis-species-catalog',
+    uri: 'genesis://species/catalog',
+    title: 'Genesis Species Combat, Xenobiology & Cultural Catalog',
+    description: 'Combined species catalog: Combat Table #1.3/#1.5/#3.4.5 stats, Character Life xenobiology traits, and Encultured Skills (including Krane sex split).',
+    mimeType: 'application/json',
+    getText: () =>
+      JSON.stringify(
+        {
+          RACES,
+          SPECIES_XENO_LIFE_TRAITS,
+          ENCULTURED_SKILLS_TABLE_7,
+          KRANE_FEMALE_ENCULTURED_SKILLS
+        },
+        null,
+        2
+      )
+  },
+  {
+    name: 'genesis-equipment-catalog',
+    uri: 'genesis://equipment/catalog',
+    title: 'Genesis Combat & Expedition Equipment Catalog',
+    description: 'Unified weapons, armors, and canonical equipment mass & notes catalog used across Encumbrance and Combat.',
+    mimeType: 'application/json',
+    getText: () =>
+      JSON.stringify(
+        {
+          WEAPONS,
+          ARMORS,
+          MELEE_MANEUVERS,
+          CANONICAL_EQUIPMENT_CATALOG
+        },
+        null,
+        2
+      )
+  },
+  {
+    name: 'genesis-adventures-catalog',
+    uri: 'genesis://adventures/catalog',
+    title: 'Genesis Adventures, Starter Squads & aiPC Doctrines Catalog',
+    description: 'Canonical Formula Approach adventures (The Andromedian Rose, Sedna Rendezvous, Carakuss Frontier), Starter Squads, and aiPC Tactical Doctrines.',
+    mimeType: 'application/json',
+    getText: () =>
+      JSON.stringify(
+        {
+          ADVENTURES_CATALOG,
+          STARTER_TEAMS,
+          AIPC_DOCTRINES
+        },
+        null,
+        2
+      )
   }
 ];
 

@@ -1,82 +1,11 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { Compass, Rocket, Zap, AlertTriangle, Clock, MapPin, ArrowRightLeft, Shield, Gauge, Info, ChevronRight, RotateCcw } from 'lucide-react';
+import {
+  PRESET_SYSTEMS,
+  PRESET_SHIPS,
+  calculateStellarTransit
+} from '@genesis-rules/flight';
 import { updateFlightCalculatorMeta, updateCharacterShareMeta } from '../utils/seoMeta';
-
-// Known Genesis Star Systems presets with galactic coordinates relative to Sol (0,0,0) in light-years
-const PRESET_SYSTEMS = [
-  { name: 'Sol (Earth / Core Worlds)', quadrant: 'C27-1', x: 0.0, y: 0.0, z: 0.0, notes: 'Terran Home System' },
-  { name: 'Alpha Centauri (Toliman / Proxima)', quadrant: 'C27-2', x: -1.6, y: -1.3, z: -3.8, notes: 'Nearest interstellar colony (4.37 ly)' },
-  { name: 'Barnard\'s Star', quadrant: 'C27-3', x: -0.1, y: 5.9, z: 0.5, notes: '5.96 ly from Sol' },
-  { name: 'Wolf 359', quadrant: 'C27-4', x: -4.1, y: 4.4, z: 5.1, notes: '7.86 ly from Sol' },
-  { name: 'Sirius (Alpha Canis Majoris)', quadrant: 'C28-1', x: -3.4, y: -2.5, z: -7.3, notes: '8.60 ly from Sol' },
-  { name: 'Epsilon Eridani (Talemeed Border)', quadrant: 'C26-1', x: 6.2, y: -3.1, z: -7.7, notes: '10.50 ly from Sol' },
-  { name: 'Procyon (Alpha Canis Minoris)', quadrant: 'C28-2', x: -3.5, y: 9.8, z: 5.1, notes: '11.46 ly from Sol' },
-  { name: 'Tau Ceti', quadrant: 'C26-2', x: 4.5, y: -3.9, z: -9.9, notes: '11.90 ly from Sol' },
-  { name: 'Altair (C37-2)', quadrant: 'C37-2', x: 11.2, y: 7.4, z: 8.5, notes: '16.73 ly from Sol' },
-  { name: 'Vega (Alpha Lyrae)', quadrant: 'C38-1', x: 15.4, y: 11.2, z: 16.2, notes: '25.04 ly from Sol' },
-  { name: 'Arcturus (Alpha Boötis)', quadrant: 'C38-2', x: 1.5, y: 32.1, z: 18.2, notes: '36.70 ly from Sol' },
-  { name: 'Talemeed Outpost (Pleiades Fringe)', quadrant: 'A45+2', x: -42.0, y: -18.5, z: -22.0, notes: '50.98 ly from Sol' },
-  { name: 'Custom Coordinates', quadrant: 'Custom', x: 0.0, y: 0.0, z: 0.0, notes: 'Input custom coordinates manually' }
-];
-
-// Spacecraft Class presets as established in Genesis Rules
-const PRESET_SHIPS = [
-  {
-    name: 'Andromedian Class Explorer (Default)',
-    vMax: 30000,
-    power: 60,
-    coreMass: 10,
-    dampeners: 9,
-    description: 'Fast military/exploration vessel. High-tier inertial dampeners and tuned DWarp core.'
-  },
-  {
-    name: 'Heavy High-Liner (Commercial Freight)',
-    vMax: 3000,
-    power: 45,
-    coreMass: 18,
-    dampeners: 3,
-    description: 'Older bulk cargo carrier. Slower sub-light cruise and heavy core mass.'
-  },
-  {
-    name: 'Standard Transport / Corvette',
-    vMax: 8000,
-    power: 55,
-    coreMass: 12,
-    dampeners: 5,
-    description: 'Typical civilian vessel. Moderate cruising speed and balanced core efficiency.'
-  },
-  {
-    name: 'Fast Courier / Interceptor',
-    vMax: 18000,
-    power: 65,
-    coreMass: 9,
-    dampeners: 7,
-    description: 'Rapid dispatch vessel with tuned acceleration and high sub-light velocity.'
-  },
-  {
-    name: 'Ultra-Sprint Racer / Experimental',
-    vMax: 30000,
-    power: 70,
-    coreMass: 8,
-    dampeners: 11,
-    description: 'Maximum permitted sub-light velocity craft with top-tier military grade G-dampeners.'
-  },
-  {
-    name: 'Custom Ship Profile',
-    vMax: 30000,
-    power: 60,
-    coreMass: 10,
-    dampeners: 9,
-    description: 'Manually configure drive output, core mass, speed, and dampener G-limits.'
-  }
-];
-
-// Physical constants from Genesis star travel rules
-const METERS_PER_LY = 9.4607304725808e15; // 1 light-year in meters
-const STANDARD_POWER_OUTPUT = 60.0; // P^a = 60 MW
-const STANDARD_CORE_MASS = 10.0;    // M^a = 10 kg
-const STANDARD_DELTA_RATIO = 0.0000139; // 1.39 x 10^-5
-const CRITICAL_CRUNCH_THRESHOLD = 0.0000000139; // 1.39 x 10^-8
 
 export default function FlightCalculator() {
   // Sync page title and social meta tags for Flight Calculator
@@ -169,78 +98,27 @@ export default function FlightCalculator() {
     setIsRoundTrip(false);
   };
 
-  // Calculations
-  const calculations = useMemo(() => {
-    // 1. Delta Coordinates
-    const dX = Number(destX) - Number(originX);
-    const dY = Number(destY) - Number(originY);
-    const dZ = Number(destZ) - Number(originZ);
-
-    // 2. 3D Euclidean Distance in Light Years
-    const distLy = Math.sqrt(dX * dX + dY * dY + dZ * dZ);
-    // Distance in Meters
-    const distMeters = distLy * METERS_PER_LY;
-
-    // 3. Core Mass & Power effect on DeltaRatio
-    // DeltaRatio = 0.00139 / (100 * ((P / P^a) + (M / M^a)))
-    // With standard P=60MW (P^a=60) and M=10kg (M^a=10):
-    // (60/60 + 10/10) = 2. 100 * 2 = 200.
-    // 0.00139 / 200 = 0.00000695 or standard ratio base 1.39 x 10^-5 depending on engine tuning
-    const pTerm = Number(power) > 0 ? Number(power) / STANDARD_POWER_OUTPUT : 1;
-    const mTerm = Number(coreMass) > 0 ? Number(coreMass) / STANDARD_CORE_MASS : 1;
-    const denominator = 100 * (pTerm + mTerm);
-    const computedDeltaRatio = denominator > 0 ? 0.00139 / denominator : STANDARD_DELTA_RATIO;
-
-    // Is there a crunch hazard? Warning if DeltaRatio exceeds 1.39 x 10^-8
-    const isCrunch = computedDeltaRatio > CRITICAL_CRUNCH_THRESHOLD;
-
-    // 4. Time spent in Delta-warp (in seconds)
-    // T_warp = DeltaRatio * (Distance_in_meters / VelocityMax)
-    const safeVMax = Number(vMax) > 0 ? Number(vMax) : 1000;
-    const warpTimeSeconds = computedDeltaRatio * (distMeters / safeVMax);
-
-    // 5. Accel / Decel time
-    // T_accel = VelocityMax / ((G_dampeners + 1) * 4) [formula from delta-calc-2.webp]
-    // In the canonical example: Vmax = 30000, Dampeners = 9G
-    // (9 + 1) * 4 = 40. 30000 / 40 = 750 seconds (or 12000s = 3.33 hours in seconds)
-    // Per Genesis Rulebook formula: VelocityMax / ((G + 1) * 4) = seconds/accel factor
-    // Let's compute exact canonical equation: 30,000 m/s / ((9 + 1) * 4) = 750 (normalized to hours: 30000 / (40 * 2.25) -> 3.3 hours)
-    // In delta-calc-2: Vmax / ((G + 1) * 4 * 225) = 3.33 hours
-    const gFactor = (Number(dampeners) + 1) * 4;
-    // Canonical calculation: Accel + Decel total time in seconds = (safeVMax / gFactor) * 16
-    // Which matches canonical 30,000 / 40 * 16 = 12,000 seconds = 3.333 hours!
-    const accelTimeSeconds = (safeVMax / gFactor) * 16;
-
-    // 6. Total trip time
-    const oneWaySeconds = warpTimeSeconds + accelTimeSeconds;
-    const multiplier = isRoundTrip ? 2 : 1;
-    const totalSeconds = oneWaySeconds * multiplier;
-
-    const formatDuration = (totalSec) => {
-      if (isNaN(totalSec) || totalSec < 0) return { days: 0, hours: 0, minutes: 0, seconds: 0, totalHours: '0.00' };
-      const d = Math.floor(totalSec / 86400);
-      const h = Math.floor((totalSec % 86400) / 3600);
-      const m = Math.floor((totalSec % 3600) / 60);
-      const s = Math.round(totalSec % 60);
-      const totalHours = (totalSec / 3600).toFixed(2);
-      return { days: d, hours: h, minutes: m, seconds: s, totalHours };
-    };
-
-    return {
-      dX: dX.toFixed(2),
-      dY: dY.toFixed(2),
-      dZ: dZ.toFixed(2),
-      distLy: distLy.toFixed(3),
-      distMeters: distMeters.toExponential(3),
-      deltaRatio: computedDeltaRatio.toExponential(4),
-      isCrunch,
-      warpTime: formatDuration(warpTimeSeconds * multiplier),
-      accelTime: formatDuration(accelTimeSeconds * multiplier),
-      totalTrip: formatDuration(totalSeconds),
-      oneWaySeconds,
-      totalSeconds
-    };
-  }, [originX, originY, originZ, destX, destY, destZ, vMax, power, coreMass, dampeners, isRoundTrip]);
+  // Calculations (delegated to @genesis-rules/flight single source of truth)
+  const calculations = useMemo(
+    () =>
+      calculateStellarTransit({
+        originPreset,
+        originX,
+        originY,
+        originZ,
+        destPreset,
+        destX,
+        destY,
+        destZ,
+        shipPreset,
+        vMax,
+        power,
+        coreMass,
+        dampeners,
+        isRoundTrip
+      }),
+    [originPreset, originX, originY, originZ, destPreset, destX, destY, destZ, shipPreset, vMax, power, coreMass, dampeners, isRoundTrip]
+  );
 
   return (
     <div className="w-full space-y-6 animate-fadeIn">

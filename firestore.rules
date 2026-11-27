@@ -44,6 +44,15 @@ rules_version = '2';
 //              changes restricted to owner and staff only.
 //              Deletable only by the owner or Engine Staff / Super Admins.
 //
+// Collection: adventures/{adventureId}
+// Document ID: adventure session UUID or alphanumeric string
+// Description: Synchronized adventure sessions for Genesis RPG / theEngine / MCP server.
+//              Readable if public, or if caller is adventure owner, in userIds, or Engine Staff / Super Admins.
+//              Creatable by authenticated users where ownerId == request.auth.uid.
+//              Updatable by owner, Engine Staff / Super Admins, or participants (userIds), with ownership
+//              and visibility changes restricted to owner and staff only.
+//              Deletable only by the owner or Engine Staff / Super Admins.
+//
 // Common Character Fields:
 //   - id: string (optional on create, but if present must equal characterId; immutable on update if present)
 //   - name: string (required, 1 to 100 characters) - Character name
@@ -103,6 +112,36 @@ rules_version = '2';
 //   - memberIds: list of character IDs (optional, max 100 entries)
 //   - userIds: list of user UIDs (optional, max 100 entries)
 //   - invitations: list of invitation maps (optional, max 100 entries)
+//   - adventureState: map or null (optional, active synchronized adventure session metadata)
+//   - createdAt: timestamp (optional/serverTimestamp on create; immutable on update if present)
+//   - updatedAt: timestamp (optional/serverTimestamp on create or update)
+//
+// Fields for adventures/{adventureId}:
+//   - id: string (optional, must equal adventureId if present, immutable on update)
+//   - title: string (required, 1 to 150 characters)
+//   - adventureId: string (optional, 1 to 100 characters)
+//   - themeThesis: string or null (optional, max 1000 characters)
+//   - lure: string or null (optional, max 2000 characters)
+//   - motivation: string or null (optional, max 2000 characters)
+//   - disclosureEpiphany: string or null (optional, max 2000 characters)
+//   - conclusion: string or null (optional, max 2000 characters)
+//   - inMediaRes: bool (optional)
+//   - procedure: int or number (optional, 1 to 3)
+//   - currentMilestoneIndex: int or number (optional, >= 0)
+//   - completedMilestoneIds: list (optional, max 100 entries)
+//   - unlockedDisclosures: list (optional, max 100 entries)
+//   - epiphanyUnlocked: bool (optional)
+//   - elapsedHours: number (optional, >= 0)
+//   - partyWaterConsumedLiters: number (optional, >= 0)
+//   - partyEfficiency: number (optional, >= 0)
+//   - pacingPressure: int or number (optional)
+//   - activeEncounterId: string or null (optional, max 128 characters)
+//   - status: string (optional, enum in ['active', 'combat', 'concluded'])
+//   - squadId: string or null (optional, max 128 characters)
+//   - ownerId: string (required, max 128 chars; must match request.auth.uid on create; immutable on update except by Engine Staff)
+//   - userIds: list of user UIDs (optional, max 100 entries)
+//   - isPublic: bool (optional, only owner or Engine Staff may toggle on update)
+//   - state: map or null (optional, full serialized AdventureSessionState snapshot when synced from theEngine or MCP server)
 //   - createdAt: timestamp (optional/serverTimestamp on create; immutable on update if present)
 //   - updatedAt: timestamp (optional/serverTimestamp on create or update)
 //
@@ -336,6 +375,7 @@ service cloud.firestore {
         'memberIds',
         'userIds',
         'invitations',
+        'adventureState',
         'createdAt',
         'updatedAt'
       ];
@@ -361,6 +401,84 @@ service cloud.firestore {
         (!('memberIds' in data) || (data.memberIds is list && data.memberIds.size() <= 100)) &&
         (!('userIds' in data) || (data.userIds is list && data.userIds.size() <= 100)) &&
         (!('invitations' in data) || (data.invitations is list && data.invitations.size() <= 100)) &&
+        // Optional synchronized adventure session metadata
+        (!('adventureState' in data) || data.adventureState == null || data.adventureState is map) &&
+        // Optional timestamps
+        (!('createdAt' in data) || data.createdAt is timestamp) &&
+        (!('updatedAt' in data) || data.updatedAt is timestamp);
+    }
+
+    // ===============================================================
+    // Adventures Domain Validators
+    // ===============================================================
+
+    function allowedAdventureFields() {
+      return [
+        'id',
+        'title',
+        'adventureId',
+        'themeThesis',
+        'lure',
+        'motivation',
+        'disclosureEpiphany',
+        'conclusion',
+        'inMediaRes',
+        'procedure',
+        'currentMilestoneIndex',
+        'completedMilestoneIds',
+        'unlockedDisclosures',
+        'epiphanyUnlocked',
+        'elapsedHours',
+        'partyWaterConsumedLiters',
+        'partyEfficiency',
+        'pacingPressure',
+        'activeEncounterId',
+        'status',
+        'squadId',
+        'ownerId',
+        'userIds',
+        'isPublic',
+        'state',
+        'createdAt',
+        'updatedAt'
+      ];
+    }
+
+    function isValidAdventurePayload(data, adventureDocId) {
+      return hasOnlyAllowedFields(allowedAdventureFields()) &&
+        hasRequiredFields(['title', 'ownerId']) &&
+        // Required fields
+        data.title is string && data.title.size() > 0 && data.title.size() <= 150 &&
+        data.ownerId is string && data.ownerId.size() > 0 && data.ownerId.size() <= 128 &&
+        // Optional id and adventureId fields
+        (!('id' in data) || (data.id is string && data.id == adventureDocId)) &&
+        (!('adventureId' in data) || (data.adventureId is string && data.adventureId.size() > 0 && data.adventureId.size() <= 100)) &&
+        // Optional narrative text fields (string or null, bounded)
+        (!('themeThesis' in data) || data.themeThesis == null || (data.themeThesis is string && data.themeThesis.size() <= 1000)) &&
+        (!('lure' in data) || data.lure == null || (data.lure is string && data.lure.size() <= 2000)) &&
+        (!('motivation' in data) || data.motivation == null || (data.motivation is string && data.motivation.size() <= 2000)) &&
+        (!('disclosureEpiphany' in data) || data.disclosureEpiphany == null || (data.disclosureEpiphany is string && data.disclosureEpiphany.size() <= 2000)) &&
+        (!('conclusion' in data) || data.conclusion == null || (data.conclusion is string && data.conclusion.size() <= 2000)) &&
+        // Optional session flags and numbers
+        (!('inMediaRes' in data) || data.inMediaRes is bool) &&
+        (!('procedure' in data) || ((data.procedure is int || data.procedure is number) && data.procedure >= 1 && data.procedure <= 3)) &&
+        (!('currentMilestoneIndex' in data) || ((data.currentMilestoneIndex is int || data.currentMilestoneIndex is number) && data.currentMilestoneIndex >= 0)) &&
+        (!('completedMilestoneIds' in data) || (data.completedMilestoneIds is list && data.completedMilestoneIds.size() <= 100)) &&
+        (!('unlockedDisclosures' in data) || (data.unlockedDisclosures is list && data.unlockedDisclosures.size() <= 100)) &&
+        (!('epiphanyUnlocked' in data) || data.epiphanyUnlocked is bool) &&
+        (!('elapsedHours' in data) || (data.elapsedHours is number && data.elapsedHours >= 0)) &&
+        (!('partyWaterConsumedLiters' in data) || (data.partyWaterConsumedLiters is number && data.partyWaterConsumedLiters >= 0)) &&
+        (!('partyEfficiency' in data) || (data.partyEfficiency is number && data.partyEfficiency >= 0)) &&
+        (!('pacingPressure' in data) || (data.pacingPressure is int || data.pacingPressure is number)) &&
+        // Optional encounter, status, and squad linkage
+        (!('activeEncounterId' in data) || data.activeEncounterId == null || (data.activeEncounterId is string && data.activeEncounterId.size() <= 128)) &&
+        (!('status' in data) || (data.status is string && data.status in ['active', 'combat', 'concluded'])) &&
+        (!('squadId' in data) || data.squadId == null || (data.squadId is string && data.squadId.size() <= 128)) &&
+        // Optional participant list and visibility
+        (!('userIds' in data) || (data.userIds is list && data.userIds.size() <= 100)) &&
+        (!('isPublic' in data) || data.isPublic is bool) &&
+        // Optional full serialized AdventureSessionState snapshot from theEngine / MCP server
+        (!('state' in data) || data.state == null || data.state is map) &&
         // Optional timestamps
         (!('createdAt' in data) || data.createdAt is timestamp) &&
         (!('updatedAt' in data) || data.updatedAt is timestamp);
@@ -512,6 +630,49 @@ service cloud.firestore {
         // Immutable field protection
         (!('id' in resource.data) || request.resource.data.id == resource.data.id) &&
         (!('createdAt' in resource.data) || request.resource.data.createdAt == resource.data.createdAt);
+
+      // Delete allowed only for creator/owner or engine staff
+      allow delete: if isAuthenticated() &&
+        (resource.data.ownerId == request.auth.uid || isEngineStaff());
+    }
+
+    // ===============================================================
+    // Adventures Collection
+    // ===============================================================
+    match /adventures/{adventureId} {
+      // Read allowed if:
+      // 1. Adventure is public (isPublic == true)
+      // 2. Authenticated user is the adventure owner
+      // 3. Authenticated user is a participant in userIds
+      // 4. Authenticated user is Engine Staff / Super Admin
+      allow read: if ('isPublic' in resource.data && resource.data.isPublic == true) ||
+        (isAuthenticated() && (
+          resource.data.ownerId == request.auth.uid ||
+          ('userIds' in resource.data && request.auth.uid in resource.data.userIds) ||
+          isEngineStaff()
+        ));
+
+      // Create allowed if authenticated and ownerId matches auth uid
+      allow create: if isAuthenticated() &&
+        request.resource.data.ownerId == request.auth.uid &&
+        isValidAdventurePayload(request.resource.data, adventureId);
+
+      // Update allowed for owner, engine staff, or participant in userIds
+      // - Only owner or engine staff can change ownerId or isPublic
+      // - id and createdAt are immutable once set
+      allow update: if isAuthenticated() &&
+        (
+          resource.data.ownerId == request.auth.uid ||
+          isEngineStaff() ||
+          ('userIds' in resource.data && request.auth.uid in resource.data.userIds)
+        ) &&
+        isValidAdventurePayload(request.resource.data, adventureId) &&
+        // Only owner or engine staff can transfer ownership or change public visibility
+        ((resource.data.ownerId == request.auth.uid || isEngineStaff()) ||
+          !request.resource.data.diff(resource.data).affectedKeys().hasAny(['ownerId', 'isPublic'])) &&
+        // Immutable field protection
+        (!('id' in resource.data) || ('id' in request.resource.data && request.resource.data.id == resource.data.id)) &&
+        (!('createdAt' in resource.data) || ('createdAt' in request.resource.data && request.resource.data.createdAt == resource.data.createdAt));
 
       // Delete allowed only for creator/owner or engine staff
       allow delete: if isAuthenticated() &&

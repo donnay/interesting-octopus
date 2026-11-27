@@ -120,7 +120,12 @@ export function createCombatHttpServer(options: CombatHttpServerOptions = {}): h
         }
 
         try {
-          const result = tool.execute(parsed.data, store);
+          const authHeader = req.headers.authorization;
+          const idToken =
+            typeof authHeader === 'string' && authHeader.toLowerCase().startsWith('bearer ')
+              ? authHeader.slice(7).trim()
+              : undefined;
+          const result = await tool.execute(parsed.data, store, { idToken });
           sendJson(res, 200, result);
         } catch (err) {
           const message = err instanceof Error ? err.message : String(err);

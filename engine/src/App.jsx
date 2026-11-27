@@ -1,26 +1,38 @@
-import React, { useState, useEffect } from 'react';
+import React, { Suspense, lazy, useState, useEffect } from 'react';
 import { Routes, Route, useNavigate, useLocation, useParams, useSearchParams } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
-import CharacterGenerator from './components/CharacterGenerator';
-import CharacterVault from './components/CharacterVault';
-import UniverseDirectory from './components/UniverseDirectory';
-import DiceRoller from './components/DiceRoller';
-import AuthModal from './components/AuthModal';
-import CharacterSheetView from './components/CharacterSheetView';
-import GeminiKeyModal from './components/GeminiKeyModal';
-import GeminiKeyPage from './components/GeminiKeyPage';
-import TeamsDirectory from './components/TeamsDirectory';
-import FlightCalculator from './components/FlightCalculator';
-import CombatWizard from './components/CombatWizard';
-import AdventureSetup from './components/AdventureSetup';
-import CharacterLife from './components/CharacterLife';
-import GenesisShop from './components/GenesisShop';
-import AdminDashboard from './components/AdminDashboard';
 import SiteHeader from './components/SiteHeader';
 import SiteFooter from './components/SiteFooter';
+import AuthModal from './components/AuthModal';
+import GeminiKeyModal from './components/GeminiKeyModal';
 import { resolveFullCharacterById, mergeWithLocalShopState } from './services/characterService';
 import { hydrateCharacter } from './data/chargenRules';
 import { updateCharacterShareMeta } from './utils/seoMeta';
+
+const CharacterGenerator = lazy(() => import('./components/CharacterGenerator'));
+const CharacterVault = lazy(() => import('./components/CharacterVault'));
+const UniverseDirectory = lazy(() => import('./components/UniverseDirectory'));
+const DiceRoller = lazy(() => import('./components/DiceRoller'));
+const CharacterSheetView = lazy(() => import('./components/CharacterSheetView'));
+const GeminiKeyPage = lazy(() => import('./components/GeminiKeyPage'));
+const TeamsDirectory = lazy(() => import('./components/TeamsDirectory'));
+const FlightCalculator = lazy(() => import('./components/FlightCalculator'));
+const CombatWizard = lazy(() => import('./components/CombatWizard'));
+const AdventureSetup = lazy(() => import('./components/AdventureSetup'));
+const CharacterLife = lazy(() => import('./components/CharacterLife'));
+const GenesisShop = lazy(() => import('./components/GenesisShop'));
+const AdminDashboard = lazy(() => import('./components/AdminDashboard'));
+
+function RouteLoadingFallback() {
+  return (
+    <div className="flex-1 flex items-center justify-center py-20">
+      <div className="text-center space-y-3">
+        <div className="w-10 h-10 border-2 border-cyan-500 border-t-transparent rounded-full animate-spin mx-auto"></div>
+        <p className="font-mono text-sm text-cyan-300">Loading Caudex Machina Module...</p>
+      </div>
+    </div>
+  );
+}
 
 // Standalone Character Sheet Page component driven by route params and query params
 function StandaloneCharacterRoute({ onSelectCharacter, onOpenShop }) {
@@ -339,7 +351,8 @@ function AppContent() {
       {/* Main Content Area via React Router Routes */}
       <main className="flex-1 outer py-8">
         <div className="inner">
-          <Routes>
+          <Suspense fallback={<RouteLoadingFallback />}>
+            <Routes>
             <Route
               path="/"
               element={
@@ -483,7 +496,8 @@ function AppContent() {
               path="*"
               element={<CharacterGenerator onSaveSuccess={() => navigate('/vault')} />}
             />
-          </Routes>
+            </Routes>
+          </Suspense>
         </div>
       </main>
 
@@ -497,15 +511,17 @@ function AppContent() {
                 <span>Synchronizing Full Record...</span>
               </div>
             )}
-            <CharacterSheetView
-              character={selectedCharacter}
-              onClose={() => {
-                setSelectedCharacter(null);
-                setIsSelectedLoading(false);
-              }}
-              onOpenShop={handleOpenShopForCharacter}
-              isStandalone={false}
-            />
+            <Suspense fallback={<RouteLoadingFallback />}>
+              <CharacterSheetView
+                character={selectedCharacter}
+                onClose={() => {
+                  setSelectedCharacter(null);
+                  setIsSelectedLoading(false);
+                }}
+                onOpenShop={handleOpenShopForCharacter}
+                isStandalone={false}
+              />
+            </Suspense>
           </div>
         </div>
       )}
