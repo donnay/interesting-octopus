@@ -90,6 +90,10 @@ export async function createTeam(user, { name, purpose, notes, formationDate, in
       occupationName: initialCharacter.vitals?.occupationName || initialCharacter.occupationName || 'Operative',
       imageUrl: thumbImg,
       portraitSeed: initialCharacter.portraitSeed || null,
+      controlMode: (initialCharacter.controlMode ?? initialCharacter.vitals?.controlMode) === 'aiPC' ? 'aiPC' : 'pc',
+      aiDoctrine: initialCharacter.aiDoctrine || initialCharacter.vitals?.aiDoctrine || 'balanced',
+      aiPersona: initialCharacter.aiPersona ?? initialCharacter.vitals?.aiPersona ?? '',
+      isRecruitedAiPc: false,
       joinedAt: new Date().toISOString()
     });
     memberIds.push(initialCharacter.id);
@@ -247,68 +251,150 @@ export async function updateTeamImage(teamId, imageUrl) {
   return true;
 }
 
-export async function addCharacterToTeam(teamId, user, character) {
+export async function addCharacterToTeam(teamId, user, character, options = {}) {
   if (!teamId || !user || !character) throw new Error('Team, User, and Character are required.');
-  const docRef = doc(db, 'teams', teamId);
-  const snap = await getDoc(docRef);
-  if (!snap.exists()) throw new Error('Team not found.');
+  const charId = String(character.id || character.characterId || '').trim();
+  if (!charId) throw new Error('Selected character is missing a valid Operative ID.');
 
-  const team = snap.data();
+  const docRef = doc(db, 'teams', teamId);
+  let team = options.currentTeam && options.currentTeam.id === teamId ? options.currentTeam : null;
+  if (!team) {
+    const snap = await getDoc(docRef);
+    if (!snap.exists()) throw new Error('Team not found.');
+    team = snap.data();
+  }
+
+  const callerEmail = (user.email || '').trim().toLowerCase();
+  const isStaff = callerEmail.endsWith('@theengine.com') || callerEmail === 'kevindclarke@gmail.com';
   const existingMembers = team.members || [];
   const existingMemberIds = team.memberIds || [];
   const existingUserIds = team.userIds || [];
 
-  if (existingMemberIds.includes(character.id)) {
+  if (team.ownerId !== user.uid && !existingUserIds.includes(user.uid) && !isStaff) {
+    throw new Error('Only the Squad Leader or invited squad members can assign operatives to this team.');
+  }
+
+  const alreadyInTeam =
+    existingMemberIds.some((id) => String(id) === charId) ||
+    existingMembers.some((m) => String(m.characterId) === charId);
+  if (alreadyInTeam) {
     throw new Error('This character is already a member of this team.');
+  }
+
+  const charControlMode = character.controlMode ?? character.vitals?.controlMode;
+  const isRecruitedAiPc = Boolean(options.isRecruitedAiPc);
+  if (isRecruitedAiPc && charControlMode !== 'aiPC') {
+    throw new Error('Only public operatives designated as aiPC by their creator can be recruited into external squads.');
   }
 
   const rawCharImg = character.imageUrl || character.aiPortrait || '';
   const thumbImg = await createThumbnailForStorage(rawCharImg, 160, 0.75);
 
+  const resolvedControlMode = isRecruitedAiPc
+    ? 'aiPC'
+    : (options.controlMode || (charControlMode === 'aiPC' ? 'aiPC' : 'pc'));
+
+  const parsedSeed =
+    character.portraitSeed != null && !Number.isNaN(Number(character.portraitSeed))
+      ? Math.abs(Math.floor(Number(character.portraitSeed)))
+      : null;
+
   const newMember = {
-    characterId: character.id,
-    userId: user.uid,
-    userEmail: user.email || '',
+    characterId: charId,
+    userId: isRecruitedAiPc ? (character.authorId || character.userId || user.uid) : user.uid,
+    userEmail: isRecruitedAiPc ? (character.authorEmail || '') : (user.email || ''),
+    recruitedByUid: isRecruitedAiPc ? user.uid : null,
+    isRecruitedAiPc,
+    controlMode: resolvedControlMode === 'aiPC' ? 'aiPC' : 'pc',
+    aiDoctrine: options.aiDoctrine || character.aiDoctrine || character.vitals?.aiDoctrine || 'balanced',
+    aiPersona: typeof (options.aiPersona ?? character.aiPersona ?? character.vitals?.aiPersona) === 'string'
+      ? String(options.aiPersona ?? character.aiPersona ?? character.vitals?.aiPersona).slice(0, 1000)
+      : '',
     name: character.name || 'Unnamed Operative',
     raceKey: character.raceKey || 'human',
     sex: character.sex || 'M',
     occupationName: character.vitals?.occupationName || character.occupationName || 'Operative',
-    imageUrl: thumbImg,
-    portraitSeed: character.portraitSeed || null,
+    imageUrl: thumbImg || '',
+    portraitSeed: parsedSeed,
     joinedAt: new Date().toISOString()
   };
 
   const updatedMembers = [...existingMembers, newMember];
-  const updatedMemberIds = [...existingMemberIds, character.id];
+  const updatedMemberIds = Array.from(new Set([...existingMemberIds.map(String), charId]));
   const updatedUserIds = Array.from(new Set([...existingUserIds, user.uid]));
 
-  await updateDoc(docRef, {
+  // Firestore persistentLocalCache queues the write locally right away; guard against stalled long-polling streams
+  const updatePromise = updateDoc(docRef, {
     members: updatedMembers,
     memberIds: updatedMemberIds,
     userIds: updatedUserIds,
     updatedAt: serverTimestamp()
   });
 
-  // Ensure character is published in public_characters so teammates and public roster viewers can inspect full faithful record
-  try {
-    const publicRef = doc(db, 'public_characters', character.id);
-    const publicSnap = await getDoc(publicRef);
-    if (!publicSnap.exists()) {
-      const cleanChar = sanitizeCharacterForFirestore(character);
-      await setDoc(publicRef, {
-        ...cleanChar,
-        id: character.id,
-        authorId: user.uid,
-        isPublic: true,
-        updatedAt: serverTimestamp()
-      }, { merge: true });
-      invalidateCharacterCaches(character.id, user.uid);
-    }
-  } catch (pubErr) {
-    console.warn('Could not mirror team operative to public_characters:', pubErr);
+  await Promise.race([
+    updatePromise,
+    new Promise((resolve) => setTimeout(resolve, 6000))
+  ]);
+  updatePromise.catch((err) => console.error('Background squad sync error:', err));
+
+  // Mirror owned character to public_characters asynchronously in the background so UI closes immediately
+  if (!isRecruitedAiPc) {
+    void (async () => {
+      try {
+        const publicRef = doc(db, 'public_characters', charId);
+        const publicSnap = await getDoc(publicRef);
+        if (!publicSnap.exists()) {
+          const cleanChar = sanitizeCharacterForFirestore(character);
+          await setDoc(
+            publicRef,
+            {
+              ...cleanChar,
+              id: charId,
+              authorId: user.uid,
+              isPublic: true,
+              updatedAt: serverTimestamp()
+            },
+            { merge: true }
+          );
+          invalidateCharacterCaches(charId, user.uid);
+        }
+      } catch (pubErr) {
+        console.warn('Could not mirror team operative to public_characters:', pubErr);
+      }
+    })();
   }
 
   invalidateTeamCaches(teamId, user.uid);
+  return updatedMembers;
+}
+
+export async function updateTeamMemberControl(teamId, characterId, { controlMode, aiDoctrine, aiPersona }) {
+  if (!teamId || !characterId) throw new Error('Team ID and Character ID required.');
+  const docRef = doc(db, 'teams', teamId);
+  const snap = await getDoc(docRef);
+  if (!snap.exists()) throw new Error('Team not found.');
+
+  const team = snap.data();
+  const updatedMembers = (team.members || []).map((m) => {
+    if (m.characterId !== characterId) return m;
+    // Recruited external aiPCs always stay in aiPC mode; their doctrine/persona can still be tuned for this squad
+    const nextControlMode = m.isRecruitedAiPc
+      ? 'aiPC'
+      : (controlMode === 'aiPC' ? 'aiPC' : 'pc');
+    return {
+      ...m,
+      controlMode: nextControlMode,
+      ...(aiDoctrine !== undefined ? { aiDoctrine } : {}),
+      ...(aiPersona !== undefined ? { aiPersona: String(aiPersona || '').slice(0, 1000) } : {})
+    };
+  });
+
+  await updateDoc(docRef, {
+    members: updatedMembers,
+    updatedAt: serverTimestamp()
+  });
+
+  invalidateTeamCaches(teamId);
   return updatedMembers;
 }
 

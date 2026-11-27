@@ -210,6 +210,11 @@ export default function CharacterVault({ onSelectCharacter, onOpenAuth }) {
                       <h3 className="font-['Orbitron'] font-bold text-lg text-white group-hover:text-cyan-400 transition truncate">
                         {char.name}
                       </h3>
+                      {char.controlMode === 'aiPC' && (
+                        <span className="px-1.5 py-0.2 text-[8px] font-mono rounded bg-fuchsia-950/80 text-fuchsia-300 border border-fuchsia-500/50 shrink-0" title="AI Game Master Companion (aiPC)">
+                          aiPC
+                        </span>
+                      )}
                       {char.isPublic && (
                         <span className="px-1.5 py-0.2 text-[8px] font-mono rounded bg-emerald-950/80 text-emerald-400 border border-emerald-800/60 uppercase shrink-0" title="Visible in Genesis Universe">
                           UNIVERSE

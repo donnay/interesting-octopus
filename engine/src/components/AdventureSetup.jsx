@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { getUserTeams, getPublicTeams } from '../services/teamService';
 import { getCharacters, getPublicCharacterById, getCharacterById } from '../services/characterService';
 import { hydrateCharacter, STARTING_AGE_TABLE_13 } from '../data/chargenRules';
+import { AIPC_DOCTRINES, AIPC_DOCTRINE_MAP } from '../data/aipcDoctrines';
 import {
   ACTIVE_ADVENTURE_CONTEXT_KEY,
   ADVENTURE_HANDOFF_STORAGE_KEY,
@@ -38,7 +39,8 @@ import {
   ExternalLink,
   AlertCircle,
   Lock,
-  Activity
+  Activity,
+  Bot
 } from 'lucide-react';
 
 export default function AdventureSetup({ onSelectCharacter, onOpenAuth }) {
@@ -189,6 +191,10 @@ export default function AdventureSetup({ onSelectCharacter, onOpenAuth }) {
                   id: fullDoc.id || cid,
                   characterId: cid,
                   imageUrl: fullDoc.imageUrl || fullDoc.aiPortrait || member.imageUrl || '',
+                  controlMode: member.controlMode ?? fullDoc.controlMode ?? 'pc',
+                  aiDoctrine: member.aiDoctrine ?? fullDoc.aiDoctrine,
+                  aiPersona: member.aiPersona ?? fullDoc.aiPersona ?? '',
+                  isRecruitedAiPc: Boolean(member.isRecruitedAiPc),
                   occupationName:
                     fullDoc.vitals?.occupationName ||
                     fullDoc.occupationName ||
@@ -206,6 +212,10 @@ export default function AdventureSetup({ onSelectCharacter, onOpenAuth }) {
                   name: member.name || 'Unnamed Operative',
                   raceKey: member.raceKey || 'human',
                   sex: member.sex || 'Male',
+                  controlMode: member.controlMode ?? 'pc',
+                  aiDoctrine: member.aiDoctrine,
+                  aiPersona: member.aiPersona ?? '',
+                  isRecruitedAiPc: Boolean(member.isRecruitedAiPc),
                   occupationName: member.occupationName || 'Operative',
                   imageUrl: member.imageUrl || '',
                   vitals: {
@@ -325,8 +335,20 @@ export default function AdventureSetup({ onSelectCharacter, onOpenAuth }) {
   }, [userTeams, publicTeams, teamQuery]);
 
   const deployedCharacters = useMemo(
-    () => resolvedCharacters.filter((c) => includedCharIds.includes(c.id)),
-    [resolvedCharacters, includedCharIds]
+    () =>
+      resolvedCharacters
+        .filter((c) => includedCharIds.includes(c.id))
+        .map((c) => {
+          const lo = loadouts[c.id];
+          return lo
+            ? {
+                ...c,
+                controlMode: lo.controlMode ?? c.controlMode ?? 'pc',
+                aiDoctrine: lo.aiDoctrine ?? c.aiDoctrine ?? 'balanced'
+              }
+            : c;
+        }),
+    [resolvedCharacters, includedCharIds, loadouts]
   );
 
   const launchPayload = useMemo(() => {
@@ -702,18 +724,23 @@ export default function AdventureSetup({ onSelectCharacter, onOpenAuth }) {
                     {resolvedCharacters.map((char) => {
                       const deployChecked = includedCharIds.includes(char.id);
                       const charLoadout = loadouts[char.id] || inferDefaultLoadout(char);
+                      const isCharAiPc = (charLoadout.controlMode ?? char.controlMode) === 'aiPC';
+                      const activeDoctrine = charLoadout.aiDoctrine || char.aiDoctrine || 'balanced';
                       const speciesLabel = normalizeSpeciesName(char.raceKey || char.race || 'Human');
                       const checkId = `deploy-${char.id}`;
                       const wepId = `weapon-${char.id}`;
                       const armId = `armor-${char.id}`;
                       const alertId = `alertness-${char.id}`;
+                      const docId = `doctrine-${char.id}`;
 
                       return (
                         <li
                           key={char.id}
                           className={`rounded-xl border p-4 transition-all ${
                             deployChecked
-                              ? 'border-cyan-500/40 bg-slate-950/80'
+                              ? isCharAiPc
+                                ? 'border-fuchsia-500/45 bg-slate-950/85'
+                                : 'border-cyan-500/40 bg-slate-950/80'
                               : 'border-slate-800 bg-slate-950/40 opacity-65'
                           }`}
                         >
@@ -724,6 +751,16 @@ export default function AdventureSetup({ onSelectCharacter, onOpenAuth }) {
                                 <span className="text-xs font-mono px-2 py-0.5 rounded bg-slate-800 text-cyan-300">
                                   {speciesLabel}
                                 </span>
+                                {isCharAiPc ? (
+                                  <span className="text-[11px] font-mono font-bold px-2 py-0.5 rounded bg-fuchsia-950/90 text-fuchsia-300 border border-fuchsia-500/50 inline-flex items-center gap-1">
+                                    <Bot className="w-3 h-3 text-fuchsia-400" aria-hidden="true" />
+                                    <span>aiPC • {AIPC_DOCTRINE_MAP[activeDoctrine]?.shortLabel || 'Balanced'}</span>
+                                  </span>
+                                ) : (
+                                  <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-cyan-950/70 text-cyan-300 border border-cyan-500/30">
+                                    PC
+                                  </span>
+                                )}
                                 <span className="text-xs text-slate-400">
                                   {char.occupationName || char.vitals?.occupationName || 'Operative'}
                                 </span>
@@ -739,7 +776,29 @@ export default function AdventureSetup({ onSelectCharacter, onOpenAuth }) {
                               </div>
                             </div>
 
-                            <div className="flex flex-wrap items-center gap-3">
+                            <div className="flex flex-wrap items-center gap-2.5">
+                              {!char.isRecruitedAiPc && (
+                                <button
+                                  type="button"
+                                  aria-pressed={isCharAiPc}
+                                  onClick={() =>
+                                    updateCharLoadout(
+                                      char.id,
+                                      'controlMode',
+                                      isCharAiPc ? 'pc' : 'aiPC'
+                                    )
+                                  }
+                                  className={`px-2.5 py-1.5 rounded-lg border text-xs font-mono font-bold flex items-center gap-1.5 min-h-[38px] cursor-pointer transition ${
+                                    isCharAiPc
+                                      ? 'border-fuchsia-500/60 bg-fuchsia-950/60 text-fuchsia-200 hover:bg-fuchsia-900/60'
+                                      : 'border-slate-700 bg-slate-900 text-slate-300 hover:border-fuchsia-500/40 hover:text-fuchsia-300'
+                                  }`}
+                                >
+                                  <Bot className="w-3.5 h-3.5 text-fuchsia-400" aria-hidden="true" />
+                                  <span>{isCharAiPc ? 'aiPC Mode' : 'Set aiPC'}</span>
+                                  <span className="sr-only"> for {char.name}</span>
+                                </button>
+                              )}
                               {onSelectCharacter && (
                                 <button
                                   type="button"
@@ -768,9 +827,13 @@ export default function AdventureSetup({ onSelectCharacter, onOpenAuth }) {
                             </div>
                           </div>
 
-                          {/* Per-Operative Tactical Gear Controls */}
+                          {/* Per-Operative Tactical Gear & aiPC Doctrine Controls */}
                           {deployChecked && (
-                            <div className="mt-3 pt-3 border-t border-slate-800/80 grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                            <div
+                              className={`mt-3 pt-3 border-t border-slate-800/80 grid grid-cols-1 ${
+                                isCharAiPc ? 'sm:grid-cols-2 xl:grid-cols-4' : 'sm:grid-cols-3'
+                              } gap-2.5`}
+                            >
                               <div className="flex flex-col gap-1">
                                 <label
                                   htmlFor={wepId}
@@ -839,6 +902,31 @@ export default function AdventureSetup({ onSelectCharacter, onOpenAuth }) {
                                   ))}
                                 </select>
                               </div>
+
+                              {isCharAiPc && (
+                                <div className="flex flex-col gap-1">
+                                  <label
+                                    htmlFor={docId}
+                                    className="text-[11px] font-mono uppercase text-fuchsia-300"
+                                  >
+                                    aiPC Doctrine
+                                  </label>
+                                  <select
+                                    id={docId}
+                                    value={activeDoctrine}
+                                    onChange={(e) =>
+                                      updateCharLoadout(char.id, 'aiDoctrine', e.target.value)
+                                    }
+                                    className="min-h-[44px] px-2.5 py-1.5 rounded-lg border border-fuchsia-500/45 bg-slate-900 text-sm text-fuchsia-100"
+                                  >
+                                    {AIPC_DOCTRINES.map((doc) => (
+                                      <option key={doc.id} value={doc.id}>
+                                        {doc.label}
+                                      </option>
+                                    ))}
+                                  </select>
+                                </div>
+                              )}
                             </div>
                           )}
                         </li>

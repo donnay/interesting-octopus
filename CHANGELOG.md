@@ -7,6 +7,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 ## [Unreleased]
 
 ### Added
+- **AI Game Master Squad Companions (`aiPC`) Across Caudex Machina** (`engine/src/data/aipcDoctrines.js`, `engine/src/components/CharacterGenerator.jsx`, `engine/src/components/CharacterSheetView.jsx`, `engine/src/components/UniverseDirectory.jsx`, `engine/src/components/TeamsDirectory.jsx`, `engine/src/components/AdventureSetup.jsx`, `engine/src/components/GenesisShop.jsx`, `engine/src/components/CombatWizard.tsx`, `engine/src/components/CharacterLife.jsx`, `mcp-combat/`, `firestore.rules`):
+  - Added `controlMode` (`'pc'` | `'aiPC'`), 5 canonical **Tactical Doctrines** (`Balanced`, `Medic / Support`, `Cautious Recon`, `Vanguard`, `Bodyguard`), and optional `aiPersona` roleplay directives across Character Generator, Character Sheet, Vault, and Firestore Security Rules.
+  - Added an `aiPC Companions Only` filter in **Personalities** (`/machina/universe`) and a **Recruit Public `aiPC`** flow + per-squad `[ PC | aiPC ]` toggles in **Squads** (`/machina/teams`), keeping recruited companions session-scoped so original creator sheets are never mutated.
+  - Pre-configured Canonical Starter Squads as `1 Lead PC + Companion aiPCs`, added session-level `aiPC` toggles & MCP schema export in **Adventure Setup** (`/machina/adventure`), and added a 1-click **Auto-Outfit `aiPC` Loadout** button in **Outfitter & Shop** (`/machina/shop`).
+  - Added a guided 1-click **Execute `aiPC` Turn** action in **Combat Wizard** (`/machina/combat`), automatic digital `1:100sd` rolling for `aiPC`s during Tabletop Dice sessions + in-character companion narration in **Character Life** (`/machina/life`), and `aiPC` rules in the `genesis-gm-conductor` MCP prompt.
 - **Firebase Spike-Protection & CDN Cost Guardrails** (`functions/index.js`, `firebase.json`, `engine/src/firebase.js`, `engine/src/services/characterService.js`, `engine/src/services/teamService.js`, `engine/src/context/AuthContext.jsx`):
   - Added the CDN-cached `publicDirectoryFeed` HTTP Cloud Function (`/machina/api/public-directory`, `s-maxage=300, stale-while-revalidate=600`) to serve public Personalities (`public_characters`) and Squads (`teams`) from Firebase Hosting's Fastly edge cache while replacing inline base64 portraits with 7-day CDN-cached `/machina/share-image/:id` and `/machina/share-team-image/:id` URLs (~95% smaller directory payloads and >99% fewer Firestore reads during traffic spikes).
   - Enforced `maxInstances` concurrency caps (`5`–`10`) across all Cloud Functions (`sendContactEmail`, `characterShareMeta`, `characterShareImage`, `teamShareMeta`, `teamShareImage`, `publicDirectoryFeed`, `getAdminOverview`) to prevent unbounded instance scaling.
@@ -18,6 +23,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
   - Added 3-minute client-side TTL read caches (automatically invalidated on mutations, with explicit force-refresh on `[ REFRESH ]` actions), bounded `limit()` clauses on all Firestore fallback queries, and session-scoped throttling on `users/{uid}` login profile sync writes.
 
 ### Fixed
+- **Squad Operative Assignment & `vitals`-Compatible `aiPC` Persistence** (`engine/src/services/characterService.js`, `engine/src/services/teamService.js`, `engine/src/components/TeamsDirectory.jsx`, `engine/src/data/chargenRules.js`, `engine/src/utils/imageOptimizer.js`, `functions/index.js`):
+  - Nested `controlMode`, `aiDoctrine`, and `aiPersona` inside the character `vitals` map on Firestore writes and lifted them automatically on read/hydration so saves succeed seamlessly against both deployed and updated `firestore.rules`.
+  - Streamlined **Assign or Recruit Squad Operative** (`Confirm Assignment` / `Recruit aiPC`) by reusing in-memory squad state, moving `public_characters` mirroring to the background, normalizing legacy character IDs, bounding thumbnail decoding, and adding live spinner and inline alert states.
 - **Character Share Image Path Parsing & Squad Fallback** (`functions/index.js`):
   - Fixed `/machina/share-image/:sheetId` path extraction in `characterShareImage` and added public Squad member portrait fallback for legacy `public_characters` records.
 

@@ -28,6 +28,7 @@ export const STARTER_TEAMS = [
         name: 'Nixole',
         raceKey: 'lowkaa',
         sex: 'Female',
+        controlMode: 'pc',
         occupationName: 'Investigator (CCOP Field Agent)',
         vitals: { age: 21, occupationName: 'Investigator (CCOP Field Agent)', wealth: 820 },
         attributes: { ps: 55, ag: 63, co: 43, pr: 49, ws: 55, it: 58, mc: 56, in: 52 },
@@ -43,6 +44,9 @@ export const STARTER_TEAMS = [
         name: 'Alann',
         raceKey: 'human',
         sex: 'Male',
+        controlMode: 'aiPC',
+        aiDoctrine: 'vanguard',
+        aiPersona: 'Bold frontier scout; lays down Storm SMG suppressive fire to shield Princess Agina and Nixole.',
         occupationName: 'Explorer (Scout)',
         vitals: { age: 23, occupationName: 'Explorer (Scout)', wealth: 740 },
         attributes: { ps: 58, ag: 58, co: 54, pr: 52, ws: 58, it: 67, mc: 67, in: 55 },
@@ -58,6 +62,9 @@ export const STARTER_TEAMS = [
         name: 'Dr. Jelan',
         raceKey: 'eebek',
         sex: 'Other',
+        controlMode: 'aiPC',
+        aiDoctrine: 'medic_support',
+        aiPersona: 'Calm Eebek physician communicating via ULF transceiver; prioritizes immediate triage and non-lethal Screamer fire.',
         occupationName: 'Specialist (Medic)',
         vitals: { age: 44, occupationName: 'Specialist (Medic)', wealth: 1150 },
         attributes: { ps: 68, ag: 38, co: 280, pr: 40, ws: 62, it: 60, mc: 58, in: 60 },
@@ -83,6 +90,7 @@ export const STARTER_TEAMS = [
         name: 'Ammon-dur',
         raceKey: 'eebek',
         sex: 'Male',
+        controlMode: 'pc',
         occupationName: 'P.S.F. Security Officer',
         vitals: { age: 48, occupationName: 'P.S.F. Security Officer', wealth: 890 },
         attributes: { ps: 80, ag: 40, co: 292, pr: 40, ws: 78, it: 79, mc: 67, in: 50 },
@@ -98,6 +106,9 @@ export const STARTER_TEAMS = [
         name: 'Akido Yashiro',
         raceKey: 'human',
         sex: 'Male',
+        controlMode: 'aiPC',
+        aiDoctrine: 'cautious_recon',
+        aiPersona: 'Cool-headed P.S.F. pilot; calls vector angles and lines up disciplined Autolaser shots from cover.',
         occupationName: 'Explorer (Pilot)',
         vitals: { age: 27, occupationName: 'Explorer (Pilot)', wealth: 780 },
         attributes: { ps: 53, ag: 70, co: 75, pr: 75, ws: 76, it: 78, mc: 76, in: 56 },
@@ -113,6 +124,9 @@ export const STARTER_TEAMS = [
         name: 'Shurru Kant',
         raceKey: 'eebek',
         sex: 'Female',
+        controlMode: 'aiPC',
+        aiDoctrine: 'medic_support',
+        aiPersona: 'Eebek Medical Officer; keeps constant biometric watch on the away team and administers field triage.',
         occupationName: 'Medical Officer',
         vitals: { age: 39, occupationName: 'Medical Officer', wealth: 1080 },
         attributes: { ps: 67, ag: 45, co: 263, pr: 60, ws: 68, it: 90, mc: 90, in: 57 },
@@ -128,6 +142,9 @@ export const STARTER_TEAMS = [
         name: 'Prof. Villmoot',
         raceKey: 'vjespere',
         sex: 'Male',
+        controlMode: 'aiPC',
+        aiDoctrine: 'cautious_recon',
+        aiPersona: 'Pacifist Vjesperé xenobiologist; abhors lethal violence, relies on Screamer stunners, and spots ecological hazards.',
         occupationName: 'Specialist (Biological / Ecological)',
         vitals: { age: 52, occupationName: 'Specialist (Biological / Ecological)', wealth: 960 },
         attributes: { ps: 92, ag: 107, co: 127, pr: 71, ws: 87, it: 90, mc: 91, in: 90 },
@@ -153,6 +170,7 @@ export const STARTER_TEAMS = [
         name: 'Nixole',
         raceKey: 'lowkaa',
         sex: 'Female',
+        controlMode: 'pc',
         occupationName: 'Freelance / CCOP Investigator',
         vitals: { age: 21, occupationName: 'Freelance / CCOP Investigator', wealth: 820 },
         attributes: { ps: 55, ag: 63, co: 43, pr: 49, ws: 55, it: 54, mc: 54, in: 50 },
@@ -168,6 +186,9 @@ export const STARTER_TEAMS = [
         name: "K'tchk",
         raceKey: 'aracnian_blue',
         sex: 'Male',
+        controlMode: 'aiPC',
+        aiDoctrine: 'cautious_recon',
+        aiPersona: 'Blue Aracnian scout with 345 AG hyper-reflexes; flanks ambushers from cover with chittering precision.',
         occupationName: 'Explorer (Scout)',
         vitals: { age: 29, occupationName: 'Explorer (Scout)', wealth: 640 },
         attributes: { ps: 65, ag: 345, co: 145, pr: 170, ws: 60, it: 50, mc: 49, in: 55 },
@@ -738,7 +759,11 @@ export function inferDefaultLoadout(rawChar) {
   if (!WEAPONS[weaponId]) weaponId = 'autolaser';
   if (!ARMORS[armorId]) armorId = 'vacSuit';
 
-  return { weaponId, armorId, alertness, stance };
+  const controlMode = char.controlMode === 'aiPC' ? 'aiPC' : 'pc';
+  const aiDoctrine = char.aiDoctrine || 'balanced';
+  const aiPersona = char.aiPersona || '';
+
+  return { weaponId, armorId, alertness, stance, controlMode, aiDoctrine, aiPersona };
 }
 
 /**
@@ -760,12 +785,19 @@ export function convertCharacterToCombatant(rawChar, overrideLoadout = {}) {
   const move = Number(sec.move ?? 50);
 
   const alertness = overrideLoadout.alertness ?? defaults.alertness;
+  const controlMode = (overrideLoadout.controlMode ?? defaults.controlMode) === 'aiPC' ? 'aiPC' : 'pc';
+  const aiDoctrine = overrideLoadout.aiDoctrine ?? defaults.aiDoctrine;
+  const aiPersona = overrideLoadout.aiPersona ?? defaults.aiPersona;
+  const baseRole = char.occupationName || char.vitals?.occupationName || 'Player Operative';
 
   return spawnCombatant({
     id: char.characterId || char.id || `pc-${Date.now()}`,
     name: char.name || 'Unnamed Operative',
-    role: char.occupationName || char.vitals?.occupationName || 'Player Operative',
+    role: controlMode === 'aiPC' && !baseRole.includes('aiPC') ? `${baseRole} (aiPC)` : baseRole,
     faction: 'party',
+    controlMode,
+    aiDoctrine,
+    aiPersona: aiPersona || undefined,
     race,
     stats: {
       PS: ps,
@@ -849,7 +881,7 @@ export function buildAdventureEncounterPayload({
         id: `adv-init-${Date.now()}`,
         round: 1,
         tag: 'ADVENTURE',
-        text: `Launched "${encounterTitle}" with team "${team?.name || 'Operative Squad'}" (${partyCombatants.length} PCs vs ${hostileCombatants.length} Hostiles, Range ${scene.rangeM}m, Terrain Class ${scene.terrainClass}).`
+        text: `Launched "${encounterTitle}" with team "${team?.name || 'Operative Squad'}" (${partyCombatants.filter((c) => c.controlMode !== 'aiPC').length} PC, ${partyCombatants.filter((c) => c.controlMode === 'aiPC').length} aiPC vs ${hostileCombatants.length} Hostiles, Range ${scene.rangeM}m, Terrain Class ${scene.terrainClass}).`
       }
     ]
   };
@@ -867,6 +899,9 @@ export function buildAdventureEncounterPayload({
       name: c.name,
       role: c.role,
       faction: c.faction,
+      controlMode: c.controlMode,
+      ...(c.aiDoctrine ? { aiDoctrine: c.aiDoctrine } : {}),
+      ...(c.aiPersona ? { aiPersona: c.aiPersona } : {}),
       race: c.race,
       stats: c.stats,
       weaponId: c.weaponId,
@@ -956,6 +991,9 @@ export function loadActiveAdventureContext() {
                 name: c.name,
                 raceKey: c.raceKey || 'human',
                 occupationName: c.role || 'Operative',
+                controlMode: c.controlMode === 'aiPC' ? 'aiPC' : 'pc',
+                aiDoctrine: c.aiDoctrine || 'balanced',
+                aiPersona: c.aiPersona || '',
                 attributes: {
                   ps: c.stats?.PS ?? 50,
                   ag: c.stats?.AG ?? 50,

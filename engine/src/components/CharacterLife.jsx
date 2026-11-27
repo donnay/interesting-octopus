@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { getUserTeams, getPublicTeams } from '../services/teamService';
 import { getCharacters, getPublicCharacterById, getCharacterById } from '../services/characterService';
 import { hydrateCharacter, STARTING_AGE_TABLE_13 } from '../data/chargenRules';
+import { AIPC_DOCTRINE_MAP } from '../data/aipcDoctrines';
 import {
   ADVENTURE_HANDOFF_STORAGE_KEY,
   ADVENTURES_CATALOG,
@@ -29,6 +30,7 @@ import {
   Activity,
   AlertCircle,
   BookOpen,
+  Bot,
   Check,
   Compass,
   Copy,
@@ -252,6 +254,10 @@ export default function CharacterLife({ onSelectCharacter, onOpenAuth }) {
                   id: fullDoc.id || cid,
                   characterId: cid,
                   imageUrl: fullDoc.imageUrl || fullDoc.aiPortrait || member.imageUrl || '',
+                  controlMode: member.controlMode ?? fullDoc.controlMode ?? 'pc',
+                  aiDoctrine: member.aiDoctrine ?? fullDoc.aiDoctrine,
+                  aiPersona: member.aiPersona ?? fullDoc.aiPersona ?? '',
+                  isRecruitedAiPc: Boolean(member.isRecruitedAiPc),
                   occupationName:
                     fullDoc.vitals?.occupationName ||
                     fullDoc.occupationName ||
@@ -269,6 +275,10 @@ export default function CharacterLife({ onSelectCharacter, onOpenAuth }) {
                   name: member.name || 'Unnamed Operative',
                   raceKey: member.raceKey || 'human',
                   sex: member.sex || 'Male',
+                  controlMode: member.controlMode ?? 'pc',
+                  aiDoctrine: member.aiDoctrine,
+                  aiPersona: member.aiPersona ?? '',
+                  isRecruitedAiPc: Boolean(member.isRecruitedAiPc),
                   occupationName: member.occupationName || 'Operative',
                   vitals: {
                     ...(member.vitals || {}),
@@ -449,10 +459,18 @@ export default function CharacterLife({ onSelectCharacter, onOpenAuth }) {
     );
   };
 
-  const validateManualRollValue = (cid, rawValue) => {
+  const isCharacterAiPc = (char) => {
+    if (!char) return false;
+    const cid = char.characterId || char.id;
+    return (loadouts[cid]?.controlMode ?? char.controlMode) === 'aiPC';
+  };
+
+  const validateManualRollValue = (cid, rawValue, allowBlankForAiPc = false) => {
     if (rollMode !== 'manual') return '';
     const trimmed = String(rawValue ?? '').trim();
-    if (!trimmed) return 'Enter a roll between 1 and 100.';
+    if (!trimmed) {
+      return allowBlankForAiPc ? '' : 'Enter a roll between 1 and 100.';
+    }
     const num = Number(trimmed);
     if (!Number.isInteger(num) || num < 1 || num > 100) {
       return 'Dice roll must be a whole number from 1 to 100.';
@@ -460,11 +478,11 @@ export default function CharacterLife({ onSelectCharacter, onOpenAuth }) {
     return '';
   };
 
-  const handleManualRollChange = (cid, value) => {
+  const handleManualRollChange = (cid, value, allowBlankForAiPc = false) => {
     setManualRolls((prev) => ({ ...prev, [cid]: value }));
     // Clear existing errors as soon as the user edits toward a valid number (forms matrix)
     if (manualRollErrors[cid]) {
-      const check = validateManualRollValue(cid, value);
+      const check = validateManualRollValue(cid, value, allowBlankForAiPc);
       if (!check) {
         setManualRollErrors((prev) => {
           const copy = { ...prev };
@@ -475,9 +493,9 @@ export default function CharacterLife({ onSelectCharacter, onOpenAuth }) {
     }
   };
 
-  const handleManualRollBlur = (cid) => {
+  const handleManualRollBlur = (cid, allowBlankForAiPc = false) => {
     if (rollMode !== 'manual') return;
-    const msg = validateManualRollValue(cid, manualRolls[cid]);
+    const msg = validateManualRollValue(cid, manualRolls[cid], allowBlankForAiPc);
     setManualRollErrors((prev) => {
       const copy = { ...prev };
       if (msg) copy[cid] = msg;
@@ -501,7 +519,7 @@ export default function CharacterLife({ onSelectCharacter, onOpenAuth }) {
       const errors = {};
       targetedCharacters.forEach((c) => {
         const cid = c.characterId || c.id;
-        const msg = validateManualRollValue(cid, manualRolls[cid]);
+        const msg = validateManualRollValue(cid, manualRolls[cid], isCharacterAiPc(c));
         if (msg) errors[cid] = msg;
       });
       if (Object.keys(errors).length > 0) {
@@ -521,8 +539,10 @@ export default function CharacterLife({ onSelectCharacter, onOpenAuth }) {
 
     const resolved = targetedCharacters.map((c) => {
       const cid = c.characterId || c.id;
-      const rollOverride = rollMode === 'manual' ? Number(manualRolls[cid]) : null;
-      return resolveLifeEventForCharacter(
+      const rawManual = String(manualRolls[cid] ?? '').trim();
+      const rollOverride =
+        rollMode === 'manual' && rawManual !== '' ? Number(rawManual) : null;
+      const baseResult = resolveLifeEventForCharacter(
         eventId,
         eventParams,
         c,
@@ -530,6 +550,13 @@ export default function CharacterLife({ onSelectCharacter, onOpenAuth }) {
         sceneContext,
         rollOverride
       );
+      const isAiPc = isCharacterAiPc(c);
+      return {
+        ...baseResult,
+        controlMode: isAiPc ? 'aiPC' : 'pc',
+        aiDoctrine: loadouts[cid]?.aiDoctrine || c.aiDoctrine || 'balanced',
+        aiPersona: c.aiPersona || ''
+      };
     });
 
     setCurrentResults(resolved);
@@ -932,6 +959,15 @@ export default function CharacterLife({ onSelectCharacter, onOpenAuth }) {
                             <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-800 text-cyan-300">
                               {metrics.speciesLabel}
                             </span>
+                            {isCharacterAiPc(char) && (
+                              <span
+                                className="text-[11px] font-mono font-bold px-2 py-0.5 rounded bg-fuchsia-950/90 text-fuchsia-300 border border-fuchsia-500/50 inline-flex items-center gap-1"
+                                title={`AI GM Companion (${AIPC_DOCTRINE_MAP[loadouts[cid]?.aiDoctrine || char.aiDoctrine]?.shortLabel || 'Balanced'})`}
+                              >
+                                <Bot className="w-3 h-3 text-fuchsia-400" aria-hidden="true" />
+                                <span>aiPC</span>
+                              </span>
+                            )}
                             <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-800 text-amber-300">
                               Age {metrics.age} • {metrics.bracket}
                             </span>
@@ -1539,13 +1575,19 @@ export default function CharacterLife({ onSelectCharacter, onOpenAuth }) {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
                   {targetedCharacters.map((c) => {
                     const cid = c.characterId || c.id;
+                    const isAiPc = isCharacterAiPc(c);
                     const err = manualRollErrors[cid];
                     const inputId = `manual-roll-${cid}`;
                     const errId = `manual-roll-err-${cid}`;
                     return (
                       <div key={cid} className="flex flex-col gap-1">
-                        <label htmlFor={inputId} className="text-xs font-mono text-slate-300">
-                          {c.name} Roll (1–100) <span aria-hidden="true">*</span>
+                        <label htmlFor={inputId} className="text-xs font-mono text-slate-300 flex items-center gap-1.5">
+                          <span>{c.name} Roll (1–100)</span>
+                          {isAiPc ? (
+                            <span className="text-[10px] text-fuchsia-300 font-bold">[aiPC Auto]</span>
+                          ) : (
+                            <span aria-hidden="true">*</span>
+                          )}
                         </label>
                         <input
                           id={inputId}
@@ -1553,14 +1595,16 @@ export default function CharacterLife({ onSelectCharacter, onOpenAuth }) {
                           type="text"
                           inputMode="numeric"
                           pattern="^(100|[1-9][0-9]?)$"
-                          required
+                          required={!isAiPc}
                           value={manualRolls[cid] || ''}
-                          onChange={(e) => handleManualRollChange(cid, e.target.value)}
-                          onBlur={() => handleManualRollBlur(cid)}
+                          onChange={(e) => handleManualRollChange(cid, e.target.value, isAiPc)}
+                          onBlur={() => handleManualRollBlur(cid, isAiPc)}
                           aria-invalid={err ? 'true' : undefined}
                           aria-describedby={err ? errId : undefined}
-                          placeholder="e.g. 42"
-                          className="min-h-[48px] px-3 py-2 rounded-lg border border-slate-700 bg-slate-950 text-base text-slate-100 font-mono"
+                          placeholder={isAiPc ? 'Auto-rolled by AI GM (optional override)' : 'e.g. 42'}
+                          className={`min-h-[48px] px-3 py-2 rounded-lg border bg-slate-950 text-base text-slate-100 font-mono ${
+                            isAiPc ? 'border-fuchsia-500/40' : 'border-slate-700'
+                          }`}
                         />
                         {err && (
                           <span id={errId} className="text-xs text-rose-400">

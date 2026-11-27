@@ -86,6 +86,9 @@ const ALLOWED_CHARACTER_FIRESTORE_KEYS = new Set([
   'generalNotes',
   'notes',
   'isPublic',
+  'controlMode',
+  'aiDoctrine',
+  'aiPersona',
   'userId',
   'authorId',
   'authorEmail',
@@ -119,6 +122,26 @@ export function sanitizeCharacterForFirestore(characterData) {
     sanitized.aiPortrait = null;
   }
 
+  // Persist aiPC fields inside `vitals` map so saves succeed against both deployed and upcoming firestore.rules
+  const resolvedMode =
+    (sanitized.controlMode ?? sanitized.vitals?.controlMode) === 'aiPC' ? 'aiPC' : 'pc';
+  const resolvedDoctrine =
+    sanitized.aiDoctrine || sanitized.vitals?.aiDoctrine || 'balanced';
+  const rawPersona = sanitized.aiPersona ?? sanitized.vitals?.aiPersona ?? '';
+  const resolvedPersona = typeof rawPersona === 'string' ? rawPersona.slice(0, 1000) : '';
+
+  if (sanitized.vitals || sanitized.controlMode !== undefined || sanitized.aiDoctrine !== undefined || sanitized.aiPersona !== undefined) {
+    sanitized.vitals = {
+      ...(sanitized.vitals || {}),
+      controlMode: resolvedMode,
+      aiDoctrine: String(resolvedDoctrine).slice(0, 50),
+      aiPersona: resolvedPersona
+    };
+  }
+  delete sanitized.controlMode;
+  delete sanitized.aiDoctrine;
+  delete sanitized.aiPersona;
+
   return sanitized;
 }
 
@@ -126,11 +149,29 @@ export function sanitizeCharacterForFirestore(characterData) {
  * Overlay local Outfitter shopping ledger & cached portrait when newer than cloud record.
  */
 export function mergeWithLocalShopState(char) {
-  if (!char || typeof window === 'undefined') return char;
-  const charId = char.id || char.characterId;
-  if (!charId) return char;
+  if (!char) return char;
 
   let next = { ...char };
+
+  const liftVitalsAiFields = (obj) => {
+    if (!obj?.vitals || typeof obj.vitals !== 'object') return obj;
+    const out = { ...obj };
+    if (!out.controlMode && obj.vitals.controlMode) {
+      out.controlMode = obj.vitals.controlMode;
+    }
+    if (!out.aiDoctrine && obj.vitals.aiDoctrine) {
+      out.aiDoctrine = obj.vitals.aiDoctrine;
+    }
+    if (out.aiPersona === undefined && typeof obj.vitals.aiPersona === 'string') {
+      out.aiPersona = obj.vitals.aiPersona;
+    }
+    return out;
+  };
+
+  const charId = char.id || char.characterId;
+  if (typeof window === 'undefined' || !charId) {
+    return liftVitalsAiFields(next);
+  }
 
   try {
     const cachedSheetRaw = window.localStorage?.getItem(`genesis_sheet_${charId}`);
@@ -170,7 +211,7 @@ export function mergeWithLocalShopState(char) {
     }
   } catch {}
 
-  return next;
+  return liftVitalsAiFields(next);
 }
 
 async function syncUpdateToPublicMirror(userId, characterId, partialFields) {
@@ -263,8 +304,8 @@ export async function getCharacters(userId, { forceRefresh = false } = {}) {
   const snapshot = await getDocs(q);
   
   const rawDocs = snapshot.docs.map(doc => ({
-    id: doc.id,
-    ...doc.data()
+    ...doc.data(),
+    id: doc.id
   }));
   setCachedEntry(cacheKey, rawDocs);
   return rawDocs.map(c => mergeWithLocalShopState(c));
@@ -305,6 +346,22 @@ export async function updateCharacterNarrative(userId, characterId, narrative) {
   if (!userId || !characterId) throw new Error("Authentication and character ID required to update narrative.");
   const docRef = doc(db, 'users', userId, 'characters', characterId);
   const cleanFields = { narrative: narrative || '' };
+  await setDoc(docRef, { ...cleanFields, updatedAt: serverTimestamp() }, { merge: true });
+  await syncUpdateToPublicMirror(userId, characterId, cleanFields);
+  invalidateCharacterCaches(characterId, userId);
+  return true;
+}
+
+export async function updateCharacterAiConfig(userId, characterId, { controlMode, aiDoctrine, aiPersona }) {
+  if (!userId || !characterId) throw new Error("Authentication and character ID required to update aiPC settings.");
+  const docRef = doc(db, 'users', userId, 'characters', characterId);
+  const cleanFields = {
+    vitals: {
+      controlMode: controlMode === 'aiPC' ? 'aiPC' : 'pc',
+      aiDoctrine: aiDoctrine ? String(aiDoctrine).slice(0, 50) : 'balanced',
+      aiPersona: typeof aiPersona === 'string' ? aiPersona.slice(0, 1000) : ''
+    }
+  };
   await setDoc(docRef, { ...cleanFields, updatedAt: serverTimestamp() }, { merge: true });
   await syncUpdateToPublicMirror(userId, characterId, cleanFields);
   invalidateCharacterCaches(characterId, userId);
@@ -362,7 +419,7 @@ export async function getCharacterById(userId, characterId) {
   const docRef = doc(db, 'users', userId, 'characters', characterId);
   const snap = await getDoc(docRef);
   if (!snap.exists()) return null;
-  const raw = { id: snap.id, ...snap.data() };
+  const raw = { ...snap.data(), id: snap.id };
   setCachedEntry(cacheKey, raw);
   return mergeWithLocalShopState(raw);
 }
@@ -447,7 +504,7 @@ export async function getPublicCharacterById(characterId) {
   const docRef = doc(db, 'public_characters', characterId);
   const snap = await getDoc(docRef);
   if (!snap.exists()) return null;
-  const raw = { id: snap.id, ...snap.data() };
+  const raw = { ...snap.data(), id: snap.id };
   setCachedEntry(cacheKey, raw);
   return mergeWithLocalShopState(raw);
 }
@@ -590,8 +647,8 @@ export async function getUniverseCharacters(limitCount = 60, { forceRefresh = fa
     }
 
     const rawChars = snapshot.docs.map(doc => ({
-      id: doc.id,
-      ...doc.data()
+      ...doc.data(),
+      id: doc.id
     }));
 
     rawChars.sort((a, b) => {

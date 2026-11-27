@@ -42,6 +42,8 @@ function summarizeCombatants(state: EncounterState) {
       id: c.id,
       name: c.name,
       faction: c.faction,
+      controlMode: c.controlMode ?? (c.faction === 'hostile' ? 'npc' : 'pc'),
+      aiDoctrine: c.aiDoctrine ?? null,
       race: c.race,
       awake: c.awake,
       lockedOut: c.lockedOut,

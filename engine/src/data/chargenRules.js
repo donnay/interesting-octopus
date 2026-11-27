@@ -1,4 +1,5 @@
 // Official Genesis RPG Character Generation Data & Tables
+import { normalizeControlMode, normalizeAiDoctrine } from './aipcDoctrines';
 
 export const RACES_TABLE_1 = [
   { min: 1, max: 2, name: 'Tanaian', key: 'tanaian' },
@@ -627,14 +628,19 @@ export function hydrateCharacter(raw) {
   const sex = char.sex || 'Female';
   const sexField = sex.toLowerCase() === 'female' || sex.toLowerCase() === 'f' ? 'female' : 'male';
 
-  // 0. Normalize portrait aliases and legacy vitals schema (occupation, height "1.53m", weight "72kg", string age/wealth)
+  // 0. Normalize portrait aliases, aiPC control designation (top-level or vitals), and legacy vitals schema
+  const rawVitals = char.vitals || {};
+  char.controlMode = normalizeControlMode(char.controlMode ?? rawVitals.controlMode);
+  char.aiDoctrine = normalizeAiDoctrine(char.aiDoctrine ?? rawVitals.aiDoctrine, char);
+  const rawPersona = char.aiPersona ?? rawVitals.aiPersona;
+  char.aiPersona = typeof rawPersona === 'string' ? rawPersona : '';
+
   const resolvedImage = char.imageUrl || char.aiPortrait || '';
   if (resolvedImage) {
     char.imageUrl = char.imageUrl || resolvedImage;
     char.aiPortrait = char.aiPortrait || resolvedImage;
   }
 
-  const rawVitals = char.vitals || {};
   const parseNumericMetric = (val, fallback) => {
     if (typeof val === 'number' && Number.isFinite(val)) return val;
     if (typeof val === 'string' && val.trim() !== '') {
@@ -677,7 +683,10 @@ export function hydrateCharacter(raw) {
     age: parseNumericMetric(rawVitals.age ?? char.age, defaultAge),
     height: parseNumericMetric(rawVitals.height ?? char.height, defaultHeight),
     mass: parseNumericMetric(rawVitals.mass ?? rawVitals.weight ?? char.mass ?? char.weight, defaultMass),
-    wealth: normalizedWealth
+    wealth: normalizedWealth,
+    controlMode: char.controlMode,
+    aiDoctrine: char.aiDoctrine,
+    aiPersona: char.aiPersona
   };
 
   // 1. Ensure Secondary Stats (AIM, BRAWL, MOVE)

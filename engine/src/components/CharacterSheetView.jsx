@@ -3,7 +3,8 @@ import { createPortal } from 'react-dom';
 import { useAuth } from '../context/AuthContext';
 import { RACE_VISUAL_PROFILES, buildCharacterPortraitPrompt, generateAiPortraitUrl } from '../data/raceVisuals';
 import { hydrateCharacter, rollDie, rollDice } from '../data/chargenRules';
-import { updateCharacterNotes, updateCharacterSkills, updateCharacterImage, updateCharacterDamage, updateCharacterNarrative, publishCharacterToPublic, unpublishCharacterFromPublic } from '../services/characterService';
+import { AIPC_DOCTRINES, AIPC_DOCTRINE_MAP } from '../data/aipcDoctrines';
+import { updateCharacterNotes, updateCharacterSkills, updateCharacterImage, updateCharacterDamage, updateCharacterNarrative, updateCharacterAiConfig, publishCharacterToPublic, unpublishCharacterFromPublic } from '../services/characterService';
 import { generateGeminiNanoBananaPortrait, getStoredGeminiApiKey, setStoredGeminiApiKey } from '../services/geminiService';
 import { optimizeImageForStorage } from '../utils/imageOptimizer';
 import { updateCharacterShareMeta } from '../utils/seoMeta';
@@ -42,7 +43,8 @@ import {
   RotateCcw,
   Zap,
   Users,
-  ShoppingBag
+  ShoppingBag,
+  Bot
 } from 'lucide-react';
 
 export default function CharacterSheetView({ character: initialChar, onClose, onOpenShop, isStandalone = true }) {
@@ -60,6 +62,9 @@ export default function CharacterSheetView({ character: initialChar, onClose, on
       setVehiclesNotes(hydrated?.vehiclesNotes || hydrated?.notes?.vehicles || '');
       setCommentsNotes(hydrated?.commentsNotes || hydrated?.generalNotes || hydrated?.notes?.comments || '');
       setNarrativeText(hydrated?.narrative || '');
+      setControlMode(hydrated?.controlMode === 'aiPC' ? 'aiPC' : 'pc');
+      setAiDoctrine(hydrated?.aiDoctrine || 'balanced');
+      setAiPersona(hydrated?.aiPersona || '');
       setSheetSkills(hydrated?.sheetSkills || []);
       setDamagePoints(hydrated?.damagePoints || {});
     }
@@ -101,6 +106,13 @@ export default function CharacterSheetView({ character: initialChar, onClose, on
   const [isSavingNarrative, setIsSavingNarrative] = useState(false);
   const [narrativeSaveStatus, setNarrativeSaveStatus] = useState('');
   const [narrativeTab, setNarrativeTab] = useState('write'); // 'write' or 'preview'
+
+  // AI Game Master Companion (aiPC) Configuration State
+  const [controlMode, setControlMode] = useState(character?.controlMode === 'aiPC' ? 'aiPC' : 'pc');
+  const [aiDoctrine, setAiDoctrine] = useState(character?.aiDoctrine || 'balanced');
+  const [aiPersona, setAiPersona] = useState(character?.aiPersona || '');
+  const [isSavingAiConfig, setIsSavingAiConfig] = useState(false);
+  const [aiConfigSaveStatus, setAiConfigSaveStatus] = useState('');
 
   // Active notes tab
   const [activeNotesTab, setActiveNotesTab] = useState('equipment');
@@ -526,6 +538,57 @@ export default function CharacterSheetView({ character: initialChar, onClose, on
     setTimeout(() => setSkillsSaveStatus(''), 4000);
   };
 
+  const handleSaveAiConfig = async (overrideMode = controlMode, overrideDoctrine = aiDoctrine, overridePersona = aiPersona) => {
+    setIsSavingAiConfig(true);
+    setAiConfigSaveStatus('');
+
+    const cleanMode = overrideMode === 'aiPC' ? 'aiPC' : 'pc';
+    const cleanDoctrine = overrideDoctrine || 'balanced';
+    const cleanPersona = overridePersona || '';
+    const updatedChar = {
+      ...character,
+      controlMode: cleanMode,
+      aiDoctrine: cleanDoctrine,
+      aiPersona: cleanPersona,
+      vitals: {
+        ...(character.vitals || {}),
+        controlMode: cleanMode,
+        aiDoctrine: cleanDoctrine,
+        aiPersona: cleanPersona
+      }
+    };
+    setCharacter(updatedChar);
+
+    if (character.id) {
+      try {
+        localStorage.setItem(`genesis_sheet_${character.id}`, JSON.stringify(updatedChar));
+      } catch {}
+    }
+
+    if (user && character.id && canEdit) {
+      try {
+        await updateCharacterAiConfig(user.uid, character.id, {
+          controlMode: cleanMode,
+          aiDoctrine: overrideDoctrine || 'balanced',
+          aiPersona: overridePersona || ''
+        });
+        setAiConfigSaveStatus(
+          cleanMode === 'aiPC'
+            ? 'Designated as aiPC Companion & synced to Cloud!'
+            : 'Set to Player Character (PC) & synced to Cloud!'
+        );
+      } catch (err) {
+        console.error('Failed to save aiPC config:', err);
+        setAiConfigSaveStatus(`Saved locally (Cloud sync: ${err.message})`);
+      }
+    } else {
+      setAiConfigSaveStatus('Saved to active session.');
+    }
+
+    setIsSavingAiConfig(false);
+    setTimeout(() => setAiConfigSaveStatus(''), 4000);
+  };
+
   // Handle User Custom Image Upload
   const handleImageFileSelect = async (e) => {
     const file = e.target.files?.[0];
@@ -820,9 +883,20 @@ export default function CharacterSheetView({ character: initialChar, onClose, on
               <Sparkles className="w-4 h-4" />
               <span>Genesis Tabletop RPG Official Character Record</span>
             </div>
-            <h1 className="text-3xl sm:text-4xl font-black font-['Orbitron'] text-white tracking-wide">
-              {character.name}
-            </h1>
+            <div className="flex flex-wrap items-center gap-2.5">
+              <h1 className="text-3xl sm:text-4xl font-black font-['Orbitron'] text-white tracking-wide">
+                {character.name}
+              </h1>
+              {character.controlMode === 'aiPC' && (
+                <span
+                  className="px-2.5 py-1 rounded-lg bg-fuchsia-950/80 border border-fuchsia-500/50 text-fuchsia-300 font-mono text-xs font-bold flex items-center gap-1.5"
+                  title={`AI Game Master Companion • Doctrine: ${AIPC_DOCTRINE_MAP[character.aiDoctrine]?.label || 'Balanced'}`}
+                >
+                  <Bot className="w-3.5 h-3.5 text-fuchsia-400" aria-hidden="true" />
+                  <span>aiPC • {AIPC_DOCTRINE_MAP[character.aiDoctrine]?.shortLabel || 'Balanced'}</span>
+                </span>
+              )}
+            </div>
             <p className="text-xs sm:text-sm font-mono text-slate-400 mt-1">
               Species: <a
                 href={raceCaudexUrl}
@@ -1211,6 +1285,132 @@ export default function CharacterSheetView({ character: initialChar, onClose, on
                 )}
               </div>
             )}
+
+            {/* AI Game Master Companion (aiPC) Designation & Tactical Doctrine Card */}
+            <div className="bg-[#111726]/80 border border-fuchsia-500/30 rounded-xl p-4 space-y-3 font-mono text-xs">
+              <div className="flex items-center justify-between pb-2 border-b border-slate-800">
+                <span className="text-fuchsia-300 font-bold uppercase flex items-center space-x-1.5">
+                  <Bot className="w-3.5 h-3.5 text-fuchsia-400" aria-hidden="true" />
+                  <span>Operative Control &amp; aiPC Companion Profile</span>
+                </span>
+                {aiConfigSaveStatus && (
+                  <span role="status" aria-live="polite" className="text-[11px] text-emerald-300">
+                    {aiConfigSaveStatus}
+                  </span>
+                )}
+              </div>
+
+              {canEdit ? (
+                <div className="space-y-3">
+                  <fieldset className="space-y-2">
+                    <legend className="text-[11px] text-slate-400">
+                      Default squad control mode (marking a Public character as <strong className="text-fuchsia-300">aiPC</strong> lets other Squads recruit them as an AI-piloted companion):
+                    </legend>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      <div className="flex items-center gap-2 p-2.5 rounded-lg bg-slate-900/90 border border-slate-700">
+                        <input
+                          type="radio"
+                          id={`sheet-mode-pc-${character.id || 'local'}`}
+                          name={`sheet-control-mode-${character.id || 'local'}`}
+                          value="pc"
+                          checked={controlMode === 'pc'}
+                          onChange={() => {
+                            setControlMode('pc');
+                            handleSaveAiConfig('pc', aiDoctrine, aiPersona);
+                          }}
+                          className="accent-cyan-400"
+                        />
+                        <label htmlFor={`sheet-mode-pc-${character.id || 'local'}`} className="text-slate-200 cursor-pointer">
+                          Player Character (PC)
+                        </label>
+                      </div>
+                      <div className="flex items-center gap-2 p-2.5 rounded-lg bg-slate-900/90 border border-fuchsia-500/40">
+                        <input
+                          type="radio"
+                          id={`sheet-mode-aipc-${character.id || 'local'}`}
+                          name={`sheet-control-mode-${character.id || 'local'}`}
+                          value="aiPC"
+                          checked={controlMode === 'aiPC'}
+                          onChange={() => {
+                            setControlMode('aiPC');
+                            handleSaveAiConfig('aiPC', aiDoctrine, aiPersona);
+                          }}
+                          className="accent-fuchsia-400"
+                        />
+                        <label htmlFor={`sheet-mode-aipc-${character.id || 'local'}`} className="text-fuchsia-300 font-bold cursor-pointer">
+                          AI GM Squad Companion (aiPC)
+                        </label>
+                      </div>
+                    </div>
+                  </fieldset>
+
+                  {controlMode === 'aiPC' && (
+                    <div className="space-y-2.5 pt-1">
+                      <div>
+                        <label htmlFor={`sheet-ai-doctrine-${character.id || 'local'}`} className="block text-[11px] text-fuchsia-300 uppercase mb-1">
+                          Tactical Doctrine
+                        </label>
+                        <select
+                          id={`sheet-ai-doctrine-${character.id || 'local'}`}
+                          name="aiDoctrine"
+                          value={aiDoctrine}
+                          onChange={(e) => setAiDoctrine(e.target.value)}
+                          className="w-full px-3 py-2 bg-slate-950 border border-fuchsia-500/40 focus:border-fuchsia-400 rounded-lg text-xs font-mono text-white focus:outline-none"
+                        >
+                          {AIPC_DOCTRINES.map((doc) => (
+                            <option key={doc.id} value={doc.id}>
+                              {doc.label} — {doc.summary}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                      <div>
+                        <label htmlFor={`sheet-ai-persona-${character.id || 'local'}`} className="block text-[11px] text-slate-400 uppercase mb-1">
+                          AI Persona &amp; Roleplay Directive (Optional)
+                        </label>
+                        <textarea
+                          id={`sheet-ai-persona-${character.id || 'local'}`}
+                          name="aiPersona"
+                          rows={2}
+                          maxLength={1000}
+                          value={aiPersona}
+                          onChange={(e) => setAiPersona(e.target.value)}
+                          placeholder="Speech style, squad loyalties, combat quirks for the AI Game Master..."
+                          className="w-full px-3 py-2 bg-slate-950 border border-slate-700 focus:border-fuchsia-400 rounded-lg text-xs text-slate-200 focus:outline-none font-sans"
+                        />
+                      </div>
+                      <div className="flex justify-end">
+                        <button
+                          type="button"
+                          disabled={isSavingAiConfig}
+                          onClick={() => handleSaveAiConfig(controlMode, aiDoctrine, aiPersona)}
+                          className="px-3 py-1.5 bg-fuchsia-600 hover:bg-fuchsia-500 disabled:opacity-50 text-white font-bold rounded-lg text-xs transition cursor-pointer flex items-center gap-1.5"
+                        >
+                          <Save className="w-3.5 h-3.5" aria-hidden="true" />
+                          <span>{isSavingAiConfig ? 'Saving...' : 'Save aiPC Profile'}</span>
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <div className="space-y-1.5 text-slate-300">
+                  <div>
+                    Designation:{' '}
+                    <strong className={character.controlMode === 'aiPC' ? 'text-fuchsia-300' : 'text-cyan-300'}>
+                      {character.controlMode === 'aiPC'
+                        ? `AI GM Companion (aiPC — ${AIPC_DOCTRINE_MAP[character.aiDoctrine]?.label || 'Balanced'})`
+                        : 'Human Player Character (PC)'}
+                    </strong>
+                  </div>
+                  {character.controlMode === 'aiPC' && character.aiPersona && (
+                    <p className="text-slate-400 italic font-sans text-xs">
+                      &ldquo;{character.aiPersona}&rdquo;
+                    </p>
+                  )}
+                </div>
+              )}
+            </div>
 
             {/* Tactical Squad Affiliation Card */}
             <div className="bg-[#111726]/80 border border-cyan-500/20 rounded-xl p-4 space-y-3 font-mono text-xs">

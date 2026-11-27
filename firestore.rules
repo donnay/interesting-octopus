@@ -73,6 +73,9 @@ rules_version = '2';
 //   - generalNotes: string (optional, max 5000 characters or null) - Alias for comments/general notes
 //   - notes: map (optional or null, subfields: equipment, weapons, vehicles, comments each max 5000 chars or null)
 //   - isPublic: bool (optional, boolean flag indicating public status)
+//   - controlMode: string or null (optional, enum in ['pc', 'aiPC'] - player-controlled vs AI GM squad operative)
+//   - aiDoctrine: string or null (optional, max 50 characters - tactical AI doctrine key/label for aiPC)
+//   - aiPersona: string or null (optional, max 1000 characters - roleplay/combat persona instructions for aiPC)
 //   - userId: string or null (optional, max 255 characters) - Owner user ID metadata
 //   - authorId: string or null (optional on user characters, required on public_characters, max 255 chars)
 //   - authorEmail: string or null (optional, max 255 characters) - Creator email metadata
@@ -96,7 +99,7 @@ rules_version = '2';
 //   - isPublic: bool (optional, defaults to false)
 //   - ownerId: string (required, user uid of creator)
 //   - ownerEmail: string (optional, email of creator, max 255 chars)
-//   - members: list of operative maps (optional, max 100 entries)
+//   - members: list of operative maps (optional, max 100 entries; includes optional aiPC fields controlMode, aiDoctrine, aiPersona, isRecruitedAiPc)
 //   - memberIds: list of character IDs (optional, max 100 entries)
 //   - userIds: list of user UIDs (optional, max 100 entries)
 //   - invitations: list of invitation maps (optional, max 100 entries)
@@ -222,6 +225,9 @@ service cloud.firestore {
         'generalNotes',
         'notes',
         'isPublic',
+        'controlMode',
+        'aiDoctrine',
+        'aiPersona',
         'userId',
         'authorId',
         'authorEmail',
@@ -278,6 +284,10 @@ service cloud.firestore {
         (!('createdAtClient' in data) || data.createdAtClient == null || (data.createdAtClient is string && data.createdAtClient.size() <= 50) || data.createdAtClient is timestamp) &&
         // Optional isPublic boolean flag
         (!('isPublic' in data) || data.isPublic == null || data.isPublic is bool) &&
+        // Optional AI GM Squad Character (aiPC) configuration fields
+        (!('controlMode' in data) || data.controlMode == null || (data.controlMode is string && data.controlMode in ['pc', 'aiPC'])) &&
+        (!('aiDoctrine' in data) || data.aiDoctrine == null || (data.aiDoctrine is string && data.aiDoctrine.size() <= 50)) &&
+        (!('aiPersona' in data) || data.aiPersona == null || (data.aiPersona is string && data.aiPersona.size() <= 1000)) &&
         // Optional author / user metadata strings
         (!('userId' in data) || data.userId == null || (data.userId is string && data.userId.size() <= 255)) &&
         (!('authorId' in data) || data.authorId == null || (data.authorId is string && data.authorId.size() <= 255)) &&
