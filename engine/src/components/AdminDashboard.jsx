@@ -4,7 +4,9 @@ import { useAuth, isAdminUser } from '../context/AuthContext';
 import {
   getAdminSiteOverview,
   adminDeleteCharacterRecord,
-  adminDeleteTeamRecord
+  adminDeleteTeamRecord,
+  adminRunAnonymousCleanup,
+  isRecordSoftDeleted
 } from '../services/adminService';
 import { RACE_VISUAL_PROFILES } from '../data/raceVisuals';
 import {
@@ -61,6 +63,8 @@ export default function AdminDashboard({ onSelectCharacter, onOpenAuth }) {
   const [userFilter, setUserFilter] = useState('ALL'); // 'ALL' | 'WITH_RECORDS' | 'REGISTERED' | 'GUESTS' | 'ADMINS'
   const [expandedUserIds, setExpandedUserIds] = useState({});
   const [copiedId, setCopiedId] = useState('');
+  const [cleaningAnon, setCleaningAnon] = useState(false);
+  const [cleanupNotice, setCleanupNotice] = useState('');
 
   const isAdmin = isAdminUser(user);
 
@@ -143,6 +147,24 @@ export default function AdminDashboard({ onSelectCharacter, onOpenAuth }) {
       await loadAdminOverview();
     } catch (err) {
       alert(`Failed to delete team: ${err.message}`);
+    }
+  };
+
+  const handleRunAnonymousCleanup = async () => {
+    setCleaningAnon(true);
+    setCleanupNotice('');
+    try {
+      const summary = await adminRunAnonymousCleanup(user);
+      const softCount = summary?.softDeletedCount ?? 0;
+      const hardCount = summary?.hardDeletedCount ?? 0;
+      setCleanupNotice(
+        `Anonymous cleanup complete: ${softCount} record${softCount === 1 ? '' : 's'} marked Deleted (>48h), ${hardCount} record${hardCount === 1 ? '' : 's'} permanently removed (>7d).`
+      );
+      await loadAdminOverview();
+    } catch (err) {
+      setError(`Anonymous record cleanup failed: ${err.message}`);
+    } finally {
+      setCleaningAnon(false);
     }
   };
 
@@ -303,19 +325,37 @@ export default function AdminDashboard({ onSelectCharacter, onOpenAuth }) {
             </p>
           </div>
 
-          <div className="flex items-center gap-3 self-start md:self-auto shrink-0">
+          <div className="flex flex-wrap items-center gap-3 self-start md:self-auto shrink-0">
+            <button
+              type="button"
+              onClick={handleRunAnonymousCleanup}
+              disabled={cleaningAnon || loading}
+              className="px-3.5 py-2 bg-[#121828] hover:bg-amber-950/60 border border-amber-500/40 text-amber-300 rounded-xl text-xs font-mono flex items-center space-x-2 transition cursor-pointer"
+            >
+              <Trash2 className="w-3.5 h-3.5 text-amber-400" aria-hidden="true" />
+              <span>{cleaningAnon ? '[ CLEANING ANON... ]' : '[ CLEAN ANONYMOUS ]'}</span>
+            </button>
+
             <button
               type="button"
               onClick={loadAdminOverview}
               disabled={loading}
               className="px-3.5 py-2 bg-[#121828] hover:bg-cyan-950/60 border border-cyan-500/40 text-cyan-300 rounded-xl text-xs font-mono flex items-center space-x-2 transition cursor-pointer"
-              title="Refresh Admin Telemetry"
             >
-              <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin text-cyan-400' : ''}`} />
+              <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin text-cyan-400' : ''}`} aria-hidden="true" />
               <span>[ REFRESH TELEMETRY ]</span>
             </button>
           </div>
         </div>
+
+        {cleanupNotice && (
+          <div
+            aria-live="polite"
+            className="mt-4 px-4 py-2.5 bg-emerald-950/40 border border-emerald-600/50 rounded-xl text-xs font-mono text-emerald-300"
+          >
+            {cleanupNotice}
+          </div>
+        )}
 
         {/* Summary KPI Cards */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mt-6 pt-5 border-t border-slate-800/80">
@@ -728,6 +768,11 @@ export default function AdminDashboard({ onSelectCharacter, onOpenAuth }) {
                                         </div>
 
                                         <div className="flex flex-col items-end gap-1 shrink-0">
+                                          {isRecordSoftDeleted(char) && (
+                                            <span className="px-1.5 py-0.5 text-[9px] font-mono font-bold rounded bg-rose-950/90 text-rose-300 border border-rose-600/60 uppercase">
+                                              DELETED
+                                            </span>
+                                          )}
                                           {char.inPublic && (
                                             <span className="px-1.5 py-0.5 text-[9px] font-mono rounded bg-emerald-950/80 text-emerald-300 border border-emerald-700/60 flex items-center space-x-1">
                                               <Globe className="w-2.5 h-2.5" />
@@ -833,6 +878,11 @@ export default function AdminDashboard({ onSelectCharacter, onOpenAuth }) {
                                         <span className="px-1.5 py-0.5 text-[9px] font-mono rounded bg-slate-900 text-slate-400 border border-slate-800 uppercase">
                                           {team.isPublic ? 'PUBLIC' : 'PRIVATE'}
                                         </span>
+                                        {isRecordSoftDeleted(team) && (
+                                          <span className="px-1.5 py-0.5 text-[9px] font-mono font-bold rounded bg-rose-950/90 text-rose-300 border border-rose-600/60 uppercase">
+                                            DELETED
+                                          </span>
+                                        )}
                                       </div>
                                       {team.purpose && (
                                         <p className="text-xs font-mono text-slate-400 truncate mt-1">
@@ -917,6 +967,11 @@ export default function AdminDashboard({ onSelectCharacter, onOpenAuth }) {
                     </td>
                     <td className="py-3 px-4">
                       <div className="flex flex-wrap gap-1">
+                        {isRecordSoftDeleted(char) && (
+                          <span className="px-2 py-0.5 text-[10px] font-bold rounded bg-rose-950/90 text-rose-300 border border-rose-600/60">
+                            DELETED
+                          </span>
+                        )}
                         {char.inPublic && (
                           <span className="px-2 py-0.5 text-[10px] rounded bg-emerald-950/80 text-emerald-300 border border-emerald-700/60">
                             PUBLIC
@@ -1006,15 +1061,22 @@ export default function AdminDashboard({ onSelectCharacter, onOpenAuth }) {
                       {(team.members || []).length} Operative{(team.members || []).length === 1 ? '' : 's'}
                     </td>
                     <td className="py-3 px-4">
-                      <span
-                        className={`px-2 py-0.5 text-[10px] rounded ${
-                          team.isPublic
-                            ? 'bg-emerald-950/80 text-emerald-300 border border-emerald-700/60'
-                            : 'bg-slate-800 text-slate-300 border border-slate-700'
-                        }`}
-                      >
-                        {team.isPublic ? 'PUBLIC' : 'PRIVATE'}
-                      </span>
+                      <div className="flex flex-wrap gap-1">
+                        {isRecordSoftDeleted(team) && (
+                          <span className="px-2 py-0.5 text-[10px] font-bold rounded bg-rose-950/90 text-rose-300 border border-rose-600/60">
+                            DELETED
+                          </span>
+                        )}
+                        <span
+                          className={`px-2 py-0.5 text-[10px] rounded ${
+                            team.isPublic
+                              ? 'bg-emerald-950/80 text-emerald-300 border border-emerald-700/60'
+                              : 'bg-slate-800 text-slate-300 border border-slate-700'
+                          }`}
+                        >
+                          {team.isPublic ? 'PUBLIC' : 'PRIVATE'}
+                        </span>
+                      </div>
                     </td>
                     <td className="py-3 px-4 text-right">
                       <div className="inline-flex items-center space-x-3">

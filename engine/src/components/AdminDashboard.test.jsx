@@ -9,7 +9,9 @@ import * as adminService from '../services/adminService';
 vi.mock('../services/adminService', () => ({
   getAdminSiteOverview: vi.fn(),
   adminDeleteCharacterRecord: vi.fn(),
-  adminDeleteTeamRecord: vi.fn()
+  adminDeleteTeamRecord: vi.fn(),
+  adminRunAnonymousCleanup: vi.fn(),
+  isRecordSoftDeleted: (r) => typeof r?.status === 'string' && r.status.trim().toLowerCase() === 'deleted'
 }));
 
 const mockUsersData = {
@@ -191,5 +193,57 @@ describe('AdminDashboard Component', () => {
     // Switch to ALL TEAMS tab
     fireEvent.click(screen.getByRole('button', { name: /ALL TEAMS/i }));
     expect(screen.getByText('Alpha Horizon Squad')).toBeInTheDocument();
+  });
+
+  it('triggers on-demand anonymous record cleanup and displays DELETED status badges', async () => {
+    vi.spyOn(AuthContextModule, 'useAuth').mockReturnValue({
+      user: { uid: 'admin-uid-1', email: 'kevindclarke@gmail.com', displayName: 'Kevin Clarke' },
+      loading: false
+    });
+    const dataWithSoftDeleted = {
+      ...mockUsersData,
+      characters: [
+        ...mockUsersData.characters,
+        {
+          id: 'anon-char-99',
+          name: 'Temp Operative',
+          raceKey: 'krane',
+          sex: 'Female',
+          status: 'Deleted',
+          inVault: true,
+          inPublic: false,
+          ownerUid: 'guest-uid-2',
+          updatedAtIso: '2026-11-25T10:00:00.000Z'
+        }
+      ]
+    };
+    adminService.getAdminSiteOverview.mockResolvedValue(dataWithSoftDeleted);
+    adminService.adminRunAnonymousCleanup.mockResolvedValue({
+      softDeletedCount: 2,
+      hardDeletedCount: 1
+    });
+
+    render(
+      <MemoryRouter>
+        <AdminDashboard onSelectCharacter={vi.fn()} onOpenAuth={vi.fn()} />
+      </MemoryRouter>
+    );
+
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: /\[ CLEAN ANONYMOUS \]/i })).toBeInTheDocument();
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: /\[ CLEAN ANONYMOUS \]/i }));
+
+    await waitFor(() => {
+      expect(adminService.adminRunAnonymousCleanup).toHaveBeenCalledTimes(1);
+      expect(
+        screen.getByText(/2 records marked Deleted \(>48h\), 1 record permanently removed \(>7d\)/i)
+      ).toBeInTheDocument();
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: /ALL CHARACTERS/i }));
+    expect(screen.getByText('Temp Operative')).toBeInTheDocument();
+    expect(screen.getByText('DELETED')).toBeInTheDocument();
   });
 });

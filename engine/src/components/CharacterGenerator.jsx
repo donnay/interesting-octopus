@@ -450,6 +450,8 @@ export default function CharacterGenerator({ onSaveSuccess, onOpenAuth, onOpenSh
         authorId: user.uid,
         authorEmail: user.email ? user.email.slice(0, 255) : null,
         authorName: user.displayName ? user.displayName.slice(0, 200) : null,
+        status: 'Active',
+        createdByAnonymous: Boolean(user.isAnonymous),
         createdAtClient: new Date().toISOString()
       };
 

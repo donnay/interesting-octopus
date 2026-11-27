@@ -3,11 +3,20 @@ import {
   collectionGroup,
   getDocs,
   doc,
-  deleteDoc
+  setDoc,
+  deleteDoc,
+  serverTimestamp
 } from 'firebase/firestore';
 import { httpsCallable } from 'firebase/functions';
 import { db, functions } from '../firebase';
 import { isAdminUser } from '../context/AuthContext';
+
+export const ANONYMOUS_SOFT_DELETE_MS = 48 * 60 * 60 * 1000; // 48 hours
+export const ANONYMOUS_HARD_DELETE_MS = 7 * 24 * 60 * 60 * 1000; // 1 week (168 hours)
+
+export function isRecordSoftDeleted(record) {
+  return typeof record?.status === 'string' && record.status.trim().toLowerCase() === 'deleted';
+}
 
 /**
  * Formats any Firestore Timestamp, ISO string, or Date into a normalized ISO string or null
@@ -450,9 +459,126 @@ export async function getAdminSiteOverview(currentUser = null) {
       totalCharacters: allUnifiedCharacters.length,
       totalVaultCharacters: vaultCharactersMap.size,
       totalPublicCharacters: publicCharactersMap.size,
+      softDeletedCharacters: allUnifiedCharacters.filter((c) => isRecordSoftDeleted(c)).length,
       totalTeams: allTeams.length,
-      publicTeams: allTeams.filter((t) => t.isPublic).length
+      publicTeams: allTeams.filter((t) => t.isPublic).length,
+      softDeletedTeams: allTeams.filter((t) => isRecordSoftDeleted(t)).length
     }
+  };
+}
+
+/**
+ * Admin Action: Run the 48-hour soft-delete (`status: 'Deleted'`) and 1-week permanent purge
+ * for all records created by Anonymous users.
+ * Invokes `runAnonymousRecordCleanup` Cloud Function when deployed, and falls back to a direct
+ * Firestore sweep using Engine Staff permissions in local/un-deployed environments.
+ */
+export async function adminRunAnonymousCleanup(currentUser = null) {
+  try {
+    const callRunCleanup = httpsCallable(functions, 'runAnonymousRecordCleanup');
+    const result = await callRunCleanup();
+    if (result?.data) {
+      return result.data;
+    }
+  } catch (fnErr) {
+    console.debug('Cloud Function runAnonymousRecordCleanup unavailable, running direct admin sweep:', fnErr?.message || fnErr);
+  }
+
+  const nowMs = Date.now();
+  const [usersRes, vaultRes, pubRes, teamsRes, advRes] = await Promise.allSettled([
+    getDocs(collection(db, 'users')),
+    getDocs(collectionGroup(db, 'characters')),
+    getDocs(collection(db, 'public_characters')),
+    getDocs(collection(db, 'teams')),
+    getDocs(collection(db, 'adventures'))
+  ]);
+
+  const anonymousUids = new Set();
+  const registeredUids = new Set();
+  if (currentUser?.uid && (currentUser.email || !currentUser.isAnonymous)) {
+    registeredUids.add(currentUser.uid);
+  }
+
+  if (usersRes.status === 'fulfilled') {
+    usersRes.value.docs.forEach((dSnap) => {
+      const d = dSnap.data() || {};
+      const uid = d.uid || dSnap.id;
+      const providers = Array.isArray(d.providerIds)
+        ? d.providerIds.filter((p) => p && p !== 'anonymous')
+        : [];
+      if (d.email || providers.length > 0 || d.isAnonymous === false) {
+        registeredUids.add(uid);
+        anonymousUids.delete(uid);
+      } else if (d.isAnonymous === true) {
+        anonymousUids.add(uid);
+      }
+    });
+  }
+
+  const isAnonRecord = (data, ownerUid) => {
+    if (ownerUid && registeredUids.has(ownerUid)) return false;
+    if (data?.authorEmail || data?.ownerEmail) return false;
+    if (data?.createdByAnonymous === true) return true;
+    return Boolean(ownerUid && anonymousUids.has(ownerUid));
+  };
+
+  let softDeletedCount = 0;
+  let hardDeletedCount = 0;
+  const writes = [];
+
+  const processDocs = (docs, getOwner) => {
+    for (const dSnap of docs) {
+      const data = dSnap.data() || {};
+      const ownerUid = getOwner(dSnap, data);
+      if (!isAnonRecord(data, ownerUid)) continue;
+      const createdIso =
+        normalizeTimestamp(data.createdAt) ||
+        normalizeTimestamp(data.createdAtClient) ||
+        normalizeTimestamp(data.updatedAt);
+      if (!createdIso) continue;
+      const createdMs = Date.parse(createdIso);
+      if (Number.isNaN(createdMs)) continue;
+      const ageMs = nowMs - createdMs;
+
+      if (ageMs >= ANONYMOUS_HARD_DELETE_MS) {
+        writes.push(deleteDoc(dSnap.ref));
+        hardDeletedCount += 1;
+      } else if (ageMs >= ANONYMOUS_SOFT_DELETE_MS && !isRecordSoftDeleted(data)) {
+        writes.push(
+          setDoc(
+            dSnap.ref,
+            {
+              status: 'Deleted',
+              deletedAt: serverTimestamp(),
+              cleanupReason: 'anonymous_48h_ttl',
+              purgeAfter: new Date(createdMs + ANONYMOUS_HARD_DELETE_MS).toISOString()
+            },
+            { merge: true }
+          )
+        );
+        softDeletedCount += 1;
+      }
+    }
+  };
+
+  if (vaultRes.status === 'fulfilled') {
+    processDocs(vaultRes.value.docs, (dSnap, data) => dSnap.ref.parent?.parent?.id || data.userId || data.authorId);
+  }
+  if (pubRes.status === 'fulfilled') {
+    processDocs(pubRes.value.docs, (_dSnap, data) => data.authorId || data.userId);
+  }
+  if (teamsRes.status === 'fulfilled') {
+    processDocs(teamsRes.value.docs, (_dSnap, data) => data.ownerId);
+  }
+  if (advRes.status === 'fulfilled') {
+    processDocs(advRes.value.docs, (_dSnap, data) => data.ownerId);
+  }
+
+  await Promise.allSettled(writes);
+  return {
+    executedAt: new Date(nowMs).toISOString(),
+    softDeletedCount,
+    hardDeletedCount
   };
 }
 

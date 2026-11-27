@@ -89,6 +89,11 @@ rules_version = '2';
 //   - authorId: string or null (optional on user characters, required on public_characters, max 255 chars)
 //   - authorEmail: string or null (optional, max 255 characters) - Creator email metadata
 //   - authorName: string or null (optional, max 255 characters) - Creator display name metadata
+//   - status: string or null (optional, enum in ['Active', 'Deleted', 'active', 'deleted']) - Record lifecycle state
+//   - createdByAnonymous: bool or null (optional, true when created by an anonymous auth session; cannot be spoofed to false by anonymous callers or flipped from true to false by non-staff)
+//   - deletedAt: timestamp, string (max 60 chars), or null (optional, 48h anonymous soft-delete timestamp)
+//   - cleanupReason: string or null (optional, max 100 chars, e.g. 'anonymous_48h_ttl')
+//   - purgeAfter: timestamp, string (max 60 chars), or null (optional, 7-day permanent purge deadline)
 //   - createdAt: timestamp (optional/serverTimestamp on create; immutable on update if present)
 //   - updatedAt: timestamp (optional/serverTimestamp on create or update)
 //   - createdAtClient: string, timestamp, or null (optional, ISO 8601 string recorded by client, max 50 chars or timestamp)
@@ -113,6 +118,11 @@ rules_version = '2';
 //   - userIds: list of user UIDs (optional, max 100 entries)
 //   - invitations: list of invitation maps (optional, max 100 entries)
 //   - adventureState: map or null (optional, active synchronized adventure session metadata)
+//   - status: string or null (optional, enum in ['Active', 'Deleted', 'active', 'deleted']) - Record lifecycle state
+//   - createdByAnonymous: bool or null (optional, true when created by an anonymous auth session)
+//   - deletedAt: timestamp, string (max 60 chars), or null (optional, 48h anonymous soft-delete timestamp)
+//   - cleanupReason: string or null (optional, max 100 chars, e.g. 'anonymous_48h_ttl')
+//   - purgeAfter: timestamp, string (max 60 chars), or null (optional, 7-day permanent purge deadline)
 //   - createdAt: timestamp (optional/serverTimestamp on create; immutable on update if present)
 //   - updatedAt: timestamp (optional/serverTimestamp on create or update)
 //
@@ -136,14 +146,26 @@ rules_version = '2';
 //   - partyEfficiency: number (optional, >= 0)
 //   - pacingPressure: int or number (optional)
 //   - activeEncounterId: string or null (optional, max 128 characters)
-//   - status: string (optional, enum in ['active', 'combat', 'concluded'])
+//   - status: string or null (optional, enum in ['active', 'combat', 'concluded', 'Active', 'Deleted', 'deleted'])
 //   - squadId: string or null (optional, max 128 characters)
 //   - ownerId: string (required, max 128 chars; must match request.auth.uid on create; immutable on update except by Engine Staff)
 //   - userIds: list of user UIDs (optional, max 100 entries)
 //   - isPublic: bool (optional, only owner or Engine Staff may toggle on update)
 //   - state: map or null (optional, full serialized AdventureSessionState snapshot when synced from theEngine or MCP server)
+//   - createdByAnonymous: bool or null (optional, true when created by an anonymous auth session)
+//   - deletedAt: timestamp, string (max 60 chars), or null (optional, 48h anonymous soft-delete timestamp)
+//   - cleanupReason: string or null (optional, max 100 chars, e.g. 'anonymous_48h_ttl')
+//   - purgeAfter: timestamp, string (max 60 chars), or null (optional, 7-day permanent purge deadline)
 //   - createdAt: timestamp (optional/serverTimestamp on create; immutable on update if present)
 //   - updatedAt: timestamp (optional/serverTimestamp on create or update)
+//
+// Automatic Anonymous User Record Cleanup Lifecycle:
+//   - Stage 0 (Creation): Records created by anonymous sessions set createdByAnonymous: true (and optional status: 'Active').
+//     Anonymous sessions cannot spoof createdByAnonymous: false.
+//   - Stage 1 (48 hours): Scheduled Cloud Function (or Engine Staff admin action) marks anonymous records
+//     status: 'Deleted', with deletedAt, cleanupReason, and purgeAfter metadata. Non-staff users cannot
+//     flip createdByAnonymous from true to false or un-delete records marked 'Deleted' / 'deleted'.
+//   - Stage 2 (7 days): Scheduled Cloud Function (or Engine Staff admin action) permanently purges the records.
 //
 // ===============================================================
 
@@ -171,6 +193,60 @@ service cloud.firestore {
           request.auth.token.email.lower().matches('^[^@]+@theengine\\.com$') ||
           request.auth.token.email.lower() == 'kevindclarke@gmail.com'
         );
+    }
+
+    // Verifies whether the authenticated caller is signed in via Firebase Anonymous Auth
+    function isAnonymousAuth() {
+      return isAuthenticated() &&
+        'firebase' in request.auth.token &&
+        request.auth.token.firebase != null &&
+        'sign_in_provider' in request.auth.token.firebase &&
+        request.auth.token.firebase.sign_in_provider == 'anonymous';
+    }
+
+    // Validates optional 2-stage anonymous lifecycle cleanup fields (createdByAnonymous, deletedAt, cleanupReason, purgeAfter)
+    function isValidCleanupMetadata(data) {
+      return (!('createdByAnonymous' in data) || data.createdByAnonymous == null || data.createdByAnonymous is bool) &&
+        (!('deletedAt' in data) || data.deletedAt == null || data.deletedAt is timestamp || (data.deletedAt is string && data.deletedAt.size() <= 60)) &&
+        (!('cleanupReason' in data) || data.cleanupReason == null || (data.cleanupReason is string && data.cleanupReason.size() <= 100)) &&
+        (!('purgeAfter' in data) || data.purgeAfter == null || data.purgeAfter is timestamp || (data.purgeAfter is string && data.purgeAfter.size() <= 60));
+    }
+
+    // Prevents anonymous auth sessions from spoofing createdByAnonymous == false (or null) on create
+    function isValidAnonymousLifecycleOnCreate(data) {
+      return !isAnonymousAuth() ||
+        !('createdByAnonymous' in data) ||
+        data.createdByAnonymous == true;
+    }
+
+    // Prevents non-staff users from flipping createdByAnonymous == true to false/null
+    // or un-deleting records already marked status in ['Deleted', 'deleted']
+    function isValidAnonymousLifecycleOnUpdate() {
+      return isEngineStaff() || (
+        (
+          !('createdByAnonymous' in resource.data) ||
+          resource.data.createdByAnonymous == null ||
+          resource.data.createdByAnonymous != true ||
+          ('createdByAnonymous' in request.resource.data && request.resource.data.createdByAnonymous == true)
+        ) &&
+        (
+          !isAnonymousAuth() ||
+          !('createdByAnonymous' in request.resource.data) ||
+          request.resource.data.createdByAnonymous == true ||
+          ('createdByAnonymous' in resource.data && request.resource.data.createdByAnonymous == resource.data.createdByAnonymous)
+        ) &&
+        (
+          !('status' in resource.data) ||
+          resource.data.status == null ||
+          !(resource.data.status in ['Deleted', 'deleted']) ||
+          (
+            'status' in request.resource.data &&
+            request.resource.data.status is string &&
+            request.resource.data.status in ['Deleted', 'deleted'] &&
+            !request.resource.data.diff(resource.data).affectedKeys().hasAny(['deletedAt', 'cleanupReason', 'purgeAfter'])
+          )
+        )
+      );
     }
 
     function hasOnlyAllowedFields(fields) {
@@ -271,6 +347,11 @@ service cloud.firestore {
         'authorId',
         'authorEmail',
         'authorName',
+        'status',
+        'createdByAnonymous',
+        'deletedAt',
+        'cleanupReason',
+        'purgeAfter',
         'createdAt',
         'updatedAt',
         'createdAtClient'
@@ -332,6 +413,9 @@ service cloud.firestore {
         (!('authorId' in data) || data.authorId == null || (data.authorId is string && data.authorId.size() <= 255)) &&
         (!('authorEmail' in data) || data.authorEmail == null || (data.authorEmail is string && data.authorEmail.size() <= 255)) &&
         (!('authorName' in data) || data.authorName == null || (data.authorName is string && data.authorName.size() <= 255)) &&
+        // Optional lifecycle status and anonymous cleanup metadata
+        (!('status' in data) || data.status == null || (data.status is string && data.status in ['Active', 'Deleted', 'active', 'deleted'])) &&
+        isValidCleanupMetadata(data) &&
         // Optional timestamps
         (!('createdAt' in data) || data.createdAt is timestamp) &&
         (!('updatedAt' in data) || data.updatedAt is timestamp) &&
@@ -376,6 +460,11 @@ service cloud.firestore {
         'userIds',
         'invitations',
         'adventureState',
+        'status',
+        'createdByAnonymous',
+        'deletedAt',
+        'cleanupReason',
+        'purgeAfter',
         'createdAt',
         'updatedAt'
       ];
@@ -403,6 +492,9 @@ service cloud.firestore {
         (!('invitations' in data) || (data.invitations is list && data.invitations.size() <= 100)) &&
         // Optional synchronized adventure session metadata
         (!('adventureState' in data) || data.adventureState == null || data.adventureState is map) &&
+        // Optional lifecycle status and anonymous cleanup metadata
+        (!('status' in data) || data.status == null || (data.status is string && data.status in ['Active', 'Deleted', 'active', 'deleted'])) &&
+        isValidCleanupMetadata(data) &&
         // Optional timestamps
         (!('createdAt' in data) || data.createdAt is timestamp) &&
         (!('updatedAt' in data) || data.updatedAt is timestamp);
@@ -439,6 +531,10 @@ service cloud.firestore {
         'userIds',
         'isPublic',
         'state',
+        'createdByAnonymous',
+        'deletedAt',
+        'cleanupReason',
+        'purgeAfter',
         'createdAt',
         'updatedAt'
       ];
@@ -472,13 +568,15 @@ service cloud.firestore {
         (!('pacingPressure' in data) || (data.pacingPressure is int || data.pacingPressure is number)) &&
         // Optional encounter, status, and squad linkage
         (!('activeEncounterId' in data) || data.activeEncounterId == null || (data.activeEncounterId is string && data.activeEncounterId.size() <= 128)) &&
-        (!('status' in data) || (data.status is string && data.status in ['active', 'combat', 'concluded'])) &&
+        (!('status' in data) || data.status == null || (data.status is string && data.status in ['active', 'combat', 'concluded', 'Active', 'Deleted', 'deleted'])) &&
         (!('squadId' in data) || data.squadId == null || (data.squadId is string && data.squadId.size() <= 128)) &&
         // Optional participant list and visibility
         (!('userIds' in data) || (data.userIds is list && data.userIds.size() <= 100)) &&
         (!('isPublic' in data) || data.isPublic is bool) &&
         // Optional full serialized AdventureSessionState snapshot from theEngine / MCP server
         (!('state' in data) || data.state == null || data.state is map) &&
+        // Optional anonymous cleanup metadata
+        isValidCleanupMetadata(data) &&
         // Optional timestamps
         (!('createdAt' in data) || data.createdAt is timestamp) &&
         (!('updatedAt' in data) || data.updatedAt is timestamp);
@@ -522,11 +620,13 @@ service cloud.firestore {
 
       // Only the owner / creator of a character can create characters in their vault
       allow create: if isOwner(userId) &&
-        isValidUserCharacter(request.resource.data, characterId);
+        isValidUserCharacter(request.resource.data, characterId) &&
+        isValidAnonymousLifecycleOnCreate(request.resource.data);
 
       // Updatable by the owner OR by Engine Staff / Super Admins
       allow update: if (isOwner(userId) || isEngineStaff()) &&
         isValidUserCharacter(request.resource.data, characterId) &&
+        isValidAnonymousLifecycleOnUpdate() &&
         // Immutable field protection: if field existed previously, it cannot change
         (!('id' in resource.data) || request.resource.data.id == resource.data.id) &&
         (!('createdAt' in resource.data) || request.resource.data.createdAt == resource.data.createdAt);
@@ -545,7 +645,8 @@ service cloud.firestore {
       // Authenticated users can publish / create a public character with themselves as author
       allow create: if isAuthenticated() &&
         request.resource.data.authorId == request.auth.uid &&
-        isValidPublicCharacter(request.resource.data, characterId);
+        isValidPublicCharacter(request.resource.data, characterId) &&
+        isValidAnonymousLifecycleOnCreate(request.resource.data);
 
       // Updatable by the author/creator, by Engine Staff / Super Admins,
       // or (for legacy records missing authorId) by the character's Vault owner backfilling authorId
@@ -570,6 +671,7 @@ service cloud.firestore {
           )
         ) &&
         isValidPublicCharacter(request.resource.data, characterId) &&
+        isValidAnonymousLifecycleOnUpdate() &&
         // Immutable field protection: if field existed previously, it cannot change
         (!('id' in resource.data) || ('id' in request.resource.data && request.resource.data.id == resource.data.id)) &&
         (!('createdAt' in resource.data) || ('createdAt' in request.resource.data && request.resource.data.createdAt == resource.data.createdAt));
@@ -611,10 +713,12 @@ service cloud.firestore {
       // Create allowed if authenticated and ownerId matches auth uid
       allow create: if isAuthenticated() &&
         request.resource.data.ownerId == request.auth.uid &&
-        isValidTeamPayload(request.resource.data, teamId);
+        isValidTeamPayload(request.resource.data, teamId) &&
+        isValidAnonymousLifecycleOnCreate(request.resource.data);
 
       // Update allowed for owner, engine staff, or team member in userIds
-      // - Only owner or engine staff can change ownerId or isPublic
+      // - Only owner or engine staff can change ownerId, isPublic, or lifecycle cleanup fields
+      // - Non-staff cannot flip createdByAnonymous == true to false or un-delete soft-deleted records
       // - id and createdAt are immutable once set
       allow update: if isAuthenticated() &&
         (
@@ -623,10 +727,14 @@ service cloud.firestore {
           ('userIds' in resource.data && request.auth.uid in resource.data.userIds)
         ) &&
         isValidTeamPayload(request.resource.data, teamId) &&
+        isValidAnonymousLifecycleOnUpdate() &&
         // Only owner or engine staff can transfer ownership
         ((resource.data.ownerId == request.auth.uid || isEngineStaff()) || request.resource.data.ownerId == resource.data.ownerId) &&
         // Only owner or engine staff can change public visibility
         ((resource.data.ownerId == request.auth.uid || isEngineStaff()) || request.resource.data.isPublic == resource.data.isPublic) &&
+        // Only owner or engine staff can change lifecycle cleanup fields on teams
+        ((resource.data.ownerId == request.auth.uid || isEngineStaff()) ||
+          !request.resource.data.diff(resource.data).affectedKeys().hasAny(['status', 'createdByAnonymous', 'deletedAt', 'cleanupReason', 'purgeAfter'])) &&
         // Immutable field protection
         (!('id' in resource.data) || request.resource.data.id == resource.data.id) &&
         (!('createdAt' in resource.data) || request.resource.data.createdAt == resource.data.createdAt);
@@ -655,10 +763,12 @@ service cloud.firestore {
       // Create allowed if authenticated and ownerId matches auth uid
       allow create: if isAuthenticated() &&
         request.resource.data.ownerId == request.auth.uid &&
-        isValidAdventurePayload(request.resource.data, adventureId);
+        isValidAdventurePayload(request.resource.data, adventureId) &&
+        isValidAnonymousLifecycleOnCreate(request.resource.data);
 
       // Update allowed for owner, engine staff, or participant in userIds
-      // - Only owner or engine staff can change ownerId or isPublic
+      // - Only owner or engine staff can change ownerId, isPublic, or soft-delete / cleanup metadata
+      // - Non-staff cannot flip createdByAnonymous == true to false or un-delete soft-deleted records
       // - id and createdAt are immutable once set
       allow update: if isAuthenticated() &&
         (
@@ -667,9 +777,15 @@ service cloud.firestore {
           ('userIds' in resource.data && request.auth.uid in resource.data.userIds)
         ) &&
         isValidAdventurePayload(request.resource.data, adventureId) &&
+        isValidAnonymousLifecycleOnUpdate() &&
         // Only owner or engine staff can transfer ownership or change public visibility
         ((resource.data.ownerId == request.auth.uid || isEngineStaff()) ||
           !request.resource.data.diff(resource.data).affectedKeys().hasAny(['ownerId', 'isPublic'])) &&
+        // Non-owner, non-staff participants cannot modify cleanup metadata or soft-delete the adventure
+        ((resource.data.ownerId == request.auth.uid || isEngineStaff()) || (
+          !request.resource.data.diff(resource.data).affectedKeys().hasAny(['createdByAnonymous', 'deletedAt', 'cleanupReason', 'purgeAfter']) &&
+          (!('status' in request.resource.data) || request.resource.data.status == null || !(request.resource.data.status in ['Deleted', 'deleted']))
+        )) &&
         // Immutable field protection
         (!('id' in resource.data) || ('id' in request.resource.data && request.resource.data.id == resource.data.id)) &&
         (!('createdAt' in resource.data) || ('createdAt' in request.resource.data && request.resource.data.createdAt == resource.data.createdAt));

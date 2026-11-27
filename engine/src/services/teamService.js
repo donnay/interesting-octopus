@@ -14,7 +14,7 @@ import {
   serverTimestamp
 } from 'firebase/firestore';
 import { createThumbnailForStorage } from '../utils/imageOptimizer';
-import { sanitizeCharacterForFirestore, invalidateCharacterCaches } from './characterService';
+import { sanitizeCharacterForFirestore, invalidateCharacterCaches, isSoftDeletedRecord } from './characterService';
 
 const TEAM_CACHE_TTL_MS = 3 * 60 * 1000;
 const teamMemoryCache = new Map();
@@ -109,6 +109,9 @@ export async function createTeam(user, { name, purpose, notes, formationDate, in
           id: initialCharacter.id,
           authorId: user.uid,
           isPublic: true,
+          status: cleanChar.status || 'Active',
+          createdByAnonymous: Boolean(cleanChar.createdByAnonymous ?? user.isAnonymous),
+          createdAt: cleanChar.createdAt || serverTimestamp(),
           updatedAt: serverTimestamp()
         }, { merge: true });
         invalidateCharacterCaches(initialCharacter.id, user.uid);
@@ -126,6 +129,8 @@ export async function createTeam(user, { name, purpose, notes, formationDate, in
     formationDate: formationDate?.trim() || new Date().toISOString().split('T')[0],
     imageUrl: '',
     isPublic: false,
+    status: 'Active',
+    createdByAnonymous: Boolean(user.isAnonymous),
     ownerId: user.uid,
     ownerEmail: user.email || '',
     members: initialMembers,
@@ -151,7 +156,9 @@ export async function getTeamById(teamId, { forceRefresh = false } = {}) {
   const docRef = doc(db, 'teams', teamId);
   const snap = await getDoc(docRef);
   if (!snap.exists()) return null;
-  return setCachedTeamEntry(cacheKey, { id: snap.id, ...snap.data() });
+  const data = snap.data();
+  if (isSoftDeletedRecord(data)) return null;
+  return setCachedTeamEntry(cacheKey, { id: snap.id, ...data });
 }
 
 export async function getUserTeams(userId, { forceRefresh = false } = {}) {
@@ -167,14 +174,17 @@ export async function getUserTeams(userId, { forceRefresh = false } = {}) {
   try {
     const q1 = query(teamsRef, where('userIds', 'array-contains', userId), limit(100));
     const snap1 = await getDocs(q1);
-    const teams = snap1.docs.map(d => ({ id: d.id, ...d.data() }));
+    const teams = snap1.docs
+      .map(d => ({ id: d.id, ...d.data() }))
+      .filter(t => !isSoftDeletedRecord(t));
 
     // Also get teams where user is owner (in case members array was empty)
     const q2 = query(teamsRef, where('ownerId', '==', userId), limit(100));
     const snap2 = await getDocs(q2);
     snap2.docs.forEach(d => {
-      if (!teams.some(t => t.id === d.id)) {
-        teams.push({ id: d.id, ...d.data() });
+      const data = d.data();
+      if (!isSoftDeletedRecord(data) && !teams.some(t => t.id === d.id)) {
+        teams.push({ id: d.id, ...data });
       }
     });
 
@@ -205,7 +215,10 @@ export async function getPublicTeams(maxCount = 50, { forceRefresh = false } = {
       if (res.ok && contentType.includes('application/json')) {
         const json = await res.json();
         if (Array.isArray(json?.teams)) {
-          return setCachedTeamEntry(cacheKey, json.teams);
+          return setCachedTeamEntry(
+            cacheKey,
+            json.teams.filter((t) => !isSoftDeletedRecord(t))
+          );
         }
       }
     } catch {
@@ -221,7 +234,10 @@ export async function getPublicTeams(maxCount = 50, { forceRefresh = false } = {
       limit(safeLimit)
     );
     const snap = await getDocs(q);
-    return setCachedTeamEntry(cacheKey, snap.docs.map(d => ({ id: d.id, ...d.data() })));
+    return setCachedTeamEntry(
+      cacheKey,
+      snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(t => !isSoftDeletedRecord(t))
+    );
   } catch (err) {
     console.error('Error fetching public teams:', err);
     return [];
@@ -352,6 +368,9 @@ export async function addCharacterToTeam(teamId, user, character, options = {}) 
               id: charId,
               authorId: user.uid,
               isPublic: true,
+              status: cleanChar.status || 'Active',
+              createdByAnonymous: Boolean(cleanChar.createdByAnonymous ?? user.isAnonymous),
+              createdAt: cleanChar.createdAt || serverTimestamp(),
               updatedAt: serverTimestamp()
             },
             { merge: true }
@@ -523,7 +542,10 @@ export async function getTeamsForCharacter(characterId) {
   try {
     const q = query(teamsRef, where('memberIds', 'array-contains', characterId), limit(50));
     const snap = await getDocs(q);
-    return setCachedTeamEntry(cacheKey, snap.docs.map(d => ({ id: d.id, ...d.data() })));
+    return setCachedTeamEntry(
+      cacheKey,
+      snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(t => !isSoftDeletedRecord(t))
+    );
   } catch (err) {
     console.error('Error fetching teams for character:', err);
     return [];

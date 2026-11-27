@@ -18,6 +18,14 @@ const baseHtml = fs.readFileSync(indexHtmlPath, 'utf8');
 // Route-specific metadata definitions for pre-rendered crawler support
 const ROUTES = [
   {
+    path: 'generator',
+    title: 'Character Generator — Genesis RPG Engine',
+    description: 'Create canonical Genesis RPG operatives across 11 alien species using Tables #1.1-#1.14, roll d100 attributes, complete I.G.A.L. courses, and allocate occupational skills.',
+    image: 'https://genesisrpg.com/machina/images/og-image.jpg',
+    imageAlt: 'Genesis Engine Character Generator & Player Tools',
+    url: 'https://genesisrpg.com/machina/generator'
+  },
+  {
     path: 'flight',
     title: 'Star Travel & Delta-Warp Flight Calculator — Genesis RPG Engine',
     description: 'Calculate interstellar travel times, 3D Euclidean distances, DWarp core mass-to-power DeltaRatio, and inertial dampening G-limits for space travel in Genesis RPG.',

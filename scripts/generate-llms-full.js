@@ -10,7 +10,8 @@ let doc = `# Genesis — The Role-Playing Game (Genesis RPG): Canonical Rules, U
 > Designed for direct consumption, retrieval-augmented generation (RAG), and autonomous agent execution.
 
 Website: https://genesisrpg.com
-Web App & Tools: https://app.genesisrpg.com
+Web App & Tools (theEngine): https://genesisrpg.com/machina/
+MCP & Agent API Guide: https://genesisrpg.com/regulum/about/mcp/
 Standard Index: https://genesisrpg.com/llms.txt
 Full Search Index: https://genesisrpg.com/search-index.json
 
