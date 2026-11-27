@@ -24,7 +24,11 @@ import {
   Step4And5ResolveAttackInputSchema,
   Step4PreviewToHitInputSchema
 } from '../state/schemas.js';
+import type { FirestoreSyncContext } from '../state/firestoreSync.js';
 import type { EncounterStore } from '../state/store.js';
+import { ADVENTURE_TOOL_DEFINITIONS } from './adventureTools.js';
+import { CHARACTER_LIFE_TOOL_DEFINITIONS } from './lifeTools.js';
+import { PHASE3_TOOL_DEFINITIONS } from './phase3Tools.js';
 
 export interface ToolDefinition<TInput = unknown> {
   name: string;
@@ -32,7 +36,11 @@ export interface ToolDefinition<TInput = unknown> {
   description: string;
   zodSchema: z.ZodType<TInput>;
   annotations: ToolAnnotations;
-  execute: (input: TInput, store: EncounterStore) => Record<string, unknown>;
+  execute: (
+    input: TInput,
+    store: EncounterStore,
+    ctx?: FirestoreSyncContext
+  ) => Promise<Record<string, unknown>> | Record<string, unknown>;
 }
 
 function summarizeCombatants(state: EncounterState) {
@@ -60,7 +68,7 @@ function summarizeCombatants(state: EncounterState) {
   });
 }
 
-export const TOOL_DEFINITIONS: ToolDefinition<any>[] = [
+export const COMBAT_TOOL_DEFINITIONS: ToolDefinition<any>[] = [
   {
     name: 'machina_create_encounter',
     title: 'Initialize Genesis Combat Encounter',
@@ -402,4 +410,11 @@ export const TOOL_DEFINITIONS: ToolDefinition<any>[] = [
       };
     }
   }
+];
+
+export const TOOL_DEFINITIONS: ToolDefinition<any>[] = [
+  ...COMBAT_TOOL_DEFINITIONS,
+  ...CHARACTER_LIFE_TOOL_DEFINITIONS,
+  ...ADVENTURE_TOOL_DEFINITIONS,
+  ...PHASE3_TOOL_DEFINITIONS
 ];

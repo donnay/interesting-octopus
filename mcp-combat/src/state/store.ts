@@ -1,6 +1,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import type {
+  AdventureSessionState,
+  CharacterRecord,
+  SquadRecord
+} from '../../../shared/genesis-rules/types.js';
 import type { EncounterState } from '../engine/index.js';
 import { EncounterStateSchema } from './schemas.js';
 
@@ -13,17 +18,25 @@ export interface ResolvedEncounter {
   stateful: boolean;
 }
 
+export interface ResolvedRecord<T> {
+  record: T;
+  stateful: boolean;
+}
+
 function deepClone<T>(val: T): T {
   return structuredClone(val);
 }
 
 /**
- * Dual-mode EncounterStore:
- * - Stateful: stores encounters in memory (and optional JSON file on disk) keyed by encounter_id
- * - Stateless: validates and passes through caller-supplied EncounterState JSON objects
+ * Dual-mode GenesisStateStore (`EncounterStore` backward-compatible alias):
+ * - Stateful: stores Encounters, Characters, Squads, and Adventure sessions in memory (+ optional JSON disk file)
+ * - Stateless: accepts and returns caller-supplied JSON objects without requiring Firebase auth
  */
 export class EncounterStore {
   private readonly sessions = new Map<string, EncounterState>();
+  private readonly characters = new Map<string, CharacterRecord>();
+  private readonly squads = new Map<string, SquadRecord>();
+  private readonly adventures = new Map<string, AdventureSessionState>();
   private readonly filePath?: string;
 
   constructor(options: EncounterStoreOptions = {}) {
@@ -38,10 +51,32 @@ export class EncounterStore {
     try {
       const raw = fs.readFileSync(this.filePath, 'utf8');
       const parsed = JSON.parse(raw) as Record<string, unknown>;
-      for (const [id, candidate] of Object.entries(parsed)) {
-        const res = EncounterStateSchema.safeParse(candidate);
-        if (res.success) {
-          this.sessions.set(id, res.data);
+
+      // Legacy flat format (map of encounterId -> EncounterState) vs expanded envelope
+      if (parsed && typeof parsed === 'object' && ('encounters' in parsed || 'characters' in parsed || 'adventures' in parsed)) {
+        const encMap = (parsed.encounters as Record<string, unknown>) || {};
+        for (const [id, candidate] of Object.entries(encMap)) {
+          const res = EncounterStateSchema.safeParse(candidate);
+          if (res.success) this.sessions.set(id, res.data);
+        }
+        const charMap = (parsed.characters as Record<string, CharacterRecord>) || {};
+        for (const [id, c] of Object.entries(charMap)) {
+          this.characters.set(id, c);
+        }
+        const squadMap = (parsed.squads as Record<string, SquadRecord>) || {};
+        for (const [id, s] of Object.entries(squadMap)) {
+          this.squads.set(id, s);
+        }
+        const advMap = (parsed.adventures as Record<string, AdventureSessionState>) || {};
+        for (const [id, a] of Object.entries(advMap)) {
+          this.adventures.set(id, a);
+        }
+      } else {
+        for (const [id, candidate] of Object.entries(parsed)) {
+          const res = EncounterStateSchema.safeParse(candidate);
+          if (res.success) {
+            this.sessions.set(id, res.data);
+          }
         }
       }
     } catch {
@@ -55,13 +90,28 @@ export class EncounterStore {
     if (!fs.existsSync(dir)) {
       fs.mkdirSync(dir, { recursive: true });
     }
-    const obj: Record<string, EncounterState> = {};
-    for (const [id, st] of this.sessions.entries()) {
-      obj[id] = st;
-    }
-    fs.writeFileSync(this.filePath, JSON.stringify(obj, null, 2), 'utf8');
+    const encounters: Record<string, EncounterState> = {};
+    for (const [id, st] of this.sessions.entries()) encounters[id] = st;
+
+    const characters: Record<string, CharacterRecord> = {};
+    for (const [id, ch] of this.characters.entries()) characters[id] = ch;
+
+    const squads: Record<string, SquadRecord> = {};
+    for (const [id, sq] of this.squads.entries()) squads[id] = sq;
+
+    const adventures: Record<string, AdventureSessionState> = {};
+    for (const [id, adv] of this.adventures.entries()) adventures[id] = adv;
+
+    const hasExpanded =
+      this.characters.size > 0 || this.squads.size > 0 || this.adventures.size > 0;
+    const payload = hasExpanded
+      ? { encounters, characters, squads, adventures }
+      : encounters;
+
+    fs.writeFileSync(this.filePath, JSON.stringify(payload, null, 2), 'utf8');
   }
 
+  // --- Combat Encounter State (backward-compatible) ---
   create(initialState: EncounterState, customId?: string): EncounterState {
     const id = customId ?? `${initialState.presetKey ?? 'enc'}-${crypto.randomUUID().slice(0, 8)}`;
     const stored: EncounterState = deepClone({ ...initialState, id });
@@ -117,5 +167,105 @@ export class EncounterStore {
       this.persistToDisk();
     }
     return cloned;
+  }
+
+  // --- Character / Personality State ---
+  saveCharacter(character: CharacterRecord, customId?: string): CharacterRecord {
+    const id = customId || character.id || `char-${crypto.randomUUID().slice(0, 8)}`;
+    const stored: CharacterRecord = deepClone({ ...character, id });
+    this.characters.set(id, stored);
+    this.persistToDisk();
+    return deepClone(stored);
+  }
+
+  getCharacter(characterId: string): CharacterRecord | undefined {
+    const found = this.characters.get(characterId);
+    return found ? deepClone(found) : undefined;
+  }
+
+  listCharacterIds(): string[] {
+    return Array.from(this.characters.keys());
+  }
+
+  resolveCharacter(input: { character_id?: string; character?: CharacterRecord }): ResolvedRecord<CharacterRecord> {
+    if (input.character !== undefined) {
+      const cloned = deepClone(input.character);
+      if (input.character_id) {
+        const synced = { ...cloned, id: input.character_id };
+        this.characters.set(input.character_id, deepClone(synced));
+        this.persistToDisk();
+        return { record: synced, stateful: true };
+      }
+      return { record: cloned, stateful: false };
+    }
+    if (input.character_id) {
+      const found = this.characters.get(input.character_id);
+      if (!found) {
+        throw new Error(
+          `Character "${input.character_id}" not found in local store. Pass a "character" JSON object or create one via chargen_create_character.`
+        );
+      }
+      return { record: deepClone(found), stateful: true };
+    }
+    throw new Error('Missing character reference: pass "character_id" or "character" JSON object.');
+  }
+
+  // --- Squad State ---
+  saveSquad(squad: SquadRecord, customId?: string): SquadRecord {
+    const id = customId || squad.id || `squad-${crypto.randomUUID().slice(0, 8)}`;
+    const stored: SquadRecord = deepClone({ ...squad, id });
+    this.squads.set(id, stored);
+    this.persistToDisk();
+    return deepClone(stored);
+  }
+
+  getSquad(squadId: string): SquadRecord | undefined {
+    const found = this.squads.get(squadId);
+    return found ? deepClone(found) : undefined;
+  }
+
+  listSquadIds(): string[] {
+    return Array.from(this.squads.keys());
+  }
+
+  // --- Adventure Session State ---
+  saveAdventure(session: AdventureSessionState, customId?: string): AdventureSessionState {
+    const id = customId || session.id || `adv-${crypto.randomUUID().slice(0, 8)}`;
+    const stored: AdventureSessionState = deepClone({ ...session, id });
+    this.adventures.set(id, stored);
+    this.persistToDisk();
+    return deepClone(stored);
+  }
+
+  getAdventure(sessionId: string): AdventureSessionState | undefined {
+    const found = this.adventures.get(sessionId);
+    return found ? deepClone(found) : undefined;
+  }
+
+  listAdventureIds(): string[] {
+    return Array.from(this.adventures.keys());
+  }
+
+  resolveAdventure(input: { session_id?: string; adventure_state?: AdventureSessionState }): ResolvedRecord<AdventureSessionState> {
+    if (input.adventure_state !== undefined) {
+      const cloned = deepClone(input.adventure_state);
+      if (input.session_id) {
+        const synced = { ...cloned, id: input.session_id };
+        this.adventures.set(input.session_id, deepClone(synced));
+        this.persistToDisk();
+        return { record: synced, stateful: true };
+      }
+      return { record: cloned, stateful: false };
+    }
+    if (input.session_id) {
+      const found = this.adventures.get(input.session_id);
+      if (!found) {
+        throw new Error(
+          `Adventure session "${input.session_id}" not found. Call adventure_initialize_session first or pass "adventure_state" JSON.`
+        );
+      }
+      return { record: deepClone(found), stateful: true };
+    }
+    throw new Error('Missing adventure session reference: pass "session_id" or "adventure_state".');
   }
 }

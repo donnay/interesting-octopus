@@ -33,6 +33,7 @@ describe('MCP Server Integration (Prompts, Resources, Tools & HTTP/OpenAPI Disco
     const promptNames = prompts.prompts.map((p) => p.name);
     expect(promptNames).toContain('genesis-gm-conductor');
     expect(promptNames).toContain('explain-procedure-tiers');
+    expect(promptNames).toContain('genesis_living_world_narrator');
 
     const conductorPrompt = await client.getPrompt({
       name: 'genesis-gm-conductor',
@@ -50,16 +51,26 @@ describe('MCP Server Integration (Prompts, Resources, Tools & HTTP/OpenAPI Disco
         'machina://catalog/species',
         'machina://catalog/weapons',
         'machina://catalog/armors-and-triage',
-        'machina://guardrails/lore'
+        'machina://guardrails/lore',
+        'genesis://tables/character-life',
+        'genesis://tables/medical-and-healing',
+        'genesis://tables/chargen',
+        'genesis://tables/star-travel',
+        'genesis://species/catalog',
+        'genesis://equipment/catalog',
+        'genesis://adventures/catalog'
       ])
     );
 
     const loreRes = await client.readResource({ uri: 'machina://guardrails/lore' });
     expect((loreRes.contents[0] as { text: string }).text).toContain('Diplomat Wrist Laser');
 
+    const starTravelRes = await client.readResource({ uri: 'genesis://tables/star-travel' });
+    expect((starTravelRes.contents[0] as { text: string }).text).toContain('Alpha Centauri');
+
     // 3. Discover Tools
     const tools = await client.listTools();
-    expect(tools.tools).toHaveLength(9);
+    expect(tools.tools.length).toBe(23);
 
     // 4. End-to-End Carakuss Dawn Ambush through MCP Tools
     const created = await client.callTool({
@@ -147,7 +158,11 @@ describe('MCP Server Integration (Prompts, Resources, Tools & HTTP/OpenAPI Disco
       expect.arrayContaining([
         '/api/tools/machina_create_encounter',
         '/api/tools/machina_step1_surprise',
-        '/api/tools/machina_step4_and_5_resolve_attack'
+        '/api/tools/machina_step4_and_5_resolve_attack',
+        '/api/tools/character_life_skill_check',
+        '/api/tools/adventure_initialize_session',
+        '/api/tools/chargen_create_character',
+        '/api/tools/flight_calculate_transit'
       ])
     );
 
@@ -187,6 +202,6 @@ describe('MCP Server Integration (Prompts, Resources, Tools & HTTP/OpenAPI Disco
     closeables.push(() => transport.terminateSession().catch(() => {}), () => mcpClient.close());
 
     const listed = await mcpClient.listTools();
-    expect(listed.tools).toHaveLength(9);
+    expect(listed.tools).toHaveLength(23);
   });
 });

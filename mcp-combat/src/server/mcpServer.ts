@@ -33,7 +33,7 @@ export function createCaudexMachinaMcpServer(store = new EncounterStore()): McpS
       },
       async (args) => {
         try {
-          const result = tool.execute(args, store);
+          const result = await tool.execute(args, store, {});
           return {
             content: [
               {

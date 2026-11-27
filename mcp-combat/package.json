@@ -9,7 +9,7 @@
     "caudex-machina-http": "./dist/http.js"
   },
   "scripts": {
-    "build": "tsc -p tsconfig.json",
+    "build": "tsc -p tsconfig.json && node scripts/emit-entrypoints.mjs",
     "typecheck": "tsc --noEmit",
     "start:stdio": "node dist/stdio.js",
     "dev:stdio": "tsx src/stdio.ts",
