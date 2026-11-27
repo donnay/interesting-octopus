@@ -101,7 +101,7 @@ export function generateOpenApiSpec(baseUrl = 'http://localhost:8787'): Record<s
     openapi: '3.1.0',
     info: {
       title: 'theEngine (Caudex Machina) — Deterministic Genesis RPG API',
-      version: '2.0.0',
+      version: '1.20.0',
       description:
         'Zero-LLM-Math deterministic Genesis RPG rules engine exposed via MCP (stdio + Streamable HTTP) and REST/OpenAPI 3.1. Covers Combat (5-step state machine), Character Life (Tables #2.1–#2.11, #3-25), Adventure Setup (Formula Approach & Pacing), Squad/aiPC state, Character Generation (Tables #1.1–#1.14), and Interstellar Flight Calculator, supporting stateless JSON, local stateful IDs, hybrid manualRolls/rngSeed, and optional Firestore sync.'
     },

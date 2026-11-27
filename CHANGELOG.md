@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+## [1.20.0] - 2026-11-27
+
 ### Added
 - **Expanded `theEngine` Deterministic Rules Core & 23-Tool MCP / OpenAPI 3.1 Server** (`shared/genesis-rules/`, `mcp-combat/`, `engine/`, `firestore.rules`, `firebase.json`, `src/llms.txt`, `src/regulum/about/methods/index.html`, `mcp-combat/README.md`):
   - Extracted a zero-dependency UI-agnostic TypeScript rules library (`shared/genesis-rules/`) serving as the single source of truth across `/machina/` and `mcp-combat/`: `types.ts`, `dice.ts` (hybrid `manualRolls` / `rngSeed` + `mathAudit`), `doctrines.ts`, `equipment.ts`, `tables/chargenTables.ts`, `tables/lifeTables.ts`, `tables/medicalTables.ts`, `chargen.ts`, `characterLife.ts`, `adventures.ts`, and `flight.ts`.
@@ -1081,7 +1083,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **Firebase Deployment**: Initial setup and deployment to Firebase Hosting.
 - **Multi-Remote Support**: Configured concurrent synchronization with GitHub and GitLab.
 
-[unreleased]: https://gitlab.com/theengine-public/interesting-octopus/-/compare/v1.19.0...HEAD
+[unreleased]: https://gitlab.com/theengine-public/interesting-octopus/-/compare/v1.20.0...HEAD
+[1.20.0]: https://gitlab.com/theengine-public/interesting-octopus/-/compare/v1.19.0...v1.20.0
 [1.19.0]: https://gitlab.com/theengine-public/interesting-octopus/-/compare/v1.18.1...v1.19.0
 [1.18.1]: https://gitlab.com/theengine-public/interesting-octopus/-/compare/v1.18.0...v1.18.1
 [1.18.0]: https://gitlab.com/theengine-public/interesting-octopus/-/compare/v1.17.0...v1.18.0
