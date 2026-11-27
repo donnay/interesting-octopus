@@ -31,7 +31,8 @@ import {
   Info,
   X,
   UserPlus,
-  Award
+  Award,
+  Bot
 } from 'lucide-react';
 import {
   ALERTNESS_STATES,
@@ -760,8 +761,11 @@ export default function CombatWizard() {
 
     let roll = rollD100();
     if (diceMode === 'tabletop') {
-      const parsed = parseInt(manualRolls.hitD100, 10);
-      if (!Number.isNaN(parsed)) roll = Math.min(100, Math.max(1, parsed));
+      const rawRoll = manualRolls.hitD100?.trim();
+      if (rawRoll) {
+        const parsed = parseInt(rawRoll, 10);
+        if (!Number.isNaN(parsed)) roll = Math.min(100, Math.max(1, parsed));
+      }
     }
 
     const marginUnder = netToHit - roll;
@@ -1068,6 +1072,288 @@ export default function CombatWizard() {
       coachTip: 'Great pacing move—stabilizing wounded PCs keeps players engaged in the scene.'
     });
     pushLog('MEDICAL', res.message);
+  };
+
+  // Guided 1-Click AI GM Companion Turn Execution (aiPC)
+  const handleExecuteAiPcTurn = () => {
+    if (!attacker || attacker.controlMode !== 'aiPC') return;
+    const doctrine = attacker.aiDoctrine || 'balanced';
+    const personaSnippet = attacker.aiPersona
+      ? ` (${attacker.name}: "${attacker.aiPersona.slice(0, 120)}${attacker.aiPersona.length > 120 ? '…' : ''}")`
+      : '';
+
+    // 1. Check Squad Medical Triage Priority
+    const partyAllies = combatants.filter((c) => c.faction === 'party');
+    const woundedAllies = partyAllies
+      .map((ally) => ({ ally, wounds: getWoundStats(ally) }))
+      .filter(({ ally, wounds }) => !ally.awake || wounds.disabledCount > 0 || wounds.injuredCount > 0)
+      .sort((a, b) => {
+        if (a.ally.awake !== b.ally.awake) return a.ally.awake ? 1 : -1;
+        if (b.wounds.disabledCount !== a.wounds.disabledCount) return b.wounds.disabledCount - a.wounds.disabledCount;
+        return b.wounds.penalty - a.wounds.penalty;
+      });
+
+    const criticalAlly = woundedAllies.find(
+      ({ ally, wounds }) =>
+        !ally.awake ||
+        wounds.disabledCount > 0 ||
+        (doctrine === 'medic_support' && wounds.injuredCount > 0)
+    );
+
+    if (criticalAlly && (doctrine === 'medic_support' || doctrine === 'bodyguard' || !criticalAlly.ally.awake || criticalAlly.wounds.disabledCount > 0)) {
+      const triageTarget = criticalAlly.ally;
+      const canUseGrimReaper = triageTarget.race === 'Human' || triageTarget.race === 'Eebek';
+      const mode: 'medkit' | 'grimReaper' =
+        doctrine === 'medic_support' && canUseGrimReaper ? 'grimReaper' : 'medkit';
+      const res = applyTriage(encounter, { targetId: triageTarget.id, mode });
+      if (res.applied) {
+        setEncounter(res.state);
+        setHitOutcome(null);
+        setDamageOutcome(null);
+        setExpandedAnatomyId(triageTarget.id);
+        setNarration({
+          title: `[aiPC] ${attacker.name} Executes Field Triage on ${triageTarget.name}!`,
+          text: `${attacker.name} (${doctrine.replace('_', ' ')}) prioritizes squad survival—${res.message}${personaSnippet}`,
+          coachTip: 'aiPC Triage complete! Click "Next Combatant" or take an additional manual action if AP remains.'
+        });
+        pushLog('aiPC TRIAGE', `[aiPC] ${attacker.name} stabilized ${triageTarget.name}: ${res.message}`);
+        return;
+      }
+    }
+
+    // 2. Select Optimal Hostile Target per Doctrine
+    const awakeHostiles = combatants.filter((c) => c.faction === 'hostile' && c.awake);
+    const chosenTarget =
+      awakeHostiles.length > 0
+        ? [...awakeHostiles].sort((a, b) => {
+            if (doctrine === 'cautious_recon') {
+              return getWoundStats(b).penalty - getWoundStats(a).penalty;
+            }
+            return b.stats.AIM + b.stats.BRAWL - (a.stats.AIM + a.stats.BRAWL);
+          })[0]
+        : target;
+
+    if (!chosenTarget) return;
+    setTargetId(chosenTarget.id);
+    setExpandedAnatomyId(chosenTarget.id);
+
+    // 3. Reload if empty and AP permits
+    const weapon = WEAPONS[attacker.weaponId] || WEAPONS.autolaser;
+    const isMelee = weapon.type === 'melee';
+    let workingAp = attacker.ap;
+    let workingAmmo = attacker.ammo;
+
+    if (!isMelee && workingAmmo <= 0) {
+      const reloadCost = procedure === 1 ? 0 : 11;
+      if (procedure === 1 || workingAp >= reloadCost) {
+        workingAp = Math.max(0, workingAp - reloadCost);
+        workingAmmo = weapon.maxAmmo;
+        pushLog('aiPC ACTION', `[aiPC] ${attacker.name} slapped in a fresh power cell/clip for ${weapon.name} (-${reloadCost} AP).`);
+      } else {
+        setNarration({
+          title: `[aiPC] ${attacker.name} — Out of Ammo & Low AP`,
+          text: `${attacker.name}'s ${weapon.name} is empty and only ${workingAp} AP remains this round.`,
+          coachTip: 'Advance to the next combatant or switch to a melee maneuver manually.'
+        });
+        return;
+      }
+    }
+
+    // 4. Adopt Doctrine Cover / Stance (0 AP for cover/steadied)
+    const preferredStance: StanceKey =
+      doctrine === 'medic_support' || doctrine === 'cautious_recon'
+        ? 'coverHalf'
+        : doctrine === 'vanguard'
+          ? 'steadied'
+          : 'coverQuarter';
+    const nextStance: StanceKey = attacker.stance === 'standing' ? preferredStance : attacker.stance;
+
+    const fireApCost = procedure === 1 ? 0 : weapon.apCost;
+    if (procedure > 1 && workingAp < fireApCost) {
+      setEncounter((prev) => ({
+        ...prev,
+        combatants: prev.combatants.map((c) =>
+          c.id === attacker.id ? { ...c, ap: workingAp, ammo: workingAmmo, stance: nextStance } : c
+        )
+      }));
+      setNarration({
+        title: `[aiPC] ${attacker.name} Takes ${STANCES[nextStance].label}`,
+        text: `${attacker.name} locks into ${STANCES[nextStance].label} with ${workingAp} AP remaining (needs ${fireApCost} AP to fire ${weapon.name}).`,
+        coachTip: 'Advance to the next combatant to continue the round.'
+      });
+      return;
+    }
+
+    // 5. Compute Canonical To-Hit% (digital roll even when Tabletop Dice mode is active for human PCs)
+    const baseSkill = isMelee
+      ? Math.round((attacker.stats.BRAWL + weapon.wepDif) / 2)
+      : Math.round((attacker.stats.AIM + weapon.wepDif) / 2);
+    const effectiveRange = isMelee ? 1.5 : encounter.rangeM;
+    let netToHit = Math.min(98, Math.max(5, baseSkill));
+
+    if (procedure === 2) {
+      netToHit = isMelee ? baseSkill : calcTable3_1(baseSkill, effectiveRange);
+    } else if (procedure === 3) {
+      const table31ToHit = isMelee ? baseSkill : calcTable3_1(baseSkill, effectiveRange);
+      const attAlertMod = ALERTNESS_STATES[attacker.alertness]?.forMod ?? 0;
+      const attWoundPenalty = getWoundStats(attacker).penalty;
+      const attStanceMod = STANCES[nextStance]?.marksmanMod ?? 4;
+      const tgtStanceMod = STANCES[chosenTarget.stance]?.targetMod ?? 0;
+      const tgtRaceProfile = RACES[chosenTarget.race]?.profileMod ?? 3;
+      const raceShift = RACES[attacker.race]?.terrainClassShift ?? 0;
+      const shiftedCls = Math.max(0, Math.min(9, encounter.terrainClass + raceShift));
+      const shiftedTerrainObj =
+        TERRAIN_CLASSES.reduce((prev, curr) =>
+          Math.abs(curr.cls - shiftedCls) < Math.abs(prev.cls - shiftedCls) ? curr : prev
+        ) || TERRAIN_CLASSES[0];
+      const terrainMod = isMelee ? 0 : shiftedTerrainObj.mod;
+      const adversityMod =
+        attAlertMod + attWoundPenalty + attStanceMod + tgtStanceMod + tgtRaceProfile + terrainMod;
+      const percentAgainst = isMelee
+        ? Math.round(adversityMod * 0.5)
+        : calcTable3_2(adversityMod, effectiveRange);
+      netToHit = Math.min(98, Math.max(2, table31ToHit - percentAgainst));
+    }
+
+    const roll = rollD100();
+    const marginUnder = netToHit - roll;
+    const isHit = roll <= netToHit;
+    const finalAp = Math.max(0, workingAp - fireApCost);
+    const finalAmmo = isMelee ? workingAmmo : Math.max(0, workingAmmo - 1);
+
+    if (!isHit) {
+      setEncounter((prev) => ({
+        ...prev,
+        combatants: prev.combatants.map((c) =>
+          c.id === attacker.id
+            ? { ...c, ap: finalAp, ammo: finalAmmo, stance: nextStance, alertness: 'Combat' }
+            : c
+        )
+      }));
+      setHitOutcome({ isHit: false, roll, netToHit, marginUnder });
+      setDamageOutcome(null);
+      setStep(4);
+      setNarration({
+        title: `[aiPC] ${attacker.name} Fires from ${STANCES[nextStance].label} — Miss (${roll} vs ${netToHit}%)`,
+        text: `${attacker.name} takes ${STANCES[nextStance].label} and fires ${weapon.name} at ${chosenTarget.name}, rolling ${roll} against ${netToHit}% as ${weapon.sensory} scores the bulkhead.${personaSnippet}`,
+        coachTip:
+          finalAp >= fireApCost && procedure > 1
+            ? `${attacker.name} still has ${finalAp} AP left—click "Execute aiPC Turn" again for a follow-up shot or advance to the next combatant!`
+            : 'Click "Pass / Next Combatant" when ready to move to the next turn.'
+      });
+      pushLog(
+        'aiPC MISS',
+        `[aiPC] ${attacker.name} (${STANCES[nextStance].label}) → ${chosenTarget.name}: Rolled ${roll} vs ${netToHit}% (Missed).`
+      );
+      return;
+    }
+
+    // Resolve Hit Location & Table #3.3 Tissue Damage in one guided turn!
+    const isPlacedShot = !weapon.sightless && (procedure === 1 || marginUnder > 20);
+    const defaultAimed: SegmentKey = chosenTarget.segments.upperTorso ? 'upperTorso' : 'head';
+    let struckSegmentKey: SegmentKey = defaultAimed;
+    let randomDetails: HitOutcomeState['randomDetails'] = null;
+
+    if (!isPlacedShot) {
+      const locD100 = rollD100();
+      const sideD10 = rollD10();
+      const faceD10 = rollD10();
+      const resolved = resolveRandomHitSegment(chosenTarget, locD100, sideD10, faceD10);
+      struckSegmentKey = resolved.key;
+      randomDetails = { locD100, sideD10, faceD10, side: resolved.side, facing: resolved.facing };
+    }
+
+    const t33 = calcTable3_3(weapon.wepMod, isMelee ? 1.0 : encounter.rangeM);
+    const rawDamage = t33.total;
+    const targetArmor = ARMORS[chosenTarget.armorId] || ARMORS.none;
+    const coversSegment = targetArmor.covers.includes(struckSegmentKey);
+    let armorAbsorbed = 0;
+    let prismReflected = false;
+
+    if (coversSegment) {
+      if (targetArmor.laserReflect && weapon.type === 'laser') {
+        armorAbsorbed = rawDamage;
+        prismReflected = true;
+      } else if (procedure === 3) {
+        armorAbsorbed = targetArmor.soak;
+      } else if (procedure === 2) {
+        armorAbsorbed = Math.floor(targetArmor.soak / 2);
+      }
+    }
+
+    const netDamage = Math.max(0, rawDamage - armorAbsorbed);
+    const prevSeg = chosenTarget.segments[struckSegmentKey] || { taken: 0, max: 20 };
+    const newTaken = prevSeg.taken + netDamage;
+    const pctDamage = Math.round((newTaken / prevSeg.max) * 100);
+    const disabled = pctDamage >= 100;
+    const severe = pctDamage >= 50 && pctDamage < 100;
+    const organRisk = disabled && ['head', 'neck', 'upperTorso', 'midTorso'].includes(struckSegmentKey);
+    const stunned = Boolean(weapon.stunner && netDamage > 0);
+
+    setEncounter((prev) => ({
+      ...prev,
+      combatants: prev.combatants.map((c) => {
+        if (c.id === attacker.id) {
+          return { ...c, ap: finalAp, ammo: finalAmmo, stance: nextStance, alertness: 'Combat' };
+        }
+        if (c.id === chosenTarget.id) {
+          return {
+            ...c,
+            awake: stunned ? false : organRisk ? false : c.awake,
+            alertness: stunned ? 'Sleeping' : 'Combat',
+            segments: {
+              ...c.segments,
+              [struckSegmentKey]: { ...prevSeg, taken: newTaken }
+            }
+          };
+        }
+        return c;
+      })
+    }));
+
+    setHitOutcome({
+      isHit: true,
+      roll,
+      netToHit,
+      marginUnder,
+      isPlacedShot,
+      struckSegmentKey,
+      randomDetails,
+      weapon,
+      isMelee
+    });
+    setDamageOutcome({
+      rawDamage,
+      tableParts: t33.parts,
+      armorAbsorbed,
+      prismReflected,
+      netDamage,
+      struckSegmentKey,
+      prevTaken: prevSeg.taken,
+      newTaken,
+      maxDP: prevSeg.max,
+      pctDamage,
+      disabled,
+      severe,
+      organRisk,
+      stunned
+    });
+    setStep(5);
+
+    const segLabel = SEGMENT_LABELS[struckSegmentKey];
+    setNarration({
+      title: `[aiPC] ${attacker.name} Strikes ${chosenTarget.name}'s ${segLabel} (${netDamage} DP)!`,
+      text: `${attacker.name} adopts ${STANCES[nextStance].label} and connects (${roll} ≤ ${netToHit}%, ${
+        isPlacedShot ? 'Placed Shot' : 'Table #3.3.3 Random Hit'
+      }), dealing ${netDamage} penetrating DP to ${chosenTarget.name}'s ${segLabel} (${newTaken}/${prevSeg.max} DP — ${pctDamage}%)${
+        stunned ? ', stunning them unconscious!' : disabled ? ', DISABLING the segment!' : '!'
+      }${personaSnippet}`,
+      coachTip: 'Full aiPC attack & Table #3.3 damage resolved! Review the breakdown below or advance to the next combatant.'
+    });
+    pushLog(
+      'aiPC HIT',
+      `[aiPC] ${attacker.name} HITS ${chosenTarget.name}'s ${segLabel} (${roll} vs ${netToHit}%) for ${netDamage} DP (${newTaken}/${prevSeg.max} DP).`
+    );
   };
 
   // GM "Don't Get Bogged Down!" Bailout Actions
@@ -1461,6 +1747,15 @@ export default function CombatWizard() {
                             {c.faction}
                           </span>
                           <span className="font-bold text-sm">{c.name}</span>
+                          {c.controlMode === 'aiPC' && (
+                            <span
+                              className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-fuchsia-500/20 text-fuchsia-300 border border-fuchsia-500/40 inline-flex items-center gap-1"
+                              title={`AI Game Master Companion (${c.aiDoctrine || 'balanced'})`}
+                            >
+                              <Bot className="w-2.5 h-2.5" aria-hidden="true" />
+                              <span>aiPC</span>
+                            </span>
+                          )}
                           <span className={`text-xs font-mono ${ui.subtle}`}>({c.race})</span>
                         </div>
                         <p className={`text-[11px] mt-0.5 ${ui.subtle}`}>{c.role}</p>
@@ -1900,6 +2195,32 @@ export default function CombatWizard() {
                     Continue to Step 3: Action &amp; APs <ChevronRight className="w-4 h-4" />
                   </button>
                 </div>
+              </div>
+            )}
+
+            {attacker && attacker.controlMode === 'aiPC' && step >= 3 && (
+              <div className="mb-4 p-3.5 rounded-xl border border-fuchsia-500/45 bg-fuchsia-950/25 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="space-y-0.5">
+                  <div className="text-xs font-mono font-bold text-fuchsia-300 flex items-center gap-1.5 uppercase">
+                    <Bot className="w-4 h-4 text-fuchsia-400" aria-hidden="true" />
+                    <span>
+                      aiPC Companion Active — {attacker.name} ({(attacker.aiDoctrine || 'balanced').replace('_', ' ')})
+                    </span>
+                  </div>
+                  <p className="text-xs text-slate-300">
+                    {attacker.aiPersona
+                      ? `Directive: "${attacker.aiPersona}"`
+                      : 'AI Game Master automatically selects cover, squad triage, target priority, and rolls digitally—or override manually below.'}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleExecuteAiPcTurn}
+                  className="px-4 py-2.5 rounded-xl bg-fuchsia-500 hover:bg-fuchsia-400 text-slate-950 font-bold font-mono text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 shrink-0 shadow-lg shadow-fuchsia-500/20 cursor-pointer"
+                >
+                  <Bot className="w-4 h-4" aria-hidden="true" />
+                  <span>Execute aiPC Turn</span>
+                </button>
               </div>
             )}
 

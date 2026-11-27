@@ -107,6 +107,15 @@ export type MeleeManeuverId =
 
 export type Faction = 'party' | 'hostile';
 
+export type ControlMode = 'pc' | 'aiPC' | 'npc';
+
+export type AiDoctrineId =
+  | 'balanced'
+  | 'medic_support'
+  | 'cautious_recon'
+  | 'vanguard'
+  | 'bodyguard';
+
 export interface SpeciesSpec {
   code: string;
   name: CanonicalSpeciesName;
@@ -169,6 +178,9 @@ export interface Combatant {
   name: string;
   role: string;
   faction: Faction;
+  controlMode?: ControlMode;
+  aiDoctrine?: AiDoctrineId;
+  aiPersona?: string;
   race: CanonicalSpeciesName;
   stats: CharacterStats;
   ap: number;

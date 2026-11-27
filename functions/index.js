@@ -613,6 +613,15 @@ exports.publicDirectoryFeed = functions
 
     const slimCharacter = (id, data) => {
       const copy = { ...data, id };
+      if (!copy.controlMode && copy.vitals && copy.vitals.controlMode) {
+        copy.controlMode = copy.vitals.controlMode;
+      }
+      if (!copy.aiDoctrine && copy.vitals && copy.vitals.aiDoctrine) {
+        copy.aiDoctrine = copy.vitals.aiDoctrine;
+      }
+      if (copy.aiPersona === undefined && copy.vitals && typeof copy.vitals.aiPersona === "string") {
+        copy.aiPersona = copy.vitals.aiPersona;
+      }
       const img = copy.imageUrl || copy.aiPortrait || "";
       const ver = toVersionParam(copy.updatedAt);
       delete copy.aiPortrait;

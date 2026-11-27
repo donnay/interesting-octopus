@@ -2,8 +2,9 @@ import React, { useState, useEffect } from 'react';
 import { getUniverseCharacters } from '../services/characterService';
 import { hydrateCharacter } from '../data/chargenRules';
 import { RACE_VISUAL_PROFILES } from '../data/raceVisuals';
+import { AIPC_DOCTRINE_MAP } from '../data/aipcDoctrines';
 import { updateCharacterShareMeta } from '../utils/seoMeta';
-import { Globe, Search, User, Filter, RefreshCw, ExternalLink, Share2, Check, Sparkles, Shield } from 'lucide-react';
+import { Globe, Search, User, Filter, RefreshCw, ExternalLink, Share2, Check, Sparkles, Shield, Bot } from 'lucide-react';
 
 export default function UniverseDirectory({ onSelectCharacter }) {
   const [characters, setCharacters] = useState([]);
@@ -11,6 +12,7 @@ export default function UniverseDirectory({ onSelectCharacter }) {
   const [error, setError] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedRace, setSelectedRace] = useState('ALL');
+  const [controlFilter, setControlFilter] = useState('ALL');
   const [copyStatus, setCopyStatus] = useState({});
 
   const fetchUniverse = async (forceRefresh = false) => {
@@ -87,13 +89,18 @@ export default function UniverseDirectory({ onSelectCharacter }) {
       char.name?.toLowerCase().includes(q) ||
       char.raceKey?.toLowerCase().includes(q) ||
       char.vitals?.occupationName?.toLowerCase().includes(q) ||
-      char.narrative?.toLowerCase().includes(q);
+      char.narrative?.toLowerCase().includes(q) ||
+      char.aiPersona?.toLowerCase().includes(q);
 
     const matchRace =
       selectedRace === 'ALL' ||
       char.raceKey?.toLowerCase() === selectedRace.toLowerCase();
 
-    return matchQuery && matchRace;
+    const charMode = char.controlMode === 'aiPC' ? 'aiPC' : 'pc';
+    const matchControl =
+      controlFilter === 'ALL' || charMode === controlFilter;
+
+    return matchQuery && matchRace && matchControl;
   });
 
   return (
@@ -127,10 +134,15 @@ export default function UniverseDirectory({ onSelectCharacter }) {
         </div>
 
         {/* Search & Filter Bar */}
-        <div className="mt-6 pt-5 border-t border-slate-800/80 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-          <div className="relative flex-1">
-            <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500" />
+        <div role="search" aria-label="Filter public characters" className="mt-6 pt-5 border-t border-slate-800/80 flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-3">
+          <div className="relative flex-1 min-w-[220px]">
+            <label htmlFor="universe-search-input" className="sr-only">
+              Search Personalities
+            </label>
+            <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500" aria-hidden="true" />
             <input
+              id="universe-search-input"
+              name="q"
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
@@ -139,9 +151,29 @@ export default function UniverseDirectory({ onSelectCharacter }) {
             />
           </div>
 
-          <div className="flex items-center space-x-2">
-            <Filter className="w-4 h-4 text-slate-500 hidden sm:block" />
+          <div className="flex flex-wrap items-center gap-2">
+            <Filter className="w-4 h-4 text-slate-500 hidden sm:block" aria-hidden="true" />
+            <label htmlFor="universe-control-filter" className="sr-only">
+              Filter by Operative Control Mode
+            </label>
             <select
+              id="universe-control-filter"
+              name="controlFilter"
+              value={controlFilter}
+              onChange={(e) => setControlFilter(e.target.value)}
+              className="bg-[#070a12] border border-fuchsia-500/40 focus:border-fuchsia-400 rounded-xl px-3 py-2 text-xs font-mono text-fuchsia-300 focus:outline-none"
+            >
+              <option value="ALL">ALL OPERATIVES (PC + aiPC)</option>
+              <option value="aiPC">aiPC COMPANIONS ONLY</option>
+              <option value="pc">PLAYER CHARACTERS (PC)</option>
+            </select>
+
+            <label htmlFor="universe-species-filter" className="sr-only">
+              Filter by Species
+            </label>
+            <select
+              id="universe-species-filter"
+              name="speciesFilter"
               value={selectedRace}
               onChange={(e) => setSelectedRace(e.target.value)}
               className="bg-[#070a12] border border-slate-800 focus:border-cyan-500/60 rounded-xl px-3 py-2 text-xs font-mono text-cyan-300 focus:outline-none"
@@ -213,9 +245,20 @@ export default function UniverseDirectory({ onSelectCharacter }) {
                       </div>
                     </div>
                     
-                    <span className="px-2 py-0.5 text-[9px] font-mono rounded bg-cyan-950/80 text-cyan-300 border border-cyan-800/60 uppercase shrink-0">
-                      PUBLIC
-                    </span>
+                    <div className="flex flex-col items-end gap-1 shrink-0">
+                      <span className="px-2 py-0.5 text-[9px] font-mono rounded bg-cyan-950/80 text-cyan-300 border border-cyan-800/60 uppercase">
+                        PUBLIC
+                      </span>
+                      {char.controlMode === 'aiPC' && (
+                        <span
+                          className="px-2 py-0.5 text-[9px] font-mono rounded bg-fuchsia-950/80 text-fuchsia-300 border border-fuchsia-500/50 flex items-center gap-1"
+                          title={`Recruitable AI GM Companion (${AIPC_DOCTRINE_MAP[char.aiDoctrine]?.shortLabel || 'Balanced'})`}
+                        >
+                          <Bot className="w-2.5 h-2.5" aria-hidden="true" />
+                          <span>aiPC • {AIPC_DOCTRINE_MAP[char.aiDoctrine]?.shortLabel || 'Balanced'}</span>
+                        </span>
+                      )}
+                    </div>
                   </div>
 
                   {/* Combat Specs / Primary Stats Snippet */}

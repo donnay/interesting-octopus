@@ -30,9 +30,10 @@ import {
 } from '../services/geminiService';
 import { optimizeImageForStorage } from '../utils/imageOptimizer';
 import GeminiKeyModal from './GeminiKeyModal';
-import { Dices, Save, RefreshCw, CheckCircle, Sparkles, User, Award, ShieldAlert, HeartPulse, BookOpen, Layers, Wand2, Image as ImageIcon, FileText, Key, AlertCircle, ExternalLink, Upload, ShoppingBag } from 'lucide-react';
+import { Dices, Save, RefreshCw, CheckCircle, Sparkles, User, Award, ShieldAlert, HeartPulse, BookOpen, Layers, Wand2, Image as ImageIcon, FileText, Key, AlertCircle, ExternalLink, Upload, ShoppingBag, Bot } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { saveCharacter } from '../services/characterService';
+import { AIPC_DOCTRINES, inferDefaultAiDoctrine } from '../data/aipcDoctrines';
 
 const SHOP_DRAFT_CHAR_KEY = 'genesis_shop_draft_character';
 
@@ -71,7 +72,10 @@ export default function CharacterGenerator({ onSaveSuccess, onOpenAuth, onOpenSh
   const [selectedOccupation, setSelectedOccupation] = useState(OCCUPATIONS_TABLE_14[0].id);
   const [vitals, setVitals] = useState(null);
 
-  // Step 8: Narrative & AI Generated Character Portrait
+  // Step 8: Narrative, aiPC Designation & AI Generated Character Portrait
+  const [controlMode, setControlMode] = useState('pc');
+  const [aiDoctrine, setAiDoctrine] = useState('vanguard');
+  const [aiPersona, setAiPersona] = useState('');
   const [narrative, setNarrative] = useState('');
   const [imageUrl, setImageUrl] = useState('');
   const [portraitPrompt, setPortraitPrompt] = useState('');
@@ -160,6 +164,9 @@ export default function CharacterGenerator({ onSaveSuccess, onOpenAuth, onOpenSh
       if (Array.isArray(saved.sheetSkills)) setSheetSkills(saved.sheetSkills);
       if (saved.vitals) setVitals(saved.vitals);
       if (saved.narrative) setNarrative(saved.narrative);
+      if (saved.controlMode) setControlMode(saved.controlMode === 'aiPC' ? 'aiPC' : 'pc');
+      if (saved.aiDoctrine) setAiDoctrine(saved.aiDoctrine);
+      if (typeof saved.aiPersona === 'string') setAiPersona(saved.aiPersona);
       setDraftInventoryNotes({
         equipmentNotes: saved.equipmentNotes || '',
         weaponsNotes: saved.weaponsNotes || '',
@@ -188,6 +195,9 @@ export default function CharacterGenerator({ onSaveSuccess, onOpenAuth, onOpenSh
       sheetSkills,
       vitals,
       narrative,
+      controlMode,
+      aiDoctrine,
+      aiPersona,
       ...draftInventoryNotes
     };
     try {
@@ -430,8 +440,11 @@ export default function CharacterGenerator({ onSaveSuccess, onOpenAuth, onOpenSh
         vehiclesNotes: draftInventoryNotes.vehiclesNotes || undefined,
         notes: draftInventoryNotes.notes || undefined,
         narrative: narrative ? narrative.slice(0, 5000) : '',
+        controlMode,
+        aiDoctrine,
+        aiPersona: aiPersona ? aiPersona.slice(0, 1000) : '',
         imageUrl: optimizedImageUrl || '',
-        aiPortrait: optimizedImageUrl || '',
+        aiPortrait: null,
         portraitPrompt: portraitPrompt ? portraitPrompt.slice(0, 2000) : '',
         portraitSeed: parsedSeed,
         authorId: user.uid,
@@ -560,8 +573,11 @@ export default function CharacterGenerator({ onSaveSuccess, onOpenAuth, onOpenSh
               <select
                 value={selectedOccupation}
                 onChange={(e) => {
-                  setSelectedOccupation(e.target.value);
-                  if (attributes) rollVitalsAndWealth(selectedRaceKey, e.target.value);
+                  const nextOccId = e.target.value;
+                  setSelectedOccupation(nextOccId);
+                  const occEntry = OCCUPATIONS_TABLE_14.find(o => o.id === nextOccId);
+                  if (occEntry) setAiDoctrine(inferDefaultAiDoctrine(occEntry.name));
+                  if (attributes) rollVitalsAndWealth(selectedRaceKey, nextOccId);
                 }}
                 className="w-full px-3 py-2 bg-[#0a0d14] border border-slate-700 focus:border-cyan-400 rounded-lg text-sm text-white focus:outline-none"
               >
@@ -571,6 +587,82 @@ export default function CharacterGenerator({ onSaveSuccess, onOpenAuth, onOpenSh
               </select>
             </div>
           </div>
+
+          {/* Operative Control Designation: PC vs aiPC */}
+          <fieldset className="pt-2 border-t border-slate-800 space-y-2.5">
+            <legend className="text-xs font-mono uppercase text-slate-400 mb-1 flex items-center gap-1.5">
+              <Bot className="w-3.5 h-3.5 text-fuchsia-400" aria-hidden="true" />
+              <span>Operative Control Mode</span>
+            </legend>
+            <div className="grid grid-cols-2 gap-2 font-mono text-xs">
+              <div className="flex items-center gap-2 p-2 rounded-lg bg-[#0a0d14] border border-slate-700">
+                <input
+                  type="radio"
+                  id="chargen-mode-pc"
+                  name="chargen-control-mode"
+                  value="pc"
+                  checked={controlMode === 'pc'}
+                  onChange={() => setControlMode('pc')}
+                  className="accent-cyan-400"
+                />
+                <label htmlFor="chargen-mode-pc" className="text-slate-200 cursor-pointer">
+                  Player (PC)
+                </label>
+              </div>
+              <div className="flex items-center gap-2 p-2 rounded-lg bg-[#0a0d14] border border-fuchsia-500/40">
+                <input
+                  type="radio"
+                  id="chargen-mode-aipc"
+                  name="chargen-control-mode"
+                  value="aiPC"
+                  checked={controlMode === 'aiPC'}
+                  onChange={() => setControlMode('aiPC')}
+                  className="accent-fuchsia-400"
+                />
+                <label htmlFor="chargen-mode-aipc" className="text-fuchsia-300 font-bold cursor-pointer">
+                  AI GM (aiPC)
+                </label>
+              </div>
+            </div>
+
+            {controlMode === 'aiPC' && (
+              <div className="space-y-2.5 pt-1 animate-fadeIn">
+                <div>
+                  <label htmlFor="chargen-ai-doctrine" className="block text-[11px] font-mono uppercase text-fuchsia-300 mb-1">
+                    aiPC Tactical Doctrine
+                  </label>
+                  <select
+                    id="chargen-ai-doctrine"
+                    name="aiDoctrine"
+                    value={aiDoctrine}
+                    onChange={(e) => setAiDoctrine(e.target.value)}
+                    className="w-full px-3 py-2 bg-[#0a0d14] border border-fuchsia-500/40 focus:border-fuchsia-400 rounded-lg text-xs font-mono text-white focus:outline-none"
+                  >
+                    {AIPC_DOCTRINES.map((doc) => (
+                      <option key={doc.id} value={doc.id}>
+                        {doc.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label htmlFor="chargen-ai-persona" className="block text-[11px] font-mono uppercase text-slate-400 mb-1">
+                    AI Persona &amp; Speech Directive (Optional)
+                  </label>
+                  <textarea
+                    id="chargen-ai-persona"
+                    name="aiPersona"
+                    rows={2}
+                    maxLength={1000}
+                    value={aiPersona}
+                    onChange={(e) => setAiPersona(e.target.value)}
+                    placeholder="e.g., Dry Bekian wit, protective of rookies, prefers non-lethal Screamer stun shots..."
+                    className="w-full px-3 py-2 bg-[#0a0d14] border border-slate-700 focus:border-fuchsia-400 rounded-lg text-xs text-slate-200 focus:outline-none"
+                  />
+                </div>
+              </div>
+            )}
+          </fieldset>
 
           {/* Canonical Race Visual Reference Thumbnail */}
           {RACE_VISUAL_PROFILES[selectedRaceKey.toLowerCase().replace(/_.*$/, '')] && (

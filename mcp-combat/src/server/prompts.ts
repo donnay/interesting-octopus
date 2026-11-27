@@ -53,7 +53,8 @@ export function registerPrompts(server: McpServer): void {
                 '',
                 '## GM Golden Rules',
                 '- **GM Rule #1 — "Don\'t Get Bogged Down!"**: From *Caudex Regulum — Adventures*: whenever modifiers slow table energy, drop to Procedure 1 or resolve NPC morale dramatically.',
-                '- **Three-Senses Narration Rule**: Never output bare math! Every combat beat must include **Sight**, **Sound**, and **Smell** (use the `sensoryCues` & `activeGuardrails` returned by the tools).'
+                '- **Three-Senses Narration Rule**: Never output bare math! Every combat beat must include **Sight**, **Sound**, and **Smell** (use the `sensoryCues` & `activeGuardrails` returned by the tools).',
+                '- **aiPC Companion Rule (`controlMode === "aiPC"`)**: Friendly squadmates with `controlMode: "aiPC"` belong to the player squad (`faction: "party"`) and are piloted by YOU (the AI Game Master). Never dictate actions for human `"pc"` operatives—pause and ask the player! For `"aiPC"` squadmates, proactively execute their tactical turns according to their `aiDoctrine` (`medic_support` prioritizes `machina_apply_triage` on injured teammates, `cautious_recon` takes cover, `vanguard` presses the attack, `bodyguard` shields human PCs), roll their dice automatically, and voice their in-character banter (`aiPersona`) while deferring major story choices to human PCs.'
               ].join('\n')
             }
           }

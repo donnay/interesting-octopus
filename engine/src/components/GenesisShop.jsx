@@ -3,6 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { getCharacters, updateCharacterShopping } from '../services/characterService';
 import { hydrateCharacter } from '../data/chargenRules';
+import { AIPC_DOCTRINE_MAP } from '../data/aipcDoctrines';
 import {
   ACTIVE_ADVENTURE_CONTEXT_KEY,
   STARTER_TEAMS,
@@ -37,6 +38,7 @@ import {
   ArrowUp,
   ArrowUpDown,
   Backpack,
+  Bot,
   Calculator,
   Check,
   Coins,
@@ -55,6 +57,7 @@ import {
   Store,
   Swords,
   Trash2,
+  Wand2,
   X
 } from 'lucide-react';
 
@@ -134,7 +137,10 @@ function resolveInitialRoster(vaultChars = [], requestedCharId = '', source = ''
 
     const ctx = loadActiveAdventureContext();
     if (Array.isArray(ctx?.characters)) {
-      ctx.characters.forEach((c) => addChar(c, c.authorId || c.userId ? 'vault' : 'starter'));
+      ctx.characters.forEach((c) => {
+        const isOwnedVault = Boolean(c.authorId || c.userId) && !c.isRecruitedAiPc;
+        addChar(c, isOwnedVault ? 'vault' : (c.isRecruitedAiPc ? 'recruited' : 'starter'));
+      });
     }
   }
 
@@ -535,10 +541,12 @@ export default function GenesisShop({ onSelectCharacter, onOpenAuth }) {
       }
     }
 
-    // 3. Persist to Cloud Firestore if owned Vault character
+    // 3. Persist to Cloud Firestore ONLY if owned Vault character (recruited external aiPCs stay session-scoped)
     const isVaultOwned =
       Boolean(user) &&
       updatedChar._shopSource === 'vault' &&
+      !updatedChar.isRecruitedAiPc &&
+      (!updatedChar.authorId || updatedChar.authorId === user.uid) &&
       !String(updatedChar.id).startsWith('starter-') &&
       updatedChar.id !== 'draft-character';
 
@@ -661,6 +669,186 @@ export default function GenesisShop({ onSelectCharacter, onOpenAuth }) {
       );
     } catch (err) {
       setCheckoutFeedback({ type: 'error', text: `Balance update failed: ${err.message}` });
+    }
+  };
+
+  // 1-Click Auto-Outfit for aiPC Companions based on Tactical Doctrine & Dit-Disk Balance
+  const handleAutoOutfitAiPc = async () => {
+    if (!activeChar) return;
+    const doctrine = activeChar.aiDoctrine || 'balanced';
+    const isPacifistSpecies = String(activeChar.raceKey || '').toLowerCase().includes('vjesper');
+    let remainingBudget = activeBalanceDits;
+
+    if (remainingBudget <= 0 && !allowOverdraft) {
+      setCheckoutFeedback({
+        type: 'error',
+        text: `${activeChar.name} has 0 Đ on their dit-disk. Credit Dits (+100 Đ) or enable GM Overdraft Override to auto-outfit.`
+      });
+      return;
+    }
+
+    const existingIds = new Set(activeInventory.map((i) => i.id));
+    const hasArmor = activeInventory.some((i) => Boolean(i.combatArmorId));
+    const hasWeapon = activeInventory.some((i) => Boolean(i.combatWeaponId));
+
+    const armorPrefsByDoctrine = {
+      medic_support: ['vacSuit', 'armoredVest'],
+      cautious_recon: ['vacSuit', 'armoredVest'],
+      vanguard: ['armoredVest', 'prismSuit', 'vacSuit'],
+      bodyguard: ['armoredVest', 'prismSuit', 'vacSuit'],
+      balanced: ['vacSuit', 'armoredVest']
+    };
+    const weaponPrefsByDoctrine = {
+      medic_support: ['screamer', 'autolaser', 'wristLaser'],
+      cautious_recon: ['policeLaser', 'stingRay', 'autolaser'],
+      vanguard: ['stormHvlcmg', 'policeLaser', 'fusionRifle', 'autolaser'],
+      bodyguard: ['policeLaser', 'autolaser', 'stingRay'],
+      balanced: ['autolaser', 'policeLaser', 'stingRay']
+    };
+    const utilityKeywordsByDoctrine = {
+      medic_support: ['medikit', 'first aid', 'grim reaper', 'medical', 'surgical', 'communicator'],
+      cautious_recon: ['scanner', 'binocular', 'communicator', 'medikit', 'ration'],
+      vanguard: ['medikit', 'communicator', 'ration'],
+      bodyguard: ['medikit', 'communicator', 'shield', 'ration'],
+      balanced: ['medikit', 'communicator', 'scanner', 'ration']
+    };
+
+    const pickAffordable = (predicate) => {
+      const candidates = SHOPPING_ITEMS.filter(
+        (it) =>
+          !existingIds.has(it.id) &&
+          it.buyCostDits != null &&
+          it.buyCostDits > 0 &&
+          predicate(it)
+      ).sort((a, b) => a.buyCostDits - b.buyCostDits);
+
+      for (const cand of candidates) {
+        const cost = Math.round(cand.buyCostDits * priceMultiplier * 100) / 100;
+        if (allowOverdraft || cost <= remainingBudget) {
+          return { item: cand, cost };
+        }
+      }
+      return null;
+    };
+
+    const pickedEntries = [];
+    let currentCarryKg = inventorySummary.carriedMassKg;
+
+    // 1. Armor
+    if (!hasArmor) {
+      const armorPrefs = armorPrefsByDoctrine[doctrine] || armorPrefsByDoctrine.balanced;
+      for (const armId of armorPrefs) {
+        const match = pickAffordable((it) => it.combatArmorId === armId);
+        if (match) {
+          pickedEntries.push(match);
+          existingIds.add(match.item.id);
+          remainingBudget = Math.round((remainingBudget - match.cost) * 100) / 100;
+          if (match.item.isPersonalGear && match.item.massKg) currentCarryKg += match.item.massKg;
+          break;
+        }
+      }
+    }
+
+    // 2. Primary Weapon
+    if (!hasWeapon) {
+      const weaponPrefs = isPacifistSpecies
+        ? ['screamer', 'stingRay']
+        : (weaponPrefsByDoctrine[doctrine] || weaponPrefsByDoctrine.balanced);
+      for (const wepId of weaponPrefs) {
+        const match = pickAffordable((it) => it.combatWeaponId === wepId);
+        if (match) {
+          pickedEntries.push(match);
+          existingIds.add(match.item.id);
+          remainingBudget = Math.round((remainingBudget - match.cost) * 100) / 100;
+          if (match.item.isPersonalGear && match.item.massKg) currentCarryKg += match.item.massKg;
+          break;
+        }
+      }
+    }
+
+    // 3. Doctrine Utility Gear (up to 2 items within budget & rated load)
+    const utilKeywords = utilityKeywordsByDoctrine[doctrine] || utilityKeywordsByDoctrine.balanced;
+    let utilCount = 0;
+    for (const kw of utilKeywords) {
+      if (utilCount >= 2) break;
+      const match = pickAffordable(
+        (it) =>
+          !it.combatArmorId &&
+          !it.combatWeaponId &&
+          it.isPersonalGear &&
+          (currentCarryKg + (it.massKg || 0) <= ratedLoadKg || ratedLoadKg <= 0) &&
+          `${it.name} ${it.subcategory} ${it.details}`.toLowerCase().includes(kw)
+      );
+      if (match) {
+        pickedEntries.push(match);
+        existingIds.add(match.item.id);
+        remainingBudget = Math.round((remainingBudget - match.cost) * 100) / 100;
+        if (match.item.massKg) currentCarryKg += match.item.massKg;
+        utilCount += 1;
+      }
+    }
+
+    if (pickedEntries.length === 0) {
+      setCheckoutFeedback({
+        type: 'info',
+        text: `${activeChar.name} is already outfitted for ${AIPC_DOCTRINE_MAP[doctrine]?.shortLabel || 'Balanced'} duty (or remaining Dit balance is too low for additional kit).`
+      });
+      return;
+    }
+
+    const nextInventory = [...activeInventory];
+    let nextWeaponId = activeChar.vitals?.equippedWeaponId || null;
+    let nextArmorId = activeChar.vitals?.equippedArmorId || null;
+    let totalSpent = 0;
+
+    for (const { item, cost } of pickedEntries) {
+      totalSpent = Math.round((totalSpent + cost) * 100) / 100;
+      nextInventory.push({
+        id: item.id,
+        tableId: item.tableId,
+        name: item.name,
+        subcategory: item.subcategory,
+        mode: 'buy',
+        unitCostDits: cost,
+        massKg: item.massKg,
+        isPersonalGear: item.isPersonalGear,
+        availability: item.availability,
+        combatWeaponId: item.combatWeaponId,
+        combatArmorId: item.combatArmorId,
+        quantity: 1,
+        purchasedAt: new Date().toISOString()
+      });
+      if (!nextWeaponId && item.combatWeaponId) nextWeaponId = item.combatWeaponId;
+      if (!nextArmorId && item.combatArmorId) nextArmorId = item.combatArmorId;
+    }
+
+    const nextSummary = summarizeInventory(nextInventory);
+    const nextWealth = allowOverdraft
+      ? Math.round((activeBalanceDits - totalSpent) * 100) / 100
+      : Math.max(0, Math.round((activeBalanceDits - totalSpent) * 100) / 100);
+    const syncedNotes = syncInventoryToNotes(activeChar, nextInventory);
+
+    const updatedChar = hydrateCharacter({
+      ...activeChar,
+      vitals: {
+        ...(activeChar.vitals || {}),
+        wealth: nextWealth,
+        inventory: nextInventory,
+        carriedMassKg: nextSummary.carriedMassKg,
+        ...(nextWeaponId ? { equippedWeaponId: nextWeaponId } : {}),
+        ...(nextArmorId ? { equippedArmorId: nextArmorId } : {})
+      },
+      ...syncedNotes
+    });
+
+    try {
+      await persistCharacterUpdate(
+        updatedChar,
+        `Auto-outfitted aiPC ${activeChar.name} (${AIPC_DOCTRINE_MAP[doctrine]?.shortLabel || 'Balanced'}): ${pickedEntries.map((p) => p.item.name).join(', ')} (${formatDits(totalSpent)}).`
+      );
+      setLiveStatus(`Auto-outfitted aiPC ${activeChar.name} with ${pickedEntries.length} items.`);
+    } catch (err) {
+      setCheckoutFeedback({ type: 'error', text: `Auto-outfit failed: ${err.message}` });
     }
   };
 
@@ -814,9 +1002,17 @@ export default function GenesisShop({ onSelectCharacter, onOpenAuth }) {
         {activeChar && (
           <div className="pt-4 grid grid-cols-1 xl:grid-cols-12 gap-4 items-end">
             <div className="xl:col-span-4 flex flex-col gap-1.5">
-              <label htmlFor={opSelectId} className="text-xs font-mono uppercase tracking-wider text-slate-400">
-                Active Operative Dit-Disk {loadingVault ? '(Syncing Vault...)' : ''}
-              </label>
+              <div className="flex items-center justify-between gap-2">
+                <label htmlFor={opSelectId} className="text-xs font-mono uppercase tracking-wider text-slate-400">
+                  Active Operative Dit-Disk {loadingVault ? '(Syncing Vault...)' : ''}
+                </label>
+                {activeChar.controlMode === 'aiPC' && (
+                  <span className="px-2 py-0.5 rounded bg-fuchsia-950/90 border border-fuchsia-500/50 text-fuchsia-300 font-mono text-[10px] font-bold inline-flex items-center gap-1">
+                    <Bot className="w-3 h-3 text-fuchsia-400" aria-hidden="true" />
+                    <span>aiPC • {AIPC_DOCTRINE_MAP[activeChar.aiDoctrine]?.shortLabel || 'Balanced'}</span>
+                  </span>
+                )}
+              </div>
               <select
                 id={opSelectId}
                 name="operativeId"
@@ -830,10 +1026,13 @@ export default function GenesisShop({ onSelectCharacter, onOpenAuth }) {
                       ? 'Generator Draft'
                       : op._shopSource === 'vault'
                         ? 'My Vault'
-                        : 'Starter Squad';
+                        : op._shopSource === 'recruited'
+                          ? 'Recruited aiPC'
+                          : 'Starter Squad';
+                  const aiTag = op.controlMode === 'aiPC' ? ' • [aiPC]' : '';
                   return (
                     <option key={op.id} value={op.id}>
-                      {op.name} — {op.vitals?.occupationName || op.occupationName || 'Operative'} ({tag})
+                      {op.name} — {op.vitals?.occupationName || op.occupationName || 'Operative'} ({tag}{aiTag})
                     </option>
                   );
                 })}
@@ -871,6 +1070,17 @@ export default function GenesisShop({ onSelectCharacter, onOpenAuth }) {
             </div>
 
             <div className="xl:col-span-3 flex flex-wrap items-center gap-2 justify-start xl:justify-end">
+              {activeChar.controlMode === 'aiPC' && (
+                <button
+                  type="button"
+                  onClick={handleAutoOutfitAiPc}
+                  className="px-3 py-2 bg-fuchsia-600/90 hover:bg-fuchsia-500 text-white border border-fuchsia-400/50 rounded-lg text-xs font-mono font-bold flex items-center gap-1.5 cursor-pointer shadow-sm transition"
+                  title="Automatically purchase & equip affordable canonical armor, weapon, and utility kit matching this aiPC's Tactical Doctrine"
+                >
+                  <Wand2 className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Auto-Outfit aiPC Loadout</span>
+                </button>
+              )}
               <button
                 type="button"
                 onClick={() => handleAdjustDits(100)}

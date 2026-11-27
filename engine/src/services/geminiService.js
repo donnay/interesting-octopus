@@ -121,7 +121,11 @@ export async function generateCharacterLifeNarration({
   const digest = results
     .map((r) => {
       const c = r.character;
-      return `- ${c.name} (${c.speciesLabel}, Age ${c.age} [${c.ageBracket}], ${c.occupation}; PS ${c.stats.PS}, AG ${c.stats.AG}, CO ${c.stats.CO}, PR ${c.stats.PR}, MOVE ${c.stats.MOVE}; Armor: ${c.armorName}): Roll ${r.roll} vs ${r.targetPct}% -> ${r.outcomeLabel}. Key effects: ${r.metrics.map((m) => `${m.label}: ${m.value}`).join(', ')}.`;
+      const roleTag =
+        r.controlMode === 'aiPC' || c.controlMode === 'aiPC'
+          ? `[aiPC Companion — AI GM Controlled${r.aiDoctrine ? `, Doctrine: ${r.aiDoctrine}` : ''}${r.aiPersona ? `, Persona: "${r.aiPersona}"` : ''}]`
+          : '[Human PC]';
+      return `- ${c.name} ${roleTag} (${c.speciesLabel}, Age ${c.age} [${c.ageBracket}], ${c.occupation}; PS ${c.stats.PS}, AG ${c.stats.AG}, CO ${c.stats.CO}, PR ${c.stats.PR}, MOVE ${c.stats.MOVE}; Armor: ${c.armorName}): Roll ${r.roll} vs ${r.targetPct}% -> ${r.outcomeLabel}. Key effects: ${r.metrics.map((m) => `${m.label}: ${m.value}`).join(', ')}.`;
     })
     .join('\n');
 
@@ -132,7 +136,7 @@ export async function generateCharacterLifeNarration({
     `Character Life Event: ${eventTitle}`,
     'Operatives & Exact Rulebook Outcomes:',
     digest,
-    'Write a vivid 1-paragraph (3-5 sentence) read-aloud description naming each character and grounding how their species biology, age/life stage, attributes, and gear shape how they physically experience this result in the scene. Do not alter any numeric roll or rule outcome.'
+    'Write a vivid 1-paragraph (3-5 sentence) read-aloud description naming each character and grounding how their species biology, age/life stage, attributes, and gear shape how they physically experience this result in the scene. For any operative marked [aiPC Companion], voice their in-character reaction or squad banter naturally as the AI Game Master without dictating choices for [Human PC] characters. Do not alter any numeric roll or rule outcome.'
   ].join('\n\n');
 
   const response = await ai.models.generateContent({

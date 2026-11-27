@@ -9,6 +9,7 @@ import {
   updateTeamDetails,
   updateTeamImage,
   addCharacterToTeam,
+  updateTeamMemberControl,
   removeCharacterFromTeam,
   inviteUserToTeam,
   cancelInvitation,
@@ -16,8 +17,9 @@ import {
   deleteTeam,
   buildTeamGroupPhotoPrompt
 } from '../services/teamService';
-import { getCharacters, resolveFullCharacterById } from '../services/characterService';
+import { getCharacters, getUniverseCharacters, resolveFullCharacterById } from '../services/characterService';
 import { hydrateCharacter } from '../data/chargenRules';
+import { AIPC_DOCTRINES, AIPC_DOCTRINE_MAP } from '../data/aipcDoctrines';
 import { generateGeminiNanoBananaPortrait, getStoredGeminiApiKey } from '../services/geminiService';
 import { optimizeImageForStorage } from '../utils/imageOptimizer';
 import { MarkdownRenderer } from './MarkdownRenderer';
@@ -26,6 +28,7 @@ import {
   Users,
   UserPlus,
   UserMinus,
+  Bot,
   Camera,
   Upload,
   Calendar,
@@ -111,7 +114,15 @@ export default function TeamsDirectory({ onSelectCharacter, initialTeamId, initi
 
   // Add Member Modal / Selection
   const [isAddMemberOpen, setIsAddMemberOpen] = useState(false);
+  const [addMemberTab, setAddMemberTab] = useState('vault'); // 'vault' | 'recruit_aipc'
   const [memberCharToAdd, setMemberCharToAdd] = useState('');
+  const [addMemberControlMode, setAddMemberControlMode] = useState('pc');
+  const [addMemberDoctrine, setAddMemberDoctrine] = useState('balanced');
+  const [isAddingMember, setIsAddingMember] = useState(false);
+  const [addMemberError, setAddMemberError] = useState('');
+  const [publicAiPcPool, setPublicAiPcPool] = useState([]);
+  const [loadingAiPcPool, setLoadingAiPcPool] = useState(false);
+  const [aiPcSearchQuery, setAiPcSearchQuery] = useState('');
 
   // Invite User Modal
   const [isInviteOpen, setIsInviteOpen] = useState(false);
@@ -279,27 +290,114 @@ export default function TeamsDirectory({ onSelectCharacter, initialTeamId, initi
     }
   };
 
-  // Add Character to Team
-  const handleAddMember = async () => {
-    if (!selectedTeam || !user || !memberCharToAdd) return;
-    const char = userCharacters.find(c => c.id === memberCharToAdd);
-    if (!char) return;
+  // Refresh Vault characters & public aiPC companions when Add/Recruit modal opens
+  useEffect(() => {
+    if (!isAddMemberOpen) return;
+    setAddMemberError('');
+    if (user?.uid) {
+      getCharacters(user.uid, { forceRefresh: true })
+        .then((chars) => setUserCharacters(chars))
+        .catch((err) => console.warn('Could not refresh user characters:', err));
+    }
+    setLoadingAiPcPool(true);
+    getUniverseCharacters(100)
+      .then((chars) => {
+        const eligible = (chars || [])
+          .map((c) => hydrateCharacter(c))
+          .filter((c) => c.controlMode === 'aiPC' && (!user || c.authorId !== user.uid));
+        setPublicAiPcPool(eligible);
+      })
+      .catch((err) => console.warn('Could not load public aiPC pool:', err))
+      .finally(() => setLoadingAiPcPool(false));
+  }, [isAddMemberOpen, user?.uid]);
 
+  // Add Character to Team (Vault character or Recruited Public aiPC)
+  const handleAddMember = async (e) => {
+    if (e && typeof e.preventDefault === 'function') e.preventDefault();
+    if (isAddingMember) return;
+    setAddMemberError('');
+
+    if (!selectedTeam || !user) {
+      setAddMemberError('Please sign in and select a squad before assigning an operative.');
+      return;
+    }
+    if (!memberCharToAdd) {
+      setAddMemberError('Please choose an operative from the dropdown first.');
+      return;
+    }
+
+    const isRecruitingPublic = addMemberTab === 'recruit_aipc';
+    const targetId = String(memberCharToAdd);
+    const char = isRecruitingPublic
+      ? publicAiPcPool.find((c) => String(c.id || c.characterId) === targetId)
+      : userCharacters.find((c) => String(c.id || c.characterId) === targetId);
+
+    if (!char) {
+      setAddMemberError('Selected operative could not be resolved. Please re-select from the list.');
+      return;
+    }
+
+    setIsAddingMember(true);
     try {
-      const updatedMembers = await addCharacterToTeam(selectedTeam.id, user, char);
+      const charDoctrine = char.aiDoctrine || char.vitals?.aiDoctrine || 'balanced';
+      const charPersona = char.aiPersona ?? char.vitals?.aiPersona ?? '';
+      const updatedMembers = await addCharacterToTeam(selectedTeam.id, user, char, {
+        currentTeam: selectedTeam,
+        isRecruitedAiPc: isRecruitingPublic,
+        controlMode: isRecruitingPublic ? 'aiPC' : addMemberControlMode,
+        aiDoctrine: addMemberDoctrine || charDoctrine,
+        aiPersona: charPersona
+      });
       const updated = {
         ...selectedTeam,
         members: updatedMembers,
-        memberIds: updatedMembers.map(m => m.characterId),
+        memberIds: updatedMembers.map((m) => m.characterId),
         userIds: Array.from(new Set([...(selectedTeam.userIds || []), user.uid]))
       };
       setSelectedTeam(updated);
-      setTeams(prev => prev.map(t => t.id === updated.id ? updated : t));
+      setTeams((prev) => prev.map((t) => (t.id === updated.id ? updated : t)));
       setIsAddMemberOpen(false);
       setMemberCharToAdd('');
+      setAddMemberError('');
     } catch (err) {
       console.error('Failed to add character to team:', err);
+      setAddMemberError(err?.message || 'Unable to assign operative to squad.');
+    } finally {
+      setIsAddingMember(false);
+    }
+  };
+
+  const handleToggleMemberControlMode = async (member) => {
+    if (!selectedTeam || !user || member.isRecruitedAiPc) return;
+    const nextMode = member.controlMode === 'aiPC' ? 'pc' : 'aiPC';
+    try {
+      const updatedMembers = await updateTeamMemberControl(selectedTeam.id, member.characterId, {
+        controlMode: nextMode,
+        aiDoctrine: member.aiDoctrine || 'balanced',
+        aiPersona: member.aiPersona || ''
+      });
+      const updated = { ...selectedTeam, members: updatedMembers };
+      setSelectedTeam(updated);
+      setTeams((prev) => prev.map((t) => (t.id === updated.id ? updated : t)));
+    } catch (err) {
+      console.error('Failed to toggle member control mode:', err);
       alert(err.message);
+    }
+  };
+
+  const handleChangeMemberDoctrine = async (member, nextDoctrine) => {
+    if (!selectedTeam || !user) return;
+    try {
+      const updatedMembers = await updateTeamMemberControl(selectedTeam.id, member.characterId, {
+        controlMode: member.controlMode === 'aiPC' ? 'aiPC' : 'pc',
+        aiDoctrine: nextDoctrine,
+        aiPersona: member.aiPersona || ''
+      });
+      const updated = { ...selectedTeam, members: updatedMembers };
+      setSelectedTeam(updated);
+      setTeams((prev) => prev.map((t) => (t.id === updated.id ? updated : t)));
+    } catch (err) {
+      console.error('Failed to update aiPC doctrine on squad:', err);
     }
   };
 
@@ -565,11 +663,10 @@ export default function TeamsDirectory({ onSelectCharacter, initialTeamId, initi
               setActiveSubTab('all');
               setSelectedTeam(null);
             }}
-            className={`px-3.5 py-1.5 rounded-lg text-xs font-mono font-bold uppercase transition flex items-center space-x-1.5 cursor-pointer ${
-              activeSubTab === 'all'
-                ? 'bg-cyan-950/80 text-cyan-300 border border-cyan-500/50'
-                : 'text-slate-400 hover:text-white hover:bg-slate-900/60'
-            }`}
+            className={`px-3.5 py-1.5 rounded-lg text-xs font-mono font-bold uppercase transition flex items-center space-x-1.5 cursor-pointer ${activeSubTab === 'all'
+              ? 'bg-cyan-950/80 text-cyan-300 border border-cyan-500/50'
+              : 'text-slate-400 hover:text-white hover:bg-slate-900/60'
+              }`}
           >
             <Globe className="w-3.5 h-3.5 text-cyan-400" />
             <span>Universal Teams</span>
@@ -582,11 +679,10 @@ export default function TeamsDirectory({ onSelectCharacter, initialTeamId, initi
                 setActiveSubTab('my');
                 setSelectedTeam(null);
               }}
-              className={`px-3.5 py-1.5 rounded-lg text-xs font-mono font-bold uppercase transition flex items-center space-x-1.5 cursor-pointer ${
-                activeSubTab === 'my'
-                  ? 'bg-cyan-950/80 text-cyan-300 border border-cyan-500/50'
-                  : 'text-slate-400 hover:text-white hover:bg-slate-900/60'
-              }`}
+              className={`px-3.5 py-1.5 rounded-lg text-xs font-mono font-bold uppercase transition flex items-center space-x-1.5 cursor-pointer ${activeSubTab === 'my'
+                ? 'bg-cyan-950/80 text-cyan-300 border border-cyan-500/50'
+                : 'text-slate-400 hover:text-white hover:bg-slate-900/60'
+                }`}
             >
               <Shield className="w-3.5 h-3.5 text-cyan-400" />
               <span>My Teams</span>
@@ -637,11 +733,10 @@ export default function TeamsDirectory({ onSelectCharacter, initialTeamId, initi
                 <button
                   type="button"
                   onClick={handleToggleUniversal}
-                  className={`px-3 py-1.5 border text-xs font-mono rounded-lg transition flex items-center space-x-1.5 cursor-pointer ${
-                    selectedTeam.isPublic
-                      ? 'bg-emerald-950/80 border-emerald-500/50 text-emerald-300 hover:bg-emerald-900/80'
-                      : 'bg-slate-900 border-slate-700 text-slate-400 hover:text-slate-200'
-                  }`}
+                  className={`px-3 py-1.5 border text-xs font-mono rounded-lg transition flex items-center space-x-1.5 cursor-pointer ${selectedTeam.isPublic
+                    ? 'bg-emerald-950/80 border-emerald-500/50 text-emerald-300 hover:bg-emerald-900/80'
+                    : 'bg-slate-900 border-slate-700 text-slate-400 hover:text-slate-200'
+                    }`}
                   title={selectedTeam.isPublic ? 'Publicly listed in Universal Teams' : 'Private Team (click to make Universal)'}
                 >
                   <Globe className="w-3.5 h-3.5 text-emerald-400" />
@@ -707,7 +802,7 @@ export default function TeamsDirectory({ onSelectCharacter, initialTeamId, initi
                   }}
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent pointer-events-none" />
-                
+
                 {/* Hover Cue */}
                 <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center text-cyan-300 font-mono text-xs backdrop-blur-[2px]">
                   <Maximize2 className="w-8 h-8 mb-1.5 drop-shadow-[0_0_8px_rgba(6,182,212,0.8)]" />
@@ -955,29 +1050,56 @@ export default function TeamsDirectory({ onSelectCharacter, initialTeamId, initi
                 </p>
               </div>
 
-              {/* Add Operative Button (User can add their own character) */}
-              {user && (
-                <button
-                  type="button"
-                  onClick={() => setIsAddMemberOpen(true)}
-                  className="px-3.5 py-1.5 bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 text-black font-bold font-mono text-xs uppercase rounded-xl transition flex items-center space-x-1.5 cursor-pointer self-start sm:self-auto"
-                >
-                  <UserPlus className="w-3.5 h-3.5" />
-                  <span>Add My Character</span>
-                </button>
+              {/* Add Operative & Recruit aiPC Buttons */}
+              {user && (canManageMembers || isMember) && (
+                <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAddMemberTab('vault');
+                      setMemberCharToAdd('');
+                      setAddMemberError('');
+                      setIsAddMemberOpen(true);
+                    }}
+                    className="px-3.5 py-1.5 bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 text-black font-bold font-mono text-xs uppercase rounded-xl transition flex items-center space-x-1.5 cursor-pointer"
+                  >
+                    <UserPlus className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>Add My Character</span>
+                  </button>
+                  {canManageMembers && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setAddMemberTab('recruit_aipc');
+                        setMemberCharToAdd('');
+                        setAddMemberError('');
+                        setIsAddMemberOpen(true);
+                      }}
+                      className="px-3.5 py-1.5 bg-fuchsia-950/80 hover:bg-fuchsia-900/80 border border-fuchsia-500/50 text-fuchsia-200 font-bold font-mono text-xs uppercase rounded-xl transition flex items-center space-x-1.5 cursor-pointer"
+                    >
+                      <Bot className="w-3.5 h-3.5 text-fuchsia-400" aria-hidden="true" />
+                      <span>Recruit aiPC</span>
+                    </button>
+                  )}
+                </div>
               )}
             </div>
 
             {/* Operatives Grid */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               {(selectedTeam.members || []).map((m) => {
-                const isUserChar = user && m.userId === user.uid;
+                const isUserChar = user && m.userId === user.uid && !m.isRecruitedAiPc;
                 const canRemoveThis = Boolean(isUserChar || canManageMembers);
+                const canToggleMode = Boolean((isUserChar || canManageMembers) && !m.isRecruitedAiPc);
+                const isMemberAiPc = m.controlMode === 'aiPC' || m.isRecruitedAiPc;
 
                 return (
                   <div
                     key={m.characterId}
-                    className="bg-[#111726]/90 border border-slate-800 hover:border-cyan-500/40 rounded-xl p-4 flex items-center space-x-3.5 transition group"
+                    className={`bg-[#111726]/90 border rounded-xl p-4 flex items-start space-x-3.5 transition group ${isMemberAiPc
+                      ? 'border-fuchsia-500/40 hover:border-fuchsia-400/70'
+                      : 'border-slate-800 hover:border-cyan-500/40'
+                      }`}
                   >
                     <div className="w-14 h-14 rounded-xl overflow-hidden bg-slate-950 border border-cyan-500/30 shrink-0">
                       <img
@@ -991,15 +1113,75 @@ export default function TeamsDirectory({ onSelectCharacter, initialTeamId, initi
                     </div>
 
                     <div className="flex-1 min-w-0">
-                      <h5 className="font-bold text-white text-sm truncate font-['Orbitron'] group-hover:text-cyan-300">
-                        {m.name}
-                      </h5>
+                      <div className="flex items-center gap-1.5 flex-wrap">
+                        <h5 className="font-bold text-white text-sm truncate font-['Orbitron'] group-hover:text-cyan-300">
+                          {m.name}
+                        </h5>
+                        {isMemberAiPc ? (
+                          <span
+                            className="px-1.5 py-0.5 text-[9px] font-mono font-bold rounded bg-fuchsia-950/90 text-fuchsia-300 border border-fuchsia-500/50 inline-flex items-center gap-1 shrink-0"
+                            title={
+                              m.isRecruitedAiPc
+                                ? 'Recruited Public AI GM Companion (session-scoped state)'
+                                : 'AI Game Master Controlled Squad Companion'
+                            }
+                          >
+                            <Bot className="w-2.5 h-2.5" aria-hidden="true" />
+                            <span>aiPC</span>
+                          </span>
+                        ) : (
+                          <span className="px-1.5 py-0.5 text-[9px] font-mono rounded bg-cyan-950/80 text-cyan-300 border border-cyan-500/30 shrink-0">
+                            PC
+                          </span>
+                        )}
+                      </div>
                       <p className="text-xs font-mono text-cyan-400 truncate">
                         {m.raceKey?.toUpperCase()} • {m.occupationName}
                       </p>
                       <p className="text-[10px] font-mono text-slate-500 truncate mt-0.5">
-                        Joined: {m.joinedAt ? m.joinedAt.split('T')[0] : 'Inception'}
+                        {m.isRecruitedAiPc
+                          ? `Recruited aiPC • ${AIPC_DOCTRINE_MAP[m.aiDoctrine]?.shortLabel || 'Balanced'}`
+                          : `Joined: ${m.joinedAt ? m.joinedAt.split('T')[0] : 'Inception'}`}
                       </p>
+
+                      {(canToggleMode || (isMemberAiPc && (isUserChar || canManageMembers))) && (
+                        <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                          {canToggleMode && (
+                            <button
+                              type="button"
+                              aria-pressed={isMemberAiPc}
+                              onClick={() => handleToggleMemberControlMode(m)}
+                              className={`px-2 py-0.5 rounded text-[10px] font-mono border transition cursor-pointer ${isMemberAiPc
+                                ? 'bg-fuchsia-950/70 border-fuchsia-500/50 text-fuchsia-200 hover:bg-fuchsia-900/70'
+                                : 'bg-slate-900 border-slate-700 text-slate-300 hover:border-fuchsia-500/40 hover:text-fuchsia-300'
+                                }`}
+                            >
+                              {isMemberAiPc ? 'Switch to PC' : 'Set as aiPC'}
+                              <span className="sr-only"> for {m.name}</span>
+                            </button>
+                          )}
+
+                          {isMemberAiPc && (isUserChar || canManageMembers) && (
+                            <div>
+                              <label htmlFor={`squad-doc-${m.characterId}`} className="sr-only">
+                                Tactical Doctrine for {m.name}
+                              </label>
+                              <select
+                                id={`squad-doc-${m.characterId}`}
+                                value={m.aiDoctrine || 'balanced'}
+                                onChange={(e) => handleChangeMemberDoctrine(m, e.target.value)}
+                                className="px-2 py-0.5 rounded text-[10px] font-mono bg-slate-950 border border-fuchsia-500/40 text-fuchsia-200"
+                              >
+                                {AIPC_DOCTRINES.map((doc) => (
+                                  <option key={doc.id} value={doc.id}>
+                                    {doc.shortLabel}
+                                  </option>
+                                ))}
+                              </select>
+                            </div>
+                          )}
+                        </div>
+                      )}
                     </div>
 
                     <div className="flex flex-col items-end space-y-1.5 shrink-0">
@@ -1162,7 +1344,7 @@ export default function TeamsDirectory({ onSelectCharacter, initialTeamId, initi
                       }}
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-[#0b0f19] via-transparent to-transparent" />
-                    
+
                     <div className="absolute top-2.5 right-2.5 flex items-center space-x-1.5">
                       {t.isPublic && (
                         <span className="px-2 py-0.5 bg-emerald-950/90 text-emerald-300 border border-emerald-500/50 rounded-md text-[10px] font-mono uppercase font-bold flex items-center space-x-1">
@@ -1348,67 +1530,297 @@ export default function TeamsDirectory({ onSelectCharacter, initialTeamId, initi
       )}
 
       {/* ===============================================================
-          MODAL: ADD MY CHARACTER TO TEAM
+          MODAL: ADD VAULT CHARACTER OR RECRUIT PUBLIC aiPC TO SQUAD
           =============================================================== */}
       {isAddMemberOpen && (
         <div
-          onClick={() => setIsAddMemberOpen(false)}
+          onClick={() => !isAddingMember && setIsAddMemberOpen(false)}
           className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-4 animate-fadeIn"
         >
-          <div
+          <form
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="add-squad-operative-title"
+            onSubmit={handleAddMember}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md bg-[#0a0f1d] border-2 border-cyan-500/60 rounded-3xl p-6 shadow-2xl relative space-y-4"
+            className="w-full max-w-lg bg-[#0a0f1d] border-2 border-cyan-500/60 rounded-3xl p-6 shadow-2xl relative space-y-4"
           >
             <div className="flex items-center justify-between pb-3 border-b border-slate-800">
-              <h4 className="font-['Orbitron'] font-bold text-sm text-white">
-                ASSIGN OPERATIVE TO SQUAD
+              <h4 id="add-squad-operative-title" className="font-['Orbitron'] font-bold text-sm text-white">
+                ASSIGN OR RECRUIT SQUAD OPERATIVE
               </h4>
               <button
                 type="button"
+                disabled={isAddingMember}
                 onClick={() => setIsAddMemberOpen(false)}
-                className="text-slate-400 hover:text-white"
+                className="text-slate-400 hover:text-white disabled:opacity-50"
               >
-                <X className="w-5 h-5" />
+                <span className="sr-only">Close dialog</span>
+                <X className="w-5 h-5" aria-hidden="true" />
               </button>
             </div>
 
-            <p className="text-xs font-mono text-slate-400">
-              Select one of your saved vault characters to attach to <strong>{selectedTeam?.name}</strong>:
-            </p>
+            {canManageMembers && (
+              <div className="grid grid-cols-2 gap-2 text-xs font-mono">
+                <button
+                  type="button"
+                  aria-pressed={addMemberTab === 'vault'}
+                  onClick={() => {
+                    setAddMemberTab('vault');
+                    setMemberCharToAdd('');
+                    setAddMemberError('');
+                  }}
+                  className={`py-2 px-3 rounded-xl border font-bold transition cursor-pointer ${addMemberTab === 'vault'
+                    ? 'bg-cyan-950/80 border-cyan-400 text-cyan-200'
+                    : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-slate-200'
+                    }`}
+                >
+                  My Vault Characters
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={addMemberTab === 'recruit_aipc'}
+                  onClick={() => {
+                    setAddMemberTab('recruit_aipc');
+                    setMemberCharToAdd('');
+                    setAddMemberError('');
+                  }}
+                  className={`py-2 px-3 rounded-xl border font-bold transition cursor-pointer flex items-center justify-center gap-1.5 ${addMemberTab === 'recruit_aipc'
+                    ? 'bg-fuchsia-950/80 border-fuchsia-400 text-fuchsia-200'
+                    : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-fuchsia-300'
+                    }`}
+                >
+                  <Bot className="w-3.5 h-3.5 text-fuchsia-400" aria-hidden="true" />
+                  <span>Recruit Public aiPC</span>
+                </button>
+              </div>
+            )}
 
-            <select
-              value={memberCharToAdd}
-              onChange={(e) => setMemberCharToAdd(e.target.value)}
-              className="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-white font-mono text-xs focus:border-cyan-400"
-            >
-              <option value="">-- Choose Operative --</option>
-              {userCharacters
-                .filter(c => !(selectedTeam?.memberIds || []).includes(c.id))
-                .map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.name} ({c.raceKey?.toUpperCase()} • {c.vitals?.occupationName || 'Operative'})
-                  </option>
-                ))}
-            </select>
+            {addMemberTab === 'vault' ? (
+              <div className="space-y-3">
+                <p className="text-xs font-mono text-slate-400">
+                  Select one of your saved Vault characters to attach to <strong>{selectedTeam?.name}</strong>:
+                </p>
+
+                <div>
+                  <label htmlFor="vault-operative-select" className="block text-[11px] font-mono uppercase text-slate-400 mb-1">
+                    Vault Operative
+                  </label>
+                  <select
+                    id="vault-operative-select"
+                    value={memberCharToAdd}
+                    onChange={(e) => {
+                      const nextId = e.target.value;
+                      setMemberCharToAdd(nextId);
+                      setAddMemberError('');
+                      const chosen = userCharacters.find((c) => String(c.id || c.characterId) === String(nextId));
+                      if (chosen) {
+                        const mode = (chosen.controlMode ?? chosen.vitals?.controlMode) === 'aiPC' ? 'aiPC' : 'pc';
+                        setAddMemberControlMode(mode);
+                        setAddMemberDoctrine(chosen.aiDoctrine || chosen.vitals?.aiDoctrine || 'balanced');
+                      }
+                    }}
+                    className="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-white font-mono text-xs focus:border-cyan-400"
+                  >
+                    <option value="">-- Choose Operative --</option>
+                    {userCharacters
+                      .filter((c) => {
+                        const cid = String(c.id || c.characterId || '');
+                        if (!cid) return false;
+                        const inMemberIds = (selectedTeam?.memberIds || []).some((id) => String(id) === cid);
+                        const inMembers = (selectedTeam?.members || []).some((m) => String(m.characterId) === cid);
+                        return !inMemberIds && !inMembers;
+                      })
+                      .map((c) => {
+                        const cid = String(c.id || c.characterId);
+                        const isAi = (c.controlMode ?? c.vitals?.controlMode) === 'aiPC';
+                        return (
+                          <option key={cid} value={cid}>
+                            {c.name} ({c.raceKey?.toUpperCase()} • {c.vitals?.occupationName || 'Operative'}
+                            {isAi ? ' • aiPC' : ''})
+                          </option>
+                        );
+                      })}
+                  </select>
+                </div>
+
+                {memberCharToAdd && (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+                    <div>
+                      <label htmlFor="vault-member-mode" className="block text-[11px] font-mono uppercase text-slate-400 mb-1">
+                        Squad Control Mode
+                      </label>
+                      <select
+                        id="vault-member-mode"
+                        value={addMemberControlMode}
+                        onChange={(e) => setAddMemberControlMode(e.target.value)}
+                        className="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-white font-mono text-xs"
+                      >
+                        <option value="pc">Human Player (PC)</option>
+                        <option value="aiPC">AI Game Master (aiPC)</option>
+                      </select>
+                    </div>
+                    {addMemberControlMode === 'aiPC' && (
+                      <div>
+                        <label htmlFor="vault-member-doctrine" className="block text-[11px] font-mono uppercase text-fuchsia-300 mb-1">
+                          Tactical Doctrine
+                        </label>
+                        <select
+                          id="vault-member-doctrine"
+                          value={addMemberDoctrine}
+                          onChange={(e) => setAddMemberDoctrine(e.target.value)}
+                          className="w-full px-3 py-2 bg-slate-950 border border-fuchsia-500/40 rounded-xl text-fuchsia-200 font-mono text-xs"
+                        >
+                          {AIPC_DOCTRINES.map((doc) => (
+                            <option key={doc.id} value={doc.id}>
+                              {doc.label}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+            ) : (
+              <div className="space-y-3">
+                <p className="text-xs font-mono text-slate-400">
+                  Recruit a public operative from <strong>Personalities</strong> whose creator designated them as an <strong className="text-fuchsia-300">aiPC</strong> companion. Their original Character Sheet stays untouched while session wounds &amp; gear apply to your Squad.
+                </p>
+
+                <div>
+                  <label htmlFor="aipc-pool-search" className="block text-[11px] font-mono uppercase text-slate-400 mb-1">
+                    Filter Eligible Public aiPCs
+                  </label>
+                  <input
+                    id="aipc-pool-search"
+                    type="text"
+                    value={aiPcSearchQuery}
+                    onChange={(e) => setAiPcSearchQuery(e.target.value)}
+                    placeholder="Search name, species, occupation, doctrine..."
+                    className="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-white font-mono text-xs"
+                  />
+                </div>
+
+                {loadingAiPcPool ? (
+                  <div className="py-4 text-center text-xs font-mono text-fuchsia-300">
+                    Scanning Personalities archive for aiPC-designated companions...
+                  </div>
+                ) : (
+                  <div>
+                    <label htmlFor="public-aipc-select" className="block text-[11px] font-mono uppercase text-fuchsia-300 mb-1">
+                      Available Public aiPC Companions
+                    </label>
+                    <select
+                      id="public-aipc-select"
+                      value={memberCharToAdd}
+                      onChange={(e) => {
+                        const nextId = e.target.value;
+                        setMemberCharToAdd(nextId);
+                        setAddMemberError('');
+                        const chosen = publicAiPcPool.find((c) => String(c.id || c.characterId) === String(nextId));
+                        if (chosen) setAddMemberDoctrine(chosen.aiDoctrine || chosen.vitals?.aiDoctrine || 'balanced');
+                      }}
+                      className="w-full px-3 py-2 bg-slate-950 border border-fuchsia-500/40 rounded-xl text-white font-mono text-xs"
+                    >
+                      <option value="">-- Choose Public aiPC Companion --</option>
+                      {publicAiPcPool
+                        .filter((c) => {
+                          const cid = String(c.id || c.characterId || '');
+                          if (!cid) return false;
+                          const inMemberIds = (selectedTeam?.memberIds || []).some((id) => String(id) === cid);
+                          const inMembers = (selectedTeam?.members || []).some((m) => String(m.characterId) === cid);
+                          return !inMemberIds && !inMembers;
+                        })
+                        .filter((c) => {
+                          const q = aiPcSearchQuery.trim().toLowerCase();
+                          if (!q) return true;
+                          return (
+                            c.name?.toLowerCase().includes(q) ||
+                            c.raceKey?.toLowerCase().includes(q) ||
+                            c.vitals?.occupationName?.toLowerCase().includes(q) ||
+                            c.aiPersona?.toLowerCase().includes(q)
+                          );
+                        })
+                        .map((c) => {
+                          const cid = String(c.id || c.characterId);
+                          return (
+                            <option key={cid} value={cid}>
+                              {c.name} ({c.raceKey?.toUpperCase()} • {c.vitals?.occupationName || 'Operative'} •{' '}
+                              {AIPC_DOCTRINE_MAP[c.aiDoctrine]?.shortLabel || 'Balanced'})
+                            </option>
+                          );
+                        })}
+                    </select>
+                    {publicAiPcPool.filter((c) => {
+                      const cid = String(c.id || c.characterId || '');
+                      return cid && !(selectedTeam?.memberIds || []).some((id) => String(id) === cid);
+                    }).length === 0 && (
+                        <p className="text-[11px] font-mono text-slate-500 mt-2">
+                          No external public aiPCs found yet. Any player can publish a character and mark them as <strong>aiPC</strong> on their Character Sheet to list them here!
+                        </p>
+                      )}
+                  </div>
+                )}
+
+                {memberCharToAdd && (
+                  <div>
+                    <label htmlFor="recruit-aipc-doctrine" className="block text-[11px] font-mono uppercase text-fuchsia-300 mb-1">
+                      Squad Tactical Doctrine Override
+                    </label>
+                    <select
+                      id="recruit-aipc-doctrine"
+                      value={addMemberDoctrine}
+                      onChange={(e) => setAddMemberDoctrine(e.target.value)}
+                      className="w-full px-3 py-2 bg-slate-950 border border-fuchsia-500/40 rounded-xl text-fuchsia-200 font-mono text-xs"
+                    >
+                      {AIPC_DOCTRINES.map((doc) => (
+                        <option key={doc.id} value={doc.id}>
+                          {doc.label}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {addMemberError && (
+              <div
+                role="alert"
+                className="p-3 rounded-xl bg-rose-950/60 border border-rose-500/50 text-rose-200 text-xs font-mono flex items-start gap-2"
+              >
+                <AlertCircle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" aria-hidden="true" />
+                <span>{addMemberError}</span>
+              </div>
+            )}
 
             <div className="flex justify-end space-x-2 pt-2">
               <button
                 type="button"
+                disabled={isAddingMember}
                 onClick={() => setIsAddMemberOpen(false)}
-                className="px-4 py-2 bg-slate-900 border border-slate-700 text-slate-400 text-xs font-mono rounded-xl hover:text-white"
+                className="px-4 py-2 bg-slate-900 border border-slate-700 text-slate-400 text-xs font-mono rounded-xl hover:text-white disabled:opacity-50 cursor-pointer"
               >
                 Cancel
               </button>
               <button
-                type="button"
-                onClick={handleAddMember}
-                disabled={!memberCharToAdd}
-                className="px-4 py-2 bg-gradient-to-r from-cyan-600 to-blue-600 text-black font-bold font-mono text-xs uppercase rounded-xl disabled:opacity-50"
+                type="submit"
+                disabled={!memberCharToAdd || isAddingMember}
+                className={`px-4 py-2 font-bold font-mono text-xs uppercase rounded-xl disabled:opacity-50 cursor-pointer inline-flex items-center gap-1.5 ${addMemberTab === 'recruit_aipc'
+                  ? 'bg-fuchsia-500 hover:bg-fuchsia-400 text-slate-950'
+                  : 'bg-gradient-to-r from-cyan-600 to-blue-600 text-black'
+                  }`}
               >
-                Confirm Assignment
+                {isAddingMember && <RefreshCw className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />}
+                <span>
+                  {isAddingMember
+                    ? (addMemberTab === 'recruit_aipc' ? 'Recruiting...' : 'Assigning...')
+                    : (addMemberTab === 'recruit_aipc' ? 'Recruit aiPC' : 'Confirm Assignment')}
+                </span>
               </button>
             </div>
-          </div>
+          </form>
         </div>
       )}
 

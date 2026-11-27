@@ -1,10 +1,12 @@
 import { normalizeSpeciesName, RACES, WEAPONS } from './catalog.js';
 import type {
+  AiDoctrineId,
   AlertnessKey,
   ArmorId,
   CanonicalSpeciesName,
   CharacterStats,
   Combatant,
+  ControlMode,
   EncounterState,
   Faction,
   PresetKey,
@@ -42,6 +44,9 @@ export interface SpawnCombatantInput {
   name: string;
   role?: string;
   faction: Faction;
+  controlMode?: ControlMode;
+  aiDoctrine?: AiDoctrineId;
+  aiPersona?: string;
   race: CanonicalSpeciesName | string;
   stats?: Partial<CharacterStats>;
   alertness?: AlertnessKey;
@@ -80,11 +85,17 @@ export function spawnCombatant(input: SpawnCombatantInput): Combatant {
 
   const awake = input.awake ?? alertness !== 'Sleeping';
 
+  const resolvedControlMode: ControlMode =
+    input.controlMode ?? (input.faction === 'hostile' ? 'npc' : 'pc');
+
   return {
     id: input.id ?? `${slug || 'combatant'}-${Math.floor(Math.random() * 10000)}`,
     name: input.name,
     role: input.role ?? (input.faction === 'party' ? 'Party Ally' : 'Type I Static NPC'),
     faction: input.faction,
+    controlMode: resolvedControlMode,
+    ...(input.aiDoctrine ? { aiDoctrine: input.aiDoctrine } : {}),
+    ...(input.aiPersona ? { aiPersona: input.aiPersona } : {}),
     race: canonicalRace,
     stats,
     ap: stats.AG,
@@ -115,6 +126,7 @@ export function createPresetEncounter(
         name: 'Nixole',
         role: 'CCOP Field Agent',
         faction: 'party',
+        controlMode: 'pc',
         race: 'Low Kaa',
         stats: { PS: 55, AG: 63, CO: 43, PR: 49, AIM: 57, BRAWL: 52, MOVE: 53 },
         ap: 63,
@@ -131,8 +143,11 @@ export function createPresetEncounter(
       {
         id: 'alann',
         name: 'Alann',
-        role: 'Explorer / Scout',
+        role: 'Explorer / Scout (aiPC Companion)',
         faction: 'party',
+        controlMode: 'aiPC',
+        aiDoctrine: 'vanguard',
+        aiPersona: 'Bold frontier scout; lays down Storm SMG suppressive fire to shield Princess Agina and Nixole.',
         race: 'Human',
         stats: { PS: 58, AG: 58, CO: 54, PR: 52, AIM: 64, BRAWL: 56, MOVE: 57 },
         ap: 58,
@@ -149,8 +164,11 @@ export function createPresetEncounter(
       {
         id: 'jelan',
         name: 'Dr. Jelan',
-        role: 'Medical Specialist (Grim Reaper & Medkit)',
+        role: 'Medical Specialist (aiPC — Grim Reaper & Medkit)',
         faction: 'party',
+        controlMode: 'aiPC',
+        aiDoctrine: 'medic_support',
+        aiPersona: 'Calm Eebek physician communicating via ULF transceiver; prioritizes immediate triage and non-lethal Screamer fire.',
         race: 'Eebek',
         stats: { PS: 68, AG: 38, CO: 280, PR: 40, AIM: 52, BRAWL: 96, MOVE: 125 },
         ap: 38,
@@ -256,6 +274,7 @@ export function createPresetEncounter(
       name: 'Nixole',
       role: 'Freelance / CCOP Investigator (Camp Watch)',
       faction: 'party',
+      controlMode: 'pc',
       race: 'Low Kaa',
       stats: { PS: 55, AG: 63, CO: 43, PR: 49, AIM: 57, BRAWL: 52, MOVE: 53 },
       ap: 63,
@@ -273,8 +292,11 @@ export function createPresetEncounter(
     {
       id: 'ktchk',
       name: "K'tchk",
-      role: 'Blue Aracnian Scout (Asleep at Camp)',
+      role: 'Blue Aracnian Scout (aiPC — Asleep at Camp)',
       faction: 'party',
+      controlMode: 'aiPC',
+      aiDoctrine: 'cautious_recon',
+      aiPersona: 'Chittering Blue Aracnian scout with 345 AG lightning reflexes; takes high-ground cover and flanks ambushers.',
       race: 'Blue Aracnian',
       stats: { PS: 65, AG: 345, CO: 145, PR: 170, AIM: 148, BRAWL: 182, MOVE: 185 },
       ap: 345,

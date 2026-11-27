@@ -116,11 +116,22 @@ export const MeleeManeuverIdSchema = z.enum([
 
 export const FactionSchema = z.enum(['party', 'hostile']);
 
+export const ControlModeSchema = z
+  .enum(['pc', 'aiPC', 'npc'])
+  .describe('"pc" = Human Player Character, "aiPC" = AI Game Master-piloted Squad Companion, "npc" = Hostile/Neutral NPC');
+
+export const AiDoctrineIdSchema = z
+  .enum(['balanced', 'medic_support', 'cautious_recon', 'vanguard', 'bodyguard'])
+  .describe('Tactical doctrine guiding aiPC automated turns and roleplay');
+
 export const CombatantSchema = z.object({
   id: z.string().min(1),
   name: z.string().min(1),
   role: z.string(),
   faction: FactionSchema,
+  controlMode: ControlModeSchema.optional(),
+  aiDoctrine: AiDoctrineIdSchema.optional(),
+  aiPersona: z.string().max(1000).optional(),
   race: CanonicalSpeciesNameSchema,
   stats: CharacterStatsSchema,
   ap: z.number().min(0),
@@ -188,6 +199,9 @@ export const SpawnCombatantInputSchema = z.object({
   name: z.string().min(1),
   role: z.string().optional(),
   faction: FactionSchema,
+  controlMode: ControlModeSchema.optional(),
+  aiDoctrine: AiDoctrineIdSchema.optional(),
+  aiPersona: z.string().max(1000).optional(),
   race: z.string().min(1).describe('Canonical Genesis species (e.g. Human, Low Kaa, Blue Aracnian, Eebek, Krane, Faborian, Mahendoshi, Vjesperé, Tanaian, Sentry Construct)'),
   stats: CharacterStatsSchema.partial().optional().describe('Optional overrides over Table #1.3 racial averages'),
   alertness: AlertnessKeySchema.optional(),

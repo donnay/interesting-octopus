@@ -20,6 +20,15 @@ export async function optimizeImageForStorage(dataUrlOrUrl, maxDimension = 1024,
   }
 
   return new Promise((resolve) => {
+    let settled = false;
+    const finish = (val) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      resolve(val);
+    };
+    const timer = setTimeout(() => finish(dataUrlOrUrl), 4000);
+
     const img = new Image();
     img.crossOrigin = 'anonymous';
 
@@ -45,7 +54,7 @@ export async function optimizeImageForStorage(dataUrlOrUrl, maxDimension = 1024,
 
         const ctx = canvas.getContext('2d');
         if (!ctx) {
-          resolve(dataUrlOrUrl);
+          finish(dataUrlOrUrl);
           return;
         }
 
@@ -73,15 +82,15 @@ export async function optimizeImageForStorage(dataUrlOrUrl, maxDimension = 1024,
           }
         }
 
-        resolve(compressed);
+        finish(compressed);
       } catch (err) {
         console.warn('Image optimization error, using original:', err);
-        resolve(dataUrlOrUrl);
+        finish(dataUrlOrUrl);
       }
     };
 
     img.onerror = () => {
-      resolve(dataUrlOrUrl);
+      finish(dataUrlOrUrl);
     };
 
     img.src = dataUrlOrUrl;
@@ -102,6 +111,15 @@ export async function createThumbnailForStorage(dataUrlOrUrl, maxDimension = 160
   }
 
   return new Promise((resolve) => {
+    let settled = false;
+    const finish = (val) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      resolve(val);
+    };
+    const timer = setTimeout(() => finish(''), 4000);
+
     const img = new Image();
     img.crossOrigin = 'anonymous';
 
@@ -126,7 +144,7 @@ export async function createThumbnailForStorage(dataUrlOrUrl, maxDimension = 160
 
         const ctx = canvas.getContext('2d');
         if (!ctx) {
-          resolve('');
+          finish('');
           return;
         }
 
@@ -135,15 +153,15 @@ export async function createThumbnailForStorage(dataUrlOrUrl, maxDimension = 160
         ctx.drawImage(img, 0, 0, width, height);
 
         const thumb = canvas.toDataURL('image/jpeg', quality);
-        resolve(thumb);
+        finish(thumb);
       } catch (e) {
         console.warn('Error creating thumbnail:', e);
-        resolve('');
+        finish('');
       }
     };
 
     img.onerror = () => {
-      resolve('');
+      finish('');
     };
 
     img.src = dataUrlOrUrl;
