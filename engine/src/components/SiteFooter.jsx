@@ -119,31 +119,34 @@ export default function SiteFooter() {
               </h3>
               <ul className="footer-nav-list">
                 <li>
-                  <a href="/machina/#generator">Character Generator</a>
+                  <Link to="/generator">Character Generator</Link>
                 </li>
                 <li>
-                  <a href="/machina/#shop">Outfitter &amp; Shop</a>
+                  <Link to="/shop">Outfitter &amp; Shop</Link>
                 </li>
                 <li>
-                  <a href="/machina/#adventure">Adventure Setup</a>
+                  <Link to="/adventure">Adventure Setup</Link>
                 </li>
                 <li>
-                  <a href="/machina/#life">Character Life</a>
+                  <Link to="/life">Character Life</Link>
                 </li>
                 <li>
-                  <a href="/machina/#combat">Combat Wizard</a>
+                  <Link to="/combat">Combat Wizard</Link>
                 </li>
                 <li className="menu-group-start">
-                  <a href="/machina/#flight">Flight Calculator</a>
+                  <Link to="/flight">Flight Calculator</Link>
                 </li>
                 <li>
-                  <a href="/machina/#universe">Personalities</a>
+                  <Link to="/universe">Personalities</Link>
                 </li>
                 <li>
-                  <a href="/machina/#teams">Squads</a>
+                  <Link to="/teams">Squads</Link>
                 </li>
                 <li className="menu-group-start">
-                  <a href="/machina/#dice">Dice Roller Tray</a>
+                  <Link to="/dice">Dice Roller Tray</Link>
+                </li>
+                <li>
+                  <a href="/regulum/about/mcp/index.html">MCP &amp; Agent API</a>
                 </li>
               </ul>
             </div>

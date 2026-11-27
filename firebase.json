@@ -47,6 +47,15 @@
           ]
         },
         {
+          "source": "@(machina/index.html|machina/**/*.html)",
+          "headers": [
+            {
+              "key": "Cache-Control",
+              "value": "no-cache"
+            }
+          ]
+        },
+        {
           "source": "page-data/**/*.json",
           "headers": [
             {

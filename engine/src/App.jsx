@@ -3,12 +3,9 @@ import { Routes, Route, useNavigate, useLocation, useParams, useSearchParams } f
 import { AuthProvider, useAuth } from './context/AuthContext';
 import SiteHeader from './components/SiteHeader';
 import SiteFooter from './components/SiteFooter';
-import AuthModal from './components/AuthModal';
-import GeminiKeyModal from './components/GeminiKeyModal';
-import { resolveFullCharacterById, mergeWithLocalShopState } from './services/characterService';
-import { hydrateCharacter } from './data/chargenRules';
-import { updateCharacterShareMeta } from './utils/seoMeta';
 
+const AuthModal = lazy(() => import('./components/AuthModal'));
+const GeminiKeyModal = lazy(() => import('./components/GeminiKeyModal'));
 const CharacterGenerator = lazy(() => import('./components/CharacterGenerator'));
 const CharacterVault = lazy(() => import('./components/CharacterVault'));
 const UniverseDirectory = lazy(() => import('./components/UniverseDirectory'));
@@ -50,33 +47,43 @@ function StandaloneCharacterRoute({ onSelectCharacter, onOpenShop }) {
   useEffect(() => {
     let isCancelled = false;
 
-    if (storageKey) {
-      try {
-        const stored = localStorage.getItem(storageKey);
-        if (stored) {
-          const parsed = hydrateCharacter(JSON.parse(stored));
-          if (!isCancelled) {
-            setError(null);
-            setCharacter(parsed);
-            updateCharacterShareMeta(parsed, window.location.href);
-            setLoading(false);
+    async function loadStandaloneCharacter() {
+      if (storageKey) {
+        try {
+          const stored = localStorage.getItem(storageKey);
+          if (stored) {
+            const [{ hydrateCharacter }, { updateCharacterShareMeta }] = await Promise.all([
+              import('./data/chargenRules'),
+              import('./utils/seoMeta')
+            ]);
+            const parsed = hydrateCharacter(JSON.parse(stored));
+            if (!isCancelled) {
+              setError(null);
+              setCharacter(parsed);
+              updateCharacterShareMeta(parsed, window.location.href);
+              setLoading(false);
+            }
+            return;
           }
+        } catch (err) {
+          console.error('Error reading standalone sheet from localStorage:', err);
+        }
+      }
+
+      if (sheetId) {
+        if (authLoading) {
+          setLoading(true);
           return;
         }
-      } catch (err) {
-        console.error('Error reading standalone sheet from localStorage:', err);
-      }
-    }
-
-    if (sheetId) {
-      if (authLoading) {
         setLoading(true);
-        return;
-      }
-      setLoading(true);
-      setError(null);
-      resolveFullCharacterById(sheetId, { userUid: user?.uid })
-        .then((resolved) => {
+        setError(null);
+        try {
+          const [{ resolveFullCharacterById }, { hydrateCharacter }, { updateCharacterShareMeta }] = await Promise.all([
+            import('./services/characterService'),
+            import('./data/chargenRules'),
+            import('./utils/seoMeta')
+          ]);
+          const resolved = await resolveFullCharacterById(sheetId, { userUid: user?.uid });
           if (isCancelled) return;
           if (resolved) {
             const hydrated = hydrateCharacter(resolved);
@@ -91,21 +98,25 @@ function StandaloneCharacterRoute({ onSelectCharacter, onOpenShop }) {
             );
           }
           setLoading(false);
-        })
-        .catch((err) => {
+        } catch (err) {
           if (!isCancelled) {
             console.error('Error fetching character for standalone sheet:', err);
             setError('Unable to load character record.');
             setLoading(false);
           }
-        });
-    } else {
-      setLoading(false);
+        }
+      } else {
+        setLoading(false);
+      }
     }
+
+    loadStandaloneCharacter();
 
     return () => {
       isCancelled = true;
-      updateCharacterShareMeta(null);
+      import('./utils/seoMeta')
+        .then(({ updateCharacterShareMeta }) => updateCharacterShareMeta(null))
+        .catch(() => {});
     };
   }, [sheetId, storageKey, user, authLoading]);
 
@@ -281,6 +292,11 @@ function AppContent() {
   // Robust handler to open character modal with full faithful character record
   const handleOpenCharacterModal = async (charOrStub) => {
     if (!charOrStub) return;
+
+    const [{ resolveFullCharacterById, mergeWithLocalShopState }, { hydrateCharacter }] = await Promise.all([
+      import('./services/characterService'),
+      import('./data/chargenRules')
+    ]);
 
     const initialHydrated = hydrateCharacter(mergeWithLocalShopState(charOrStub));
     const charId = charOrStub.id || charOrStub.characterId;
@@ -530,10 +546,18 @@ function AppContent() {
       <SiteFooter />
 
       {/* Authentication Modal */}
-      <AuthModal isOpen={isAuthOpen} onClose={() => setIsAuthOpen(false)} />
+      {isAuthOpen && (
+        <Suspense fallback={null}>
+          <AuthModal isOpen={isAuthOpen} onClose={() => setIsAuthOpen(false)} />
+        </Suspense>
+      )}
 
       {/* Gemini API Key Configuration Modal */}
-      <GeminiKeyModal isOpen={isGeminiKeyOpen} onClose={() => setIsGeminiKeyOpen(false)} />
+      {isGeminiKeyOpen && (
+        <Suspense fallback={null}>
+          <GeminiKeyModal isOpen={isGeminiKeyOpen} onClose={() => setIsGeminiKeyOpen(false)} />
+        </Suspense>
+      )}
     </div>
   );
 }

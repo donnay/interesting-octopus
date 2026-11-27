@@ -93,10 +93,19 @@ const ALLOWED_CHARACTER_FIRESTORE_KEYS = new Set([
   'authorId',
   'authorEmail',
   'authorName',
+  'status',
+  'createdByAnonymous',
+  'deletedAt',
+  'cleanupReason',
+  'purgeAfter',
   'createdAt',
   'updatedAt',
   'createdAtClient'
 ]);
+
+export function isSoftDeletedRecord(record) {
+  return typeof record?.status === 'string' && record.status.trim().toLowerCase() === 'deleted';
+}
 
 export function sanitizeCharacterForFirestore(characterData) {
   const sanitized = {};
@@ -268,6 +277,9 @@ export async function saveCharacter(userId, characterData, characterId = null) {
 
   if (!characterId) {
     payload.createdAt = serverTimestamp();
+    if (!payload.status) {
+      payload.status = 'Active';
+    }
   }
 
   try {
@@ -303,10 +315,12 @@ export async function getCharacters(userId, { forceRefresh = false } = {}) {
   const q = query(charCollection, orderBy('updatedAt', 'desc'), limit(200));
   const snapshot = await getDocs(q);
   
-  const rawDocs = snapshot.docs.map(doc => ({
-    ...doc.data(),
-    id: doc.id
-  }));
+  const rawDocs = snapshot.docs
+    .map(doc => ({
+      ...doc.data(),
+      id: doc.id
+    }))
+    .filter(c => !isSoftDeletedRecord(c));
   setCachedEntry(cacheKey, rawDocs);
   return rawDocs.map(c => mergeWithLocalShopState(c));
 }
@@ -420,14 +434,19 @@ export async function getCharacterById(userId, characterId) {
   const snap = await getDoc(docRef);
   if (!snap.exists()) return null;
   const raw = { ...snap.data(), id: snap.id };
+  if (isSoftDeletedRecord(raw)) return null;
   setCachedEntry(cacheKey, raw);
   return mergeWithLocalShopState(raw);
 }
 
 export async function publishCharacterToPublic(userId, characterData, characterId = null) {
   if (!userId) throw new Error("Must be logged in to share character");
+  if (isSoftDeletedRecord(characterData)) {
+    throw new Error("Deleted character records cannot be published.");
+  }
   const targetId = characterId || characterData?.id || doc(collection(db, 'public_characters')).id;
   const docRef = doc(db, 'public_characters', targetId);
+  const existingSnap = await getDoc(docRef).catch(() => null);
 
   const sanitized = sanitizeCharacterForFirestore(characterData);
   const payload = {
@@ -435,6 +454,8 @@ export async function publishCharacterToPublic(userId, characterData, characterI
     id: targetId,
     authorId: sanitized.authorId || userId,
     isPublic: true,
+    status: sanitized.status || 'Active',
+    ...(!existingSnap?.exists() && !sanitized.createdAt ? { createdAt: serverTimestamp() } : {}),
     updatedAt: serverTimestamp()
   };
 
@@ -505,6 +526,7 @@ export async function getPublicCharacterById(characterId) {
   const snap = await getDoc(docRef);
   if (!snap.exists()) return null;
   const raw = { ...snap.data(), id: snap.id };
+  if (isSoftDeletedRecord(raw)) return null;
   setCachedEntry(cacheKey, raw);
   return mergeWithLocalShopState(raw);
 }
@@ -625,8 +647,9 @@ export async function getUniverseCharacters(limitCount = 60, { forceRefresh = fa
       if (res.ok && contentType.includes('application/json')) {
         const json = await res.json();
         if (Array.isArray(json?.characters)) {
-          setCachedEntry(cacheKey, json.characters);
-          return json.characters.map((c) => mergeWithLocalShopState(c));
+          const activeChars = json.characters.filter((c) => !isSoftDeletedRecord(c));
+          setCachedEntry(cacheKey, activeChars);
+          return activeChars.map((c) => mergeWithLocalShopState(c));
         }
       }
     } catch {
@@ -646,10 +669,12 @@ export async function getUniverseCharacters(limitCount = 60, { forceRefresh = fa
       snapshot = await getDocs(query(pubCol, limit(safeLimit)));
     }
 
-    const rawChars = snapshot.docs.map(doc => ({
-      ...doc.data(),
-      id: doc.id
-    }));
+    const rawChars = snapshot.docs
+      .map(doc => ({
+        ...doc.data(),
+        id: doc.id
+      }))
+      .filter(c => !isSoftDeletedRecord(c));
 
     rawChars.sort((a, b) => {
       const timeA = a.updatedAt?.toMillis ? a.updatedAt.toMillis() : (a.updatedAt?.seconds ? a.updatedAt.seconds * 1000 : 0);

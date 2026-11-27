@@ -2,7 +2,8 @@
 
 [![GitLab CI/CD Pipeline](https://gitlab.com/theengine-public/interesting-octopus/badges/master/pipeline.svg)](https://gitlab.com/theengine-public/interesting-octopus/-/pipelines)
 [![Firebase Hosting](https://img.shields.io/badge/Firebase-Hosting-FFCA28?logo=firebase&logoColor=black)](https://genesisrpg.com)
-[![Genesis Engine](https://img.shields.io/badge/Caudex_Machina-Engine-00E5FF?logo=react&logoColor=black)](https://engine.genesisrpg.com)
+[![theEngine](https://img.shields.io/badge/Caudex_Machina-theEngine-00E5FF?logo=react&logoColor=black)](https://genesisrpg.com/machina/)
+[![MCP Server](https://img.shields.io/badge/MCP_&_OpenAPI_3.1-23_Tools-10B981)](https://genesisrpg.com/regulum/about/mcp/)
 [![Eleventy Jamstack](https://img.shields.io/badge/11ty-Jamstack-222222?logo=eleventy&logoColor=white)](https://www.11ty.dev/)
 [![React](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=black)](https://react.dev/)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3.4-38B2AC?logo=tailwind-css&logoColor=white)](https://tailwindcss.com/)
@@ -19,11 +20,27 @@ The rules and universe of Genesis are organized into books or "caudex":
 - **Caudex Regulum**: The Book of Rules (Mechanics, Character Creation, Combat, Star Travel).
 - **Caudex Centia**: The Book of Knowledge (Species, Technology, Star Systems, History, Politics).
 - **Caudex Universum**: The Book of Stories (Canonical short fiction and historical vignettes).
-- **Caudex Machina**: TheEngine (Interactive Character Generator, Cloud Vault, Character Teams, Universe Archive, Dice Roller Tray, Flight Calculator, Combat Wizard, AI Key Configuration).
+- **Caudex Machina**: [**theEngine**](https://genesisrpg.com/machina/) (Interactive Character Generator, Outfitter & Shop, Adventure Setup, Character Life, 5-Step Combat Wizard, Flight Calculator, Personalities, Squads & `aiPC` Companions, Dice Roller Tray, and the 23-tool [MCP & Agent API Server](https://genesisrpg.com/regulum/about/mcp/)).
 
 ---
 
 ## 🚀 Recent Updates & Remaster Highlights
+
+### Version 1.21.0 (2026-11-27) — Anonymous Record Auto-Cleanup, Public MCP & Agent API Guide, Crawler Static Shell & Bundle Trimming
+- **Automatic Anonymous Record Lifecycle (`functions/cleanupAnonymous.js`, `functions/index.js`, `firestore.rules`, `AdminDashboard.jsx`)**: Scheduled 6-hour Cloud Function (`scheduledAnonymousRecordCleanup`) and on-demand Admin Console trigger (`runAnonymousRecordCleanup`) automatically mark anonymous-created records (`characters`, `public_characters`, `teams`, `adventures`) as `Status: 'Deleted'` after 48 hours and permanently remove them after 7 days while protecting upgraded accounts.
+- **Public MCP & Agent API Guide (`/regulum/about/mcp/`)**: Dedicated developer and AI-agent connection guide covering `stdio` and Streamable HTTP (`/mcp`, `/openapi.json`) transports, 3-step `aiPC` companion integration, and all 23 deterministic tools, linked across global navigation, `sitemap.xml`, `search-index.json`, and `/llms.txt`.
+- **Descriptive `/machina/` Static Shell & Mobile Entry Trimming (`engine/index.html`, `firebase.json`, `App.jsx`, `geminiService.js`)**: Added Schema.org `SoftwareApplication` JSON-LD, expanded social preview cards, a semantic `<noscript>` tool directory, explicit `Cache-Control: no-cache` HTML shell headers paired with `immutable` asset caching, and deferred `@google/genai` (`462 KB`) + chargen modules so the main entry bundle drops from `208 KB` to `53.8 KB` (`14.6 KB` gzip).
+
+### Version 1.20.0 (2026-11-27) — 23-Tool Deterministic MCP Server, `aiPC` Squad Companions & CDN Cost Guardrails
+- **Expanded Rules Core & 23-Tool MCP / OpenAPI 3.1 Server (`shared/genesis-rules/`, `mcp-combat/`)**: Shared UI-agnostic TypeScript rules core powering 23 zero-LLM-math tools across Character Generation, Character Life, Adventure Setup, Squads, Flight Calculator, and 5-Step Combat with `mathAudit` traces and optional Cloud Firestore sync.
+- **AI Game Master Squad Companions (`aiPC`)**: Added `pc` / `aiPC` control modes, 5 canonical Tactical Doctrines, public `aiPC` recruitment, 1-click Auto-Outfit in Outfitter & Shop, and guided `aiPC` turns in Combat Wizard and Character Life.
+- **Firebase Spike-Protection & Cost Guardrails**: Added Fastly CDN-cached `publicDirectoryFeed`, character portrait deduplication, 3-minute client TTL read caches, and Cloud Functions `maxInstances` caps.
+
+### Version 1.19.0 (2026-11-25) — Caudex Machina Outfitter & Genesis Shopping Experience (`/machina/shop`)
+- **605-Item Canonical Storefront**: Interactive equipment exchange across *Caudex Centia* Tables `#10.1`–`#10.25` with Dit-Disk wallets, currency conversion, supply/demand pricing formulas, and orbital ferry transit calculator.
+
+### Version 1.18.0 (2026-11-24) — Character Life (`/machina/life`) & Adventure Setup (`/machina/adventure`)
+- **Adventure Setup & Character Life Simulators**: Guided 3-step team/adventure/scene briefing wizard and Chapter 2 environmental hazard, encumbrance, healing, skill trial, and aging resolution with optional Gemini narration.
 
 ### Version 1.17.0 (2026-11-24) — Caudex Machina Combat Wizard, Canonical Combat Engine & MCP / OpenAPI Service
 - **Caudex Machina Core Combat Engine (`mcp-combat/src/engine/`)**: Extracted canonical Genesis RPG combat tables, racial profiles, weapons/armors, and 5-step combat mechanics into a zero-dependency TypeScript single source of truth with a swappable `CombatTableProvider`.
@@ -182,4 +199,4 @@ To allow future modifications, errata fixes, homebrew expansions, and community 
 - **Contributor Grant**: By submitting a merge request or contribution to our official GitLab/GitHub repositories, you agree that your contribution is provided under CC BY-NC-SA 4.0 and may be incorporated by Inkeptum Ultra Visio into official digital and print releases of Genesis.
 - **Print & Commercial Licensing Reserved**: Commercial reproduction or monetization in whole or in part without express written permission from Inkeptum Ultra Visio is a violation of the Canadian Copyright Act. For print or commercial licensing inquiries, please contact us via [https://genesisrpg.com/contact/](https://genesisrpg.com/contact/).
 
-See [LICENSE.md](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/LICENSE.md) and [Copyright & Licensing](https://genesisrpg.com/docs/about/copyright/) for complete terms.
+See [LICENSE.md](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/LICENSE.md) and [Copyright & Licensing](https://genesisrpg.com/regulum/about/copyright/) for complete terms.

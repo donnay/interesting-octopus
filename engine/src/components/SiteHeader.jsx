@@ -562,6 +562,11 @@ export default function SiteHeader({
                         Dice Roller Tray
                       </a>
                     </li>
+                    <li className="menu-item">
+                      <a href="https://genesisrpg.com/regulum/about/mcp/index.html">
+                        MCP &amp; Agent API
+                      </a>
+                    </li>
                   </ul>
                 </li>
               </ul>

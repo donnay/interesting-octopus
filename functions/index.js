@@ -2,6 +2,7 @@ const functions = require("firebase-functions");
 const admin = require("firebase-admin");
 const formData = require("form-data");
 const Mailgun = require("mailgun.js");
+const { cleanupAnonymousRecords, isRecordSoftDeleted } = require("./cleanupAnonymous");
 
 admin.initializeApp();
 
@@ -137,7 +138,7 @@ exports.characterShareMeta = functions
   if (sheetId && typeof sheetId === "string" && sheetId.length < 128) {
     try {
       const snap = await admin.firestore().collection("public_characters").doc(sheetId).get();
-      if (snap.exists) {
+      if (snap.exists && !isRecordSoftDeleted(snap.data())) {
         const char = snap.data();
         charName = char.name || charName;
         raceName = char.raceName || char.raceKey || raceName;
@@ -301,7 +302,7 @@ exports.characterShareImage = functions
 
   try {
     const snap = await admin.firestore().collection("public_characters").doc(sheetId).get();
-    if (!snap.exists) {
+    if (!snap.exists || isRecordSoftDeleted(snap.data())) {
       res.redirect(302, "https://genesisrpg.com/machina/images/og-image.jpg");
       return;
     }
@@ -406,7 +407,7 @@ exports.teamShareMeta = functions
   if (teamId && typeof teamId === "string" && teamId.length < 128) {
     try {
       const snap = await admin.firestore().collection("teams").doc(teamId).get();
-      if (snap.exists) {
+      if (snap.exists && !isRecordSoftDeleted(snap.data())) {
         const team = snap.data();
         teamName = team.name || teamName;
         purpose = team.purpose || purpose;
@@ -545,7 +546,7 @@ exports.teamShareImage = functions
 
   try {
     const snap = await admin.firestore().collection("teams").doc(teamId).get();
-    if (!snap.exists) {
+    if (!snap.exists || isRecordSoftDeleted(snap.data())) {
       res.redirect(302, "https://genesisrpg.com/machina/images/og-image.jpg");
       return;
     }
@@ -661,7 +662,7 @@ exports.publicDirectoryFeed = functions
           return;
         }
         const snap = await db.collection("public_characters").doc(sheetId).get();
-        if (!snap.exists) {
+        if (!snap.exists || isRecordSoftDeleted(snap.data())) {
           res.set("Cache-Control", "public, max-age=30, s-maxage=60");
           res.status(404).json({ character: null });
           return;
@@ -678,7 +679,9 @@ exports.publicDirectoryFeed = functions
           .where("isPublic", "==", true)
           .limit(safeLimit)
           .get();
-        const teams = snap.docs.map((d) => slimTeam(d.id, d.data() || {}));
+        const teams = snap.docs
+          .filter((d) => !isRecordSoftDeleted(d.data()))
+          .map((d) => slimTeam(d.id, d.data() || {}));
         res.set("Cache-Control", "public, max-age=60, s-maxage=300, stale-while-revalidate=600");
         res.status(200).json({ teams });
         return;
@@ -697,7 +700,9 @@ exports.publicDirectoryFeed = functions
         snap = await db.collection("public_characters").limit(safeLimit).get();
       }
 
-      const characters = snap.docs.map((d) => slimCharacter(d.id, d.data() || {}));
+      const characters = snap.docs
+        .filter((d) => !isRecordSoftDeleted(d.data()))
+        .map((d) => slimCharacter(d.id, d.data() || {}));
       res.set("Cache-Control", "public, max-age=60, s-maxage=300, stale-while-revalidate=600");
       res.status(200).json({ characters });
     } catch (err) {
@@ -805,3 +810,62 @@ exports.getAdminOverview = functions
     );
   }
 });
+
+/**
+ * Scheduled Background Job: Runs every 6 hours to enforce the two-stage Anonymous Record Cleanup policy:
+ *  - Records created by Anonymous users >= 48 hours old are marked `status: 'Deleted'` (soft-delete).
+ *  - Records created by Anonymous users >= 1 week (168 hours) old are permanently deleted from Firestore.
+ */
+exports.scheduledAnonymousRecordCleanup = functions
+  .runWith({ maxInstances: 1, timeoutSeconds: 300, memory: "256MB" })
+  .pubsub.schedule("every 6 hours")
+  .onRun(async () => {
+    const summary = await cleanupAnonymousRecords(admin.firestore(), admin.auth(), {
+      serverTimestamp: () => admin.firestore.FieldValue.serverTimestamp(),
+      fromMillis: (ms) => admin.firestore.Timestamp.fromMillis(ms)
+    });
+    console.log("Scheduled anonymous record cleanup completed:", JSON.stringify(summary));
+    return null;
+  });
+
+/**
+ * Administrative Callable Function: Triggers an immediate Anonymous Record Cleanup sweep
+ * (48h -> `status: 'Deleted'`, 7d -> permanent database deletion) and returns the summary.
+ */
+exports.runAnonymousRecordCleanup = functions
+  .runWith({ maxInstances: 2, timeoutSeconds: 300, memory: "256MB" })
+  .https.onCall(async (_data, context) => {
+    if (!context.auth || !context.auth.token) {
+      throw new functions.https.HttpsError(
+        "unauthenticated",
+        "Authentication required to run anonymous record cleanup."
+      );
+    }
+
+    const callerEmail = (context.auth.token.email || "").trim().toLowerCase();
+    const isStaff =
+      callerEmail.endsWith("@theengine.com") ||
+      callerEmail === "kevindclarke@gmail.com";
+
+    if (!isStaff) {
+      throw new functions.https.HttpsError(
+        "permission-denied",
+        "Administrator clearance required."
+      );
+    }
+
+    try {
+      const summary = await cleanupAnonymousRecords(admin.firestore(), admin.auth(), {
+        serverTimestamp: () => admin.firestore.FieldValue.serverTimestamp(),
+        fromMillis: (ms) => admin.firestore.Timestamp.fromMillis(ms)
+      });
+      console.log("Manual admin anonymous record cleanup completed:", JSON.stringify(summary));
+      return summary;
+    } catch (err) {
+      console.error("Error in runAnonymousRecordCleanup:", err);
+      throw new functions.https.HttpsError(
+        "internal",
+        `Anonymous cleanup failed: ${err.message}`
+      );
+    }
+  });

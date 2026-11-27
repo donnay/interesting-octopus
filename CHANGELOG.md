@@ -6,6 +6,24 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+## [1.21.0] - 2026-11-27
+
+### Added
+- **Automatic Anonymous User Record Cleanup (48h Soft-Delete & 7d Purge)** (`functions/cleanupAnonymous.js`, `functions/index.js`, `firestore.rules`, `engine/src/services/characterService.js`, `engine/src/services/teamService.js`, `engine/src/services/adminService.js`, `engine/src/components/CharacterGenerator.jsx`, `engine/src/components/AdminDashboard.jsx`):
+  - Added the 6-hour scheduled Cloud Function `scheduledAnonymousRecordCleanup` (plus on-demand admin callable `runAnonymousRecordCleanup` and `[ CLEAN ANONYMOUS ]` Admin Console action) to automatically mark records created by Anonymous users (`users/{uid}/characters`, `public_characters`, `teams`, `adventures`) as `status: 'Deleted'` 48 hours after creation and permanently delete them from Cloud Firestore after 1 week (168 hours), while protecting accounts upgraded to registered providers.
+  - Filtered soft-deleted (`status: 'Deleted'`) records out of Personalities, Squads, Vault, Share SSR previews, and the CDN directory feed while surfacing `DELETED` status badges in the Administration Console during the 48h–7d retention window.
+- **Public MCP & Agent API Connection Guide (`/regulum/about/mcp/`)** (`src/regulum/about/mcp/index.html`, `src/_includes/partials/header.njk`, `src/_includes/partials/footer.njk`, `src/_includes/partials/regulum-sidebar.njk`, `src/_includes/partials/docs-sidebar.njk`, `src/regulum/about/index.html`, `src/regulum/about/methods/index.html`, `engine/src/components/SiteHeader.jsx`, `engine/src/components/SiteFooter.jsx`, `src/llms.txt`):
+  - Added a dedicated developer and agent documentation page covering `theEngine`'s `stdio` and Streamable HTTP (`/mcp`, `/openapi.json`, `/api/tools/:toolName`) transports, 3-step `aiPC` companion integration workflow, and full 23-tool / 12-resource reference, surfaced directly in the *Caudex Machina* header/footer menus, *Caudex Regulum — About* navigation, *Methods & Version History*, `sitemap.xml`, `search-index.json`, `llms.txt`, and `llms-full.txt`.
+- **Descriptive Static Shell, `SoftwareApplication` JSON-LD & `<noscript>` Directory for `/machina/`** (`engine/index.html`, `engine/scripts/prerender-routes.js`):
+  - Added Schema.org `SoftwareApplication` JSON-LD metadata, `/llms.txt` & `/llms-full.txt` alternate discovery links, expanded Open Graph / Twitter link-preview descriptions covering all Caudex Machina tools, pre-rendered `/machina/generator/index.html`, and a semantic `<noscript>` module and rulebook overview for non-JS crawlers and link unfurlers.
+
+### Changed
+- **Homepage Copy, Clean Crawlable Machina URLs & Fresh Search / LLM Indexes** (`src/index.html`, `src/_includes/partials/header.njk`, `src/_includes/partials/footer.njk`, `engine/src/components/SiteFooter.jsx`, `src/sitemap.xml.njk`, `src/assets/search-index.json`, `src/llms-full.txt`, `scripts/generate-llms-full.js`):
+  - Updated root homepage title, meta description, and *theEngine* feature card copy to reflect the full Caudex Machina suite and MCP server, replaced `#hash` menu/footer links with clean crawlable `/machina/<route>` URLs, removed orphaned `public/blog/` artifacts containing legacy menu labels, and regenerated `search-index.json` (62 pages) and `llms-full.txt` (`139.5 KB`) so site search and AI crawlers index the latest *Methods & Version History* and *MCP & Agent API* pages.
+- **Machina Entry Bundle Trimming & Explicit `no-cache` HTML Shell Headers** (`engine/src/App.jsx`, `engine/src/services/geminiService.js`, `firebase.json`):
+  - Deferred `@google/genai` (`462 KB`), `chargenRules`, `characterService`, `AuthModal`, and `GeminiKeyModal` out of the initial `/machina/` shell so `index-*.js` drops from `208 KB` to `53.7 KB` (`14.5 KB` gzip) and mobile routes like `/machina/dice` (`4.9 KB` / `1.5 KB` gzip) no longer preload the Gemini SDK upfront.
+  - Added an explicit `Cache-Control: no-cache` header rule on `machina/index.html` and pre-rendered `machina/**/*.html` shells alongside long-lived `immutable` caching on `machina/assets/**`.
+
 ## [1.20.0] - 2026-11-27
 
 ### Added
@@ -1083,7 +1101,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **Firebase Deployment**: Initial setup and deployment to Firebase Hosting.
 - **Multi-Remote Support**: Configured concurrent synchronization with GitHub and GitLab.
 
-[unreleased]: https://gitlab.com/theengine-public/interesting-octopus/-/compare/v1.20.0...HEAD
+[unreleased]: https://gitlab.com/theengine-public/interesting-octopus/-/compare/v1.21.0...HEAD
+[1.21.0]: https://gitlab.com/theengine-public/interesting-octopus/-/compare/v1.20.0...v1.21.0
 [1.20.0]: https://gitlab.com/theengine-public/interesting-octopus/-/compare/v1.19.0...v1.20.0
 [1.19.0]: https://gitlab.com/theengine-public/interesting-octopus/-/compare/v1.18.1...v1.19.0
 [1.18.1]: https://gitlab.com/theengine-public/interesting-octopus/-/compare/v1.18.0...v1.18.1

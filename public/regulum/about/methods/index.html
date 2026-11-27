@@ -343,31 +343,34 @@
                         </button>
                         <ul class="submenu">
                           <li class="menu-item">
-                            <a href="/machina/#generator">Character Generator</a>
+                            <a href="/machina/generator">Character Generator</a>
                           </li>
                           <li class="menu-item">
-                            <a href="/machina/#shop">Outfitter &amp; Shop</a>
+                            <a href="/machina/shop">Outfitter &amp; Shop</a>
                           </li>
                           <li class="menu-item">
-                            <a href="/machina/#adventure">Adventure Setup</a>
+                            <a href="/machina/adventure">Adventure Setup</a>
                           </li>
                           <li class="menu-item">
-                            <a href="/machina/#life">Character Life</a>
+                            <a href="/machina/life">Character Life</a>
                           </li>
                           <li class="menu-item">
-                            <a href="/machina/#combat">Combat Wizard</a>
+                            <a href="/machina/combat">Combat Wizard</a>
                           </li>
                           <li class="menu-item menu-group-start">
-                            <a href="/machina/#flight">Flight Calculator</a>
+                            <a href="/machina/flight">Flight Calculator</a>
                           </li>
                           <li class="menu-item">
-                            <a href="/machina/#universe">Personalities</a>
+                            <a href="/machina/universe">Personalities</a>
                           </li>
                           <li class="menu-item">
-                            <a href="/machina/#teams">Squads</a>
+                            <a href="/machina/teams">Squads</a>
                           </li>
                           <li class="menu-item menu-group-start">
-                            <a href="/machina/#dice">Dice Roller Tray</a>
+                            <a href="/machina/dice">Dice Roller Tray</a>
+                          </li>
+                          <li class="menu-item">
+                            <a href="/regulum/about/mcp/index.html">MCP &amp; Agent API</a>
                           </li>
                         </ul>
                       </li>
@@ -411,6 +414,9 @@
             </li>
             <li class="docs-menu-item">
               <a href="/regulum/about/methods/index.html">Methods</a>
+            </li>
+            <li class="docs-menu-item">
+              <a href="/regulum/about/mcp/index.html">MCP &amp; Agent API</a>
             </li>
           </ul>
         </li>
@@ -547,7 +553,7 @@
             <strong>Outfitter &amp; Genesis Shop (<code>/machina/shop</code>):</strong> Canonical <em>Caudex Centia</em> equipment storefront (Tables <code>#10.1–#10.25</code>) integrated with Dit-Disk wallets, inventory mass, and operative combat loadouts.
           </li>
           <li>
-            <strong>Zero-LLM-Math MCP &amp; OpenAPI 3.1 Server (<code>mcp-combat/</code>):</strong> Exposes 23 deterministic tools, 12 canonical resources (<code>machina://*</code> &amp; <code>genesis://*</code>), and 3 GM conductor prompts over <code>stdio</code>, Streamable HTTP (<code>/mcp</code>), REST (<code>/api/tools/*</code>), and <code>/openapi.json</code>, supporting hybrid physical dice (<code>manualRolls</code>), deterministic seeds (<code>rngSeed</code>), verifiable <code>mathAudit</code> logs, stateless/local sessions, and optional Cloud Firestore synchronization.
+            <strong><a href="/regulum/about/mcp/index.html">Zero-LLM-Math MCP &amp; OpenAPI 3.1 Server (<code>mcp-combat/</code>)</a>:</strong> Exposes 23 deterministic tools, 12 canonical resources (<code>machina://*</code> &amp; <code>genesis://*</code>), and 3 GM conductor prompts over <code>stdio</code>, Streamable HTTP (<code>/mcp</code>), REST (<code>/api/tools/*</code>), and <code>/openapi.json</code>, supporting hybrid physical dice (<code>manualRolls</code>), deterministic seeds (<code>rngSeed</code>), verifiable <code>mathAudit</code> logs, stateless/local sessions, and optional Cloud Firestore synchronization. See the <a href="/regulum/about/mcp/index.html">MCP &amp; Agent API Connection Guide</a>.
           </li>
           <li>
             <strong>Digital Character Sheets, Dice Roller, Gemini Portraits &amp; Print Engine:</strong> Encrypted private vaults, public Personalities archive, SSR social previews, dark/light terminal themes, US Letter print CSS, and optional Gemini portrait synthesis.
@@ -568,9 +574,10 @@
           <div class="tech-spec-box">
             <h4>Cloud &amp; Database</h4>
             <ul>
-              <li>Auth: Firebase Authentication</li>
+              <li>Auth: Firebase Authentication (Registered &amp; Guest)</li>
               <li>Database: Cloud Firestore (Optional Sync for MCP)</li>
               <li>Rules: Declarative Firestore Security Rules</li>
+              <li>Lifecycle: Auto 48h Soft-Delete &amp; 7d Purge for Guest Records</li>
               <li>AI &amp; Agents: 23 MCP Tools, <code>/llms.txt</code> &amp; Gemini APIs</li>
             </ul>
           </div>
@@ -860,15 +867,16 @@
         <div class="footer-nav-col">
           <h3 class="footer-nav-heading"><a href="/machina/">Caudex Machina</a></h3>
           <ul class="footer-nav-list">
-            <li><a href="/machina/#generator">Character Generator</a></li>
-            <li><a href="/machina/#shop">Outfitter &amp; Shop</a></li>
-            <li><a href="/machina/#adventure">Adventure Setup</a></li>
-            <li><a href="/machina/#life">Character Life</a></li>
-            <li><a href="/machina/#combat">Combat Wizard</a></li>
-            <li class="menu-group-start"><a href="/machina/#flight">Flight Calculator</a></li>
-            <li><a href="/machina/#universe">Personalities</a></li>
-            <li><a href="/machina/#teams">Squads</a></li>
-            <li class="menu-group-start"><a href="/machina/#dice">Dice Roller Tray</a></li>
+            <li><a href="/machina/generator">Character Generator</a></li>
+            <li><a href="/machina/shop">Outfitter &amp; Shop</a></li>
+            <li><a href="/machina/adventure">Adventure Setup</a></li>
+            <li><a href="/machina/life">Character Life</a></li>
+            <li><a href="/machina/combat">Combat Wizard</a></li>
+            <li class="menu-group-start"><a href="/machina/flight">Flight Calculator</a></li>
+            <li><a href="/machina/universe">Personalities</a></li>
+            <li><a href="/machina/teams">Squads</a></li>
+            <li class="menu-group-start"><a href="/machina/dice">Dice Roller Tray</a></li>
+            <li><a href="/regulum/about/mcp/index.html">MCP &amp; Agent API</a></li>
           </ul>
         </div>
       </div>

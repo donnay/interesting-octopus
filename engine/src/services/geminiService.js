@@ -1,9 +1,13 @@
-import { GoogleGenAI } from '@google/genai';
-
 /**
  * Service for interfacing with Google's official Gemini Nano Banana model family
  * Supports gemini-nano-banana-2.1, gemini-2.5-flash-image, and gemini-3.1-flash-image.
+ * Dynamically imports @google/genai on demand so non-AI routes avoid downloading the SDK upfront.
  */
+
+async function createGenAIClient(apiKey) {
+  const { GoogleGenAI } = await import('@google/genai');
+  return new GoogleGenAI({ apiKey });
+}
 
 const LOCAL_STORAGE_KEY = 'genesis_gemini_api_key';
 
@@ -46,7 +50,7 @@ export async function generateGeminiNanoBananaPortrait(prompt, customApiKey = nu
     ? Math.abs(Math.floor(customSeed)) % 2147483647
     : Math.floor(Math.random() * 2147483647);
 
-  const ai = new GoogleGenAI({ apiKey });
+  const ai = await createGenAIClient(apiKey);
 
   // Official Google Generative Language image model candidates (Imagen 3 / Gemini vision family)
   const candidateModels = [
@@ -117,7 +121,7 @@ export async function generateCharacterLifeNarration({
     throw new Error('MISSING_KEY: No Google Gemini API key configured.');
   }
 
-  const ai = new GoogleGenAI({ apiKey });
+  const ai = await createGenAIClient(apiKey);
   const digest = results
     .map((r) => {
       const c = r.character;

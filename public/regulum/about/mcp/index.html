@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="en-CA">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MCP &amp; Agent API — theEngine</title>
+  
+  <meta name="description" content="Developer and AI agent connection guide for theEngine (mcp-combat): 23 deterministic Genesis RPG tools, 12 canonical resources, stdio and Streamable HTTP/OpenAPI 3.1 transports, and aiPC squad integration.">
+  <meta property="og:description" content="Developer and AI agent connection guide for theEngine (mcp-combat): 23 deterministic Genesis RPG tools, 12 canonical resources, stdio and Streamable HTTP/OpenAPI 3.1 transports, and aiPC squad integration.">
+  <meta name="twitter:description" content="Developer and AI agent connection guide for theEngine (mcp-combat): 23 deterministic Genesis RPG tools, 12 canonical resources, stdio and Streamable HTTP/OpenAPI 3.1 transports, and aiPC squad integration.">
+  
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="MCP &amp; Agent API — theEngine">
+  <meta property="og:site_name" content="Genesis - The Role Playing Game">
+  <meta property="og:url" content="https://genesisrpg.com/regulum/about/mcp/">
+  <meta property="og:image" content="https://genesisrpg.com/images/og-image.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="MCP &amp; Agent API — theEngine">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="MCP &amp; Agent API — theEngine">
+  <meta name="twitter:image" content="https://genesisrpg.com/images/og-image.jpg">
+  <meta name="twitter:image:alt" content="MCP &amp; Agent API — theEngine">
+  <link rel="canonical" href="https://genesisrpg.com/regulum/about/mcp/">
+  
+
+  <link rel="stylesheet" href="/css/main.css">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,400;0,700;1,400;1,700&display=swap">
+  <link href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <noscript>
+    <link href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
+  </noscript>
+  <link rel="icon" href="/images/favicon/favicon.ico">
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/favicon/apple-touch-icon.webp">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon/favicon-32x32.webp">
+  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon/favicon-16x16.webp">
+  <link rel="manifest" href="/images/favicon/site.webmanifest">
+  <link rel="mask-icon" href="/images/favicon/safari-pinned-tab.svg" color="#5bbad5">
+  <meta name="apple-mobile-web-app-title" content="Genesis">
+  <meta name="application-name" content="Genesis">
+  <meta name="msapplication-TileColor" content="#da532c">
+  <meta name="theme-color" content="#ffffff">
+
+  <!-- Machine-Readable Discovery for AI Agents & LLMs -->
+  <link rel="alternate" type="text/plain" href="/llms.txt" title="Genesis RPG LLM Rules & Lore Index">
+  <link rel="alternate" type="text/plain" href="/llms-full.txt" title="Genesis RPG Full Canonical Context for AI Agents">
+  <link rel="alternate" type="application/json" href="/search-index.json" title="Genesis RPG Site Content Index">
+
+  <!-- Schema.org JSON-LD Structured Data for Crawlers & Generative AI -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": "https://genesisrpg.com/#website",
+        "url": "https://genesisrpg.com/",
+        "name": "Genesis - The Role Playing Game",
+        "description": "Genesis is a tabletop role-playing game set across civilized and frontier star systems with hard science-fiction mechanics.",
+        "inLanguage": "en-CA"
+      },
+      {
+        "@type": "Game",
+        "@id": "https://genesisrpg.com/#game",
+        "name": "Genesis: The Role-Playing Game",
+        "url": "https://genesisrpg.com/",
+        "description": "A hard sci-fi tabletop role-playing game featuring percentile mechanics, hit-location trauma combat, eleven sentient alien races, and realistic star travel.",
+        "genre": ["Tabletop role-playing game", "Science Fiction", "Hard Sci-Fi"],
+        "publisher": {
+          "@type": "Organization",
+          "name": "Inkeptum Ultra Visio",
+          "url": "https://genesisrpg.com/"
+        }
+      }
+      
+      , {
+        "@type": "TechArticle",
+        "@id": "https://genesisrpg.com/regulum/about/mcp/#article",
+        "isPartOf": { "@id": "https://genesisrpg.com/#website" },
+        "headline": "MCP &amp; Agent API — theEngine",
+        "description": "Developer and AI agent connection guide for theEngine (mcp-combat): 23 deterministic Genesis RPG tools, 12 canonical resources, stdio and Streamable HTTP/OpenAPI 3.1 transports, and aiPC squad integration.",
+        "url": "https://genesisrpg.com/regulum/about/mcp/",
+        "inLanguage": "en-CA",
+        "about": { "@id": "https://genesisrpg.com/#game" }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": "https://genesisrpg.com/regulum/about/mcp/#breadcrumb",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://genesisrpg.com/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Caudex Regulum",
+            "item": "https://genesisrpg.com/regulum/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "MCP &amp; Agent API — theEngine",
+            "item": "https://genesisrpg.com/regulum/about/mcp/"
+          }
+        ]
+      }
+      
+    ]
+  }
+  </script>
+
+  <!-- Theme Initialization Script to prevent flash of wrong theme (FOUC) -->
+  <script>
+    (function() {
+      try {
+        var storedTheme = localStorage.getItem('genesis_theme');
+        var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        var theme = storedTheme || (prefersDark ? 'theme-dark' : 'theme-light');
+        if (theme === 'theme-dark') {
+          document.documentElement.classList.add('theme-dark');
+        } else {
+          document.documentElement.classList.add('theme-light');
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <!-- Global site tag (gtag.js) - Google Analytics -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-WQ787F9BJ0"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag() { dataLayer.push(arguments); }
+    gtag("js", new Date());
+    gtag("config", "G-WQ787F9BJ0");
+  </script>
+</head>
+<body class="palette-gold">
+  <div id="page" class="site">
+    <div class="site-utility-bar outer" style="height:35px;background:#000000;border-bottom:1px solid rgba(255,255,255,0.1);box-sizing:border-box;">
+  <div class="inner" style="display:flex;align-items:center;justify-content:flex-end;height:100%;">
+    <div style="display:flex;align-items:center;gap:12px;">
+      <button id="theme-toggle" type="button" class="theme-toggle-btn" aria-label="Toggle dark and light theme" title="Toggle theme" style="margin:0;width:24px;height:24px;">
+        <span class="theme-icon-light" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+        </span>
+        <span class="theme-icon-dark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </span>
+        <span class="screen-reader-text">Toggle Theme</span>
+      </button>
+
+      <div class="user-menu-wrapper" id="portal-user-menu-wrapper">
+        <button id="portal-user-menu-btn" type="button" class="utility-login-btn" aria-expanded="false" title="User Account Menu">
+          <svg viewBox="0 0 24 24" width="12" height="12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" style="color:#22d3ee;flex-shrink:0;">
+            <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path>
+            <circle cx="12" cy="7" r="4"></circle>
+          </svg>
+          <span id="portal-user-menu-label" style="max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">SIGN IN</span>
+          <svg viewBox="0 0 24 24" width="12" height="12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" style="color:#22d3ee;flex-shrink:0;">
+            <polyline points="6 9 12 15 18 9"></polyline>
+          </svg>
+        </button>
+
+        <div id="portal-user-menu-dropdown" class="user-menu-dropdown" role="menu" style="display:none;">
+          <div id="portal-user-menu-header" class="user-menu-header" style="display:none;">
+            <div id="portal-user-menu-name" class="user-menu-name"></div>
+            <div id="portal-user-menu-email" class="user-menu-email"></div>
+          </div>
+
+          <a id="portal-user-signin-link" href="/machina/?auth=1" class="user-menu-item user-menu-signin">
+            <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" style="color:#22d3ee;flex-shrink:0;">
+              <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path>
+              <polyline points="10 17 15 12 10 7"></polyline>
+              <line x1="15" y1="12" x2="3" y2="12"></line>
+            </svg>
+            <span>Sign In / Register</span>
+          </a>
+
+          <a href="/machina/vault" class="user-menu-item">
+            <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" style="color:#22d3ee;flex-shrink:0;">
+              <path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"></path>
+            </svg>
+            <span>My Characters</span>
+          </a>
+
+          <a href="/machina/teams?view=my" class="user-menu-item">
+            <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" style="color:#22d3ee;flex-shrink:0;">
+              <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+              <circle cx="9" cy="7" r="4"></circle>
+              <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
+              <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+            </svg>
+            <span>My Teams</span>
+          </a>
+
+          <a href="/machina/ai-key" class="user-menu-item">
+            <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" style="color:#22d3ee;flex-shrink:0;">
+              <circle cx="7.5" cy="15.5" r="5.5"></circle>
+              <path d="m21 2-9.6 9.6"></path>
+              <path d="m15.5 7.5 3 3L22 7l-3-3"></path>
+            </svg>
+            <span>AI Key Configuration</span>
+          </a>
+
+          <div id="portal-user-logout-wrap" style="display:none;">
+            <div class="user-menu-divider"></div>
+            <a id="portal-user-logout-link" href="/machina/?logout=1" class="user-menu-item user-menu-logout">
+              <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" style="color:#fb7185;flex-shrink:0;">
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                <polyline points="16 17 21 12 16 7"></polyline>
+                <line x1="21" y1="12" x2="9" y2="12"></line>
+              </svg>
+              <span>Log Out</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<header id="masthead" class="site-header outer">
+            <div class="inner">
+              <div class="site-header-inside">
+                <div class="site-branding">
+                  <p class="site-logo">
+                    <a href="/index.html"><img src="/images/Genesislogo1.webp" alt="Genesis logo" width="670" height="170" fetchpriority="high"></a>
+                  </p>
+                </div>
+                <nav id="main-navigation" class="site-navigation" aria-label="Main Navigation">
+                  <div class="site-nav-inside">
+                    <button id="menu-close" class="menu-toggle">
+                      <span class="screen-reader-text">Open Menu</span><span class="icon-close" aria-hidden="true"></span>
+                    </button>
+                    <ul class="menu">
+                      <li class="menu-item">
+                        <a href="/index.html">Home</a>
+                      </li>
+                      <li class="menu-item has-children">
+                        <a href="/regulum/index.html">Caudex Regulum</a><button class="submenu-toggle" aria-expanded="false">
+                          <span class="icon-angle-right" aria-hidden="true"></span><span class="screen-reader-text">Sub-menu</span>
+                        </button>
+                        <ul class="submenu">
+                          <li class="menu-item">
+                            <a href="/regulum/index.html">Introduction</a>
+                          </li>
+                          <li class="menu-item">
+                            <a href="/regulum/about/index.html">About</a>
+                          </li>
+                          <li class="menu-item ">
+                            <a aria-="page" href="/regulum/characters/index.html">Character</a>
+                          </li>
+                          <li class="menu-item">
+                            <a href="/regulum/character-life/index.html">Character Life</a>
+                          </li>
+                          <li class="menu-item">
+                            <a href="/regulum/combat/index.html">Combat</a>
+                          </li>
+                          <li class="menu-item">
+                            <a href="/regulum/adventures/index.html">Adventures</a>
+                          </li>
+                        </ul>
+                      </li>
+                      <li class="menu-item has-children">
+                        <a href="/centia/index.html">Caudex Centia</a><button class="submenu-toggle" aria-expanded="false">
+                          <span class="icon-angle-right" aria-hidden="true"></span><span class="screen-reader-text">Sub-menu</span>
+                        </button>
+                        <ul class="submenu">
+                          <li class="menu-item">
+                            <a href="/centia/history/index.html">History</a>
+                          </li>
+                          <li class="menu-item">
+                            <a href="/centia/races/index.html">All Races</a>
+                          </li>
+                          <li class="menu-item">
+                            <a href="/centia/player-races/index.html">Player Races</a>
+                          </li>
+                          <li class="menu-item">
+                            <a href="/centia/non-player-races/index.html">Non-Player Races</a>
+                          </li>
+                          <li class="menu-item">
+                            <a href="/centia/politics/index.html">Politics &amp; Military</a>
+                          </li>
+                          <li class="menu-item">
+                            <a href="/centia/economics/index.html">Economics &amp; Commerce</a>
+                          </li>
+                          <li class="menu-item">
+                            <a href="/centia/star-systems/index.html">Star Travel</a>
+                          </li>
+                          <li class="menu-item">
+                            <a href="/centia/technology/index.html">Technology</a>
+                          </li>
+                        </ul>
+                      </li>
+                      <li class="menu-item has-children">
+                        <a href="/universum/index.html">Caudex Universum</a><button class="submenu-toggle" aria-expanded="false">
+                          <span class="icon-angle-right" aria-hidden="true"></span><span class="screen-reader-text">Sub-menu</span>
+                        </button>
+                        <ul class="submenu">
+                          <li class="menu-item">
+                            <a href="/universum/aninterstellarchristmas/index.html">An Interstellar Christmas</a>
+                          </li>
+                          <li class="menu-item">
+                            <a href="/universum/writersguidetogenesis/index.html">Writers' Guide to Genesis</a>
+                          </li>
+                          <li class="menu-item">
+                            <a href="/universum/vaughmariependelton/index.html">Vaughn Marie Pendleton</a>
+                          </li>
+                          <li class="menu-item">
+                            <a href="/universum/welcometotalemeed/index.html">Welcome to Talemeed</a>
+                          </li>
+                          <li class="menu-item">
+                            <a href="/universum/hellofawaytodie/index.html">Hell of a Way to Die</a>
+                          </li>
+                          <li class="menu-item">
+                            <a href="/universum/betweentherocks/index.html">Between the Rocks!</a>
+                          </li>
+                          <li class="menu-item">
+                            <a href="/universum/risingsun/index.html">The Rising Sun</a>
+                          </li>
+                        </ul>
+                      </li>
+                      <li class="menu-item has-children">
+                        <a href="/machina/">Caudex Machina</a><button class="submenu-toggle" aria-expanded="false">
+                          <span class="icon-angle-right" aria-hidden="true"></span><span class="screen-reader-text">Sub-menu</span>
+                        </button>
+                        <ul class="submenu">
+                          <li class="menu-item">
+                            <a href="/machina/generator">Character Generator</a>
+                          </li>
+                          <li class="menu-item">
+                            <a href="/machina/shop">Outfitter &amp; Shop</a>
+                          </li>
+                          <li class="menu-item">
+                            <a href="/machina/adventure">Adventure Setup</a>
+                          </li>
+                          <li class="menu-item">
+                            <a href="/machina/life">Character Life</a>
+                          </li>
+                          <li class="menu-item">
+                            <a href="/machina/combat">Combat Wizard</a>
+                          </li>
+                          <li class="menu-item menu-group-start">
+                            <a href="/machina/flight">Flight Calculator</a>
+                          </li>
+                          <li class="menu-item">
+                            <a href="/machina/universe">Personalities</a>
+                          </li>
+                          <li class="menu-item">
+                            <a href="/machina/teams">Squads</a>
+                          </li>
+                          <li class="menu-item menu-group-start">
+                            <a href="/machina/dice">Dice Roller Tray</a>
+                          </li>
+                          <li class="menu-item">
+                            <a href="/regulum/about/mcp/index.html">MCP &amp; Agent API</a>
+                          </li>
+                        </ul>
+                      </li>
+                    </ul>
+                  </div>
+                </nav>
+                <div class="search-wrapper">
+                  <input id="search-input" placeholder="Search archives..." type="search" name="q" autocomplete="off" aria-label="Search site">
+                  <div id="search-results"></div>
+                </div>
+
+                <button id="menu-open" class="menu-toggle">
+                  <span class="screen-reader-text">Close Menu</span><span class="icon-menu" aria-hidden="true"></span>
+                </button>
+              </div>
+            </div>
+          </header>
+    <main id="content" class="site-content">
+      <div class="inner outer">
+  <div class="docs-content">
+    <nav id="docs-nav" class="docs-nav">
+  <div id="docs-nav-inside" class="docs-nav-inside sticky">
+    <button id="docs-nav-toggle" class="docs-nav-toggle">
+      Navigate Regulum<span class="icon-angle-right" aria-hidden="true"></span>
+    </button>
+    <div class="docs-nav-menu">
+      <ul id="docs-menu" class="docs-menu">
+        <li class="docs-menu-item">
+          <a href="/regulum/index.html">Introduction</a>
+        </li>
+        <li class="docs-menu-item has-children">
+          <a href="/regulum/about/index.html">About</a><button class="docs-submenu-toggle">
+            <span class="screen-reader-text">Submenu</span><span class="icon-angle-right" aria-hidden="true"></span>
+          </button>
+          <ul class="docs-submenu">
+            <li class="docs-menu-item">
+              <a href="/regulum/about/forward/index.html">Foreword</a>
+            </li>
+            <li class="docs-menu-item">
+              <a href="/regulum/about/copyright/index.html">Copyright</a>
+            </li>
+            <li class="docs-menu-item">
+              <a href="/regulum/about/methods/index.html">Methods</a>
+            </li>
+            <li class="docs-menu-item">
+              <a href="/regulum/about/mcp/index.html">MCP &amp; Agent API</a>
+            </li>
+          </ul>
+        </li>
+        <li class="docs-menu-item has-children">
+          <a href="/regulum/characters/index.html">Character</a><button class="docs-submenu-toggle">
+            <span class="screen-reader-text">Submenu</span><span class="icon-angle-right" aria-hidden="true"></span>
+          </button>
+          <ul class="docs-submenu">
+            <li class="docs-menu-item">
+              <a href="/regulum/characters/characters/index.html">Description</a>
+            </li>
+            <li class="docs-menu-item">
+              <a href="/regulum/characters/occupations/index.html">Occupations</a>
+            </li>
+            <li class="docs-menu-item">
+              <a href="/regulum/characters/character-generation/index.html">Rules</a>
+            </li>
+            <li class="docs-menu-item">
+              <a href="/regulum/characters/char-gen-tables/index.html">Tables</a>
+            </li>
+            <li class="docs-menu-item">
+              <a href="/regulum/characters/char-gen-example/index.html">Examples</a>
+            </li>
+            <li class="docs-menu-item">
+              <a href="/regulum/characters/character-sheet/index.html">Character Sheet</a>
+            </li>
+          </ul>
+        </li>
+        <li class="docs-menu-item has-children">
+          <a href="/regulum/character-life/index.html">Character Life</a><button class="docs-submenu-toggle">
+            <span class="screen-reader-text">Submenu</span><span class="icon-angle-right" aria-hidden="true"></span>
+          </button>
+          <ul class="docs-submenu">
+            <li class="docs-menu-item">
+              <a href="/regulum/character-life/character-life/index.html">Description</a>
+            </li>
+            <li class="docs-menu-item">
+              <a href="/regulum/character-life/star-travel/index.html">Star Travel</a>
+            </li>
+            <li class="docs-menu-item">
+              <a href="/regulum/character-life/char-life-tables/index.html">Tables</a>
+            </li>
+          </ul>
+        </li>
+        <li class="docs-menu-item has-children">
+          <a href="/regulum/combat/index.html">Combat</a><button class="docs-submenu-toggle">
+            <span class="screen-reader-text">Submenu</span><span class="icon-angle-right" aria-hidden="true"></span>
+          </button>
+          <ul class="docs-submenu">
+            <li class="docs-menu-item">
+              <a href="/regulum/combat/combat/index.html">Rules</a>
+            </li>
+            <li class="docs-menu-item">
+              <a href="/regulum/combat/combat-tables/index.html">Tables</a>
+            </li>
+            <li class="docs-menu-item">
+              <a href="/regulum/combat/combat-dam-tables/index.html">Damage Tables</a>
+            </li>
+            <li class="docs-menu-item">
+              <a href="/regulum/combat/combat-example/index.html">Example</a>
+            </li>
+          </ul>
+        </li>
+        <li class="docs-menu-item has-children">
+          <a href="/regulum/adventures/index.html">Adventures</a><button class="docs-submenu-toggle">
+            <span class="screen-reader-text">Submenu</span><span class="icon-angle-right" aria-hidden="true"></span>
+          </button>
+          <ul class="docs-submenu">
+            <li class="docs-menu-item">
+              <a href="/regulum/adventures/andromedianrose/index.html">The Andromedian Rose</a>
+            </li>
+            <li class="docs-menu-item">
+              <a href="/regulum/adventures/sednarendezvous/index.html">Sedna Rendezvous</a>
+            </li>
+          </ul>
+        </li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+    <article class="post type-docs">
+      <div class="post-inside">
+        <header class="post-header">
+          <h1 class="post-title line-left">MCP &amp; Agent API — theEngine</h1>
+        </header>
+        <div class="post-content">
+          <p>
+  <strong>theEngine</strong> includes a zero-LLM-math <strong>Model Context Protocol (MCP)</strong> and <strong>OpenAPI 3.1.0</strong> server (<code>mcp-combat/</code>) built on the exact same TypeScript rules core (<code>shared/genesis-rules/</code>) that powers <a href="/machina/">Caudex Machina (<code>/machina/</code>)</a>. AI Game Masters, autonomous <code>aiPC</code> squad companions, IDE agents, and custom apps can execute canonical <em>Caudex Regulum</em> character creation, Character Life survival, 5-step hit-location combat, and High-DWarp astrogation without hallucinating dice math or table lookups.
+</p>
+
+<h2 id="core-guarantees">Core Guarantees</h2>
+<ul>
+  <li><strong>Zero LLM Math + <code>mathAudit</code>:</strong> Every percentile target, table lookup, armor soak, and state transition runs in deterministic TypeScript and returns a structured <code>mathAudit</code> trace (<code>rollsUsed</code>, <code>rollSource</code>, <code>tablesConsulted</code>, <code>modifiers</code>, <code>formulas</code>, <code>effectiveTarget</code>).</li>
+  <li><strong>Hybrid Tabletop Dice (<code>manualRolls</code> &amp; <code>rngSeed</code>):</strong> Pass physical d100 rolls from your table via <code>manualRolls: [35, 72]</code>, pass <code>rngSeed: "session-42"</code> for reproducible PRNG sequences, or omit both for live server rolls.</li>
+  <li><strong>Dual-Mode State (Zero Auth Required or Live Firestore Sync):</strong> Run 100% locally/statelessly with JSON state pass-through or local disk persistence (<code>CAUDEX_STATE_FILE</code>) and zero Firebase credentials, or enable optional <code>firestore_sync</code> to mirror character, squad, and encounter updates live into <a href="/machina/"><code>/machina/</code></a>.</li>
+</ul>
+
+<h2 id="quickstart-transports">Quickstart &amp; Transports</h2>
+<p>
+  Clone the monorepo from <a href="https://gitlab.com/theengine-public/interesting-octopus">GitLab (<code>theengine-public/interesting-octopus</code>)</a> and build the server once:
+</p>
+<figure>
+  <figcaption id="mcp-build-caption">Build <code>mcp-combat</code> from source:</figcaption>
+  <pre role="region" aria-labelledby="mcp-build-caption" tabindex="0"><code class="language-bash">git clone https://gitlab.com/theengine-public/interesting-octopus.git
+cd interesting-octopus/mcp-combat
+npm install
+npm run build</code></pre>
+</figure>
+
+<h3 id="stdio-transport">1. Local <code>stdio</code> Transport (Claude Desktop, Cursor, Antigravity)</h3>
+<p>
+  Register the compiled <code>stdio</code> entrypoint in your MCP client configuration (see <code>mcp-combat/mcp-config.json</code> in the repository):
+</p>
+<figure>
+  <figcaption id="mcp-stdio-caption">MCP client configuration (<code>mcp_config.json</code> / <code>claude_desktop_config.json</code>):</figcaption>
+  <pre role="region" aria-labelledby="mcp-stdio-caption" tabindex="0"><code class="language-json">{
+  "mcpServers": {
+    "theEngine": {
+      "command": "node",
+      "args": ["/ABS/PATH/TO/interesting-octopus/mcp-combat/dist/stdio.js"]
+    }
+  }
+}</code></pre>
+</figure>
+
+<h3 id="http-openapi-transport">2. Streamable HTTP &amp; OpenAPI 3.1.0 Transport (Remote Agents &amp; Actions)</h3>
+<p>
+  Launch the HTTP service for remote agent runtimes, multi-agent <code>aiPC</code> orchestrators, or ChatGPT Custom Actions:
+</p>
+<figure>
+  <figcaption id="mcp-http-caption">Start the Streamable HTTP &amp; REST server (defaults to port <code>8787</code>):</figcaption>
+  <pre role="region" aria-labelledby="mcp-http-caption" tabindex="0"><code class="language-bash">cd mcp-combat
+PORT=8787 npm run start:http</code></pre>
+</figure>
+<ul>
+  <li><code>POST /mcp</code> (plus <code>GET /mcp</code>, <code>DELETE /mcp</code>) — MCP <strong>Streamable HTTP</strong> endpoint.</li>
+  <li><code>GET /openapi.json</code> — Full <strong>OpenAPI 3.1.0</strong> schema for importing into agent frameworks and Custom Actions.</li>
+  <li><code>POST /api/tools/:toolName</code> — Direct JSON REST execution for any of the 23 tools (accepts optional <code>Authorization: Bearer &lt;firebase-id-token&gt;</code>).</li>
+  <li><code>GET /api/resources</code> — JSON snapshot of all 12 canonical <code>machina://*</code> and <code>genesis://*</code> rule tables and catalogs.</li>
+  <li><code>GET /llms.txt</code> &amp; <code>GET /health</code> — Service discovery summary and session health check.</li>
+</ul>
+
+<h2 id="aipc-integration">Connecting <code>aiPC</code> Companions to theEngine</h2>
+<p>
+  External agents can pilot <strong><code>aiPC</code> Squad Companions</strong> alongside human players in three steps:
+</p>
+<ol>
+  <li><strong>Generate or Load an <code>aiPC</code> Operative:</strong> Call <code>chargen_create_character</code> with <code>controlMode: "aiPC"</code>, one of the five canonical Tactical Doctrines (<code>balanced</code>, <code>medic_support</code>, <code>cautious_recon</code>, <code>vanguard</code>, <code>bodyguard</code>), and an optional <code>aiPersona</code> directive—or register an existing sheet in a squad via <code>squad_manage_state</code>.</li>
+  <li><strong>Run Adventure &amp; Survival Loops:</strong> Initialize a canonical or custom module with <code>adventure_initialize_session</code>, resolve environmental checks via <code>character_life_*</code> tools, and advance milestones with <code>adventure_advance_milestone</code>.</li>
+  <li><strong>Escalate &amp; Sync Tactical Combat:</strong> Call <code>adventure_escalate_to_combat</code> (<code>mode: "escalate"</code>) to launch a 5-step <code>machina_*</code> encounter, resolve turns deterministically from Step 1 Surprise through Step 5 Segment Trauma, and sync wounds, ammo, and Performance Points back to the squad via <code>mode: "sync_outcome"</code> (with optional <code>firestore_sync</code> for live browser visibility in <a href="/machina/combat"><code>/machina/combat</code></a> and <a href="/machina/teams"><code>/machina/teams</code></a>).</li>
+</ol>
+
+<h2 id="tool-inventory">Deterministic Tool Inventory (23 Tools)</h2>
+
+<h3 id="tools-chargen-flight">Character Generation &amp; Star Travel (2 Tools)</h3>
+<ul>
+  <li><code>chargen_create_character</code> — Full Chapter 1 Steps 1–15 character creation (<code>rolled</code> or <code>racial_average</code>, Table <code>#1.4</code> Appearance, CO-scaled Table <code>#1.5</code> Damage Points, Encultured skills with Krane sex split, Table <code>#1.8</code> I.G.A.L. courses, Xeno-Disciplines check, and <code>aiPC</code> doctrine).</li>
+  <li><code>flight_calculate_transit</code> — 3D Euclidean star-system distance, DeltaRatio drive tuning, DWarp transit duration, G-dampener acceleration/deceleration, and Micro-Singularity Crunch Hazard alert (<code>&gt; 1.39e-8</code>).</li>
+</ul>
+
+<h3 id="tools-character-life">Character Life &amp; Progression (6 Tools)</h3>
+<ul>
+  <li><code>character_life_attribute_check</code> — Single or opposed Attribute checks, Encumbrance Efficiency, Limb Ability Percentage (<code>AP</code>), and <code>+1 ATTR</code> Performance Point ticks.</li>
+  <li><code>character_life_skill_check</code> — Procedures 1 (Simple), 2 (Table <code>#2.1</code>), and 3 (Xeno-Disciplines + mandatory Focus roll), turn durations, heat/AP modifiers, and strict Category PP ticks.</li>
+  <li><code>character_life_encumbrance_and_travel</code> —Carried gear mass vs. endurance limits, Newtonian <code>D = V &times; T</code> march solver, and inverse proportional Efficiency (Table <code>#2.9</code>).</li>
+  <li><code>character_life_wounds_and_healing</code> — Tables <code>#3-25</code> &amp; <code>#3-25.1</code> healing and attribute recovery, Pharmaceuticals (<code>endbleed</code>, <code>bioxin</code>, <code>instacast</code>, and Human/Eebek-gated <code>grim_reaper</code>), shock, and unconsciousness thresholds.</li>
+  <li><code>character_life_performance_points</code> — Inspect, award, or spend Performance Points at <code>1:1</code> Category Experience, <code>5:1</code> Skill Aptitude, and <code>10:1</code> Attribute with strict category isolation.</li>
+  <li><code>character_life_aging</code> — Table <code>#2.8</code> species lifespan brackets, aging attribute deltas, and CO disease resistance checks.</li>
+</ul>
+
+<h3 id="tools-adventure-squad">Adventure Setup &amp; Squad / <code>aiPC</code> Management (6 Tools)</h3>
+<ul>
+  <li><code>adventure_initialize_session</code> — Initialize Formula Approach scenarios (<code>andromedian-rose</code>, <code>sedna-rendezvous</code>, <code>carakuss-frontier</code>, or custom).</li>
+  <li><code>adventure_get_state</code> — Read active milestones, Disclosures/Epiphany progress, and environmental hydration/efficiency clocks.</li>
+  <li><code>adventure_advance_milestone</code> — Complete Little Accomplishments, deduct Table <code>#2.10</code> perceived-heat water, update Table <code>#2.9</code> efficiency, and unlock Disclosures.</li>
+  <li><code>adventure_escalate_to_combat</code> — Escalate milestone scenes into <code>EncounterStore</code> combat (Type I Static / Type II Dynamic NPCs) or sync combat outcomes back to Character Life.</li>
+  <li><code>adventure_trigger_pacing_event</code> — <em>Keep the Action Alive</em>: advances hazard clock, narrows choices to two tactical options, and steps down Procedure (<code>3 &rarr; 2 &rarr; 1</code>).</li>
+  <li><code>squad_manage_state</code> — Create, inspect, and update Squad rosters, <code>pc</code> / <code>aiPC</code> control modes, Tactical Doctrines, <code>aiPersona</code>, and combat loadouts.</li>
+</ul>
+
+<h3 id="tools-combat">5-Step Tactical Combat State Machine (9 Tools)</h3>
+<ul>
+  <li><code>machina_create_encounter</code> — Launch Carakuss Dawn Ambush, Andromedian Rose, or custom multi-faction combat encounters.</li>
+  <li><code>machina_get_encounter_state</code> — Inspect live round/turn order, Action/Agility Points, stances, ammunition, and anatomical wound penalties.</li>
+  <li><code>machina_step1_surprise</code> — Resolve Step 1 Surprise and sleeping operative wake checks.</li>
+  <li><code>machina_step2_primary_attack</code> — Resolve Step 2 Initiative and Procedure 3 <code>&gt;30</code> margin lockouts.</li>
+  <li><code>machina_step3_action_ap</code> — Spend Action/Agility Points on movement (including Silent stealth), stance/cover transitions, weapon swaps, and reloads.</li>
+  <li><code>machina_step4_preview_to_hit</code> — Preview deterministic Marksmanship, Table <code>#3.1</code> Range, Table <code>#3.2</code> Adversity, Net To-Hit%, and Lore Guardrails before committing an attack.</li>
+  <li><code>machina_step4_and_5_resolve_attack</code> — Execute To-Hit roll, Placed vs. Random Hit Location (enforcing sightless Wrist Laser rules), Table <code>#3.3</code> Tissue DP, KAR / Prism Suit laser reflection, and Segment Trauma.</li>
+  <li><code>machina_apply_triage</code> — Apply Field Medkit (<code>-8</code> DP) or Grim Reaper (<code>-14</code> DP, Human/Eebek xenobiology gated) stabilization.</li>
+  <li><code>machina_advance_turn_or_round</code> — Advance to the next active combatant or replenish round AP.</li>
+</ul>
+
+<h2 id="resources-and-discovery">Canonical Resources, Prompts &amp; Discovery Endpoints</h2>
+<ul>
+  <li><strong>12 MCP Resources:</strong> <code>machina://rules/procedures</code>, <code>machina://tables/weapons</code>, <code>machina://tables/armors</code>, <code>machina://tables/species-combat</code>, <code>machina://presets/encounters</code>, <code>genesis://tables/character-life</code>, <code>genesis://tables/medical-and-healing</code>, <code>genesis://tables/chargen</code>, <code>genesis://tables/star-travel</code>, <code>genesis://species/catalog</code>, <code>genesis://equipment/catalog</code>, and <code>genesis://adventures/catalog</code>.</li>
+  <li><strong>3 GM Prompts:</strong> <code>genesis_living_world_narrator</code>, <code>genesis-gm-conductor</code>, and <code>explain-procedure-tiers</code>.</li>
+  <li><strong>Site-Wide Machine-Readable Indexes:</strong> <a href="/llms.txt"><code>https://genesisrpg.com/llms.txt</code></a> (concise LLM index), <a href="/llms-full.txt"><code>https://genesisrpg.com/llms-full.txt</code></a> (full-text rulebook &amp; lore corpus), and <a href="/search-index.json"><code>https://genesisrpg.com/search-index.json</code></a> (structured JSON archive).</li>
+</ul>
+
+        </div>
+      </div>
+    </article>
+    <nav id="page-nav" class="page-nav">
+      <div id="page-nav-inside" class="page-nav-inside sticky">
+        <h2 class="page-nav-title">Jump to Section</h2>
+        <div id="page-nav-link-container"></div>
+      </div>
+    </nav>
+  </div>
+</div>
+
+    </main>
+    <footer id="colophon" class="site-footer outer">
+  <div class="inner">
+    <div class="site-footer-nav">
+      <div class="footer-nav-grid">
+        <div class="footer-nav-col">
+          <h3 class="footer-nav-heading"><a href="/index.html">Home</a></h3>
+          <ul class="footer-nav-list">
+            <li><a href="/index.html">Overview</a></li>
+            <li><a href="/contact/index.html">Contact Us</a></li>
+          </ul>
+        </div>
+        <div class="footer-nav-col">
+          <h3 class="footer-nav-heading"><a href="/regulum/index.html">Caudex Regulum</a></h3>
+          <ul class="footer-nav-list">
+            <li><a href="/regulum/index.html">Introduction</a></li>
+            <li><a href="/regulum/about/index.html">About</a></li>
+            <li><a href="/regulum/characters/index.html">Character</a></li>
+            <li><a href="/regulum/character-life/index.html">Character Life</a></li>
+            <li><a href="/regulum/combat/index.html">Combat</a></li>
+            <li><a href="/regulum/adventures/index.html">Adventures</a></li>
+          </ul>
+        </div>
+        <div class="footer-nav-col">
+          <h3 class="footer-nav-heading"><a href="/centia/index.html">Caudex Centia</a></h3>
+          <ul class="footer-nav-list">
+            <li><a href="/centia/history/index.html">History</a></li>
+            <li><a href="/centia/races/index.html">All Races</a></li>
+            <li><a href="/centia/player-races/index.html">Player Races</a></li>
+            <li><a href="/centia/non-player-races/index.html">Non-Player Races</a></li>
+            <li><a href="/centia/politics/index.html">Politics &amp; Military</a></li>
+            <li><a href="/centia/economics/index.html">Economics &amp; Commerce</a></li>
+            <li><a href="/centia/star-systems/index.html">Star Travel</a></li>
+            <li><a href="/centia/technology/index.html">Technology</a></li>
+          </ul>
+        </div>
+        <div class="footer-nav-col">
+          <h3 class="footer-nav-heading"><a href="/universum/index.html">Caudex Universum</a></h3>
+          <ul class="footer-nav-list">
+            <li><a href="/universum/aninterstellarchristmas/index.html">An Interstellar Christmas</a></li>
+            <li><a href="/universum/writersguidetogenesis/index.html">Writers' Guide to Genesis</a></li>
+            <li><a href="/universum/vaughmariependelton/index.html">Vaughn Marie Pendleton</a></li>
+            <li><a href="/universum/welcometotalemeed/index.html">Welcome to Talemeed</a></li>
+            <li><a href="/universum/hellofawaytodie/index.html">Hell of a Way to Die</a></li>
+            <li><a href="/universum/betweentherocks/index.html">Between the Rocks!</a></li>
+            <li><a href="/universum/risingsun/index.html">The Rising Sun</a></li>
+          </ul>
+        </div>
+        <div class="footer-nav-col">
+          <h3 class="footer-nav-heading"><a href="/machina/">Caudex Machina</a></h3>
+          <ul class="footer-nav-list">
+            <li><a href="/machina/generator">Character Generator</a></li>
+            <li><a href="/machina/shop">Outfitter &amp; Shop</a></li>
+            <li><a href="/machina/adventure">Adventure Setup</a></li>
+            <li><a href="/machina/life">Character Life</a></li>
+            <li><a href="/machina/combat">Combat Wizard</a></li>
+            <li class="menu-group-start"><a href="/machina/flight">Flight Calculator</a></li>
+            <li><a href="/machina/universe">Personalities</a></li>
+            <li><a href="/machina/teams">Squads</a></li>
+            <li class="menu-group-start"><a href="/machina/dice">Dice Roller Tray</a></li>
+            <li><a href="/regulum/about/mcp/index.html">MCP &amp; Agent API</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="sub-footer outer">
+    <div class="inner">
+      <div class="site-footer-inside">
+        <p class="site-info">
+          <span class="copyright">© Inkeptum Ultra Visio. All rights reserved.
+            <a href="/regulum/about/copyright/index.html" rel="noopener">See the About page for more information.</a></span>
+          <span class="made-with">
+            Made with
+            <a href="https://antigravity.google/" target="_blank" rel="noopener">
+              Google Antigravity </a>,
+            <a href="https://gemini.google.com" target="_blank" rel="noopener">
+              Google Gemini </a>, and
+            <a href="https://firebase.google.com/" target="_blank" rel="noopener">
+              Google Firebase
+            </a>
+          </span>
+          <span class="admin-footer-link-wrap">
+            <span class="admin-footer-sep" aria-hidden="true">·</span>
+            <a href="/machina/admin" class="admin-footer-link" title="Site Administration">Admin Menu</a>
+          </span>
+        </p>
+      </div>
+    </div>
+  </div>
+</footer>
+
+  </div>
+
+  <button id="back-to-top" class="back-to-top-btn" type="button" aria-label="Back to top" title="Back to top">
+    <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <polyline points="18 15 12 9 6 15"></polyline>
+    </svg>
+  </button>
+
+  <script defer src="/js/plugins.js"></script>
+  <script defer src="/js/main.js"></script>
+  <script defer src="/js/search.js"></script>
+</body>
+</html>
+
