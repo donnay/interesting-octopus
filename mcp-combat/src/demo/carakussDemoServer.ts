@@ -33,7 +33,7 @@ import {
 } from './stateToken.js';
 
 export const CARAKUSS_DEMO_SERVICE_NAME = 'theEngine-carakuss-demo';
-export const CARAKUSS_DEMO_VERSION = '1.30.0';
+export const CARAKUSS_DEMO_VERSION = '1.30.1';
 export const CARAKUSS_DEMO_RESOURCE_URI = 'genesis://demo/carakuss-dawn';
 export const CARAKUSS_DEMO_PROMPT_NAME = 'play_carakuss_dawn';
 

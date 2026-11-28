@@ -159,8 +159,19 @@ export function buildDiscoveryCardPayload() {
         }
       }
     },
+    geminiCliQuickstart: {
+      cliCommand: 'gemini mcp add --scope user --transport http theEngine-carakuss https://genesisrpg.com/mcp',
+      settingsJson: {
+        mcpServers: {
+          'theEngine-carakuss-demo': {
+            httpUrl: 'https://genesisrpg.com/mcp'
+          }
+        }
+      }
+    },
     links: {
       connectionGuide: 'https://genesisrpg.com/regulum/about/mcp/',
+      machinaGuide: 'https://genesisrpg.com/machina/mcp',
       webSuite: 'https://genesisrpg.com/machina/',
       combatWizard: 'https://genesisrpg.com/machina/combat?preset=carakuss',
       backstory: 'https://genesisrpg.com/universum/risingsun/'

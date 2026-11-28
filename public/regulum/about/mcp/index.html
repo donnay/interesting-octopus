@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>MCP &amp; Agent API — theEngine</title>
   
-  <meta name="description" content="Connect Claude Desktop, Claude Code/Web, Cursor, or any Streamable HTTP MCP client directly to the free public Carakuss Dawn combat endpoint (https://genesisrpg.com/mcp), or self-host the full 23-tool theEngine MCP &amp; OpenAPI 3.1 server.">
-  <meta property="og:description" content="Connect Claude Desktop, Claude Code/Web, Cursor, or any Streamable HTTP MCP client directly to the free public Carakuss Dawn combat endpoint (https://genesisrpg.com/mcp), or self-host the full 23-tool theEngine MCP &amp; OpenAPI 3.1 server.">
-  <meta name="twitter:description" content="Connect Claude Desktop, Claude Code/Web, Cursor, or any Streamable HTTP MCP client directly to the free public Carakuss Dawn combat endpoint (https://genesisrpg.com/mcp), or self-host the full 23-tool theEngine MCP &amp; OpenAPI 3.1 server.">
+  <meta name="description" content="Connect Google Antigravity, Google Gemini CLI, Claude Desktop, Claude Code/Web, Cursor, or any Streamable HTTP MCP client directly to the free public Carakuss Dawn endpoint (https://genesisrpg.com/mcp), or self-host the full 23-tool theEngine MCP &amp; OpenAPI 3.1 server.">
+  <meta property="og:description" content="Connect Google Antigravity, Google Gemini CLI, Claude Desktop, Claude Code/Web, Cursor, or any Streamable HTTP MCP client directly to the free public Carakuss Dawn endpoint (https://genesisrpg.com/mcp), or self-host the full 23-tool theEngine MCP &amp; OpenAPI 3.1 server.">
+  <meta name="twitter:description" content="Connect Google Antigravity, Google Gemini CLI, Claude Desktop, Claude Code/Web, Cursor, or any Streamable HTTP MCP client directly to the free public Carakuss Dawn endpoint (https://genesisrpg.com/mcp), or self-host the full 23-tool theEngine MCP &amp; OpenAPI 3.1 server.">
   
   <meta property="og:type" content="website">
   <meta property="og:title" content="MCP &amp; Agent API — theEngine">
@@ -81,7 +81,7 @@
         "@id": "https://genesisrpg.com/regulum/about/mcp/#article",
         "isPartOf": { "@id": "https://genesisrpg.com/#website" },
         "headline": "MCP &amp; Agent API — theEngine",
-        "description": "Connect Claude Desktop, Claude Code/Web, Cursor, or any Streamable HTTP MCP client directly to the free public Carakuss Dawn combat endpoint (https://genesisrpg.com/mcp), or self-host the full 23-tool theEngine MCP &amp; OpenAPI 3.1 server.",
+        "description": "Connect Google Antigravity, Google Gemini CLI, Claude Desktop, Claude Code/Web, Cursor, or any Streamable HTTP MCP client directly to the free public Carakuss Dawn endpoint (https://genesisrpg.com/mcp), or self-host the full 23-tool theEngine MCP &amp; OpenAPI 3.1 server.",
         "url": "https://genesisrpg.com/regulum/about/mcp/",
         "inLanguage": "en-CA",
         "about": { "@id": "https://genesisrpg.com/#game" }
@@ -549,6 +549,48 @@
 <div class="mcp-snippet-grid">
   <figure class="mcp-snippet-figure">
     <div class="mcp-snippet-bar">
+      <figcaption id="cap-antigravity">Google Antigravity (<code>~/.gemini/config/mcp_config.json</code>)</figcaption>
+      <span class="copy">
+        <button type="button" class="copy-button" command="--copy" commandfor="snip-antigravity" aria-label="Copy Google Antigravity MCP configuration JSON">
+          <span class="icon icon-copy-idle" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+          </span>
+          <span class="icon icon-copy-done" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+          </span>
+        </button>
+        <span class="tip" role="status"></span>
+      </span>
+    </div>
+    <pre role="region" aria-labelledby="cap-antigravity" tabindex="0"><code id="snip-antigravity" class="language-json">{
+  "mcpServers": {
+    "theEngine-carakuss-demo": {
+      "url": "https://genesisrpg.com/mcp"
+    }
+  }
+}</code></pre>
+  </figure>
+
+  <figure class="mcp-snippet-figure">
+    <div class="mcp-snippet-bar">
+      <figcaption id="cap-gemini-cli">Google Gemini CLI (Terminal One-Liner)</figcaption>
+      <span class="copy">
+        <button type="button" class="copy-button" command="--copy" commandfor="snip-gemini-cli" aria-label="Copy Google Gemini CLI MCP command">
+          <span class="icon icon-copy-idle" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+          </span>
+          <span class="icon icon-copy-done" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+          </span>
+        </button>
+        <span class="tip" role="status"></span>
+      </span>
+    </div>
+    <pre role="region" aria-labelledby="cap-gemini-cli" tabindex="0"><code id="snip-gemini-cli" class="language-bash">gemini mcp add --scope user --transport http theEngine-carakuss https://genesisrpg.com/mcp</code></pre>
+  </figure>
+
+  <figure class="mcp-snippet-figure">
+    <div class="mcp-snippet-bar">
       <figcaption id="cap-claude-code">Claude Code CLI &amp; Claude Web</figcaption>
       <span class="copy">
         <button type="button" class="copy-button" command="--copy" commandfor="snip-claude-code" aria-label="Copy Claude Code MCP command">
@@ -640,9 +682,13 @@
   </figure>
 </div>
 
+<p>
+  <strong>Google Antigravity &amp; Gemini Notes:</strong> In Google Antigravity, you can also inspect or add servers via <code>Additional Options (...) &rarr; MCP Servers</code>. If editing <code>~/.gemini/settings.json</code> manually for Gemini CLI, use <code>"httpUrl": "https://genesisrpg.com/mcp"</code> (rather than <code>"url"</code>) and run <code>/mcp</code> to verify. Consumer <code>gemini.google.com</code> web chat does not attach custom MCP URLs directly&mdash;use Google Antigravity, Gemini CLI, or the Google GenAI SDK (<code>@google/genai</code>).
+</p>
+
 <figure class="mcp-snippet-figure" style="margin-bottom: 1.75rem;">
   <div class="mcp-snippet-bar">
-    <figcaption id="cap-starter-prompt">Starter Prompt (Paste into Claude, Cursor, or ChatGPT)</figcaption>
+    <figcaption id="cap-starter-prompt">Starter Prompt (Paste into Google Antigravity, Gemini CLI, Claude, or Cursor)</figcaption>
     <span class="copy">
       <button type="button" class="copy-button" command="--copy" commandfor="snip-starter-prompt" aria-label="Copy Carakuss Dawn starter prompt">
         <span class="icon icon-copy-idle" aria-hidden="true">
