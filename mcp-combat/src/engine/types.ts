@@ -72,6 +72,7 @@ export type StanceKey =
 
 export type WeaponId =
   | 'fusionRifle'
+  | 'autoPistol'
   | 'stingRay'
   | 'autolaser'
   | 'policeLaser'
@@ -243,6 +244,8 @@ export interface EncounterState {
   initiativeOrder: string[];
   initiativeRolls: InitiativeRollEntry[] | null;
   activeCombatantId: string | null;
+  hasLowKaaGrimReaper?: boolean;
+  nixoleStabilized?: boolean;
   combatants: Combatant[];
   combatLog: CombatLogEntry[];
 }
@@ -306,6 +309,17 @@ export interface Table33Part {
   dmg: number;
 }
 
+export interface OrganDamageBreakdown {
+  tableRow: string;
+  circulatoryPct: number;
+  respiratoryPct: number;
+  nervousEndocrinePct: number;
+  digestiveExcretoryPct: number;
+  allSystemsLost: boolean;
+  clinicallyDead: boolean;
+  deathInHours: number | null;
+}
+
 export interface DamageSummary {
   rawDamage: number;
   tableParts: Table33Part[];
@@ -324,6 +338,7 @@ export interface DamageSummary {
   injured: boolean;
   disabled: boolean;
   organShock: boolean;
+  organDamage?: OrganDamageBreakdown;
   stunned: boolean;
 }
 

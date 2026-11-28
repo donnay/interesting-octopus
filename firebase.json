@@ -275,6 +275,14 @@
       ],
       "rewrites": [
         {
+          "source": "/mcp",
+          "function": "genesisMcpDemo"
+        },
+        {
+          "source": "/mcp/**",
+          "function": "genesisMcpDemo"
+        },
+        {
           "source": "/api/public-directory",
           "function": "publicDirectoryFeed"
         },
@@ -352,6 +360,14 @@
         }
       ],
       "rewrites": [
+        {
+          "source": "/mcp",
+          "function": "genesisMcpDemo"
+        },
+        {
+          "source": "/mcp/**",
+          "function": "genesisMcpDemo"
+        },
         {
           "source": "/api/public-directory",
           "function": "publicDirectoryFeed"

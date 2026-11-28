@@ -112,10 +112,12 @@ describe('MCP Server Integration (Prompts, Resources, Tools & HTTP/OpenAPI Disco
     expect(attackJson.is_hit).toBe(true);
     expect(attackJson.is_placed_shot).toBe(true);
     expect(attackJson.damage.rawDamage).toBe(27);
-    expect(attackJson.damage.armorAbsorbed).toBe(4);
-    expect(attackJson.damage.netDamage).toBe(23);
-    expect(attackJson.damage.pctDamage).toBe(105);
+    expect(attackJson.damage.armorAbsorbed).toBe(0);
+    expect(attackJson.damage.netDamage).toBe(27);
+    expect(attackJson.damage.pctDamage).toBe(123);
     expect(attackJson.damage.disabled).toBe(true);
+    expect(attackJson.damage.organDamage.circulatoryPct).toBe(308);
+    expect(attackJson.damage.organDamage.clinicallyDead).toBe(true);
 
     // Incompatible Grim Reaper on Low Kaa should succeed at MCP transport level but report applied=false
     const grim = await client.callTool({

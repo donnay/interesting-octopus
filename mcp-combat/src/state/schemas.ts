@@ -87,6 +87,7 @@ export const StanceKeySchema = z.enum([
 
 export const WeaponIdSchema = z.enum([
   'fusionRifle',
+  'autoPistol',
   'stingRay',
   'autolaser',
   'policeLaser',
