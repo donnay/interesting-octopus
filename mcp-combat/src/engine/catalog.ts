@@ -6,6 +6,7 @@ import type {
   CanonicalSpeciesName,
   MeleeManeuverId,
   MeleeManeuverSpec,
+  OrganDamageBreakdown,
   SegmentKey,
   SpeciesSpec,
   StanceKey,
@@ -357,6 +358,18 @@ export const WEAPONS: Record<WeaponId, WeaponSpec> = {
     sensory: 'a blinding violet-white plasma bolt',
     smell: 'superheated air and scorched carbon'
   },
+  autoPistol: {
+    id: 'autoPistol',
+    name: 'Auto Pistol',
+    wepDif: 65,
+    wepMod: 115,
+    maxAmmo: 40,
+    apCost: 3,
+    type: 'laser',
+    sightless: false,
+    sensory: 'a rapid crimson laser pulse',
+    smell: 'sharp ionized ozone'
+  },
   stingRay: {
     id: 'stingRay',
     name: 'CCOP Sting Ray Pistol',
@@ -559,3 +572,147 @@ export const MELEE_MANEUVERS: Record<MeleeManeuverId, MeleeManeuverSpec> = {
 };
 
 export const GRIM_REAPER_COMPATIBLE_SPECIES: readonly CanonicalSpeciesName[] = ['Human', 'Eebek'];
+
+/**
+ * Canonical Table #3.3.1 — Organ System Multipliers by Body Segment
+ * Multiplies tissue damage % to determine Circulatory, Respiratory,
+ * Nervous/Endocrine, and Digestive/Excretory system trauma %.
+ */
+export const ORGAN_SYSTEM_TABLE_3_3_1: Record<
+  SegmentKey | 'shoulder',
+  {
+    label: string;
+    circulatory: number;
+    respiratory: number;
+    nervousEndocrine: number;
+    digestiveExcretory: number;
+  }
+> = {
+  head: {
+    label: 'Upper Head',
+    circulatory: 2.25,
+    respiratory: 1.75,
+    nervousEndocrine: 2.25,
+    digestiveExcretory: 0
+  },
+  neck: {
+    label: 'Neck',
+    circulatory: 1.75,
+    respiratory: 1.0,
+    nervousEndocrine: 2.0,
+    digestiveExcretory: 0
+  },
+  shoulder: {
+    label: 'Shoulder / Upper Torso Girdle',
+    circulatory: 2.5,
+    respiratory: 2.0,
+    nervousEndocrine: 1.5,
+    digestiveExcretory: 1.0
+  },
+  upperTorso: {
+    label: 'Upper Torso',
+    circulatory: 2.5,
+    respiratory: 2.0,
+    nervousEndocrine: 1.5,
+    digestiveExcretory: 1.0
+  },
+  midTorso: {
+    label: 'Mid. Torso',
+    circulatory: 2.5,
+    respiratory: 2.0,
+    nervousEndocrine: 1.5,
+    digestiveExcretory: 1.0
+  },
+  lowerTorso: {
+    label: 'Lower Torso',
+    circulatory: 1.25,
+    respiratory: 1.0,
+    nervousEndocrine: 1.5,
+    digestiveExcretory: 1.25
+  },
+  tail: {
+    label: 'Tail',
+    circulatory: 0.5,
+    respiratory: 0,
+    nervousEndocrine: 1.0,
+    digestiveExcretory: 0
+  },
+  leftArm: {
+    label: 'Upper Arm',
+    circulatory: 0.75,
+    respiratory: 0.75,
+    nervousEndocrine: 0.5,
+    digestiveExcretory: 0
+  },
+  rightArm: {
+    label: 'Upper Arm',
+    circulatory: 0.75,
+    respiratory: 0.75,
+    nervousEndocrine: 0.5,
+    digestiveExcretory: 0
+  },
+  secondArmPair: {
+    label: 'Secondary Arm',
+    circulatory: 0.75,
+    respiratory: 0.75,
+    nervousEndocrine: 0.5,
+    digestiveExcretory: 0
+  },
+  leftLeg: {
+    label: 'Upper Leg',
+    circulatory: 1.0,
+    respiratory: 1.0,
+    nervousEndocrine: 0.75,
+    digestiveExcretory: 0
+  },
+  rightLeg: {
+    label: 'Upper Leg',
+    circulatory: 1.0,
+    respiratory: 1.0,
+    nervousEndocrine: 0.75,
+    digestiveExcretory: 0
+  }
+};
+
+export function computeOrganSystemDamage(
+  struckSegmentKey: SegmentKey,
+  pctDamage: number,
+  options: { isShoulder?: boolean } = {}
+): OrganDamageBreakdown {
+  const lookupKey: SegmentKey | 'shoulder' =
+    options.isShoulder && (struckSegmentKey === 'rightArm' || struckSegmentKey === 'leftArm')
+      ? 'shoulder'
+      : struckSegmentKey;
+  const row = ORGAN_SYSTEM_TABLE_3_3_1[lookupKey] || ORGAN_SYSTEM_TABLE_3_3_1.upperTorso;
+  const circulatoryPct = Math.round(pctDamage * row.circulatory);
+  const respiratoryPct = Math.round(pctDamage * row.respiratory);
+  const nervousEndocrinePct = Math.round(pctDamage * row.nervousEndocrine);
+  const digestiveExcretoryPct = Math.round(pctDamage * row.digestiveExcretory);
+
+  const activeSystems = [
+    row.circulatory > 0 ? circulatoryPct : null,
+    row.respiratory > 0 ? respiratoryPct : null,
+    row.nervousEndocrine > 0 ? nervousEndocrinePct : null,
+    row.digestiveExcretory > 0 ? digestiveExcretoryPct : null
+  ].filter((v): v is number => v !== null);
+
+  const allSystemsLost =
+    circulatoryPct >= 100 &&
+    respiratoryPct >= 100 &&
+    nervousEndocrinePct >= 100 &&
+    digestiveExcretoryPct >= 100;
+  const clinicallyDead =
+    allSystemsLost ||
+    (activeSystems.length >= 3 && activeSystems.every((pct) => pct >= 100));
+
+  return {
+    tableRow: row.label,
+    circulatoryPct,
+    respiratoryPct,
+    nervousEndocrinePct,
+    digestiveExcretoryPct,
+    allSystemsLost,
+    clinicallyDead,
+    deathInHours: clinicallyDead ? 4 : null
+  };
+}

@@ -59,6 +59,7 @@ typings/
 
 # firebase deployment files
 .firebase
+functions/generated/
 
 # Playwright test artifacts
 test-results/

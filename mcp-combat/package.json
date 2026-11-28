@@ -1,6 +1,6 @@
 {
   "name": "@genesisrpg/caudex-machina-mcp",
-  "version": "1.21.0",
+  "version": "1.30.0",
   "description": "Canonical Genesis RPG (Caudex Machina) combat engine, MCP server (stdio + Streamable HTTP), and REST/OpenAPI 3.1 service.",
   "type": "module",
   "main": "./dist/index.js",
@@ -9,7 +9,7 @@
     "caudex-machina-http": "./dist/http.js"
   },
   "scripts": {
-    "build": "tsc -p tsconfig.json && node scripts/emit-entrypoints.mjs",
+    "build": "tsc -p tsconfig.json && node scripts/emit-entrypoints.mjs && node scripts/bundle-functions-demo.mjs",
     "typecheck": "tsc --noEmit",
     "start:stdio": "node dist/stdio.js",
     "dev:stdio": "tsx src/stdio.ts",
@@ -24,6 +24,7 @@
   },
   "devDependencies": {
     "@types/node": "^22.10.0",
+    "esbuild": "^0.25.12",
     "tsx": "^4.19.2",
     "typescript": "^5.7.2",
     "vitest": "^2.1.9"

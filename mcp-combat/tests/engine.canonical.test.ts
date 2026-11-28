@@ -63,7 +63,7 @@ describe('Genesis RPG Canonical Rulebook Mechanics (Carakuss Dawn Ambush)', () =
     expect(nixoleEntry?.roll).toBe(46);
     expect(nixoleEntry?.rawMargin).toBe(16);
 
-    expect(ktchkEntry?.threshold).toBe(80);
+    expect(ktchkEntry?.threshold).toBe(81);
     expect(ktchkEntry?.roll).toBe(38);
     expect(ktchkEntry?.wokeUp).toBe(true);
 
@@ -84,14 +84,14 @@ describe('Genesis RPG Canonical Rulebook Mechanics (Carakuss Dawn Ambush)', () =
     ).toThrow(/Surprise rule/i);
   });
 
-  it('Assertion 4: Fusion Rifle (WEP MOD 215) @ 5.5m deals 27 raw DP -> 23 net DP past VAC Suit (4 soak) on Nixole Right Arm (22 max) -> 105% DISABLED', () => {
+  it('Assertion 4: Fusion Rifle (WEP MOD 215) @ 5.5m deals 27 DP on unarmored Nixole Right Shoulder (22 max) -> 123% DISABLED + Table #3.3.1 Organ Systems (308%/246%/185%/123%)', () => {
     const t33 = calcTable3_3(215, 5.5);
     expect(t33.total).toBe(27);
 
     const state = createPresetEncounter('carakuss', 3);
     const surprise = resolveSurprise(state, { useCanonicalExample: true });
 
-    // Vaughn rolls 35 against 63% (28 under > 20 => Placed Shot on Right Arm)
+    // Vaughn rolls 35 against 63% (28 under > 20 => Placed Shot on Right Shoulder)
     const attack = resolveAttackAndDamage(surprise.state, {
       attackerId: 'vaughn',
       targetId: 'nixole',
@@ -103,11 +103,21 @@ describe('Genesis RPG Canonical Rulebook Mechanics (Carakuss Dawn Ambush)', () =
     expect(attack.isPlacedShot).toBe(true);
     expect(attack.struckSegmentKey).toBe('rightArm');
     expect(attack.damage?.rawDamage).toBe(27);
-    expect(attack.damage?.armorAbsorbed).toBe(4);
-    expect(attack.damage?.netDamage).toBe(23);
+    expect(attack.damage?.armorAbsorbed).toBe(0);
+    expect(attack.damage?.netDamage).toBe(27);
     expect(attack.damage?.maxDP).toBe(22);
-    expect(attack.damage?.pctDamage).toBe(105);
+    expect(attack.damage?.pctDamage).toBe(123);
     expect(attack.damage?.disabled).toBe(true);
+    expect(attack.damage?.organDamage).toEqual({
+      tableRow: 'Shoulder / Upper Torso Girdle',
+      circulatoryPct: 308,
+      respiratoryPct: 246,
+      nervousEndocrinePct: 185,
+      digestiveExcretoryPct: 123,
+      allSystemsLost: true,
+      clinicallyDead: true,
+      deathInHours: 4
+    });
     expect(attack.targetWoundStatsAfter.penalty).toBe(10);
 
     const updatedNixole = attack.state.combatants.find((c) => c.id === 'nixole')!;

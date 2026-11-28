@@ -1,4 +1,5 @@
 const functions = require("firebase-functions");
+const { onRequest } = require("firebase-functions/v2/https");
 const admin = require("firebase-admin");
 const formData = require("form-data");
 const Mailgun = require("mailgun.js");
@@ -869,3 +870,23 @@ exports.runAnonymousRecordCleanup = functions
       );
     }
   });
+
+/**
+ * Public Stateless "Free Taste of Combat" MCP Endpoint (`https://genesisrpg.com/mcp`).
+ * Zero LLM calls and zero Firestore reads/writes: executes canonical Carakuss Dawn
+ * 5-step combat in pure deterministic TypeScript/JS using HMAC-SHA256 signed `stateToken`s.
+ */
+exports.genesisMcpDemo = onRequest(
+  {
+    memory: "256MiB",
+    timeoutSeconds: 15,
+    maxInstances: 2,
+    concurrency: 80,
+    cors: false,
+    secrets: ["MCP_STATE_SECRET"]
+  },
+  async (req, res) => {
+    const { handleCarakussMcpHttpRequest } = require("./generated/carakussDemoHandler.cjs");
+    await handleCarakussMcpHttpRequest(req, res);
+  }
+);

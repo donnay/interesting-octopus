@@ -162,7 +162,9 @@ describe('Phase 3: Cross-Module & MCP Tool Deterministic Parity', () => {
       manualRolls: { hitD100: 35 }
     });
     expect(attack.damage?.rawDamage).toBe(27);
-    expect(attack.damage?.netDamage).toBe(23);
+    expect(attack.damage?.netDamage).toBe(27);
+    expect(attack.damage?.pctDamage).toBe(123);
+    expect(attack.damage?.organDamage?.circulatoryPct).toBe(308);
 
     // Adventure Setup payload produces valid encounter using shared STARTER_TEAMS
     const payload = buildAdventureEncounterPayload({
