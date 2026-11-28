@@ -47,7 +47,7 @@
           ]
         },
         {
-          "source": "@(machina/index.html|machina/**/*.html)",
+          "source": "@(machina/index.html|machina/**/*.html|/machina|/machina/**)",
           "headers": [
             {
               "key": "Cache-Control",
@@ -74,7 +74,7 @@
           ]
         },
         {
-          "source": "machina/assets/**",
+          "source": "@(machina/assets/**|/machina/assets/**|machina/images/**|/machina/images/**)",
           "headers": [
             {
               "key": "Cache-Control",
