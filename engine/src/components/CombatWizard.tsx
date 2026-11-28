@@ -122,9 +122,34 @@ interface AdventureHandoffPayload {
   };
 }
 
+function readUrlPresetRequest(): {
+  preset: 'carakuss' | 'andromedian' | null;
+  procedure: ProcedureTier | null;
+} {
+  if (typeof window === 'undefined') return { preset: null, procedure: null };
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const rawPreset = (params.get('preset') || '').toLowerCase();
+    const preset =
+      rawPreset === 'carakuss'
+        ? 'carakuss'
+        : rawPreset === 'andromedian'
+          ? 'andromedian'
+          : null;
+    const rawProc = Number(params.get('procedure'));
+    const procedure: ProcedureTier | null =
+      rawProc === 1 || rawProc === 2 || rawProc === 3 ? rawProc : null;
+    return { preset, procedure };
+  } catch {
+    return { preset: null, procedure: null };
+  }
+}
+
 function readAdventureHandoff(): AdventureHandoffPayload | null {
   if (typeof window === 'undefined') return null;
   try {
+    const { preset } = readUrlPresetRequest();
+    if (preset) return null;
     const raw = window.sessionStorage?.getItem(ADVENTURE_HANDOFF_STORAGE_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as AdventureHandoffPayload;
@@ -140,14 +165,15 @@ function readAdventureHandoff(): AdventureHandoffPayload | null {
 }
 
 export default function CombatWizard() {
-  const [adventureHandoff, setAdventureHandoff] = useState<AdventureHandoffPayload | null>(() =>
+  const [urlPresetRequest] = useState(() => readUrlPresetRequest());
+  const [adventureHandoff] = useState<AdventureHandoffPayload | null>(() =>
     readAdventureHandoff()
   );
 
   // Theme & Engine Configuration
   const [darkMode, setDarkMode] = useState(true);
   const [procedure, setProcedure] = useState<ProcedureTier>(
-    () => adventureHandoff?.encounterState?.procedure || 2
+    () => urlPresetRequest.procedure || adventureHandoff?.encounterState?.procedure || 2
   );
   const [diceMode, setDiceMode] = useState<'engine' | 'tabletop'>('engine');
   const [showBailoutMenu, setShowBailoutMenu] = useState(false);
@@ -156,29 +182,47 @@ export default function CombatWizard() {
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
   // Encounter State
-  const [presetKey, setPresetKey] = useState<'carakuss' | 'andromedian' | 'adventure'>(() =>
-    adventureHandoff ? 'adventure' : 'carakuss'
+  const initialPresetKey: 'carakuss' | 'andromedian' | 'adventure' =
+    urlPresetRequest.preset || (adventureHandoff ? 'adventure' : 'carakuss');
+  const [presetKey, setPresetKey] = useState<'carakuss' | 'andromedian' | 'adventure'>(
+    initialPresetKey
   );
   const [encounter, setEncounter] = useState<EncounterState>(() =>
-    adventureHandoff
+    adventureHandoff && !urlPresetRequest.preset
       ? structuredClone(adventureHandoff.encounterState)
-      : createPresetEncounter('carakuss', 2)
+      : createPresetEncounter(
+          urlPresetRequest.preset === 'andromedian' ? 'andromedian' : 'carakuss',
+          urlPresetRequest.procedure || 2
+        )
   );
   const [round, setRound] = useState<number>(1);
   const [step, setStep] = useState<CombatStep>(() =>
-    adventureHandoff ? adventureHandoff.encounterState.step : 1
+    adventureHandoff && !urlPresetRequest.preset
+      ? adventureHandoff.encounterState.step
+      : urlPresetRequest.preset === 'andromedian'
+        ? 2
+        : 1
   );
 
   // Combat Selection & Step Resolution State
-  const [attackerId, setAttackerId] = useState<string>(
-    () => adventureHandoff?.defaultAttackerId || 'vaughn'
-  );
-  const [targetId, setTargetId] = useState<string>(
-    () => adventureHandoff?.defaultTargetId || 'nixole'
-  );
-  const [expandedAnatomyId, setExpandedAnatomyId] = useState<string | null>(
-    () => adventureHandoff?.defaultTargetId || 'nixole'
-  );
+  const [attackerId, setAttackerId] = useState<string>(() => {
+    if (adventureHandoff && !urlPresetRequest.preset) {
+      return adventureHandoff.defaultAttackerId || 'vaughn';
+    }
+    return urlPresetRequest.preset === 'andromedian' ? 'enforcer1' : 'vaughn';
+  });
+  const [targetId, setTargetId] = useState<string>(() => {
+    if (adventureHandoff && !urlPresetRequest.preset) {
+      return adventureHandoff.defaultTargetId || 'nixole';
+    }
+    return 'nixole';
+  });
+  const [expandedAnatomyId, setExpandedAnatomyId] = useState<string | null>(() => {
+    if (adventureHandoff && !urlPresetRequest.preset) {
+      return adventureHandoff.defaultTargetId || 'nixole';
+    }
+    return 'nixole';
+  });
   const [surpriseWinnerId, setSurpriseWinnerId] = useState<string | null>(null);
   const [surpriseResults, setSurpriseResults] = useState<SurpriseRollEntry[] | null>(null);
   const [initiativeOrder, setInitiativeOrder] = useState<string[]>([]);
@@ -1643,6 +1687,15 @@ export default function CombatWizard() {
             </div>
             <p className="text-sm font-semibold">{encounter.title}</p>
             <p className={`text-xs mt-0.5 ${ui.subtle}`}>{encounter.ambient}</p>
+            {presetKey === 'carakuss' && (
+              <a
+                href="/universum/risingsun/index.html"
+                className="inline-flex items-center gap-1.5 mt-2 text-xs font-mono text-cyan-400 hover:text-cyan-300 underline decoration-cyan-500/40"
+              >
+                <BookOpen className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Read Backstory: The Rising Sun &rarr;</span>
+              </a>
+            )}
 
             <div className="mt-3 pt-3 border-t border-slate-700/40 grid grid-cols-2 gap-2">
               <div className={`p-2 rounded-xl border ${ui.card}`}>

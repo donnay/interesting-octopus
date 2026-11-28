@@ -1299,13 +1299,16 @@ html.dark .machina-callout {
 
 .machina-callout-title {
   color: #0e7490;
-  font-size: 0.95rem;
+  font-size: 0.98rem;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.015em;
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
+}
+
+.brand-case {
+  text-transform: none !important;
 }
 
 html.theme-dark .machina-callout-title,
@@ -1435,9 +1438,99 @@ html.theme-dark .machina-callout a.machina-callout-btn:focus-visible {
   }
 }
 
+.epilogue-divider {
+  margin: 2.25rem 0 1.75rem;
+  border: 0;
+  border-top: 1px solid rgba(14, 116, 144, 0.35);
+}
+
+html.theme-dark .epilogue-divider,
+html.dark .epilogue-divider {
+  border-top-color: rgba(34, 211, 238, 0.3);
+}
+
+.canon-epilogue {
+  margin: 0 0 1.75rem;
+  padding-left: 1rem;
+  border-left: 3px solid #0e7490;
+}
+
+html.theme-dark .canon-epilogue,
+html.dark .canon-epilogue {
+  border-left-color: #22d3ee;
+}
+
+.canon-epilogue h2 {
+  margin-top: 0;
+}
+
+.machina-scene-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: 0.85rem;
+  margin-top: 0.35rem;
+}
+
+.machina-scene-card {
+  display: grid;
+  grid-template-rows: subgrid;
+  grid-row: span 3;
+  gap: 0.55rem;
+  padding: 0.9rem 1rem;
+  border-radius: 10px;
+  border: 1px solid rgba(14, 116, 144, 0.25);
+  background-color: rgba(255, 255, 255, 0.82);
+}
+
+html.theme-dark .machina-scene-card,
+html.dark .machina-scene-card {
+  border-color: rgba(34, 211, 238, 0.24);
+  background-color: rgba(15, 23, 42, 0.72);
+}
+
+.machina-scene-card > h3,
+.post-content .machina-scene-card > h3 {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.3;
+  color: #0f172a;
+}
+
+html.theme-dark .machina-scene-card > h3,
+html.dark .machina-scene-card > h3,
+html.theme-dark .post-content .machina-scene-card > h3,
+html.dark .post-content .machina-scene-card > h3 {
+  color: #f8fafc;
+}
+
+.machina-scene-card > p,
+.post-content .machina-scene-card > p {
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: #334155;
+}
+
+html.theme-dark .machina-scene-card > p,
+html.dark .machina-scene-card > p,
+html.theme-dark .post-content .machina-scene-card > p,
+html.dark .post-content .machina-scene-card > p {
+  color: #cbd5e1;
+}
+
+.machina-scene-card > footer {
+  display: flex;
+  align-items: flex-end;
+  padding-top: 0.2rem;
+}
+
 @media (forced-colors: active) {
-  .machina-callout {
+  .machina-callout,
+  .machina-scene-card {
     border: 1px solid CanvasText;
+  }
+  .canon-epilogue {
+    border-left: 3px solid CanvasText;
   }
   .machina-callout a.machina-callout-btn {
     border: 1px solid ButtonText;
