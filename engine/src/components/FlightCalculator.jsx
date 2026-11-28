@@ -7,6 +7,56 @@ import {
 } from '@genesis-rules/flight';
 import { updateFlightCalculatorMeta, updateCharacterShareMeta } from '../utils/seoMeta';
 
+function normalizeLocationQuery(str) {
+  return String(str || '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim();
+}
+
+function matchSystemPreset(rawQuery) {
+  const q = normalizeLocationQuery(rawQuery);
+  if (!q) return null;
+  const candidates = PRESET_SYSTEMS.filter((s) => s.name !== 'Custom Coordinates');
+  return (
+    candidates.find((s) => normalizeLocationQuery(s.name) === q) ||
+    candidates.find((s) => normalizeLocationQuery(s.quadrant) === q) ||
+    candidates.find((s) => normalizeLocationQuery(s.name).includes(q)) ||
+    null
+  );
+}
+
+function resolveInitialEndpoints() {
+  let initialOrigin = PRESET_SYSTEMS[0];
+  let initialDest = PRESET_SYSTEMS[1];
+  if (typeof window !== 'undefined') {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const originQuery = params.get('origin');
+      const destQuery = params.get('dest');
+      const matchedOrigin = matchSystemPreset(originQuery);
+      if (matchedOrigin) {
+        initialOrigin = matchedOrigin;
+        if (!destQuery) {
+          if (matchedOrigin.name === 'Carakuss') {
+            const highOrbit = PRESET_SYSTEMS.find((s) => s.name === 'Constella B - High Orbit');
+            if (highOrbit) initialDest = highOrbit;
+          } else if (matchedOrigin.name !== PRESET_SYSTEMS[0].name) {
+            initialDest = PRESET_SYSTEMS[0];
+          }
+        }
+      }
+      const matchedDest = matchSystemPreset(destQuery);
+      if (matchedDest) {
+        initialDest = matchedDest;
+      }
+    } catch {
+      // Ignore query parsing errors
+    }
+  }
+  return { initialOrigin, initialDest };
+}
+
 export default function FlightCalculator() {
   // Sync page title and social meta tags for Flight Calculator
   useEffect(() => {
@@ -16,17 +66,19 @@ export default function FlightCalculator() {
     };
   }, []);
 
+  const [{ initialOrigin, initialDest }] = useState(() => resolveInitialEndpoints());
+
   // Origin Coordinates
-  const [originPreset, setOriginPreset] = useState(PRESET_SYSTEMS[0].name);
-  const [originX, setOriginX] = useState(PRESET_SYSTEMS[0].x);
-  const [originY, setOriginY] = useState(PRESET_SYSTEMS[0].y);
-  const [originZ, setOriginZ] = useState(PRESET_SYSTEMS[0].z);
+  const [originPreset, setOriginPreset] = useState(initialOrigin.name);
+  const [originX, setOriginX] = useState(initialOrigin.x);
+  const [originY, setOriginY] = useState(initialOrigin.y);
+  const [originZ, setOriginZ] = useState(initialOrigin.z);
 
   // Destination Coordinates
-  const [destPreset, setDestPreset] = useState(PRESET_SYSTEMS[1].name);
-  const [destX, setDestX] = useState(PRESET_SYSTEMS[1].x);
-  const [destY, setDestY] = useState(PRESET_SYSTEMS[1].y);
-  const [destZ, setDestZ] = useState(PRESET_SYSTEMS[1].z);
+  const [destPreset, setDestPreset] = useState(initialDest.name);
+  const [destX, setDestX] = useState(initialDest.x);
+  const [destY, setDestY] = useState(initialDest.y);
+  const [destZ, setDestZ] = useState(initialDest.z);
 
   // Ship configuration
   const [shipPreset, setShipPreset] = useState(PRESET_SHIPS[0].name);
@@ -182,12 +234,16 @@ export default function FlightCalculator() {
               </button>
             </div>
 
-            {/* Origin System */}
+            {/* Origin Location */}
             <div className="space-y-3">
-              <label className="block text-xs font-mono text-slate-300 uppercase">
-                Departure System (Origin)
+              <label
+                htmlFor="flight-departure-location"
+                className="block text-xs font-mono text-slate-300 uppercase"
+              >
+                Departure Location
               </label>
               <select
+                id="flight-departure-location"
                 value={originPreset}
                 onChange={(e) => handleOriginChange(e.target.value)}
                 className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-100 font-mono focus:outline-none focus:border-cyan-500 transition"
@@ -204,7 +260,7 @@ export default function FlightCalculator() {
                   <span className="text-[10px] font-mono text-slate-400 block mb-1">X₁ (ly)</span>
                   <input
                     type="number"
-                    step="0.1"
+                    step="any"
                     value={originX}
                     onChange={(e) => {
                       setOriginX(e.target.value);
@@ -217,7 +273,7 @@ export default function FlightCalculator() {
                   <span className="text-[10px] font-mono text-slate-400 block mb-1">Y₁ (ly)</span>
                   <input
                     type="number"
-                    step="0.1"
+                    step="any"
                     value={originY}
                     onChange={(e) => {
                       setOriginY(e.target.value);
@@ -230,7 +286,7 @@ export default function FlightCalculator() {
                   <span className="text-[10px] font-mono text-slate-400 block mb-1">Z₁ (ly)</span>
                   <input
                     type="number"
-                    step="0.1"
+                    step="any"
                     value={originZ}
                     onChange={(e) => {
                       setOriginZ(e.target.value);
@@ -242,12 +298,16 @@ export default function FlightCalculator() {
               </div>
             </div>
 
-            {/* Destination System */}
+            {/* Destination Location */}
             <div className="space-y-3 pt-2">
-              <label className="block text-xs font-mono text-slate-300 uppercase">
-                Arrival Destination (Target Star)
+              <label
+                htmlFor="flight-arrival-location"
+                className="block text-xs font-mono text-slate-300 uppercase"
+              >
+                Arrival Location
               </label>
               <select
+                id="flight-arrival-location"
                 value={destPreset}
                 onChange={(e) => handleDestChange(e.target.value)}
                 className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-100 font-mono focus:outline-none focus:border-cyan-500 transition"
@@ -264,7 +324,7 @@ export default function FlightCalculator() {
                   <span className="text-[10px] font-mono text-slate-400 block mb-1">X₂ (ly)</span>
                   <input
                     type="number"
-                    step="0.1"
+                    step="any"
                     value={destX}
                     onChange={(e) => {
                       setDestX(e.target.value);
@@ -277,7 +337,7 @@ export default function FlightCalculator() {
                   <span className="text-[10px] font-mono text-slate-400 block mb-1">Y₂ (ly)</span>
                   <input
                     type="number"
-                    step="0.1"
+                    step="any"
                     value={destY}
                     onChange={(e) => {
                       setDestY(e.target.value);
@@ -290,7 +350,7 @@ export default function FlightCalculator() {
                   <span className="text-[10px] font-mono text-slate-400 block mb-1">Z₂ (ly)</span>
                   <input
                     type="number"
-                    step="0.1"
+                    step="any"
                     value={destZ}
                     onChange={(e) => {
                       setDestZ(e.target.value);
@@ -535,7 +595,11 @@ export default function FlightCalculator() {
             <div className="space-y-2.5 pt-2 border-t border-slate-800 text-xs font-mono">
               <div className="flex justify-between items-center text-slate-400">
                 <span>Calculated Distance:</span>
-                <span className="text-slate-100 font-bold">{calculations.distLy} light-years</span>
+                <span className="text-slate-100 font-bold">
+                  {calculations.distLyNum > 0 && calculations.distLyNum < 0.01
+                    ? `${(calculations.distLyNum * 63241.077).toFixed(2)} AU (${calculations.distLyNum.toExponential(3)} ly)`
+                    : `${calculations.distLy} light-years`}
+                </span>
               </div>
               <div className="flex justify-between items-center text-slate-400">
                 <span>Distance in Meters:</span>

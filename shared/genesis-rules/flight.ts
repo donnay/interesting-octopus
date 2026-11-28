@@ -20,6 +20,9 @@ export const PRESET_SYSTEMS: StarSystemPreset[] = [
   { name: 'Vega (Alpha Lyrae)', quadrant: 'C38-1', x: 15.4, y: 11.2, z: 16.2, notes: '25.04 ly from Sol' },
   { name: 'Arcturus (Alpha Boötis)', quadrant: 'C38-2', x: 1.5, y: 32.1, z: 18.2, notes: '36.70 ly from Sol' },
   { name: 'Talemeed Outpost (Pleiades Fringe)', quadrant: 'A45+2', x: -42.0, y: -18.5, z: -22.0, notes: '50.98 ly from Sol' },
+  { name: 'Constella B', quadrant: 'C25-1', x: 8.4, y: -5.2, z: -11.6, notes: 'K0 IV system primary star (15.24 ly from Sol)' },
+  { name: 'Carakuss', quadrant: 'C25-1', x: 8.40001581, y: -5.2, z: -11.6, notes: 'Low Kaa homeworld (~1 AU orbit in Constella B)' },
+  { name: 'Constella B - High Orbit', quadrant: 'C25-1', x: 8.40003163, y: -5.2, z: -11.6, notes: 'Safe DWarp jump threshold clearing gravity well (~1 AU from Carakuss)' },
   { name: 'Custom Coordinates', quadrant: 'Custom', x: 0.0, y: 0.0, z: 0.0, notes: 'Input custom coordinates manually' }
 ];
 
