@@ -308,7 +308,7 @@ export default function SiteHeader({
           <div className="site-header-inside">
           <div className="site-branding">
             <p className="site-logo">
-              <a href="https://genesisrpg.com/index.html">
+              <a href="/index.html">
                 <img
                   src="/images/Genesislogo1.webp"
                   alt="Genesis logo"
@@ -334,12 +334,12 @@ export default function SiteHeader({
 
               <ul className="menu">
                 <li className="menu-item">
-                  <a href="https://genesisrpg.com/index.html">Home</a>
+                  <a href="/index.html">Home</a>
                 </li>
 
                 {/* Caudex Regulum */}
                 <li className={`menu-item has-children ${activeSubmenus['regulum'] ? 'active' : ''}`}>
-                  <a href="https://genesisrpg.com/regulum/index.html">Caudex Regulum</a>
+                  <a href="/regulum/index.html">Caudex Regulum</a>
                   <button
                     className="submenu-toggle"
                     aria-expanded={activeSubmenus['regulum'] ? 'true' : 'false'}
@@ -351,29 +351,29 @@ export default function SiteHeader({
                   </button>
                   <ul className="submenu">
                     <li className="menu-item">
-                      <a href="https://genesisrpg.com/regulum/index.html">Introduction</a>
+                      <a href="/regulum/index.html">Introduction</a>
                     </li>
                     <li className="menu-item">
-                      <a href="https://genesisrpg.com/regulum/about/index.html">About</a>
+                      <a href="/regulum/about/index.html">About</a>
                     </li>
                     <li className="menu-item">
-                      <a href="https://genesisrpg.com/regulum/characters/index.html">Character</a>
+                      <a href="/regulum/characters/index.html">Character</a>
                     </li>
                     <li className="menu-item">
-                      <a href="https://genesisrpg.com/regulum/character-life/index.html">Character Life</a>
+                      <a href="/regulum/character-life/index.html">Character Life</a>
                     </li>
                     <li className="menu-item">
-                      <a href="https://genesisrpg.com/regulum/combat/index.html">Combat</a>
+                      <a href="/regulum/combat/index.html">Combat</a>
                     </li>
                     <li className="menu-item">
-                      <a href="https://genesisrpg.com/regulum/adventures/index.html">Adventures</a>
+                      <a href="/regulum/adventures/index.html">Adventures</a>
                     </li>
                   </ul>
                 </li>
 
                 {/* Caudex Centia */}
                 <li className={`menu-item has-children ${activeSubmenus['centia'] ? 'active' : ''}`}>
-                  <a href="https://genesisrpg.com/centia/index.html">Caudex Centia</a>
+                  <a href="/centia/index.html">Caudex Centia</a>
                   <button
                     className="submenu-toggle"
                     aria-expanded={activeSubmenus['centia'] ? 'true' : 'false'}
@@ -385,35 +385,35 @@ export default function SiteHeader({
                   </button>
                   <ul className="submenu">
                     <li className="menu-item">
-                      <a href="https://genesisrpg.com/centia/history/index.html">History</a>
+                      <a href="/centia/history/index.html">History</a>
                     </li>
                     <li className="menu-item">
-                      <a href="https://genesisrpg.com/centia/races/index.html">All Races</a>
+                      <a href="/centia/races/index.html">All Races</a>
                     </li>
                     <li className="menu-item">
-                      <a href="https://genesisrpg.com/centia/player-races/index.html">Player Races</a>
+                      <a href="/centia/player-races/index.html">Player Races</a>
                     </li>
                     <li className="menu-item">
-                      <a href="https://genesisrpg.com/centia/non-player-races/index.html">Non-Player Races</a>
+                      <a href="/centia/non-player-races/index.html">Non-Player Races</a>
                     </li>
                     <li className="menu-item">
-                      <a href="https://genesisrpg.com/centia/politics/index.html">Politics &amp; Military</a>
+                      <a href="/centia/politics/index.html">Politics &amp; Military</a>
                     </li>
                     <li className="menu-item">
-                      <a href="https://genesisrpg.com/centia/economics/index.html">Economics &amp; Commerce</a>
+                      <a href="/centia/economics/index.html">Economics &amp; Commerce</a>
                     </li>
                     <li className="menu-item">
-                      <a href="https://genesisrpg.com/centia/star-systems/index.html">Star Travel</a>
+                      <a href="/centia/star-systems/index.html">Star Travel</a>
                     </li>
                     <li className="menu-item">
-                      <a href="https://genesisrpg.com/centia/technology/index.html">Technology</a>
+                      <a href="/centia/technology/index.html">Technology</a>
                     </li>
                   </ul>
                 </li>
 
                 {/* Caudex Universum */}
                 <li className={`menu-item has-children ${activeSubmenus['universum'] ? 'active' : ''}`}>
-                  <a href="https://genesisrpg.com/universum/index.html">Caudex Universum</a>
+                  <a href="/universum/index.html">Caudex Universum</a>
                   <button
                     className="submenu-toggle"
                     aria-expanded={activeSubmenus['universum'] ? 'true' : 'false'}
@@ -425,25 +425,25 @@ export default function SiteHeader({
                   </button>
                   <ul className="submenu">
                     <li className="menu-item">
-                      <a href="https://genesisrpg.com/universum/aninterstellarchristmas/index.html">An Interstellar Christmas</a>
+                      <a href="/universum/aninterstellarchristmas/index.html">An Interstellar Christmas</a>
                     </li>
                     <li className="menu-item">
-                      <a href="https://genesisrpg.com/universum/writersguidetogenesis/index.html">Writers' Guide to Genesis</a>
+                      <a href="/universum/writersguidetogenesis/index.html">Writers' Guide to Genesis</a>
                     </li>
                     <li className="menu-item">
-                      <a href="https://genesisrpg.com/universum/vaughmariependelton/index.html">Vaughn Marie Pendleton</a>
+                      <a href="/universum/vaughmariependelton/index.html">Vaughn Marie Pendleton</a>
                     </li>
                     <li className="menu-item">
-                      <a href="https://genesisrpg.com/universum/welcometotalemeed/index.html">Welcome to Talemeed</a>
+                      <a href="/universum/welcometotalemeed/index.html">Welcome to Talemeed</a>
                     </li>
                     <li className="menu-item">
-                      <a href="https://genesisrpg.com/universum/hellofawaytodie/index.html">Hell of a Way to Die</a>
+                      <a href="/universum/hellofawaytodie/index.html">Hell of a Way to Die</a>
                     </li>
                     <li className="menu-item">
-                      <a href="https://genesisrpg.com/universum/betweentherocks/index.html">Between the Rocks!</a>
+                      <a href="/universum/betweentherocks/index.html">Between the Rocks!</a>
                     </li>
                     <li className="menu-item">
-                      <a href="https://genesisrpg.com/universum/risingsun/index.html">The Rising Sun</a>
+                      <a href="/universum/risingsun/index.html">The Rising Sun</a>
                     </li>
                   </ul>
                 </li>
@@ -563,7 +563,7 @@ export default function SiteHeader({
                       </a>
                     </li>
                     <li className="menu-item">
-                      <a href="https://genesisrpg.com/regulum/about/mcp/index.html">
+                      <a href="/regulum/about/mcp/index.html">
                         MCP &amp; Agent API
                       </a>
                     </li>

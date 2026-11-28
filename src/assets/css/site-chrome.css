@@ -1267,3 +1267,187 @@ body.palette-gold #colophon .sub-footer .site-info a.admin-footer-link:focus {
   color: #22d3ee !important;
   text-decoration: underline !important;
 }
+
+/* =========================================================================
+   Caudex Machina (theEngine) Contextual Wizard & Tool Callouts
+   Accessible across Light Mode, Dark Mode, Forced Colors, and Print
+   ========================================================================= */
+.machina-callout {
+  margin: 1.5rem 0;
+  padding: 1.15rem 1.25rem;
+  background-color: #f0f9ff;
+  border: 1.5px solid #0891b2;
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+html.theme-dark .machina-callout,
+html.dark .machina-callout {
+  background-color: rgba(8, 145, 178, 0.11);
+  border-color: #06b6d4;
+}
+
+.machina-callout-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.machina-callout-title {
+  color: #0e7490;
+  font-size: 0.95rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+html.theme-dark .machina-callout-title,
+html.dark .machina-callout-title {
+  color: #22d3ee;
+}
+
+.machina-callout-icon {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  color: currentColor;
+}
+
+.machina-callout p,
+.post-content .machina-callout p {
+  margin: 0;
+  font-size: 0.94rem;
+  line-height: 1.55;
+  color: #1e293b;
+}
+
+html.theme-dark .machina-callout p,
+html.dark .machina-callout p,
+html.theme-dark .post-content .machina-callout p,
+html.dark .post-content .machina-callout p {
+  color: #cbd5e1;
+}
+
+.machina-callout-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.machina-callout a.machina-callout-btn,
+body.palette-gold .machina-callout a.machina-callout-btn {
+  padding: 0.45rem 0.95rem;
+  min-block-size: 34px;
+  box-sizing: border-box;
+  background-color: #0e7490;
+  border: 1.5px solid #0e7490;
+  color: #ffffff !important;
+  font-weight: 700;
+  border-radius: 8px;
+  text-decoration: none !important;
+  font-size: 0.8rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  letter-spacing: 0.03em;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+
+.machina-callout a.machina-callout-btn:hover,
+.machina-callout a.machina-callout-btn:focus-visible,
+body.palette-gold .machina-callout a.machina-callout-btn:hover,
+body.palette-gold .machina-callout a.machina-callout-btn:focus-visible {
+  background-color: #155e75;
+  border-color: #155e75;
+  color: #ffffff !important;
+}
+
+html.theme-dark .machina-callout a.machina-callout-btn,
+html.dark .machina-callout a.machina-callout-btn,
+html.theme-dark body.palette-gold .machina-callout a.machina-callout-btn {
+  background-color: #06b6d4;
+  border-color: #06b6d4;
+  color: #020617 !important;
+}
+
+html.theme-dark .machina-callout a.machina-callout-btn:hover,
+html.dark .machina-callout a.machina-callout-btn:hover,
+html.theme-dark .machina-callout a.machina-callout-btn:focus-visible,
+html.dark .machina-callout a.machina-callout-btn:focus-visible,
+html.theme-dark body.palette-gold .machina-callout a.machina-callout-btn:hover {
+  background-color: #22d3ee;
+  border-color: #22d3ee;
+  color: #020617 !important;
+}
+
+.machina-callout a.machina-callout-btn-secondary,
+body.palette-gold .machina-callout a.machina-callout-btn-secondary {
+  background-color: #ffffff;
+  border: 1.5px solid #0e7490;
+  color: #0e7490 !important;
+}
+
+.machina-callout a.machina-callout-btn-secondary:hover,
+.machina-callout a.machina-callout-btn-secondary:focus-visible,
+body.palette-gold .machina-callout a.machina-callout-btn-secondary:hover {
+  background-color: #e0f2fe;
+  color: #155e75 !important;
+}
+
+html.theme-dark .machina-callout a.machina-callout-btn-secondary,
+html.dark .machina-callout a.machina-callout-btn-secondary,
+html.theme-dark body.palette-gold .machina-callout a.machina-callout-btn-secondary {
+  background-color: rgba(15, 23, 42, 0.85);
+  border-color: rgba(34, 211, 238, 0.6);
+  color: #67e8f9 !important;
+}
+
+html.theme-dark .machina-callout a.machina-callout-btn-secondary:hover,
+html.dark .machina-callout a.machina-callout-btn-secondary:hover,
+html.theme-dark body.palette-gold .machina-callout a.machina-callout-btn-secondary:hover {
+  background-color: rgba(8, 145, 178, 0.22);
+  border-color: #22d3ee;
+  color: #a5f3fc !important;
+}
+
+.machina-callout a.machina-callout-btn:focus-visible {
+  outline: 2px solid #0e7490;
+  outline-offset: 2px;
+}
+
+html.theme-dark .machina-callout a.machina-callout-btn:focus-visible {
+  outline-color: #22d3ee;
+}
+
+@media (pointer: coarse) {
+  .machina-callout a.machina-callout-btn {
+    min-block-size: 40px;
+    padding-block: 0.55rem;
+  }
+}
+
+@media (forced-colors: active) {
+  .machina-callout {
+    border: 1px solid CanvasText;
+  }
+  .machina-callout a.machina-callout-btn {
+    border: 1px solid ButtonText;
+    background-color: ButtonFace;
+    color: ButtonText !important;
+  }
+}
+
+@media print {
+  .machina-callout {
+    display: none !important;
+  }
+}

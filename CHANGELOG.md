@@ -6,6 +6,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+### Added
+- **Contextual `theEngine` (*Caudex Machina*) Cross-Links Across Rulebooks & Lore (#166)** (`src/assets/css/site-chrome.css`, `src/regulum/**`, `src/centia/**`):
+  - Added accessible `.machina-callout` wizard launch banners across 29 *Caudex Regulum* and *Caudex Centia* pages (Introduction, Characters & Generation/Tables/Example/Sheet/Occupations, Character Life/Tables/Star Travel, Combat/Tables/Damage Tables/Example, Adventures & modules, Centia hub, Races & Player Races, Economics, Star Systems, and Technology/Tables/Weapons/Defense/Medical/Starships), linking readers directly to the matching interactive tools in `/machina/*` (`/machina/generator`, `/machina/life`, `/machina/combat`, `/machina/adventure`, `/machina/flight`, `/machina/shop`, `/machina/universe`, `/machina/teams`, `/machina/vault`, and `/machina/dice`).
+  - Styled `.machina-callout` in `site-chrome.css` with WCAG AA Light/Dark contrast, `@media (forced-colors: active)` system-color borders/buttons, and `@media print` suppression so printed rulebooks stay clean.
+
+### Changed
+- **Seamless Portal ↔ `theEngine` Navigation & Clean-URL Cache Headers (#166)** (`engine/src/components/SiteHeader.jsx`, `firebase.json`, `src/regulum/character-life/star-travel/index.html`):
+  - Converted hardcoded `https://genesisrpg.com/...` portal menu links in `engine/src/components/SiteHeader.jsx` to root-relative paths (matching `SiteFooter.jsx`) so transitions between documentation and `/machina/*` stay on the active origin across local dev, preview channels, and production.
+  - Replaced the legacy `/machina/#flight` inline callout on *Star Travel* with a clean `/machina/flight` `.machina-callout` card, and expanded `firebase.json` `Cache-Control: no-cache` headers to match clean `/machina` and `/machina/**` routes while keeping `/machina/assets/**` and `/machina/images/**` `immutable`.
+
 ## [1.21.0] - 2026-11-27
 
 ### Added
