@@ -4,13 +4,18 @@ const admin = require("firebase-admin");
 const formData = require("form-data");
 const Mailgun = require("mailgun.js");
 const { cleanupAnonymousRecords, isRecordSoftDeleted } = require("./cleanupAnonymous");
+const {
+  classifyClientFamily,
+  extractMcpTelemetryEvent,
+  sendServerGa4Event
+} = require("./ga4MeasurementProtocol");
 
 admin.initializeApp();
 
 const mailgun = new Mailgun(formData);
 
 exports.sendContactEmail = functions
-  .runWith({ secrets: ["MAILGUN_API_KEY", "MAILGUN_DOMAIN", "MAILGUN_REGION"], maxInstances: 5 })
+  .runWith({ secrets: ["MAILGUN_API_KEY", "MAILGUN_DOMAIN", "MAILGUN_REGION", "GA4_MP_API_SECRET"], maxInstances: 5 })
   .https.onCall(async (data, context) => {
   const { name, email, message } = data;
 
@@ -53,6 +58,9 @@ exports.sendContactEmail = functions
   try {
     const result = await client.messages.create(mgDomain, messageData);
     console.log("Mailgun Success:", result);
+    await sendServerGa4Event(context?.rawRequest, "contact_form_submit", {
+      surface: "cloud_function"
+    });
     return { success: true };
   } catch (error) {
     console.error("Mailgun Detailed Error:", {
@@ -105,7 +113,7 @@ function escapeHtml(str) {
  * rich preview cards with character/team name, photo, race/purpose, and roster.
  */
 exports.characterShareMeta = functions
-  .runWith({ maxInstances: 10 })
+  .runWith({ maxInstances: 10, secrets: ["GA4_MP_API_SECRET"] })
   .https.onRequest(async (req, res) => {
   // If path is a team share request (/share/team/:teamId), seamlessly delegate to team share handler
   if (req.path && req.path.includes("/team")) {
@@ -270,6 +278,11 @@ exports.characterShareMeta = functions
 
   res.set("Cache-Control", "public, max-age=300, s-maxage=600");
   res.status(200).send(html);
+  await sendServerGa4Event(req, "share_link_unfurl", {
+    engine_module: "share",
+    share_type: "character",
+    mcp_client: classifyClientFamily(req.headers["user-agent"])
+  }, { timeoutMs: 800 });
 });
 
 /**
@@ -375,7 +388,7 @@ exports.characterShareImage = functions
  * rich preview cards with squad name, mission profile, operative roster, and group portrait.
  */
 exports.teamShareMeta = functions
-  .runWith({ maxInstances: 10 })
+  .runWith({ maxInstances: 10, secrets: ["GA4_MP_API_SECRET"] })
   .https.onRequest(async (req, res) => {
   let teamId = req.query.teamId;
   if (!teamId && req.path) {
@@ -513,6 +526,11 @@ exports.teamShareMeta = functions
 
   res.set("Cache-Control", "public, max-age=300, s-maxage=600");
   res.status(200).send(html);
+  await sendServerGa4Event(req, "share_link_unfurl", {
+    engine_module: "share",
+    share_type: "team",
+    mcp_client: classifyClientFamily(req.headers["user-agent"])
+  }, { timeoutMs: 800 });
 });
 
 /**
@@ -883,10 +901,14 @@ exports.genesisMcpDemo = onRequest(
     maxInstances: 2,
     concurrency: 80,
     cors: false,
-    secrets: ["MCP_STATE_SECRET"]
+    secrets: ["MCP_STATE_SECRET", "GA4_MP_API_SECRET"]
   },
   async (req, res) => {
+    const mcpTelemetry = extractMcpTelemetryEvent(req);
     const { handleCarakussMcpHttpRequest } = require("./generated/carakussDemoHandler.cjs");
     await handleCarakussMcpHttpRequest(req, res);
+    if (mcpTelemetry) {
+      await sendServerGa4Event(req, mcpTelemetry.eventName, mcpTelemetry.params, { timeoutMs: 800 });
+    }
   }
 );

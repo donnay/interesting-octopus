@@ -5,6 +5,7 @@ import { getUserTeams, getPublicTeams } from '../services/teamService';
 import { getCharacters, getPublicCharacterById, getCharacterById } from '../services/characterService';
 import { hydrateCharacter, STARTING_AGE_TABLE_13 } from '../data/chargenRules';
 import { AIPC_DOCTRINES, AIPC_DOCTRINE_MAP } from '../data/aipcDoctrines';
+import { trackEvent } from '../utils/analytics';
 import {
   ACTIVE_ADVENTURE_CONTEXT_KEY,
   ADVENTURE_HANDOFF_STORAGE_KEY,
@@ -419,6 +420,14 @@ export default function AdventureSetup({ onSelectCharacter, onOpenAuth }) {
       sceneId: currentScene?.id || '',
       procedure
     });
+    trackEvent('adventure_launch', {
+      engine_module: 'adventure',
+      adventure_id: currentAdventure?.id || 'custom',
+      scene_id: currentScene?.id || 'default',
+      procedure_level: procedure,
+      destination: 'combat',
+      party_size: deployedCharacters.length
+    });
     navigate('/combat?from=adventure');
   };
 
@@ -436,6 +445,14 @@ export default function AdventureSetup({ onSelectCharacter, onOpenAuth }) {
       scenarioId: currentScenario?.id || '',
       sceneId: currentScene?.id || '',
       procedure
+    });
+    trackEvent('adventure_launch', {
+      engine_module: 'adventure',
+      adventure_id: currentAdventure?.id || 'custom',
+      scene_id: currentScene?.id || 'default',
+      procedure_level: procedure,
+      destination: 'life',
+      party_size: deployedCharacters.length
     });
     navigate('/life?from=adventure');
   };

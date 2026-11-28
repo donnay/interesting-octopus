@@ -8,6 +8,7 @@ import { updateCharacterNotes, updateCharacterSkills, updateCharacterImage, upda
 import { generateGeminiNanoBananaPortrait, getStoredGeminiApiKey, setStoredGeminiApiKey } from '../services/geminiService';
 import { optimizeImageForStorage } from '../utils/imageOptimizer';
 import { updateCharacterShareMeta } from '../utils/seoMeta';
+import { trackEvent } from '../utils/analytics';
 import { MarkdownRenderer } from './MarkdownRenderer';
 import GeminiKeyModal from './GeminiKeyModal';
 import { getTeamsForCharacter, getUserTeams, addCharacterToTeam, removeCharacterFromTeam } from '../services/teamService';
@@ -290,6 +291,11 @@ export default function CharacterSheetView({ character: initialChar, onClose, on
   };
 
   const handlePrint = () => {
+    trackEvent('character_share', {
+      engine_module: 'sheet',
+      species: character?.raceKey || 'unknown',
+      share_method: 'print'
+    });
     window.print();
   };
 
@@ -346,6 +352,11 @@ export default function CharacterSheetView({ character: initialChar, onClose, on
 
       // Update meta tags for rich social previews
       updateCharacterShareMeta(character, shareUrl);
+      trackEvent('character_share', {
+        engine_module: 'sheet',
+        species: character?.raceKey || 'unknown',
+        share_method: user || sheetId ? 'cloud_link' : 'local_link'
+      });
 
       if (navigator.clipboard && navigator.clipboard.writeText) {
         await navigator.clipboard.writeText(shareUrl);

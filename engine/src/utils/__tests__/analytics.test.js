@@ -1,0 +1,79 @@
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import {
+  GA_MEASUREMENT_ID,
+  normalizeEnginePagePath,
+  resolveEngineRouteMeta,
+  sanitizeGa4Params,
+  trackEvent,
+  trackEnginePageView
+} from '../analytics';
+
+describe('GA4 Analytics Client Helper (engine/src/utils/analytics.js)', () => {
+  beforeEach(() => {
+    window.gtag = vi.fn();
+  });
+
+  it('normalizes root, index.html, and trailing-slash routes into canonical /machina/* paths', () => {
+    expect(GA_MEASUREMENT_ID).toBe('G-WQ787F9BJ0');
+    expect(normalizeEnginePagePath('/')).toBe('/machina/generator');
+    expect(normalizeEnginePagePath('/machina/')).toBe('/machina/generator');
+    expect(normalizeEnginePagePath('/combat/index.html')).toBe('/machina/combat');
+    expect(normalizeEnginePagePath('/mcp/')).toBe('/machina/mcp');
+    expect(normalizeEnginePagePath('/machina/flight')).toBe('/machina/flight');
+  });
+
+  it('resolves descriptive module names and page titles for SPA routes', () => {
+    expect(resolveEngineRouteMeta('/combat')).toEqual({
+      module: 'combat',
+      title: '5-Step Combat Wizard — theEngine | Genesis RPG'
+    });
+    expect(resolveEngineRouteMeta('/machina/mcp')).toEqual({
+      module: 'mcp',
+      title: 'MCP & Agent API — theEngine | Genesis RPG'
+    });
+  });
+
+  it('sanitizes custom event parameters and omits empty/null values', () => {
+    const cleaned = sanitizeGa4Params({
+      engine_module: 'generator',
+      species: 'lowkaa',
+      is_anonymous: true,
+      dits_spent: 42.567,
+      ignored_null: null,
+      ignored_undef: undefined,
+      ignored_empty: ''
+    });
+    expect(cleaned).toEqual({
+      engine_module: 'generator',
+      species: 'lowkaa',
+      is_anonymous: 'true',
+      dits_spent: 42.57
+    });
+  });
+
+  it('dispatches SPA page_view and updates document.title on route transitions', () => {
+    const res = trackEnginePageView('/flight');
+    expect(res.sent).toBe(true);
+    expect(document.title).toBe('Delta-Warp Flight Calculator — theEngine | Genesis RPG');
+    expect(window.gtag).toHaveBeenCalledWith(
+      'event',
+      'page_view',
+      expect.objectContaining({
+        page_path: '/machina/flight',
+        page_title: 'Delta-Warp Flight Calculator — theEngine | Genesis RPG',
+        engine_module: 'flight'
+      })
+    );
+  });
+
+  it('dispatches milestone events safely and returns false when window.gtag is absent', () => {
+    expect(trackEvent('character_generate', { species: 'human', procedure_level: 3 })).toBe(true);
+    expect(window.gtag).toHaveBeenCalledWith('event', 'character_generate', {
+      species: 'human',
+      procedure_level: 3
+    });
+
+    delete window.gtag;
+    expect(trackEvent('character_generate', { species: 'human' })).toBe(false);
+  });
+});

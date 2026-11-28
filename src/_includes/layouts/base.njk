@@ -219,7 +219,14 @@
     window.dataLayer = window.dataLayer || [];
     function gtag() { dataLayer.push(arguments); }
     gtag("js", new Date());
-    gtag("config", "G-WQ787F9BJ0");
+    (function() {
+      var p = (window.location && window.location.pathname) || "/";
+      p = p.replace(/\/index\.html$/i, "/");
+      if (p.length > 1 && !/\.[a-z0-9]+$/i.test(p) && p.charAt(p.length - 1) !== "/") {
+        p += "/";
+      }
+      gtag("config", "G-WQ787F9BJ0", { page_path: p });
+    })();
   </script>
 </head>
 <body class="palette-gold">

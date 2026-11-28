@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { rollDie, rollDice } from '../data/chargenRules';
 import { Dices, RotateCcw } from 'lucide-react';
+import { trackEvent } from '../utils/analytics';
 
 export default function DiceRoller() {
   const [sides, setSides] = useState(10);
@@ -9,6 +10,12 @@ export default function DiceRoller() {
 
   const roll = () => {
     const res = rollDice(count, sides);
+    trackEvent('dice_roll', {
+      engine_module: 'dice',
+      dice_notation: `${count}:${sides}sd`,
+      dice_count: count,
+      dice_sides: sides
+    });
     const entry = {
       id: Date.now(),
       count,
@@ -24,6 +31,12 @@ export default function DiceRoller() {
     setCount(diceCount);
     setSides(diceSides);
     const res = rollDice(diceCount, diceSides);
+    trackEvent('dice_roll', {
+      engine_module: 'dice',
+      dice_notation: `${diceCount}:${diceSides}sd`,
+      dice_count: diceCount,
+      dice_sides: diceSides
+    });
     const entry = {
       id: Date.now(),
       count: diceCount,

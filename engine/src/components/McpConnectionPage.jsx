@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { Terminal, ShieldCheck, Swords, ExternalLink, Copy, Check } from 'lucide-react';
+import { trackEvent } from '../utils/analytics';
 
 const PUBLIC_MCP_URL = 'https://genesisrpg.com/mcp';
 
@@ -158,10 +159,20 @@ export default function McpConnectionPage() {
         if (!navigator.clipboard?.writeText) throw new Error('Clipboard unavailable');
         await navigator.clipboard.writeText(text);
         report(button, true);
+        trackEvent('mcp_snippet_copy', {
+          engine_module: 'mcp',
+          snippet_id: target.id || 'snippet',
+          surface: 'machina'
+        });
       } catch {
         try {
           if (!legacyCopy(text)) throw new Error('Copy failed');
           report(button, true);
+          trackEvent('mcp_snippet_copy', {
+            engine_module: 'mcp',
+            snippet_id: target.id || 'snippet',
+            surface: 'machina'
+          });
         } catch {
           report(button, false);
         }

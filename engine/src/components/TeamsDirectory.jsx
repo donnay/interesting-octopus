@@ -20,6 +20,7 @@ import {
 import { getCharacters, getUniverseCharacters, resolveFullCharacterById } from '../services/characterService';
 import { hydrateCharacter } from '../data/chargenRules';
 import { AIPC_DOCTRINES, AIPC_DOCTRINE_MAP } from '../data/aipcDoctrines';
+import { trackEvent } from '../utils/analytics';
 import { generateGeminiNanoBananaPortrait, getStoredGeminiApiKey } from '../services/geminiService';
 import { optimizeImageForStorage } from '../utils/imageOptimizer';
 import { MarkdownRenderer } from './MarkdownRenderer';
@@ -221,6 +222,10 @@ export default function TeamsDirectory({ onSelectCharacter, initialTeamId, initi
 
       setTeams(prev => [created, ...prev]);
       setSelectedTeam(created);
+      trackEvent('squad_create', {
+        engine_module: 'teams',
+        has_initial_character: Boolean(initialChar)
+      });
       setIsCreateOpen(false);
       setNewName('');
       setNewPurpose('');
@@ -356,6 +361,12 @@ export default function TeamsDirectory({ onSelectCharacter, initialTeamId, initi
       };
       setSelectedTeam(updated);
       setTeams((prev) => prev.map((t) => (t.id === updated.id ? updated : t)));
+      trackEvent('squad_assign_member', {
+        engine_module: 'teams',
+        control_mode: isRecruitingPublic ? 'aiPC' : addMemberControlMode,
+        ai_doctrine: addMemberDoctrine || charDoctrine,
+        is_recruited_aipc: Boolean(isRecruitingPublic)
+      });
       setIsAddMemberOpen(false);
       setMemberCharToAdd('');
       setAddMemberError('');
@@ -379,6 +390,11 @@ export default function TeamsDirectory({ onSelectCharacter, initialTeamId, initi
       const updated = { ...selectedTeam, members: updatedMembers };
       setSelectedTeam(updated);
       setTeams((prev) => prev.map((t) => (t.id === updated.id ? updated : t)));
+      trackEvent('squad_member_control_update', {
+        engine_module: 'teams',
+        control_mode: nextMode,
+        ai_doctrine: member.aiDoctrine || 'balanced'
+      });
     } catch (err) {
       console.error('Failed to toggle member control mode:', err);
       alert(err.message);
@@ -396,6 +412,11 @@ export default function TeamsDirectory({ onSelectCharacter, initialTeamId, initi
       const updated = { ...selectedTeam, members: updatedMembers };
       setSelectedTeam(updated);
       setTeams((prev) => prev.map((t) => (t.id === updated.id ? updated : t)));
+      trackEvent('squad_member_control_update', {
+        engine_module: 'teams',
+        control_mode: member.controlMode === 'aiPC' ? 'aiPC' : 'pc',
+        ai_doctrine: nextDoctrine
+      });
     } catch (err) {
       console.error('Failed to update aiPC doctrine on squad:', err);
     }
@@ -599,6 +620,7 @@ export default function TeamsDirectory({ onSelectCharacter, initialTeamId, initi
   // Share Team URL
   const handleShareTeam = async () => {
     if (!selectedTeam) return;
+    trackEvent('squad_share', { engine_module: 'teams' });
     const shareUrl = `${window.location.origin}/share/team/${selectedTeam.id}`;
     try {
       if (navigator.clipboard && navigator.clipboard.writeText) {

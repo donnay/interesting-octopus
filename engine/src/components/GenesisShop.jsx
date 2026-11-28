@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { getCharacters, updateCharacterShopping } from '../services/characterService';
 import { hydrateCharacter } from '../data/chargenRules';
 import { AIPC_DOCTRINE_MAP } from '../data/aipcDoctrines';
+import { trackEvent } from '../utils/analytics';
 import {
   ACTIVE_ADVENTURE_CONTEXT_KEY,
   STARTER_TEAMS,
@@ -639,6 +640,12 @@ export default function GenesisShop({ onSelectCharacter, onOpenAuth }) {
         updatedChar,
         `Requisition authorized for ${activeChar.name}: ${cartSummary.totalCount} item(s) (${formatDits(cartSummary.subtotalDits)}).`
       );
+      trackEvent('shop_checkout', {
+        engine_module: 'shop',
+        items_count: cartSummary.totalCount,
+        dits_spent: cartSummary.subtotalDits,
+        species: activeChar.raceKey || 'unknown'
+      });
       setCart([]);
       setLiveStatus(`Checkout complete for ${activeChar.name}. New balance ${formatDits(nextWealth)}.`);
     } catch (err) {
@@ -846,6 +853,12 @@ export default function GenesisShop({ onSelectCharacter, onOpenAuth }) {
         updatedChar,
         `Auto-outfitted aiPC ${activeChar.name} (${AIPC_DOCTRINE_MAP[doctrine]?.shortLabel || 'Balanced'}): ${pickedEntries.map((p) => p.item.name).join(', ')} (${formatDits(totalSpent)}).`
       );
+      trackEvent('aipc_auto_outfit', {
+        engine_module: 'shop',
+        ai_doctrine: doctrine,
+        items_count: pickedEntries.length,
+        dits_spent: totalSpent
+      });
       setLiveStatus(`Auto-outfitted aiPC ${activeChar.name} with ${pickedEntries.length} items.`);
     } catch (err) {
       setCheckoutFeedback({ type: 'error', text: `Auto-outfit failed: ${err.message}` });
