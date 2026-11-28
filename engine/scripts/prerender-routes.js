@@ -132,7 +132,7 @@ const ROUTES = [
   {
     path: 'mcp',
     title: 'MCP & Agent API — theEngine (Carakuss Dawn Demo)',
-    description: 'Connect Claude Desktop, Claude Code/Web, Cursor, or any Streamable HTTP MCP client directly to https://genesisrpg.com/mcp for zero-LLM-math Genesis RPG tactical combat.',
+    description: 'Connect Google Antigravity, Google Gemini CLI, Claude Desktop, Claude Code/Web, Cursor, or any Streamable HTTP MCP client directly to https://genesisrpg.com/mcp for zero-LLM-math Genesis RPG tactical play.',
     image: 'https://genesisrpg.com/machina/images/og-image.jpg',
     imageAlt: 'theEngine Public MCP & Agent API Connection Guide',
     url: 'https://genesisrpg.com/machina/mcp'

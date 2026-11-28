@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+## [1.30.1] - 2026-11-28
+
+### Added
+- **Google Antigravity & Google Gemini CLI One-Click MCP Connection Snippets** (`engine/src/components/McpConnectionPage.jsx`, `src/regulum/about/mcp/index.html`, `mcp-combat/src/demo/httpHandler.ts`, `src/llms.txt`):
+  - Added dedicated one-click copy configurations for **Google Antigravity** (`~/.gemini/config/mcp_config.json` with Streamable HTTP `"url"`) and **Google Gemini CLI** (`gemini mcp add --scope user --transport http` + `~/.gemini/settings.json` `"httpUrl"` guidance) across `/machina/mcp`, `/regulum/about/mcp/`, `llms.txt`, and the `GET /mcp` JSON discovery payload.
+
 ## [1.30.0] - 2026-11-28
 
 ### Added

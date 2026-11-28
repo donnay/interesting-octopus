@@ -6,6 +6,26 @@ const PUBLIC_MCP_URL = 'https://genesisrpg.com/mcp';
 
 const SNIPPETS = [
   {
+    id: 'machina-snip-antigravity',
+    captionId: 'machina-cap-antigravity',
+    title: 'Google Antigravity (~/.gemini/config/mcp_config.json)',
+    ariaLabel: 'Copy Google Antigravity MCP configuration JSON',
+    code: `{
+  "mcpServers": {
+    "theEngine-carakuss-demo": {
+      "url": "https://genesisrpg.com/mcp"
+    }
+  }
+}`
+  },
+  {
+    id: 'machina-snip-gemini-cli',
+    captionId: 'machina-cap-gemini-cli',
+    title: 'Google Gemini CLI (Terminal One-Liner)',
+    ariaLabel: 'Copy Google Gemini CLI MCP command',
+    code: 'gemini mcp add --scope user --transport http theEngine-carakuss https://genesisrpg.com/mcp'
+  },
+  {
     id: 'machina-snip-claude-code',
     captionId: 'machina-cap-claude-code',
     title: 'Claude Code CLI & Claude Web',
@@ -56,7 +76,7 @@ const SNIPPETS = [
 ];
 
 const STARTER_PROMPT =
-  'Use theEngine-carakuss-demo (prompt: play_carakuss_dawn) to run the Carakuss Dawn ambush with me playing Nixole at Procedure Level 3. Start the encounter, show the tactical situation at 5.5m range, and ask whether I want to roll physical d100 dice or let theEngine roll!';
+  'Use theEngine-carakuss-demo (prompt: play_carakuss_dawn) to run the Carakuss Dawn encounter with me playing Nixole at Procedure Level 3. Start the encounter, show the tactical situation at 5.5m range, and ask whether I want to roll physical d100 dice or let theEngine roll!';
 
 function CopyControl({ commandFor, ariaLabel }) {
   return (
@@ -228,9 +248,9 @@ export default function McpConnectionPage() {
           The First Taste Is Free: Play <em>Carakuss Dawn</em> From Your AI Client
         </h2>
         <p className="text-sm text-slate-300 leading-relaxed">
-          Connect Claude Desktop, Claude Code/Web, Cursor, or any Streamable HTTP MCP client directly to{' '}
+          Connect <strong>Google Antigravity</strong>, <strong>Google Gemini CLI</strong>, Claude Desktop, Claude Code/Web, Cursor, or any Streamable HTTP MCP client directly to{' '}
           <span className="brand-case font-semibold text-cyan-300">theEngine</span>. Step into the boots of Low Kaa xenobiologist{' '}
-          <strong>Nixole</strong>, Human sniper <strong>Vaughn</strong>, or Aracnian scout <strong>K&apos;tchk</strong> at 5.5 meters range. Every d100 roll, Table <code className="text-cyan-300">#3.1/#3.2/#3.3.1</code> organ-system multiplier, and Action Point cost is computed deterministically in TypeScript with zero LLM math hallucinations.
+          <strong>Nixole</strong>, Human operative <strong>Vaughn</strong>, or Aracnian scout <strong>K&apos;tchk</strong> at 5.5 meters range. Every d100 roll, Table <code className="text-cyan-300">#3.1/#3.2/#3.3.1</code> multiplier, and Action Point cost is computed deterministically in TypeScript with zero LLM math hallucinations.
         </p>
 
         <div className="flex items-center justify-between gap-3 px-4 py-3 rounded-xl bg-[#090d16] border border-slate-700 font-mono text-sm">
@@ -269,13 +289,21 @@ export default function McpConnectionPage() {
             </figure>
           ))}
         </div>
+
+        <p className="text-xs font-mono text-slate-400 leading-relaxed pt-1">
+          <strong className="text-cyan-300">Google Antigravity &amp; Gemini Notes:</strong> In Google Antigravity, you can also inspect or add servers in the UI under{' '}
+          <code className="text-slate-200">Additional Options (...) &rarr; MCP Servers</code>. If editing{' '}
+          <code className="text-slate-200">~/.gemini/settings.json</code> manually for Gemini CLI, use{' '}
+          <code className="text-cyan-300">&quot;httpUrl&quot;: &quot;https://genesisrpg.com/mcp&quot;</code> (rather than <code className="text-slate-200">&quot;url&quot;</code>) and run{' '}
+          <code className="text-slate-200">/mcp</code> to verify. Consumer <code className="text-slate-200">gemini.google.com</code> web chat does not attach custom MCP URLs directly&mdash;use Antigravity, Gemini CLI, or the Google GenAI SDK (<code className="text-slate-200">@google/genai</code>).
+        </p>
       </section>
 
       {/* Starter Prompt */}
       <figure className="bg-[#0d1322] border border-slate-800 rounded-xl overflow-hidden flex flex-col m-0">
         <div className="flex items-center justify-between gap-3 px-3.5 py-2 bg-slate-900/90 border-b border-slate-800">
           <figcaption id="machina-cap-prompt" className="text-xs font-mono font-bold text-amber-300">
-            Starter Prompt (Paste into Claude, Cursor, or ChatGPT)
+            Starter Prompt (Paste into Google Antigravity, Gemini CLI, Claude, or Cursor)
           </figcaption>
           <CopyControl commandFor="machina-snip-prompt" ariaLabel="Copy Carakuss Dawn starter prompt" />
         </div>
@@ -303,10 +331,10 @@ export default function McpConnectionPage() {
             <code className="text-cyan-300">carakuss_resolve_surprise_and_initiative</code> — Resolve Step 1 Surprise (including K&apos;tchk&apos;s <code>81%</code> sleep wake check from <code>PR: 172</code>) and Step 2 Primary Attack / Initiative.
           </li>
           <li>
-            <code className="text-cyan-300">carakuss_execute_action</code> — Execute placed/random shots, movement, cover, triage, and turn progression with full <code>mathAudit</code> traces and Table <code>#3.3.1</code> organ-system trauma.
+            <code className="text-cyan-300">carakuss_execute_action</code> — Execute placed/random actions, movement, cover, stabilization, and turn progression with full <code>mathAudit</code> traces and Table <code>#3.3.1</code> system multipliers.
           </li>
           <li>
-            <code className="text-cyan-300">carakuss_switch_procedure</code> — Hot-swap between Procedure 1, 2, and 3 mid-combat while preserving wounds, ammo, and AP.
+            <code className="text-cyan-300">carakuss_switch_procedure</code> — Hot-swap between Procedure 1, 2, and 3 mid-encounter while preserving status, ammo, and AP.
           </li>
           <li>
             <code className="text-amber-300">genesis://demo/carakuss-dawn</code> &amp; <code className="text-amber-300">play_carakuss_dawn</code> — Canonical backstory resource + Living World GM conductor prompt.
