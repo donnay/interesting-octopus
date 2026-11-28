@@ -3,6 +3,7 @@ import { Routes, Route, useNavigate, useLocation, useParams, useSearchParams } f
 import { AuthProvider, useAuth } from './context/AuthContext';
 import SiteHeader from './components/SiteHeader';
 import SiteFooter from './components/SiteFooter';
+import { trackEnginePageView, trackEvent } from './utils/analytics';
 
 const AuthModal = lazy(() => import('./components/AuthModal'));
 const GeminiKeyModal = lazy(() => import('./components/GeminiKeyModal'));
@@ -234,8 +235,17 @@ function AppContent() {
   }, [theme]);
 
   const toggleTheme = () => {
-    setTheme((prev) => (prev === 'theme-dark' ? 'theme-light' : 'theme-dark'));
+    setTheme((prev) => {
+      const next = prev === 'theme-dark' ? 'theme-light' : 'theme-dark';
+      trackEvent('theme_toggle', { surface: 'machina', theme_mode: next === 'theme-dark' ? 'dark' : 'light' });
+      return next;
+    });
   };
+
+  // Dispatch normalized SPA page_view & document.title update on every route transition
+  useEffect(() => {
+    trackEnginePageView(location.pathname);
+  }, [location.pathname]);
 
   // Backward compatibility: handle legacy hash links (/#vault, /#universe, /#sheet, etc.)
   useEffect(() => {
@@ -302,6 +312,11 @@ function AppContent() {
     ]);
 
     const initialHydrated = hydrateCharacter(mergeWithLocalShopState(charOrStub));
+    trackEvent('character_sheet_view', {
+      engine_module: 'sheet',
+      species: initialHydrated?.raceKey || 'unknown',
+      control_mode: initialHydrated?.controlMode || 'pc'
+    });
     const charId = charOrStub.id || charOrStub.characterId;
     if (!charId || String(charId).startsWith('starter-') || charId === 'draft-character') {
       setSelectedCharacter(initialHydrated);

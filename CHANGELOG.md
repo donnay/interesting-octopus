@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+## [1.31.0] - 2026-11-28
+
+### Added
+- **Full-Stack GA4 Function & Module Visibility Across Portal, `theEngine` & `/mcp` (#155)** (`engine/src/utils/analytics.js`, `functions/ga4MeasurementProtocol.js`, `docs/GA4_ANALYTICS_TAXONOMY.md`, `src/_includes/layouts/base.njk`, `src/assets/js/main.js`, `src/assets/js/search.js`, `src/contact/index.html`, `engine/index.html`, `engine/src/firebase.js`, `engine/src/App.jsx`, `engine/src/components/*`, `functions/index.js`):
+  - Standardized all portal, `theEngine`, and Firebase configurations onto GA4 Property `264032881` (`G-WQ787F9BJ0`), normalized `page_path` values so `/index.html` and clean URLs merge into single rows, and wired React Router SPA `page_view` + per-module `document.title` updates across all `/machina/*` routes.
+  - Added zero-PII milestone telemetry across every `theEngine` and portal feature (`character_generate`, `portrait_generate`, `character_save`, `character_sheet_view`, `character_share`, `shop_checkout`, `aipc_auto_outfit`, `squad_create`, `squad_assign_member`, `squad_member_control_update`, `squad_share`, `adventure_launch`, `life_check_resolve`, `combat_preset_load`, `combat_surprise_resolve`, `combat_attack_resolve`, `combat_triage_apply`, `aipc_turn_execute`, `flight_route_select`, `dice_roll`, `mcp_snippet_copy`, `callout_click`, `search`, `select_content`, `theme_toggle`, and `contact_form_submit`).
+  - Added a privacy-preserving GA4 Measurement Protocol sender (`functions/ga4MeasurementProtocol.js`, backed by `GA4_MP_API_SECRET` in Secret Manager with zero-latency fallback when unconfigured) to track server-side `/mcp` interactions (`mcp_discovery`, `mcp_session_init`, `mcp_tool_call`, `mcp_resource_read` with AI client classification) and social share unfurls (`share_link_unfurl`).
+
 ## [1.30.1] - 2026-11-28
 
 ### Added

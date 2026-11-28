@@ -11,7 +11,7 @@ const firebaseConfig = {
   storageBucket: "genesisrpg-site.firebasestorage.app",
   messagingSenderId: "1053533444020",
   appId: "1:1053533444020:web:08980b8f389078816dc4e1",
-  measurementId: "G-BLYB9DPFGE",
+  measurementId: "G-WQ787F9BJ0",
 };
 
 export const app = initializeApp(firebaseConfig);

@@ -589,10 +589,24 @@ document.addEventListener('DOMContentLoaded', function() {
       try {
         await navigator.clipboard.writeText(text);
         report(button, true);
+        if (typeof window.gtag === 'function') {
+          window.gtag('event', 'mcp_snippet_copy', {
+            engine_module: 'mcp',
+            snippet_id: String(target.id || 'snippet').slice(0, 80),
+            surface: 'portal'
+          });
+        }
       } catch (err) {
         try {
           if (!legacyCopy(text)) throw new Error('Copy failed');
           report(button, true);
+          if (typeof window.gtag === 'function') {
+            window.gtag('event', 'mcp_snippet_copy', {
+              engine_module: 'mcp',
+              snippet_id: String(target.id || 'snippet').slice(0, 80),
+              surface: 'portal'
+            });
+          }
         } catch (fallbackErr) {
           report(button, false);
         }
@@ -621,6 +635,30 @@ document.addEventListener('DOMContentLoaded', function() {
     }
   }
 
+  // Track rulebook/lore -> theEngine (.machina-callout-btn) CTA clicks and theme toggles in GA4
+  function initPortalGa4Events() {
+    document.addEventListener('click', function(event) {
+      if (typeof window.gtag !== 'function') return;
+      const calloutLink = event.target.closest('a.machina-callout-btn');
+      if (calloutLink) {
+        const href = calloutLink.getAttribute('href') || '';
+        const match = href.match(/\/machina\/([a-z0-9_-]+)/i);
+        const targetModule = match ? match[1].toLowerCase() : (href.includes('/mcp') ? 'mcp' : 'machina');
+        window.gtag('event', 'callout_click', {
+          engine_module: targetModule,
+          link_url: href.slice(0, 100),
+          source_page: (window.location.pathname || '/').replace(/\/index\.html$/i, '/')
+        });
+        return;
+      }
+      const themeBtn = event.target.closest('#theme-toggle');
+      if (themeBtn) {
+        const nextTheme = document.documentElement.classList.contains('theme-dark') ? 'light' : 'dark';
+        window.gtag('event', 'theme_toggle', { surface: 'portal', theme_mode: nextTheme });
+      }
+    });
+  }
+
   // Also actually call them on load!
   window.addMainNavigationHandlers();
   window.addDocsNavigationHandlers();
@@ -630,4 +668,5 @@ document.addEventListener('DOMContentLoaded', function() {
   initBackToTop();
   initPortalUserMenu();
   initInvokerCopyButtons();
+  initPortalGa4Events();
 });
