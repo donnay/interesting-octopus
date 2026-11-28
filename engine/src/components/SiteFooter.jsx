@@ -19,6 +19,11 @@ export default function SiteFooter() {
                 <li>
                   <a href="/contact/index.html">Contact Us</a>
                 </li>
+                <li>
+                  <a href="https://theengine.com" target="_blank" rel="noopener">
+                    TheEngine.com
+                  </a>
+                </li>
               </ul>
             </div>
 
@@ -95,13 +100,13 @@ export default function SiteFooter() {
                   <a href="/universum/writersguidetogenesis/index.html">Writers' Guide to Genesis</a>
                 </li>
                 <li>
-                  <a href="/universum/vaughmariependelton/index.html">Vaughn Marie Pendelton</a>
+                  <a href="/universum/vaughmariependelton/index.html">Vaughn Marie Pendleton</a>
                 </li>
                 <li>
-                  <a href="/universum/welcometotalemeed/index.html">Welcome to Taleneed</a>
+                  <a href="/universum/welcometotalemeed/index.html">Welcome to Talemeed</a>
                 </li>
                 <li>
-                  <a href="/universum/hellofawaytodie/index.html">Hell of a way to die</a>
+                  <a href="/universum/hellofawaytodie/index.html">Hell of a Way to Die</a>
                 </li>
                 <li>
                   <a href="/universum/betweentherocks/index.html">Between the Rocks!</a>
@@ -160,7 +165,11 @@ export default function SiteFooter() {
           <div className="site-footer-inside">
             <p className="site-info">
               <span className="copyright">
-                © Inkeptum Ultra Visio. All rights reserved.{' '}
+                © Inkeptum Ultra Visio. All rights reserved. Hosted by{' '}
+                <a href="https://theengine.com" target="_blank" rel="noopener">
+                  TheEngine.com
+                </a>
+                .{' '}
                 <a href="/regulum/about/copyright/index.html" rel="noopener">
                   See the About page for more information.
                 </a>

@@ -49,6 +49,9 @@ describe('Phase 3: Cross-Module & MCP Tool Deterministic Parity', () => {
 
     const mcpChar = mcpRes.character as any;
     expect(mcpChar.attributes).toEqual(sharedRes.character.attributes);
+    expect(mcpChar.vitals.height).toBe(sharedRes.character.vitals!.height);
+    expect(mcpChar.vitals.height).toBeGreaterThanOrEqual(2.62);
+    expect(mcpChar.vitals.height).toBeLessThanOrEqual(3.16);
     expect(mcpChar.secondaryStats).toEqual(sharedRes.character.secondaryStats);
     expect(mcpChar.damagePoints).toEqual(sharedRes.character.damagePoints);
     expect(mcpChar.enculturedSkills).toEqual(sharedRes.character.enculturedSkills);

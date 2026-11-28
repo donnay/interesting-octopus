@@ -12,6 +12,8 @@ import {
   BACKGROUND_SKILLS_TABLE_6,
   MASS_TABLE_10,
   HEIGHT_TABLE_12,
+  HEIGHT_VARIATION_TABLE_11,
+  computeRolledHeight,
   STARTING_AGE_TABLE_13,
   OCCUPATIONS_TABLE_14,
   SHEET_SKILLS_MANIFEST,
@@ -328,7 +330,10 @@ export default function CharacterGenerator({ onSaveSuccess, onOpenAuth, onOpenSh
     const age = ageRule.base + ageDice.sum;
 
     const genderKey = sex.toLowerCase() === 'female' ? 'female' : 'male';
-    const heightBase = HEIGHT_TABLE_12[raceKey] ? HEIGHT_TABLE_12[raceKey][genderKey] : 1.75;
+    const heightRoll = rollDie(10);
+    const rolledHeight = HEIGHT_VARIATION_TABLE_11[raceKey]
+      ? computeRolledHeight(raceKey, genderKey, heightRoll)
+      : (HEIGHT_TABLE_12[raceKey] ? HEIGHT_TABLE_12[raceKey][genderKey] : 1.75);
     const massBase = MASS_TABLE_10[raceKey] ? MASS_TABLE_10[raceKey][genderKey] : 75;
 
     const occ = OCCUPATIONS_TABLE_14.find(o => o.id === occId) || OCCUPATIONS_TABLE_14[0];
@@ -337,7 +342,8 @@ export default function CharacterGenerator({ onSaveSuccess, onOpenAuth, onOpenSh
 
     setVitals({
       age,
-      height: heightBase.toFixed(2),
+      height: rolledHeight.toFixed(2),
+      heightRoll,
       mass: Math.round(massBase),
       wealth: startingDits,
       occupationId: occ.id,

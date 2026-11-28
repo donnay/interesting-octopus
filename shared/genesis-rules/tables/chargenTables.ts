@@ -247,6 +247,49 @@ export const MASS_TABLE_10: Record<string, { male: number; female: number }> = {
   vjespere:       { male: 137, female: 125 }
 };
 
+export interface HeightFormulaSpec {
+  avg: number;
+  base: number;
+  step: number;
+}
+
+/**
+ * Canonical Table #1.11 Height averages and 1:10sd (~±10%) variation formulas:
+ * Height (m) = base + (1:10sd × step)
+ */
+export const HEIGHT_VARIATION_TABLE_11: Record<
+  string,
+  { male: HeightFormulaSpec; female: HeightFormulaSpec }
+> = {
+  aracnian_blue:  { male: { avg: 1.96, base: 1.74, step: 0.04 }, female: { avg: 2.10, base: 1.88, step: 0.04 } },
+  aracnian_green: { male: { avg: 2.08, base: 1.86, step: 0.04 }, female: { avg: 2.23, base: 2.01, step: 0.04 } },
+  aracnian_brown: { male: { avg: 2.27, base: 2.00, step: 0.05 }, female: { avg: 2.48, base: 2.21, step: 0.05 } },
+  aracnian:       { male: { avg: 1.96, base: 1.74, step: 0.04 }, female: { avg: 2.10, base: 1.88, step: 0.04 } },
+  eebek:          { male: { avg: 1.53, base: 1.37, step: 0.03 }, female: { avg: 1.53, base: 1.37, step: 0.03 } },
+  faborian:       { male: { avg: 2.02, base: 1.80, step: 0.04 }, female: { avg: 1.77, base: 1.55, step: 0.04 } },
+  fenbin:         { male: { avg: 0.94, base: 0.83, step: 0.02 }, female: { avg: 0.91, base: 0.80, step: 0.02 } },
+  gliff:          { male: { avg: 1.42, base: 1.26, step: 0.03 }, female: { avg: 1.30, base: 1.14, step: 0.03 } },
+  human:          { male: { avg: 1.84, base: 1.62, step: 0.04 }, female: { avg: 1.71, base: 1.49, step: 0.04 } },
+  krane:          { male: { avg: 3.05, base: 2.72, step: 0.06 }, female: { avg: 2.89, base: 2.56, step: 0.06 } },
+  lowkaa:         { male: { avg: 1.74, base: 1.52, step: 0.04 }, female: { avg: 1.63, base: 1.47, step: 0.03 } },
+  mahendoshi:     { male: { avg: 0.60, base: 0.55, step: 0.01 }, female: { avg: 0.53, base: 0.48, step: 0.01 } },
+  sooaacoli:      { male: { avg: 1.12, base: 1.01, step: 0.02 }, female: { avg: 1.01, base: 0.90, step: 0.02 } },
+  tanaian:        { male: { avg: 2.40, base: 2.13, step: 0.05 }, female: { avg: 2.40, base: 2.13, step: 0.05 } },
+  tsoegorthin:    { male: { avg: 4.18, base: 3.74, step: 0.08 }, female: { avg: 4.18, base: 3.74, step: 0.08 } },
+  vjespere:       { male: { avg: 2.73, base: 2.46, step: 0.05 }, female: { avg: 2.55, base: 2.28, step: 0.05 } }
+};
+
+export function computeRolledHeight(
+  raceKey: string,
+  sexField: 'male' | 'female',
+  d10Roll: number
+): number {
+  const entry = HEIGHT_VARIATION_TABLE_11[raceKey] || HEIGHT_VARIATION_TABLE_11.human;
+  const spec = entry[sexField] || entry.male;
+  const clampedRoll = Math.min(10, Math.max(1, Math.round(d10Roll)));
+  return Number((spec.base + clampedRoll * spec.step).toFixed(2));
+}
+
 export const HEIGHT_TABLE_12: Record<string, { male: number; female: number }> = {
   aracnian_blue:  { male: 1.96, female: 2.10 },
   aracnian_green: { male: 2.08, female: 2.23 },
