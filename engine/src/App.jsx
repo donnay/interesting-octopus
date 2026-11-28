@@ -19,6 +19,7 @@ const AdventureSetup = lazy(() => import('./components/AdventureSetup'));
 const CharacterLife = lazy(() => import('./components/CharacterLife'));
 const GenesisShop = lazy(() => import('./components/GenesisShop'));
 const AdminDashboard = lazy(() => import('./components/AdminDashboard'));
+const McpConnectionPage = lazy(() => import('./components/McpConnectionPage'));
 
 function RouteLoadingFallback() {
   return (
@@ -284,6 +285,8 @@ function AppContent() {
       navigate('/shop', { replace: true });
     } else if (hash === '#ai-key' || hash === '#key') {
       navigate('/ai-key', { replace: true });
+    } else if (hash === '#mcp') {
+      navigate('/mcp', { replace: true });
     } else if (hash === '#admin') {
       navigate('/admin', { replace: true });
     }
@@ -482,6 +485,10 @@ function AppContent() {
             <Route
               path="/ai-key"
               element={<GeminiKeyPage />}
+            />
+            <Route
+              path="/mcp"
+              element={<McpConnectionPage />}
             />
             <Route
               path="/admin"

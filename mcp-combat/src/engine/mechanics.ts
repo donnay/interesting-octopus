@@ -1,6 +1,7 @@
 import {
   ALERTNESS_STATES,
   ARMORS,
+  computeOrganSystemDamage,
   GRIM_REAPER_COMPATIBLE_SPECIES,
   MELEE_MANEUVERS,
   RACES,
@@ -704,6 +705,7 @@ export interface ResolveAttackInput {
   attackerId?: string;
   targetId?: string;
   aimedSegment?: SegmentKey;
+  aimedSubLocation?: 'shoulder' | 'standard';
   maneuverId?: MeleeManeuverId;
   manualRolls?: ResolveAttackManualRolls;
   rng?: RngProvider;
@@ -891,8 +893,17 @@ export function resolveAttackAndDamage(
 
   const disabled = pctDamage >= 100;
   const injured = pctDamage >= 50 && pctDamage < 100;
+  const isShoulderHit =
+    (struckSegmentKey === 'rightArm' || struckSegmentKey === 'leftArm') &&
+    (input.aimedSubLocation === 'shoulder' ||
+      (isPlacedShot && state.presetKey === 'carakuss'));
+  const organDamage = computeOrganSystemDamage(struckSegmentKey, pctDamage, {
+    isShoulder: isShoulderHit
+  });
   const organShock =
-    disabled && ['head', 'neck', 'upperTorso', 'midTorso'].includes(struckSegmentKey);
+    disabled &&
+    (['head', 'neck', 'upperTorso', 'midTorso'].includes(struckSegmentKey) ||
+      organDamage.clinicallyDead);
   const stunned = Boolean(weapon.stunner && netDamage > 0);
 
   const nextCombatants = state.combatants.map((c) => {
@@ -941,6 +952,7 @@ export function resolveAttackAndDamage(
     injured,
     disabled,
     organShock,
+    organDamage,
     stunned
   };
 
@@ -1013,6 +1025,7 @@ export function resolveAttackAndDamage(
 export interface ApplyTriageInput {
   targetId: string;
   mode: 'medkit' | 'grimReaper';
+  useCampCalibratedUnit?: boolean;
 }
 
 export function applyTriage(state: EncounterState, input: ApplyTriageInput): TriageResult {
@@ -1021,8 +1034,12 @@ export function applyTriage(state: EncounterState, input: ApplyTriageInput): Tri
     throw new Error(`Combatant "${input.targetId}" not found in encounter "${state.id}".`);
   }
 
+  const hasCalibratedLowKaaUnit =
+    Boolean(input.useCampCalibratedUnit && state.hasLowKaaGrimReaper && char.race === 'Low Kaa');
+
   if (
     input.mode === 'grimReaper' &&
+    !hasCalibratedLowKaaUnit &&
     !GRIM_REAPER_COMPATIBLE_SPECIES.includes(char.race)
   ) {
     return {
@@ -1041,7 +1058,9 @@ export function applyTriage(state: EncounterState, input: ApplyTriageInput): Tri
   const healAmount = input.mode === 'grimReaper' ? 14 : 8;
   const label =
     input.mode === 'grimReaper'
-      ? 'Grim Reaper Bio-Unit (oxygenates blood & halts shock)'
+      ? hasCalibratedLowKaaUnit
+        ? 'Camp Ship Low Kaa-Calibrated Grim Reaper Bio-Unit (assumes cardiopulmonary & autonomic functions, halting 4h clinical-death clock)'
+        : 'Grim Reaper Bio-Unit (oxygenates blood & halts shock)'
       : 'Medkit Triage (Endbleed + Bioxin + Sprayskin)';
 
   const nextCombatants = state.combatants.map((c) => {
@@ -1064,6 +1083,7 @@ export function applyTriage(state: EncounterState, input: ApplyTriageInput): Tri
   const message = `${label} applied to ${char.name}: -${healAmount} DP trauma across injured segments.`;
   const nextState: EncounterState = {
     ...state,
+    ...(hasCalibratedLowKaaUnit && char.id === 'nixole' ? { nixoleStabilized: true } : {}),
     combatants: nextCombatants,
     combatLog: appendLog(state, 'MEDICAL', message)
   };

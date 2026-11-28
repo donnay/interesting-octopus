@@ -1,26 +1,198 @@
 ---
 layout: layouts/regulum.njk
 title: "MCP & Agent API — theEngine"
-description: "Developer and AI agent connection guide for theEngine (mcp-combat): 23 deterministic Genesis RPG tools, 12 canonical resources, stdio and Streamable HTTP/OpenAPI 3.1 transports, and aiPC squad integration."
+description: "Connect Claude Desktop, Claude Code/Web, Cursor, or any Streamable HTTP MCP client directly to the free public Carakuss Dawn combat endpoint (https://genesisrpg.com/mcp), or self-host the full 23-tool theEngine MCP & OpenAPI 3.1 server."
 ---
 <p>
-  <strong>theEngine</strong> includes a zero-LLM-math <strong>Model Context Protocol (MCP)</strong> and <strong>OpenAPI 3.1.0</strong> server (<code>mcp-combat/</code>) built on the exact same TypeScript rules core (<code>shared/genesis-rules/</code>) that powers <a href="/machina/">Caudex Machina (<code>/machina/</code>)</a>. AI Game Masters, autonomous <code>aiPC</code> squad companions, IDE agents, and custom apps can execute canonical <em>Caudex Regulum</em> character creation, Character Life survival, 5-step hit-location combat, and High-DWarp astrogation without hallucinating dice math or table lookups.
+  <strong><span class="brand-case">theEngine</span></strong> speaks native <strong>Model Context Protocol (MCP)</strong> so AI Game Masters, IDE agents, and autonomous <code>aiPC</code> squad companions never hallucinate d100 math, armor soak, or anatomical trauma tables. Try the instant, zero-auth <strong>Carakuss Dawn</strong> public endpoint right now, or run the full 23-tool <code>mcp-combat</code> server locally.
 </p>
+
+<section class="mcp-demo-hero" aria-labelledby="public-mcp-demo-heading">
+  <div class="mcp-demo-badges">
+    <span class="mcp-demo-badge">Zero Auth &middot; Free Public Endpoint</span>
+    <span class="mcp-demo-badge">Streamable HTTP</span>
+    <span class="mcp-demo-badge">Zero LLM Math</span>
+    <span class="mcp-demo-badge">HMAC-Signed Stateless Continuity</span>
+  </div>
+  <h2 id="public-mcp-demo-heading" style="margin: 0;">Try the Free Public MCP Demo: <em>Carakuss Dawn</em></h2>
+  <p style="margin: 0;">
+    Point any MCP client at <code>https://genesisrpg.com/mcp</code> to play the canonical <a href="/regulum/combat/combat-example/"><em>Carakuss Dawn</em></a> ambush (<a href="/universum/risingsun/"><em>The Rising Sun</em></a> epilogue) as Low Kaa xenobiologist <strong>Nixole</strong>, Human sniper <strong>Vaughn</strong>, or Aracnian scout <strong>K&rsquo;tchk</strong>. Every dice check, Table <code>#3.1</code>/<code>#3.2</code>/<code>#3.3.1</code> organ-trauma multiplier, and Action Point transition runs in pure deterministic TypeScript on <span class="brand-case">theEngine</span> and returns a tamper-evident HMAC-SHA256 <code>stateToken</code>.
+  </p>
+
+  <div class="mcp-endpoint-pill">
+    <code id="mcp-public-url">https://genesisrpg.com/mcp</code>
+    <span class="copy">
+      <button type="button" class="copy-button" command="--copy" commandfor="mcp-public-url" aria-label="Copy public MCP endpoint URL">
+        <span class="icon icon-copy-idle" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+        </span>
+        <span class="icon icon-copy-done" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+        </span>
+      </button>
+      <span class="tip" role="status"></span>
+    </span>
+  </div>
+
+  <div class="machina-callout-actions">
+    <a href="/machina/combat?preset=carakuss" class="machina-callout-btn">Launch Visual Combat Wizard &rarr;</a>
+    <a href="/machina/mcp" class="machina-callout-btn machina-callout-btn-secondary">Open in <span class="brand-case">theEngine</span> (/machina/mcp)</a>
+  </div>
+</section>
+
+<h2 id="one-click-client-setup">One-Click Client Connection Snippets</h2>
+<p>
+  Copy the snippet for your preferred AI client, then paste the starter prompt below to begin the ambush at Procedure Level 3 (or step down live to Procedure 1 or 2 mid-fight):
+</p>
+
+<div class="mcp-snippet-grid">
+  <figure class="mcp-snippet-figure">
+    <div class="mcp-snippet-bar">
+      <figcaption id="cap-claude-code">Claude Code CLI &amp; Claude Web</figcaption>
+      <span class="copy">
+        <button type="button" class="copy-button" command="--copy" commandfor="snip-claude-code" aria-label="Copy Claude Code MCP command">
+          <span class="icon icon-copy-idle" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+          </span>
+          <span class="icon icon-copy-done" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+          </span>
+        </button>
+        <span class="tip" role="status"></span>
+      </span>
+    </div>
+    <pre role="region" aria-labelledby="cap-claude-code" tabindex="0"><code id="snip-claude-code" class="language-bash">claude mcp add --transport http theEngine-carakuss https://genesisrpg.com/mcp</code></pre>
+  </figure>
+
+  <figure class="mcp-snippet-figure">
+    <div class="mcp-snippet-bar">
+      <figcaption id="cap-claude-desktop">Claude Desktop (<code>claude_desktop_config.json</code>)</figcaption>
+      <span class="copy">
+        <button type="button" class="copy-button" command="--copy" commandfor="snip-claude-desktop" aria-label="Copy Claude Desktop configuration JSON">
+          <span class="icon icon-copy-idle" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+          </span>
+          <span class="icon icon-copy-done" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+          </span>
+        </button>
+        <span class="tip" role="status"></span>
+      </span>
+    </div>
+    <pre role="region" aria-labelledby="cap-claude-desktop" tabindex="0"><code id="snip-claude-desktop" class="language-json">{
+  "mcpServers": {
+    "theEngine-carakuss-demo": {
+      "command": "npx",
+      "args": ["-y", "mcp-remote", "https://genesisrpg.com/mcp"]
+    }
+  }
+}</code></pre>
+  </figure>
+
+  <figure class="mcp-snippet-figure">
+    <div class="mcp-snippet-bar">
+      <figcaption id="cap-cursor">Cursor (<code>.cursor/mcp.json</code>)</figcaption>
+      <span class="copy">
+        <button type="button" class="copy-button" command="--copy" commandfor="snip-cursor" aria-label="Copy Cursor MCP configuration JSON">
+          <span class="icon icon-copy-idle" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+          </span>
+          <span class="icon icon-copy-done" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+          </span>
+        </button>
+        <span class="tip" role="status"></span>
+      </span>
+    </div>
+    <pre role="region" aria-labelledby="cap-cursor" tabindex="0"><code id="snip-cursor" class="language-json">{
+  "mcpServers": {
+    "theEngine-carakuss-demo": {
+      "url": "https://genesisrpg.com/mcp"
+    }
+  }
+}</code></pre>
+  </figure>
+
+  <figure class="mcp-snippet-figure">
+    <div class="mcp-snippet-bar">
+      <figcaption id="cap-generic-http">Streamable HTTP (AgentAya, Windsurf, Inspector)</figcaption>
+      <span class="copy">
+        <button type="button" class="copy-button" command="--copy" commandfor="snip-generic-http" aria-label="Copy generic Streamable HTTP MCP configuration JSON">
+          <span class="icon icon-copy-idle" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+          </span>
+          <span class="icon icon-copy-done" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+          </span>
+        </button>
+        <span class="tip" role="status"></span>
+      </span>
+    </div>
+    <pre role="region" aria-labelledby="cap-generic-http" tabindex="0"><code id="snip-generic-http" class="language-json">{
+  "mcpServers": {
+    "theEngine-carakuss-demo": {
+      "type": "streamable-http",
+      "url": "https://genesisrpg.com/mcp"
+    }
+  }
+}</code></pre>
+  </figure>
+</div>
+
+<figure class="mcp-snippet-figure" style="margin-bottom: 1.75rem;">
+  <div class="mcp-snippet-bar">
+    <figcaption id="cap-starter-prompt">Starter Prompt (Paste into Claude, Cursor, or ChatGPT)</figcaption>
+    <span class="copy">
+      <button type="button" class="copy-button" command="--copy" commandfor="snip-starter-prompt" aria-label="Copy Carakuss Dawn starter prompt">
+        <span class="icon icon-copy-idle" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+        </span>
+        <span class="icon icon-copy-done" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+        </span>
+      </button>
+      <span class="tip" role="status"></span>
+    </span>
+  </div>
+  <pre role="region" aria-labelledby="cap-starter-prompt" tabindex="0"><code id="snip-starter-prompt">Use theEngine-carakuss-demo (prompt: play_carakuss_dawn) to run the Carakuss Dawn ambush with me playing Nixole at Procedure Level 3. Start the encounter, show the tactical situation at 5.5m range, and ask whether I want to roll physical d100 dice or let theEngine roll!</code></pre>
+</figure>
+
+<h3 id="public-demo-surface">Public Demo Surface (<code>theEngine-carakuss-demo</code>)</h3>
+<ul>
+  <li><code>carakuss_start_encounter</code> — Initialize the pre-built 3-combatant <em>Carakuss Dawn</em> encounter (<code>playerRole: "nixole" | "vaughn" | "ktchk"</code>, <code>procedureLevel: 1 | 2 | 3</code>, <code>mode: "live_dice" | "rulebook_benchmark"</code>) and receive your initial HMAC-signed <code>stateToken</code>.</li>
+  <li><code>carakuss_resolve_surprise_and_initiative</code> — Execute Step 1 Surprise (including sleeping Aracnian <strong>K&rsquo;tchk</strong>&rsquo;s <code>81%</code> wake threshold from <code>PR: 172</code>) and Step 2 Primary Attack / Initiative (<code>&gt;30</code> margin lockouts in Procedure 3).</li>
+  <li><code>carakuss_execute_action</code> — Spend Action Points on attacks, movement, cover, stance changes, triage (including the Human/Eebek Grim Reaper xenobiology gate vs. the camp ship&rsquo;s Low Kaa-calibrated medical unit), and turn progression. Reproduces 100% of the printed rulebook benchmark (<code>61</code> Marksmanship &rarr; <code>78% - 15% = 63%</code> Net To-Hit &rarr; roll <code>35</code> Placed Hit on Right Shoulder &rarr; <code>27 DP</code> / <code>22 DP = 123%</code> &rarr; Table <code>#3.3.1</code> Organ Systems <code>308%</code> circulatory, <code>246%</code> respiratory, <code>185%</code> nervous/endocrine, <code>123%</code> digestive/excretory).</li>
+  <li><code>carakuss_switch_procedure</code> — Switch live mid-encounter between <strong>Procedure 1</strong> (Narrative Quick), <strong>Procedure 2</strong> (Standard Tactical), and <strong>Procedure 3</strong> (Full Simulation) without losing wound or AP state.</li>
+  <li><strong>Resource &amp; Prompt:</strong> Read <code>genesis://demo/carakuss-dawn</code> for scene lore and 5-step combat rules, or invoke <code>play_carakuss_dawn</code> for a complete Living World GM + autonomous opponent <code>aiPC</code> conductor prompt.</li>
+</ul>
 
 <h2 id="core-guarantees">Core Guarantees</h2>
 <ul>
   <li><strong>Zero LLM Math + <code>mathAudit</code>:</strong> Every percentile target, table lookup, armor soak, and state transition runs in deterministic TypeScript and returns a structured <code>mathAudit</code> trace (<code>rollsUsed</code>, <code>rollSource</code>, <code>tablesConsulted</code>, <code>modifiers</code>, <code>formulas</code>, <code>effectiveTarget</code>).</li>
-  <li><strong>Hybrid Tabletop Dice (<code>manualRolls</code> &amp; <code>rngSeed</code>):</strong> Pass physical d100 rolls from your table via <code>manualRolls: [35, 72]</code>, pass <code>rngSeed: "session-42"</code> for reproducible PRNG sequences, or omit both for live server rolls.</li>
-  <li><strong>Dual-Mode State (Zero Auth Required or Live Firestore Sync):</strong> Run 100% locally/statelessly with JSON state pass-through or local disk persistence (<code>CAUDEX_STATE_FILE</code>) and zero Firebase credentials, or enable optional <code>firestore_sync</code> to mirror character, squad, and encounter updates live into <a href="/machina/"><code>/machina/</code></a>.</li>
+  <li><strong>Hybrid Tabletop Dice (<code>manualRolls</code> &amp; <code>rngSeed</code>):</strong> Pass physical d100 rolls from your table via <code>manualRolls</code>, pass <code>rngSeed</code> for reproducible PRNG sequences, or omit both for live server rolls.</li>
+  <li><strong>Dual-Mode State (Stateless HMAC Tokens or Full Local / Firestore Suite):</strong> The public <code>/mcp</code> demo uses stateless HMAC-SHA256 <code>stateToken</code>s (zero login, zero database writes, 24h TTL). Self-hosting <code>mcp-combat/</code> unlocks all 23 tools with local JSON persistence or optional live <code>firestore_sync</code> into <a href="/machina/"><code>/machina/</code></a>.</li>
 </ul>
 
-<h2 id="quickstart-transports">Quickstart &amp; Transports</h2>
+<h2 id="self-hosted-suite">Full 23-Tool Self-Hosted Suite (<code>mcp-combat/</code>)</h2>
 <p>
-  Clone the monorepo from <a href="https://gitlab.com/theengine-public/interesting-octopus">GitLab (<code>theengine-public/interesting-octopus</code>)</a> and build the server once:
+  Ready to generate custom operatives across all 11 alien species, run multi-session campaigns, and calculate High-DWarp starflight? Clone the monorepo from <a href="https://gitlab.com/theengine-public/interesting-octopus">GitLab (<code>theengine-public/interesting-octopus</code>)</a> and build the full 23-tool server:
 </p>
-<figure>
-  <figcaption id="mcp-build-caption">Build <code>mcp-combat</code> from source:</figcaption>
-  <pre role="region" aria-labelledby="mcp-build-caption" tabindex="0"><code class="language-bash">git clone https://gitlab.com/theengine-public/interesting-octopus.git
+<figure class="mcp-snippet-figure" style="margin-bottom: 1.25rem;">
+  <div class="mcp-snippet-bar">
+    <figcaption id="mcp-build-caption">Build full 23-tool <code>mcp-combat</code> from source</figcaption>
+    <span class="copy">
+      <button type="button" class="copy-button" command="--copy" commandfor="snip-build-local" aria-label="Copy local mcp-combat build commands">
+        <span class="icon icon-copy-idle" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+        </span>
+        <span class="icon icon-copy-done" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+        </span>
+      </button>
+      <span class="tip" role="status"></span>
+    </span>
+  </div>
+  <pre role="region" aria-labelledby="mcp-build-caption" tabindex="0"><code id="snip-build-local" class="language-bash">git clone https://gitlab.com/theengine-public/interesting-octopus.git
 cd interesting-octopus/mcp-combat
 npm install
 npm run build</code></pre>
@@ -30,9 +202,22 @@ npm run build</code></pre>
 <p>
   Register the compiled <code>stdio</code> entrypoint in your MCP client configuration (see <code>mcp-combat/mcp-config.json</code> in the repository):
 </p>
-<figure>
-  <figcaption id="mcp-stdio-caption">MCP client configuration (<code>mcp_config.json</code> / <code>claude_desktop_config.json</code>):</figcaption>
-  <pre role="region" aria-labelledby="mcp-stdio-caption" tabindex="0"><code class="language-json">{
+<figure class="mcp-snippet-figure" style="margin-bottom: 1.25rem;">
+  <div class="mcp-snippet-bar">
+    <figcaption id="mcp-stdio-caption">Local 23-tool <code>stdio</code> configuration</figcaption>
+    <span class="copy">
+      <button type="button" class="copy-button" command="--copy" commandfor="snip-stdio-local" aria-label="Copy local stdio MCP configuration JSON">
+        <span class="icon icon-copy-idle" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+        </span>
+        <span class="icon icon-copy-done" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+        </span>
+      </button>
+      <span class="tip" role="status"></span>
+    </span>
+  </div>
+  <pre role="region" aria-labelledby="mcp-stdio-caption" tabindex="0"><code id="snip-stdio-local" class="language-json">{
   "mcpServers": {
     "theEngine": {
       "command": "node",
@@ -42,13 +227,26 @@ npm run build</code></pre>
 }</code></pre>
 </figure>
 
-<h3 id="http-openapi-transport">2. Streamable HTTP &amp; OpenAPI 3.1.0 Transport (Remote Agents &amp; Actions)</h3>
+<h3 id="http-openapi-transport">2. Self-Hosted Streamable HTTP &amp; OpenAPI 3.1.0 Transport</h3>
 <p>
-  Launch the HTTP service for remote agent runtimes, multi-agent <code>aiPC</code> orchestrators, or ChatGPT Custom Actions:
+  Launch the local HTTP service for multi-agent <code>aiPC</code> orchestrators or ChatGPT Custom Actions:
 </p>
-<figure>
-  <figcaption id="mcp-http-caption">Start the Streamable HTTP &amp; REST server (defaults to port <code>8787</code>):</figcaption>
-  <pre role="region" aria-labelledby="mcp-http-caption" tabindex="0"><code class="language-bash">cd mcp-combat
+<figure class="mcp-snippet-figure" style="margin-bottom: 1.25rem;">
+  <div class="mcp-snippet-bar">
+    <figcaption id="mcp-http-caption">Start local Streamable HTTP &amp; OpenAPI 3.1 server (port <code>8787</code>)</figcaption>
+    <span class="copy">
+      <button type="button" class="copy-button" command="--copy" commandfor="snip-http-local" aria-label="Copy local HTTP server startup commands">
+        <span class="icon icon-copy-idle" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+        </span>
+        <span class="icon icon-copy-done" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+        </span>
+      </button>
+      <span class="tip" role="status"></span>
+    </span>
+  </div>
+  <pre role="region" aria-labelledby="mcp-http-caption" tabindex="0"><code id="snip-http-local" class="language-bash">cd mcp-combat
 PORT=8787 npm run start:http</code></pre>
 </figure>
 <ul>
@@ -59,21 +257,21 @@ PORT=8787 npm run start:http</code></pre>
   <li><code>GET /llms.txt</code> &amp; <code>GET /health</code> — Service discovery summary and session health check.</li>
 </ul>
 
-<h2 id="aipc-integration">Connecting <code>aiPC</code> Companions to theEngine</h2>
+<h2 id="aipc-integration">Connecting <code>aiPC</code> Companions to <span class="brand-case">theEngine</span></h2>
 <p>
   External agents can pilot <strong><code>aiPC</code> Squad Companions</strong> alongside human players in three steps:
 </p>
 <ol>
-  <li><strong>Generate or Load an <code>aiPC</code> Operative:</strong> Call <code>chargen_create_character</code> with <code>controlMode: "aiPC"</code>, one of the five canonical Tactical Doctrines (<code>balanced</code>, <code>medic_support</code>, <code>cautious_recon</code>, <code>vanguard</code>, <code>bodyguard</code>), and an optional <code>aiPersona</code> directive—or register an existing sheet in a squad via <code>squad_manage_state</code>.</li>
+  <li><strong>Generate or Load an <code>aiPC</code> Operative:</strong> Call <code>chargen_create_character</code> with <code>controlMode: "aiPC"</code>, one of the five canonical Tactical Doctrines (<code>balanced</code>, <code>medic_support</code>, <code>cautious_recon</code>, <code>vanguard</code>, <code>bodyguard</code>), and an optional <code>aiPersona</code> directive&mdash;or register an existing sheet in a squad via <code>squad_manage_state</code>.</li>
   <li><strong>Run Adventure &amp; Survival Loops:</strong> Initialize a canonical or custom module with <code>adventure_initialize_session</code>, resolve environmental checks via <code>character_life_*</code> tools, and advance milestones with <code>adventure_advance_milestone</code>.</li>
   <li><strong>Escalate &amp; Sync Tactical Combat:</strong> Call <code>adventure_escalate_to_combat</code> (<code>mode: "escalate"</code>) to launch a 5-step <code>machina_*</code> encounter, resolve turns deterministically from Step 1 Surprise through Step 5 Segment Trauma, and sync wounds, ammo, and Performance Points back to the squad via <code>mode: "sync_outcome"</code> (with optional <code>firestore_sync</code> for live browser visibility in <a href="/machina/combat"><code>/machina/combat</code></a> and <a href="/machina/teams"><code>/machina/teams</code></a>).</li>
 </ol>
 
-<h2 id="tool-inventory">Deterministic Tool Inventory (23 Tools)</h2>
+<h2 id="tool-inventory">Full Deterministic Tool Inventory (23 Local Tools + 4 Public Demo Tools)</h2>
 
 <h3 id="tools-chargen-flight">Character Generation &amp; Star Travel (2 Tools)</h3>
 <ul>
-  <li><code>chargen_create_character</code> — Full Chapter 1 Steps 1–15 character creation (<code>rolled</code> or <code>racial_average</code>, Table <code>#1.4</code> Appearance, CO-scaled Table <code>#1.5</code> Damage Points, Encultured skills with Krane sex split, Table <code>#1.8</code> I.G.A.L. courses, Xeno-Disciplines check, and <code>aiPC</code> doctrine).</li>
+  <li><code>chargen_create_character</code> — Full Chapter 1 Steps 1&ndash;15 character creation (<code>rolled</code> or <code>racial_average</code>, Table <code>#1.4</code> Appearance, CO-scaled Table <code>#1.5</code> Damage Points, Encultured skills with Krane sex split, Table <code>#1.8</code> I.G.A.L. courses, Xeno-Disciplines check, and <code>aiPC</code> doctrine).</li>
   <li><code>flight_calculate_transit</code> — 3D Euclidean star-system distance, DeltaRatio drive tuning, DWarp transit duration, G-dampener acceleration/deceleration, and Micro-Singularity Crunch Hazard alert (<code>&gt; 1.39e-8</code>).</li>
 </ul>
 
@@ -81,7 +279,7 @@ PORT=8787 npm run start:http</code></pre>
 <ul>
   <li><code>character_life_attribute_check</code> — Single or opposed Attribute checks, Encumbrance Efficiency, Limb Ability Percentage (<code>AP</code>), and <code>+1 ATTR</code> Performance Point ticks.</li>
   <li><code>character_life_skill_check</code> — Procedures 1 (Simple), 2 (Table <code>#2.1</code>), and 3 (Xeno-Disciplines + mandatory Focus roll), turn durations, heat/AP modifiers, and strict Category PP ticks.</li>
-  <li><code>character_life_encumbrance_and_travel</code> —Carried gear mass vs. endurance limits, Newtonian <code>D = V &times; T</code> march solver, and inverse proportional Efficiency (Table <code>#2.9</code>).</li>
+  <li><code>character_life_encumbrance_and_travel</code> — Carried gear mass vs. endurance limits, Newtonian <code>D = V &times; T</code> march solver, and inverse proportional Efficiency (Table <code>#2.9</code>).</li>
   <li><code>character_life_wounds_and_healing</code> — Tables <code>#3-25</code> &amp; <code>#3-25.1</code> healing and attribute recovery, Pharmaceuticals (<code>endbleed</code>, <code>bioxin</code>, <code>instacast</code>, and Human/Eebek-gated <code>grim_reaper</code>), shock, and unconsciousness thresholds.</li>
   <li><code>character_life_performance_points</code> — Inspect, award, or spend Performance Points at <code>1:1</code> Category Experience, <code>5:1</code> Skill Aptitude, and <code>10:1</code> Attribute with strict category isolation.</li>
   <li><code>character_life_aging</code> — Table <code>#2.8</code> species lifespan brackets, aging attribute deltas, and CO disease resistance checks.</li>
@@ -105,14 +303,15 @@ PORT=8787 npm run start:http</code></pre>
   <li><code>machina_step2_primary_attack</code> — Resolve Step 2 Initiative and Procedure 3 <code>&gt;30</code> margin lockouts.</li>
   <li><code>machina_step3_action_ap</code> — Spend Action/Agility Points on movement (including Silent stealth), stance/cover transitions, weapon swaps, and reloads.</li>
   <li><code>machina_step4_preview_to_hit</code> — Preview deterministic Marksmanship, Table <code>#3.1</code> Range, Table <code>#3.2</code> Adversity, Net To-Hit%, and Lore Guardrails before committing an attack.</li>
-  <li><code>machina_step4_and_5_resolve_attack</code> — Execute To-Hit roll, Placed vs. Random Hit Location (enforcing sightless Wrist Laser rules), Table <code>#3.3</code> Tissue DP, KAR / Prism Suit laser reflection, and Segment Trauma.</li>
-  <li><code>machina_apply_triage</code> — Apply Field Medkit (<code>-8</code> DP) or Grim Reaper (<code>-14</code> DP, Human/Eebek xenobiology gated) stabilization.</li>
+  <li><code>machina_step4_and_5_resolve_attack</code> — Execute To-Hit roll, Placed vs. Random Hit Location (enforcing sightless Wrist Laser rules), Table <code>#3.3</code>/<code>#3.3.1</code> Tissue &amp; Organ System DP, KAR / Prism Suit laser reflection, and Segment Trauma.</li>
+  <li><code>machina_apply_triage</code> — Apply Field Medkit (<code>-8</code> DP) or Grim Reaper (<code>-14</code> DP, Human/Eebek xenobiology gated unless calibrated unit present) stabilization.</li>
   <li><code>machina_advance_turn_or_round</code> — Advance to the next active combatant or replenish round AP.</li>
 </ul>
 
 <h2 id="resources-and-discovery">Canonical Resources, Prompts &amp; Discovery Endpoints</h2>
 <ul>
-  <li><strong>12 MCP Resources:</strong> <code>machina://rules/procedures</code>, <code>machina://tables/weapons</code>, <code>machina://tables/armors</code>, <code>machina://tables/species-combat</code>, <code>machina://presets/encounters</code>, <code>genesis://tables/character-life</code>, <code>genesis://tables/medical-and-healing</code>, <code>genesis://tables/chargen</code>, <code>genesis://tables/star-travel</code>, <code>genesis://species/catalog</code>, <code>genesis://equipment/catalog</code>, and <code>genesis://adventures/catalog</code>.</li>
-  <li><strong>3 GM Prompts:</strong> <code>genesis_living_world_narrator</code>, <code>genesis-gm-conductor</code>, and <code>explain-procedure-tiers</code>.</li>
+  <li><strong>Public Demo Resource &amp; Prompt (<code>https://genesisrpg.com/mcp</code>):</strong> <code>genesis://demo/carakuss-dawn</code> and <code>play_carakuss_dawn</code>.</li>
+  <li><strong>12 Full-Suite MCP Resources:</strong> <code>machina://rules/procedures</code>, <code>machina://tables/weapons</code>, <code>machina://tables/armors</code>, <code>machina://tables/species-combat</code>, <code>machina://presets/encounters</code>, <code>genesis://tables/character-life</code>, <code>genesis://tables/medical-and-healing</code>, <code>genesis://tables/chargen</code>, <code>genesis://tables/star-travel</code>, <code>genesis://species/catalog</code>, <code>genesis://equipment/catalog</code>, and <code>genesis://adventures/catalog</code>.</li>
+  <li><strong>3 Full-Suite GM Prompts:</strong> <code>genesis_living_world_narrator</code>, <code>genesis-gm-conductor</code>, and <code>explain-procedure-tiers</code>.</li>
   <li><strong>Site-Wide Machine-Readable Indexes:</strong> <a href="/llms.txt"><code>https://genesisrpg.com/llms.txt</code></a> (concise LLM index), <a href="/llms-full.txt"><code>https://genesisrpg.com/llms-full.txt</code></a> (full-text rulebook &amp; lore corpus), and <a href="/search-index.json"><code>https://genesisrpg.com/search-index.json</code></a> (structured JSON archive).</li>
 </ul>

@@ -281,13 +281,13 @@ export function createPresetEncounter(
       maxAp: 63,
       alertness: 'Focused',
       stance: 'coverQuarter', // Sitting by camp log (yields exact Adversity 19 in Proc 3!)
-      weaponId: 'stingRay',
-      ammo: 8,
-      armorId: 'vacSuit',
+      weaponId: 'autoPistol',
+      ammo: 40,
+      armorId: 'none',
       awake: true,
       lockedOut: false,
-      // Exact canonical DP: Right Upper Arm / Shoulder = 22 DP!
-      segments: buildDamageRecord('Low Kaa', 43, { rightArm: 22, leftArm: 22 })
+      // Exact canonical DP: Right Shoulder / Upper Arm = 22 DP!
+      segments: buildDamageRecord('Low Kaa', 43, { rightArm: 22, leftArm: 22, upperTorso: 22 })
     },
     {
       id: 'ktchk',
@@ -298,7 +298,7 @@ export function createPresetEncounter(
       aiDoctrine: 'cautious_recon',
       aiPersona: 'Chittering Blue Aracnian scout with 345 AG lightning reflexes; takes high-ground cover and flanks ambushers.',
       race: 'Blue Aracnian',
-      stats: { PS: 65, AG: 345, CO: 145, PR: 170, AIM: 148, BRAWL: 182, MOVE: 185 },
+      stats: { PS: 65, AG: 345, CO: 145, PR: 172, AIM: 148, BRAWL: 182, MOVE: 185 },
       ap: 345,
       maxAp: 345,
       alertness: 'Sleeping',
@@ -306,7 +306,7 @@ export function createPresetEncounter(
       weaponId: 'autolaser',
       ammo: 22,
       armorId: 'none',
-      awake: false, // Wakes in Procedure 3 if rolling under Avg(170, -10) = 80!
+      awake: false, // Wakes in Procedure 3 if rolling under Avg(172, -10) = 81!
       lockedOut: false,
       segments: buildDamageRecord('Blue Aracnian', 145)
     }
@@ -329,6 +329,8 @@ export function createPresetEncounter(
     initiativeOrder: [],
     initiativeRolls: null,
     activeCombatantId: 'vaughn',
+    hasLowKaaGrimReaper: true,
+    nixoleStabilized: false,
     combatants,
     combatLog: [
       {
