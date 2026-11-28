@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest';
 import {
   chargenCreateCharacter,
   computeDamagePointsRecord,
+  computeRolledHeight,
   getEnculturedSkills,
+  HEIGHT_VARIATION_TABLE_11,
   RACES_TABLE_1
 } from '../chargenRules';
 import {
@@ -27,8 +29,23 @@ describe('/machina/ <-> MCP Single Source of Truth Parity Suite', () => {
       rngSeed: 'machina-parity-1'
     });
     expect(generated.character.attributes.ps).toBe(50);
+    expect(generated.character.vitals.height).toBe(1.71);
     expect(generated.character.damagePoints).toEqual(computeDamagePointsRecord('human', 50));
     expect(generated.mathAudit.engine).toBe('theEngine');
+
+    // Verify Table #1.11 1:10sd height variation in rolled mode
+    expect(HEIGHT_VARIATION_TABLE_11.human.male).toEqual({ avg: 1.84, base: 1.62, step: 0.04 });
+    expect(computeRolledHeight('human', 'male', 1)).toBe(1.66);
+    expect(computeRolledHeight('human', 'male', 10)).toBe(2.02);
+    const rolledHuman = chargenCreateCharacter({
+      name: 'Rolled-Human',
+      raceKey: 'human',
+      sex: 'Male',
+      mode: 'rolled',
+      rngSeed: 'height-seed-1'
+    });
+    expect(rolledHuman.character.vitals.height).toBeGreaterThanOrEqual(1.66);
+    expect(rolledHuman.character.vitals.height).toBeLessThanOrEqual(2.02);
 
     const kraneFemale = getEnculturedSkills('krane', 'Female').map((s) => s.name);
     expect(kraneFemale).toContain('Logistics');

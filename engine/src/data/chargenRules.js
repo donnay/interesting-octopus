@@ -8,6 +8,7 @@ export {
   DAMAGE_POINTS_TABLE_5,
   ENCULTURED_SKILLS_TABLE_7,
   HEIGHT_TABLE_12,
+  HEIGHT_VARIATION_TABLE_11,
   IGAL_COURSES_TABLE_8,
   INFLUENCE_TABLE_4,
   KRANE_FEMALE_ENCULTURED_SKILLS,
@@ -19,6 +20,7 @@ export {
   RACIAL_AVERAGES,
   SHEET_SKILLS_MANIFEST,
   STARTING_AGE_TABLE_13,
+  computeRolledHeight,
   getInfluenceMod,
   lookupTable1_8IgalCourseYears
 } from '@genesis-rules/tables/chargenTables';

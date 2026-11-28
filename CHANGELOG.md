@@ -7,9 +7,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 ## [Unreleased]
 
 ### Added
+- **`TheEngine.com` Footer Links Across Portal & Engine (#180)** (`src/_includes/partials/footer.njk`, `engine/src/components/SiteFooter.jsx`):
+  - Added external `TheEngine.com` links (`https://theengine.com`) under the **Home** footer navigation column and in the sub-footer copyright/hosting credit line across all Eleventy portal pages and `/machina/*` routes.
+- **Table #1.11 `1:10sd` Height Variation Formulas Across Docs, `theEngine` & MCP (#156)** (`src/regulum/characters/char-gen-tables/index.html`, `src/regulum/characters/character-generation/index.html`, `shared/genesis-rules/tables/chargenTables.ts`, `shared/genesis-rules/chargen.ts`, `engine/src/data/chargenRules.js`, `engine/src/components/CharacterGenerator.jsx`, `mcp-combat/src/server/resources.ts`):
+  - Expanded **Table #1.11 - Height** with per-species Male and Female `Base + (1:10sd × step)` roll formulas (~±10% variation around each racial mean), accessible `scope` headers, and `Short` / `Average` / `Tall` roll guidance tied to **Table #1.13 Mass Adjustment**.
+  - Updated `CharacterGenerator.jsx`, `chargenCreateCharacter` (`mode: 'rolled'`), and the `genesis://tables/chargen` MCP resource (`HEIGHT_VARIATION_TABLE_11`) to roll `1:10sd` height variations while keeping flat averages for `racial_average` mode.
 - **Contextual `theEngine` (*Caudex Machina*) Cross-Links Across Rulebooks & Lore (#166)** (`src/assets/css/site-chrome.css`, `src/regulum/**`, `src/centia/**`):
   - Added accessible `.machina-callout` wizard launch banners across 29 *Caudex Regulum* and *Caudex Centia* pages (Introduction, Characters & Generation/Tables/Example/Sheet/Occupations, Character Life/Tables/Star Travel, Combat/Tables/Damage Tables/Example, Adventures & modules, Centia hub, Races & Player Races, Economics, Star Systems, and Technology/Tables/Weapons/Defense/Medical/Starships), linking readers directly to the matching interactive tools in `/machina/*` (`/machina/generator`, `/machina/life`, `/machina/combat`, `/machina/adventure`, `/machina/flight`, `/machina/shop`, `/machina/universe`, `/machina/teams`, `/machina/vault`, and `/machina/dice`).
   - Styled `.machina-callout` in `site-chrome.css` with WCAG AA Light/Dark contrast, `@media (forced-colors: active)` system-color borders/buttons, and `@media print` suppression so printed rulebooks stay clean.
+
+### Fixed
+- **Homepage Feature Card Copy & Typography Fixes (#177)** (`src/index.html`, `engine/src/components/SiteFooter.jsx`):
+  - Corrected typos across the lower homepage feature cards (*Knowledge*, *Character Races*, *Trading - A Respectable Occupation*, and *Politics*) while preserving the *theEngine* feature card, and aligned *Caudex Universum* story titles in `SiteFooter.jsx`.
 
 ### Changed
 - **Seamless Portal ↔ `theEngine` Navigation & Clean-URL Cache Headers (#166)** (`engine/src/components/SiteHeader.jsx`, `firebase.json`, `src/regulum/character-life/star-travel/index.html`):

@@ -7,6 +7,7 @@ import {
   DAMAGE_POINTS_TABLE_5,
   ENCULTURED_SKILLS_TABLE_7,
   HEIGHT_TABLE_12,
+  HEIGHT_VARIATION_TABLE_11,
   KRANE_FEMALE_ENCULTURED_SKILLS,
   LANGUAGES_TABLE_9,
   lookupTable1_8IgalCourseYears,
@@ -17,6 +18,7 @@ import {
   RACIAL_AVERAGES,
   SHEET_SKILLS_MANIFEST,
   STARTING_AGE_TABLE_13,
+  computeRolledHeight,
   getInfluenceMod
 } from './tables/chargenTables.js';
 import { lookupTable2_2XenoFocusPct } from './tables/lifeTables.js';
@@ -426,7 +428,17 @@ export function chargenCreateCharacter(input: ChargenCreateInput = {}): ChargenC
     mode === 'racial_average'
       ? ageSpec.typical
       : ageSpec.base + roller.rollDice(ageSpec.dice, ageSpec.sides, 'Starting Age').sum;
-  const height = (HEIGHT_TABLE_12[raceKey] || HEIGHT_TABLE_12.human)[sexField];
+  const heightSpec = (HEIGHT_VARIATION_TABLE_11[raceKey] || HEIGHT_VARIATION_TABLE_11.human)[sexField];
+  let height: number;
+  if (mode === 'racial_average') {
+    height = heightSpec.avg;
+  } else {
+    const heightRoll = roller.rollD10('Height 1:10sd');
+    height = computeRolledHeight(raceKey, sexField, heightRoll);
+    formulas.push(
+      `Height (Table #1.11): ${heightSpec.base.toFixed(2)} + (${heightRoll} * ${heightSpec.step.toFixed(2)}) = ${height.toFixed(2)} m`
+    );
+  }
   const mass = (MASS_TABLE_10[raceKey] || MASS_TABLE_10.human)[sexField];
   const wealthRoll = mode === 'racial_average' ? 2 : Math.max(1, Math.round(roller.rollD1000('Wealth 1:1000sd') / 250));
   const wealth = occEntry.mult * wealthRoll;
