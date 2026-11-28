@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { trackEvent } from '../utils/analytics';
 import { 
   rollDie, 
   rollDice, 
@@ -354,6 +355,12 @@ export default function CharacterGenerator({ onSaveSuccess, onOpenAuth, onOpenSh
   // Full Character Auto-Gen
   const handleGenerateFullCharacter = () => {
     rollAllAttributes(selectedRaceKey);
+    trackEvent('character_generate', {
+      engine_module: 'generator',
+      species: selectedRaceKey,
+      occupation: selectedOccupation,
+      control_mode: controlMode
+    });
   };
 
   // AI Character Portrait Generator using official Google Gemini Nano Banana model
@@ -400,6 +407,11 @@ export default function CharacterGenerator({ onSaveSuccess, onOpenAuth, onOpenSh
         setPortraitSeed(seedVal);
       }
       setGenerationSource('Google Gemini Nano Banana (Official Native API)');
+      trackEvent('portrait_generate', {
+        engine_module: 'generator',
+        species: selectedRaceKey,
+        occupation: selectedOccupation
+      });
     } catch (err) {
       console.error('Failed to generate portrait:', err);
       setGeminiError(err.message || 'Error generating portrait with Google Gemini');
@@ -462,6 +474,14 @@ export default function CharacterGenerator({ onSaveSuccess, onOpenAuth, onOpenSh
       };
 
       await saveCharacter(user.uid, charData);
+      trackEvent('character_save', {
+        engine_module: 'generator',
+        species: selectedRaceKey,
+        occupation: selectedOccupation,
+        control_mode: controlMode,
+        ai_doctrine: controlMode === 'aiPC' ? aiDoctrine : undefined,
+        is_anonymous: Boolean(user.isAnonymous)
+      });
       setSaveStatus('Character successfully stored in your Cloud Foundation Database!');
       if (onSaveSuccess) onSaveSuccess();
     } catch (err) {

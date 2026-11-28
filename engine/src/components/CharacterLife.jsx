@@ -5,6 +5,7 @@ import { getUserTeams, getPublicTeams } from '../services/teamService';
 import { getCharacters, getPublicCharacterById, getCharacterById } from '../services/characterService';
 import { hydrateCharacter, STARTING_AGE_TABLE_13 } from '../data/chargenRules';
 import { AIPC_DOCTRINE_MAP } from '../data/aipcDoctrines';
+import { trackEvent } from '../utils/analytics';
 import {
   ADVENTURE_HANDOFF_STORAGE_KEY,
   ADVENTURES_CATALOG,
@@ -561,6 +562,13 @@ export default function CharacterLife({ onSelectCharacter, onOpenAuth }) {
 
     setCurrentResults(resolved);
     setSessionLog((prev) => [...resolved, ...prev].slice(0, 30));
+    trackEvent('life_check_resolve', {
+      engine_module: 'life',
+      life_event_id: eventId,
+      adventure_id: currentAdventure?.id || 'standalone',
+      roll_mode: rollMode,
+      party_size: resolved.length
+    });
 
     const summary = resolved
       .map((r) => `${r.character.name}: ${r.outcomeLabel} (rolled ${r.roll} vs ${r.targetPct}%)`)

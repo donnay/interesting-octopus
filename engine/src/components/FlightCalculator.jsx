@@ -6,6 +6,7 @@ import {
   calculateStellarTransit
 } from '@genesis-rules/flight';
 import { updateFlightCalculatorMeta, updateCharacterShareMeta } from '../utils/seoMeta';
+import { trackEvent } from '../utils/analytics';
 
 function normalizeLocationQuery(str) {
   return String(str || '')
@@ -99,6 +100,12 @@ export default function FlightCalculator() {
       setOriginY(found.y);
       setOriginZ(found.z);
     }
+    trackEvent('flight_route_select', {
+      engine_module: 'flight',
+      origin_system: systemName,
+      dest_system: destPreset,
+      ship_preset: shipPreset
+    });
   };
 
   // Handle Destination Preset Change
@@ -110,6 +117,12 @@ export default function FlightCalculator() {
       setDestY(found.y);
       setDestZ(found.z);
     }
+    trackEvent('flight_route_select', {
+      engine_module: 'flight',
+      origin_system: originPreset,
+      dest_system: systemName,
+      ship_preset: shipPreset
+    });
   };
 
   // Swap Origin and Destination

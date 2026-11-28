@@ -1,5 +1,6 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { ADVENTURE_HANDOFF_STORAGE_KEY } from '../data/adventuresCatalog';
+import { trackEvent } from '../utils/analytics';
 import {
   Shield,
   Crosshair,
@@ -357,6 +358,11 @@ export default function CombatWizard() {
     }
 
     const safePreset = key === 'andromedian' ? 'andromedian' : 'carakuss';
+    trackEvent('combat_preset_load', {
+      engine_module: 'combat',
+      preset: safePreset,
+      procedure_level: procedure
+    });
     const fresh = createPresetEncounter(safePreset, procedure);
     setPresetKey(safePreset);
     setEncounter(fresh);
@@ -499,6 +505,12 @@ export default function CombatWizard() {
   // STEP 1: RESOLVE SURPRISE
   // ==========================================================================
   const handleResolveSurprise = (useCanonicalExample = false) => {
+    trackEvent('combat_surprise_resolve', {
+      engine_module: 'combat',
+      preset: presetKey,
+      procedure_level: procedure,
+      roll_mode: useCanonicalExample ? 'rulebook_benchmark' : diceMode
+    });
     const entries: SurpriseRollEntry[] = [];
     const updatedCombatants = combatants.map((c) => {
       const isSleeping = c.alertness === 'Sleeping' && !c.awake;
@@ -802,6 +814,12 @@ export default function CombatWizard() {
           : c
       )
     }));
+    trackEvent('combat_attack_resolve', {
+      engine_module: 'combat',
+      preset: presetKey,
+      procedure_level: procedure,
+      weapon_type: isMelee ? 'melee' : weapon.type
+    });
 
     let roll = rollD100();
     if (diceMode === 'tabletop') {
@@ -1099,6 +1117,11 @@ export default function CombatWizard() {
   // Field Medical Triage via shared canonical applyTriage
   const handleApplyTriage = (charId: string, mode: 'medkit' | 'grimReaper') => {
     const res = applyTriage(encounter, { targetId: charId, mode });
+    trackEvent('combat_triage_apply', {
+      engine_module: 'combat',
+      triage_mode: mode,
+      applied: Boolean(res.applied)
+    });
     if (!res.applied) {
       setNarration({
         title: 'Xenobiology Warning — Grim Reaper Incompatible!',
@@ -1122,6 +1145,11 @@ export default function CombatWizard() {
   const handleExecuteAiPcTurn = () => {
     if (!attacker || attacker.controlMode !== 'aiPC') return;
     const doctrine = attacker.aiDoctrine || 'balanced';
+    trackEvent('aipc_turn_execute', {
+      engine_module: 'combat',
+      ai_doctrine: doctrine,
+      procedure_level: procedure
+    });
     const personaSnippet = attacker.aiPersona
       ? ` (${attacker.name}: "${attacker.aiPersona.slice(0, 120)}${attacker.aiPersona.length > 120 ? '…' : ''}")`
       : '';

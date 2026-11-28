@@ -46,7 +46,7 @@ description: "We are happy to hear what you think. Please let us know."
                       storageBucket: "genesisrpg-site.firebasestorage.app",
                       messagingSenderId: "1053533444020",
                       appId: "1:1053533444020:web:08980b8f389078816dc4e1",
-                      measurementId: "G-BLYB9DPFGE",
+                      measurementId: "G-WQ787F9BJ0",
                     };
 
                     firebase.initializeApp(firebaseConfig);
@@ -71,6 +71,9 @@ description: "We are happy to hear what you think. Please let us know."
                         sendContactEmail({ name, email, message })
                           .then((result) => {
                             console.log("Email sent successfully:", result);
+                            if (typeof window.gtag === "function") {
+                              window.gtag("event", "contact_form_submit", { surface: "portal" });
+                            }
                             window.location.href = "../success/index.html";
                           })
                           .catch((error) => {
