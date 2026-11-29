@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="InterGalactic Trade Authority Hexagonal Seal">
+  <defs>
+    <linearGradient id="igta-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2e1065" />
+      <stop offset="55%" stop-color="#14112f" />
+      <stop offset="100%" stop-color="#070814" />
+    </linearGradient>
+    <linearGradient id="igta-gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fef08a" />
+      <stop offset="50%" stop-color="#f59e0b" />
+      <stop offset="100%" stop-color="#b45309" />
+    </linearGradient>
+  </defs>
+
+  <!-- Hexagonal Platinum/Gold Courant Slug Silhouette -->
+  <polygon points="256,24 458,140 458,372 256,488 54,372 54,140" fill="url(#igta-bg)" stroke="url(#igta-gold)" stroke-width="11" stroke-linejoin="round" />
+  <polygon points="256,48 436,152 436,360 256,464 76,360 76,152" fill="none" stroke="#c084fc" stroke-width="2.2" stroke-opacity="0.65" />
+
+  <!-- Counter-Rotating Interstellar Trade Orbit Arrows -->
+  <path d="M 142,240 A 114,114 0 0,1 362,198" fill="none" stroke="url(#igta-gold)" stroke-width="5" stroke-linecap="round" />
+  <polygon points="370,210 348,198 366,184" fill="#fde047" />
+  <path d="M 370,264 A 114,114 0 0,1 150,306" fill="none" stroke="#38bdf8" stroke-width="5" stroke-linecap="round" />
+  <polygon points="142,294 164,306 146,320" fill="#38bdf8" />
+
+  <!-- Central Courant Crystal & Dit (Đ) Monogram -->
+  <polygon points="256,152 316,204 316,292 256,344 196,292 196,204" fill="#0d0b21" stroke="url(#igta-gold)" stroke-width="4" />
+  <text x="256" y="274" text-anchor="middle" fill="#fef08a" font-family="'Orbitron', 'Georgia', serif" font-size="78" font-weight="900">Đ</text>
+
+  <!-- Top & Bottom IGTA Plates -->
+  <rect x="170" y="84" width="172" height="42" rx="7" fill="#090818" stroke="url(#igta-gold)" stroke-width="3" />
+  <text x="256" y="114" text-anchor="middle" fill="#fef08a" font-family="'Orbitron', 'Arial Black', sans-serif" font-size="27" font-weight="900" letter-spacing="8">IGTA</text>
+
+  <rect x="116" y="362" width="280" height="32" rx="6" fill="#090818" stroke="#c084fc" stroke-width="2" />
+  <text x="256" y="383" text-anchor="middle" fill="#e9d5ff" font-family="'Share Tech Mono', 'Consolas', monospace" font-size="11.5" font-weight="700" letter-spacing="1.4">INTERGALACTIC TRADE AUTHORITY</text>
+  <text x="256" y="414" text-anchor="middle" fill="#fde047" font-family="'Share Tech Mono', 'Consolas', monospace" font-size="11" font-weight="700" letter-spacing="1.8">COURANT • DIT EXCHANGE</text>
+</svg>

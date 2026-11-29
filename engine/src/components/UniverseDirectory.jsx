@@ -4,6 +4,7 @@ import { getUniverseCharacters } from '../services/characterService';
 import { hydrateCharacter } from '../data/chargenRules';
 import { RACE_VISUAL_PROFILES } from '../data/raceVisuals';
 import { AIPC_DOCTRINE_MAP } from '../data/aipcDoctrines';
+import { resolveCharacterBranchPatch } from '../data/psfBranches';
 import { updateCharacterShareMeta } from '../utils/seoMeta';
 import {
   Globe,
@@ -277,6 +278,7 @@ export default function UniverseDirectory({ onSelectCharacter }) {
             const primaryStory = Array.isArray(char.storyAppearances)
               ? char.storyAppearances[0]
               : null;
+            const branchPatch = resolveCharacterBranchPatch(char);
 
             return (
               <article
@@ -332,6 +334,17 @@ export default function UniverseDirectory({ onSelectCharacter }) {
                     </div>
 
                     <div className="flex flex-col items-end gap-1 shrink-0">
+                      {branchPatch && (
+                        <img
+                          src={branchPatch.svgUrl}
+                          alt={`${branchPatch.code} branch emblem`}
+                          title={`${branchPatch.name} (${branchPatch.code})`}
+                          loading="lazy"
+                          width="28"
+                          height="28"
+                          className="w-7 h-7 object-contain drop-shadow"
+                        />
+                      )}
                       {char.isCanonical ? (
                         <span className="px-2 py-0.5 text-[9px] font-mono rounded bg-amber-950/80 text-amber-300 border border-amber-500/50 uppercase">
                           CANON LORE
@@ -344,9 +357,8 @@ export default function UniverseDirectory({ onSelectCharacter }) {
                       {char.controlMode === 'aiPC' && (
                         <span
                           className="px-2 py-0.5 text-[9px] font-mono rounded bg-fuchsia-950/80 text-fuchsia-300 border border-fuchsia-500/50 flex items-center gap-1"
-                          title={`Recruitable AI GM Companion (${
-                            AIPC_DOCTRINE_MAP[char.aiDoctrine]?.shortLabel || 'Balanced'
-                          })`}
+                          title={`Recruitable AI GM Companion (${AIPC_DOCTRINE_MAP[char.aiDoctrine]?.shortLabel || 'Balanced'
+                            })`}
                         >
                           <Bot className="w-2.5 h-2.5" aria-hidden="true" />
                           <span>

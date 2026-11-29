@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="CCOP Silver Anodized Triangle Patch with Galactic Script">
+  <defs>
+    <linearGradient id="ccop-anodized" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f8fafc" />
+      <stop offset="28%" stop-color="#cbd5e1" />
+      <stop offset="52%" stop-color="#64748b" />
+      <stop offset="78%" stop-color="#e2e8f0" />
+      <stop offset="100%" stop-color="#475569" />
+    </linearGradient>
+    <linearGradient id="ccop-core" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#1e293b" />
+      <stop offset="55%" stop-color="#0f172a" />
+      <stop offset="100%" stop-color="#020617" />
+    </linearGradient>
+  </defs>
+
+  <!-- Canonical Outer Brushed Silver Anodized Triangle -->
+  <polygon points="256,34 476,442 36,442" fill="url(#ccop-anodized)" stroke="#f8fafc" stroke-width="5" stroke-linejoin="round" />
+  <!-- Beveled Inner Recess -->
+  <polygon points="256,66 448,424 64,424" fill="url(#ccop-core)" stroke="#94a3b8" stroke-width="4" stroke-linejoin="round" />
+  <polygon points="256,90 426,410 86,410" fill="none" stroke="#38bdf8" stroke-width="1.6" stroke-opacity="0.55" stroke-linejoin="round" />
+
+  <!-- Subtle Brushed Metallic Sheen Lines -->
+  <g stroke="#e2e8f0" stroke-opacity="0.08" stroke-width="2">
+    <line x1="160" y1="220" x2="310" y2="370" />
+    <line x1="190" y1="180" x2="360" y2="350" />
+    <line x1="130" y1="270" x2="270" y2="410" />
+  </g>
+
+  <!-- Shadowed Planet & Clandestine Overwatch Eye / Silenced Crosshair -->
+  <circle cx="256" cy="264" r="50" fill="#090d16" stroke="#cbd5e1" stroke-width="3" />
+  <!-- Eclipse Crescent -->
+  <path d="M 241,217 A 48,48 0 1,0 241,311 A 38,44 0 1,1 241,217 Z" fill="#38bdf8" opacity="0.7" />
+  <!-- Precision Reticle -->
+  <line x1="192" y1="264" x2="320" y2="264" stroke="#e2e8f0" stroke-width="1.8" stroke-opacity="0.75" />
+  <line x1="256" y1="200" x2="256" y2="328" stroke="#e2e8f0" stroke-width="1.8" stroke-opacity="0.75" />
+  <circle cx="256" cy="264" r="13" fill="none" stroke="#f8fafc" stroke-width="2.5" />
+  <circle cx="256" cy="264" r="4" fill="#38bdf8" />
+
+  <!-- Geometric Galactic Script Glyphs Above -->
+  <g stroke="#cbd5e1" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <!-- Galactic Script C-C-O-P Rune Sequence -->
+    <path d="M 226,178 L 216,186 L 226,194" />
+    <path d="M 244,178 L 234,186 L 244,194 M 239,186 H 247" />
+    <polygon points="262,177 271,186 262,195 253,186" />
+    <path d="M 281,194 V 178 H 292 L 287,186 H 281" />
+  </g>
+
+  <!-- Anodized Nameplate Emblazoned with CCOP -->
+  <polygon points="132,334 380,334 398,382 114,382" fill="url(#ccop-anodized)" stroke="#0f172a" stroke-width="2.5" />
+  <text x="256" y="369" text-anchor="middle" fill="#090d16" font-family="'Orbitron', 'Arial Black', sans-serif" font-size="33" font-weight="900" letter-spacing="11">CCOP</text>
+
+  <text x="256" y="403" text-anchor="middle" fill="#94a3b8" font-family="'Share Tech Mono', 'Consolas', monospace" font-size="12" font-weight="700" letter-spacing="2.8">CLANDESTINE OPERATIONS • 2158</text>
+</svg>

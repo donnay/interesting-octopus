@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Marine Federation Corps 1st Brigade Patch">
+  <defs>
+    <linearGradient id="mfc-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#450a0a" />
+      <stop offset="55%" stop-color="#1c0910" />
+      <stop offset="100%" stop-color="#090a12" />
+    </linearGradient>
+    <linearGradient id="mfc-brass" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fef08a" />
+      <stop offset="50%" stop-color="#eab308" />
+      <stop offset="100%" stop-color="#854d0e" />
+    </linearGradient>
+  </defs>
+
+  <!-- Octagonal Heavy Assault Armor Crest -->
+  <polygon points="162,36 350,36 476,162 476,350 350,476 162,476 36,350 36,162" fill="url(#mfc-bg)" stroke="url(#mfc-brass)" stroke-width="11" stroke-linejoin="round" />
+  <polygon points="172,56 340,56 456,172 456,340 340,456 172,456 56,340 56,172" fill="none" stroke="#fb7185" stroke-width="2.2" stroke-opacity="0.65" />
+
+  <!-- Corner Armor Rivets -->
+  <g fill="url(#mfc-brass)">
+    <circle cx="170" cy="72" r="5" /><circle cx="342" cy="72" r="5" />
+    <circle cx="440" cy="170" r="5" /><circle cx="440" cy="342" r="5" />
+    <circle cx="342" cy="440" r="5" /><circle cx="170" cy="440" r="5" />
+    <circle cx="72" cy="342" r="5" /><circle cx="72" cy="170" r="5" />
+  </g>
+
+  <!-- Crossed Planetary Boarding Blades / Rifles Behind Globe -->
+  <g stroke="url(#mfc-brass)" stroke-width="9" stroke-linecap="round">
+    <line x1="126" y1="348" x2="386" y2="152" />
+    <line x1="386" y1="348" x2="126" y2="152" />
+  </g>
+  <polygon points="396,144 370,152 382,168" fill="#fef08a" />
+  <polygon points="116,144 142,152 130,168" fill="#fef08a" />
+
+  <!-- Planetary Theatre Wireframe Globe -->
+  <circle cx="256" cy="252" r="92" fill="#130912" stroke="url(#mfc-brass)" stroke-width="4.5" />
+  <g fill="none" stroke="#fb7185" stroke-width="2" stroke-opacity="0.75">
+    <ellipse cx="256" cy="252" rx="46" ry="92" />
+    <ellipse cx="256" cy="252" rx="92" ry="38" />
+    <line x1="164" y1="252" x2="348" y2="252" />
+    <line x1="256" y1="160" x2="256" y2="344" />
+  </g>
+
+  <!-- Orbital Drop Chevron -->
+  <polygon points="256,294 214,218 236,218 256,256 276,218 298,218" fill="url(#mfc-brass)" />
+
+  <!-- Top & Bottom Brigade Plates -->
+  <rect x="164" y="88" width="184" height="44" rx="6" fill="#0d060a" stroke="url(#mfc-brass)" stroke-width="3" />
+  <text x="256" y="119" text-anchor="middle" fill="#fef08a" font-family="'Orbitron', 'Arial Black', sans-serif" font-size="29" font-weight="900" letter-spacing="9">M F C</text>
+
+  <rect x="128" y="364" width="256" height="34" rx="6" fill="#0d060a" stroke="#f43f5e" stroke-width="2.2" />
+  <text x="256" y="386" text-anchor="middle" fill="#fecdd3" font-family="'Share Tech Mono', 'Consolas', monospace" font-size="13" font-weight="700" letter-spacing="2">MARINE FEDERATION CORPS</text>
+  <text x="256" y="422" text-anchor="middle" fill="#fde047" font-family="'Share Tech Mono', 'Consolas', monospace" font-size="11.5" font-weight="700" letter-spacing="1.8">1ST BRIGADE • EST. 2146</text>
+</svg>
