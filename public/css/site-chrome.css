@@ -1808,6 +1808,53 @@ html.dark .mcp-snippet-figure {
   outline-offset: 2px;
 }
 
+.utility-admin-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 24px;
+  padding: 0 9px;
+  margin: 0;
+  border-radius: 6px;
+  border: 1px solid rgba(251, 191, 36, 0.45);
+  background: rgba(180, 83, 9, 0.22);
+  color: #fde68a;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.utility-admin-btn:hover,
+.utility-admin-btn:focus-visible,
+.utility-admin-btn[aria-expanded="true"] {
+  background: rgba(217, 119, 6, 0.35);
+  border-color: #fbbf24;
+  color: #ffffff;
+}
+
+.utility-admin-btn:focus-visible {
+  outline: 2px solid #fbbf24;
+  outline-offset: 2px;
+}
+
+.admin-menu-dropdown {
+  min-width: 225px;
+}
+
+/* Native modal <dialog> scroll containment (modern-web-guidance dialog Rule 1) */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background-color: rgba(2, 6, 23, 0.78);
+}
+
 /* Non-modal <dialog>: Set margin: 0 for clamped viewport coordinates and
    NEVER set display unconditionally on dialog (scope strictly to [open]). */
 dialog.genesis-dice-tray-dialog {

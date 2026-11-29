@@ -5,6 +5,7 @@ import { getCharacters, updateCharacterShopping } from '../services/characterSer
 import { hydrateCharacter } from '../data/chargenRules';
 import { AIPC_DOCTRINE_MAP } from '../data/aipcDoctrines';
 import { trackEvent } from '../utils/analytics';
+import { useMergedCatalog } from '../services/catalogOverlayService';
 import {
   ACTIVE_ADVENTURE_CONTEXT_KEY,
   STARTER_TEAMS,
@@ -349,9 +350,11 @@ export default function GenesisShop({ onSelectCharacter, onOpenAuth }) {
     };
   };
 
+  const { items: liveShoppingItems } = useMergedCatalog('equipment');
+
   const filteredAndSortedItems = useMemo(() => {
     const q = query.trim().toLowerCase();
-    const filtered = SHOPPING_ITEMS.filter((item) => {
+    const filtered = liveShoppingItems.filter((item) => {
       if (categoryGroup !== 'all' && item.categoryGroup !== categoryGroup) return false;
       if (tableFilter !== 'all' && item.tableId !== tableFilter) return false;
       if (!isItemAvailableInMarket(item.availability, marketTier, { includeRare, includeBlackMarket })) {
@@ -721,7 +724,7 @@ export default function GenesisShop({ onSelectCharacter, onOpenAuth }) {
     };
 
     const pickAffordable = (predicate) => {
-      const candidates = SHOPPING_ITEMS.filter(
+      const candidates = liveShoppingItems.filter(
         (it) =>
           !existingIds.has(it.id) &&
           it.buyCostDits != null &&

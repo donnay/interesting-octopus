@@ -25,21 +25,20 @@ rules_version = '2';
 // Document ID: auto-generated or client-generated character UUID/alphanumeric string
 // Description: Player character sheets saved by authenticated users in their personal vault.
 //              Readable by the owner (userId) OR by Engine Staff / Super Admins (including via collectionGroup).
-//              Creatable by the owner (userId).
-//              Updatable and deletable by the owner (userId) OR by Engine Staff / Super Admins.
+//              Creatable, updatable, and deletable by the owner (userId) OR by Engine Staff / Super Admins.
 //
 // Collection: public_characters/{characterId}
 // Document ID: character UUID/alphanumeric string
 // Description: Universal / Public character sheets readable by all visitors.
-//              Creatable by authenticated users (setting themselves as authorId).
-//              Updatable by the character owner/creator OR by Engine Staff / Super Admins.
+//              Creatable by authenticated users (setting themselves as authorId) OR by Engine Staff / Super Admins.
+//              Updatable by the character owner/creator (keeping authorId unchanged) OR by Engine Staff / Super Admins.
 //              Deletable by the character owner/creator OR by Engine Staff / Super Admins.
 //
 // Collection: teams/{teamId}
 // Document ID: team UUID or alphanumeric string
 // Description: Operative teams consisting of one or more characters and participating users.
 //              Readable if public, or if caller is team owner, in userIds, or Engine Staff / Super Admins.
-//              Creatable by authenticated users where ownerId == request.auth.uid.
+//              Creatable by authenticated users where ownerId == request.auth.uid OR by Engine Staff / Super Admins.
 //              Updatable by owner, staff, or team members (userIds), with ownership and visibility
 //              changes restricted to owner and staff only.
 //              Deletable only by the owner or Engine Staff / Super Admins.
@@ -48,10 +47,17 @@ rules_version = '2';
 // Document ID: adventure session UUID or alphanumeric string
 // Description: Synchronized adventure sessions for Genesis RPG / theEngine / MCP server.
 //              Readable if public, or if caller is adventure owner, in userIds, or Engine Staff / Super Admins.
-//              Creatable by authenticated users where ownerId == request.auth.uid.
+//              Creatable by authenticated users where ownerId == request.auth.uid OR by Engine Staff / Super Admins.
 //              Updatable by owner, Engine Staff / Super Admins, or participants (userIds), with ownership
 //              and visibility changes restricted to owner and staff only.
 //              Deletable only by the owner or Engine Staff / Super Admins.
+//
+// Collection: system_catalogs/{domain}
+// Document ID: catalog domain key (e.g., weapons, armor, gear, starships, adventures, adversaries, skills)
+// Description: Live administrative catalog overlays (upserts and deleted item IDs) merged over static rules data.
+//              Readable by all visitors (public read) so live catalog updates apply across Outfitter,
+//              Adventure Setup, Flight Calculator, Character Life, and Combat Wizard.
+//              Creatable, updatable, and deletable exclusively by Engine Staff / Super Admins.
 //
 // Common Character Fields:
 //   - id: string (optional on create, but if present must equal characterId; immutable on update if present)
@@ -99,9 +105,11 @@ rules_version = '2';
 //   - createdAtClient: string, timestamp, or null (optional, ISO 8601 string recorded by client, max 50 chars or timestamp)
 //
 // Additional Constraints for public_characters:
-//   - authorId: string (required on public_characters create/update; must match request.auth.uid on create;
-//               immutable on update once set; legacy public_characters missing authorId may be updated/backfilled
-//               or deleted only by Engine Staff / Super Admins or the character's Vault owner)
+//   - authorId: string (required on public_characters create/update; must match request.auth.uid on create
+//               except for Engine Staff / Super Admins; immutable on update for non-staff authors once set;
+//               Engine Staff / Super Admins may reassign authorId on update/import; legacy public_characters
+//               missing authorId may be updated/backfilled or deleted only by Engine Staff / Super Admins or
+//               the character's Vault owner)
 //
 // Fields for teams/{teamId}:
 //   - id: string (optional, must match teamId if present, immutable on update)
@@ -149,7 +157,7 @@ rules_version = '2';
 //   - activeEncounterId: string or null (optional, max 128 characters)
 //   - status: string or null (optional, enum in ['active', 'combat', 'concluded', 'Active', 'Deleted', 'deleted'])
 //   - squadId: string or null (optional, max 128 characters)
-//   - ownerId: string (required, max 128 chars; must match request.auth.uid on create; immutable on update except by Engine Staff)
+//   - ownerId: string (required, max 128 chars; must match request.auth.uid on create except for Engine Staff; immutable on update except by Owner or Engine Staff)
 //   - userIds: list of user UIDs (optional, max 100 entries)
 //   - isPublic: bool (optional, only owner or Engine Staff may toggle on update)
 //   - state: map or null (optional, full serialized AdventureSessionState snapshot when synced from theEngine or MCP server)
@@ -159,6 +167,16 @@ rules_version = '2';
 //   - purgeAfter: timestamp, string (max 60 chars), or null (optional, 7-day permanent purge deadline)
 //   - createdAt: timestamp (optional/serverTimestamp on create; immutable on update if present)
 //   - updatedAt: timestamp (optional/serverTimestamp on create or update)
+//
+// Fields for system_catalogs/{domain}:
+//   - id: string (optional, must equal domain if present)
+//   - domain: string (required, 1 to 64 characters, must match domain document ID)
+//   - upserts: map (required, map of catalog item ID -> item payload overrides/additions)
+//   - deletedIds: list (required, max 2000 entries, list of deleted static catalog item IDs)
+//   - updatedBy: string or null (optional, max 128 chars, Engine Staff UID)
+//   - updatedByEmail: string or null (optional, max 255 chars, Engine Staff email)
+//   - createdAt: timestamp, string (max 60 chars), or null (optional)
+//   - updatedAt: timestamp, string (max 60 chars), or null (optional)
 //
 // Automatic Anonymous User Record Cleanup Lifecycle:
 //   - Stage 0 (Creation): Records created by anonymous sessions set createdByAnonymous: true (and optional status: 'Active').
@@ -417,9 +435,9 @@ service cloud.firestore {
         // Optional lifecycle status and anonymous cleanup metadata
         (!('status' in data) || data.status == null || (data.status is string && data.status in ['Active', 'Deleted', 'active', 'deleted'])) &&
         isValidCleanupMetadata(data) &&
-        // Optional timestamps
-        (!('createdAt' in data) || data.createdAt is timestamp) &&
-        (!('updatedAt' in data) || data.updatedAt is timestamp) &&
+        // Optional timestamps (Engine Staff JSON restore may also supply bounded ISO string or null)
+        (!('createdAt' in data) || data.createdAt is timestamp || (isEngineStaff() && (data.createdAt == null || (data.createdAt is string && data.createdAt.size() <= 60)))) &&
+        (!('updatedAt' in data) || data.updatedAt is timestamp || (isEngineStaff() && (data.updatedAt == null || (data.updatedAt is string && data.updatedAt.size() <= 60)))) &&
         // Optional structured maps and skills (allows null if client unrolled/unselected)
         (!('appearanceInfo' in data) || data.appearanceInfo == null || data.appearanceInfo is map) &&
         (!('secondaryStats' in data) || data.secondaryStats == null || data.secondaryStats is map) &&
@@ -499,9 +517,9 @@ service cloud.firestore {
         // Optional lifecycle status and anonymous cleanup metadata
         (!('status' in data) || data.status == null || (data.status is string && data.status in ['Active', 'Deleted', 'active', 'deleted'])) &&
         isValidCleanupMetadata(data) &&
-        // Optional timestamps
-        (!('createdAt' in data) || data.createdAt is timestamp) &&
-        (!('updatedAt' in data) || data.updatedAt is timestamp);
+        // Optional timestamps (Engine Staff JSON restore may also supply bounded ISO string or null)
+        (!('createdAt' in data) || data.createdAt is timestamp || (isEngineStaff() && (data.createdAt == null || (data.createdAt is string && data.createdAt.size() <= 60)))) &&
+        (!('updatedAt' in data) || data.updatedAt is timestamp || (isEngineStaff() && (data.updatedAt == null || (data.updatedAt is string && data.updatedAt.size() <= 60))));
     }
 
     // ===============================================================
@@ -552,7 +570,7 @@ service cloud.firestore {
         data.ownerId is string && data.ownerId.size() > 0 && data.ownerId.size() <= 128 &&
         // Optional id and adventureId fields
         (!('id' in data) || (data.id is string && data.id == adventureDocId)) &&
-        (!('adventureId' in data) || (data.adventureId is string && data.adventureId.size() > 0 && data.adventureId.size() <= 100)) &&
+        (!('adventureId' in data) || data.adventureId == null || (data.adventureId is string && data.adventureId.size() <= 100)) &&
         // Optional narrative text fields (string or null, bounded)
         (!('themeThesis' in data) || data.themeThesis == null || (data.themeThesis is string && data.themeThesis.size() <= 1000)) &&
         (!('lure' in data) || data.lure == null || (data.lure is string && data.lure.size() <= 2000)) &&
@@ -581,9 +599,39 @@ service cloud.firestore {
         (!('state' in data) || data.state == null || data.state is map) &&
         // Optional anonymous cleanup metadata
         isValidCleanupMetadata(data) &&
-        // Optional timestamps
-        (!('createdAt' in data) || data.createdAt is timestamp) &&
-        (!('updatedAt' in data) || data.updatedAt is timestamp);
+        // Optional timestamps (Engine Staff JSON restore may also supply bounded ISO string or null)
+        (!('createdAt' in data) || data.createdAt is timestamp || (isEngineStaff() && (data.createdAt == null || (data.createdAt is string && data.createdAt.size() <= 60)))) &&
+        (!('updatedAt' in data) || data.updatedAt is timestamp || (isEngineStaff() && (data.updatedAt == null || (data.updatedAt is string && data.updatedAt.size() <= 60))));
+    }
+
+    // ===============================================================
+    // System Catalogs Domain Validators
+    // ===============================================================
+
+    function allowedSystemCatalogFields() {
+      return [
+        'id',
+        'domain',
+        'upserts',
+        'deletedIds',
+        'updatedBy',
+        'updatedByEmail',
+        'createdAt',
+        'updatedAt'
+      ];
+    }
+
+    function isValidSystemCatalogPayload(data, domainId) {
+      return hasOnlyAllowedFields(allowedSystemCatalogFields()) &&
+        hasRequiredFields(['domain', 'upserts', 'deletedIds']) &&
+        data.domain is string && data.domain.size() > 0 && data.domain.size() <= 64 && data.domain == domainId &&
+        (!('id' in data) || (data.id is string && data.id == domainId)) &&
+        data.upserts is map &&
+        data.deletedIds is list && data.deletedIds.size() <= 2000 &&
+        (!('updatedBy' in data) || data.updatedBy == null || (data.updatedBy is string && data.updatedBy.size() <= 128)) &&
+        (!('updatedByEmail' in data) || data.updatedByEmail == null || (data.updatedByEmail is string && data.updatedByEmail.size() <= 255)) &&
+        (!('createdAt' in data) || data.createdAt == null || data.createdAt is timestamp || (data.createdAt is string && data.createdAt.size() <= 60)) &&
+        (!('updatedAt' in data) || data.updatedAt == null || data.updatedAt is timestamp || (data.updatedAt is string && data.updatedAt.size() <= 60));
     }
 
     // ===============================================================
@@ -622,8 +670,8 @@ service cloud.firestore {
       // The owner / creator of a character OR Engine Staff / Super Admins can read characters in the vault
       allow read: if isOwner(userId) || isEngineStaff();
 
-      // Only the owner / creator of a character can create characters in their vault
-      allow create: if isOwner(userId) &&
+      // Creatable by the vault owner OR by Engine Staff / Super Admins (Admin CRUD & JSON restore)
+      allow create: if (isOwner(userId) || isEngineStaff()) &&
         isValidUserCharacter(request.resource.data, characterId) &&
         isValidAnonymousLifecycleOnCreate(request.resource.data);
 
@@ -631,9 +679,11 @@ service cloud.firestore {
       allow update: if (isOwner(userId) || isEngineStaff()) &&
         isValidUserCharacter(request.resource.data, characterId) &&
         isValidAnonymousLifecycleOnUpdate() &&
-        // Immutable field protection: if field existed previously, it cannot change
-        (!('id' in resource.data) || request.resource.data.id == resource.data.id) &&
-        (!('createdAt' in resource.data) || request.resource.data.createdAt == resource.data.createdAt);
+        // Immutable field protection for non-staff callers: if field existed previously, it cannot change
+        (isEngineStaff() || (
+          (!('id' in resource.data) || ('id' in request.resource.data && request.resource.data.id == resource.data.id)) &&
+          (!('createdAt' in resource.data) || ('createdAt' in request.resource.data && request.resource.data.createdAt == resource.data.createdAt))
+        ));
 
       // Deletable by the owner OR by Engine Staff / Super Admins
       allow delete: if isOwner(userId) || isEngineStaff();
@@ -646,39 +696,39 @@ service cloud.firestore {
       // Anyone (authenticated or unauthenticated visitor) can view universal / public characters
       allow read: if true;
 
-      // Authenticated users can publish / create a public character with themselves as author
+      // Authenticated users can publish / create a public character with themselves as author;
+      // Engine Staff / Super Admins may also create or import public characters preserving any valid authorId
       allow create: if isAuthenticated() &&
-        request.resource.data.authorId == request.auth.uid &&
+        (request.resource.data.authorId == request.auth.uid || isEngineStaff()) &&
         isValidPublicCharacter(request.resource.data, characterId) &&
         isValidAnonymousLifecycleOnCreate(request.resource.data);
 
-      // Updatable by the author/creator, by Engine Staff / Super Admins,
+      // Updatable by Engine Staff / Super Admins (including authorId reassignment / JSON restore),
+      // by the existing author/creator (keeping authorId unchanged),
       // or (for legacy records missing authorId) by the character's Vault owner backfilling authorId
       allow update: if isAuthenticated() &&
         (
+          isEngineStaff() ||
           (
             'authorId' in resource.data && resource.data.authorId != null &&
-            (resource.data.authorId == request.auth.uid || isEngineStaff()) &&
+            resource.data.authorId == request.auth.uid &&
             'authorId' in request.resource.data &&
             request.resource.data.authorId == resource.data.authorId
           ) ||
           (
             (!('authorId' in resource.data) || resource.data.authorId == null) &&
-            (
-              isEngineStaff() ||
-              (
-                exists(/databases/$(database)/documents/users/$(request.auth.uid)/characters/$(characterId)) &&
-                'authorId' in request.resource.data &&
-                request.resource.data.authorId == request.auth.uid
-              )
-            )
+            exists(/databases/$(database)/documents/users/$(request.auth.uid)/characters/$(characterId)) &&
+            'authorId' in request.resource.data &&
+            request.resource.data.authorId == request.auth.uid
           )
         ) &&
         isValidPublicCharacter(request.resource.data, characterId) &&
         isValidAnonymousLifecycleOnUpdate() &&
-        // Immutable field protection: if field existed previously, it cannot change
-        (!('id' in resource.data) || ('id' in request.resource.data && request.resource.data.id == resource.data.id)) &&
-        (!('createdAt' in resource.data) || ('createdAt' in request.resource.data && request.resource.data.createdAt == resource.data.createdAt));
+        // Immutable field protection for non-staff callers: if field existed previously, it cannot change
+        (isEngineStaff() || (
+          (!('id' in resource.data) || ('id' in request.resource.data && request.resource.data.id == resource.data.id)) &&
+          (!('createdAt' in resource.data) || ('createdAt' in request.resource.data && request.resource.data.createdAt == resource.data.createdAt))
+        ));
 
       // Deletable by the author/creator, by Engine Staff / Super Admins,
       // or (for legacy records missing authorId) by the character's Vault owner
@@ -714,16 +764,16 @@ service cloud.firestore {
           isEngineStaff()
         ));
 
-      // Create allowed if authenticated and ownerId matches auth uid
+      // Create allowed if authenticated and ownerId matches auth uid (or caller is Engine Staff / Super Admin)
       allow create: if isAuthenticated() &&
-        request.resource.data.ownerId == request.auth.uid &&
+        (request.resource.data.ownerId == request.auth.uid || isEngineStaff()) &&
         isValidTeamPayload(request.resource.data, teamId) &&
         isValidAnonymousLifecycleOnCreate(request.resource.data);
 
       // Update allowed for owner, engine staff, or team member in userIds
       // - Only owner or engine staff can change ownerId, isPublic, or lifecycle cleanup fields
       // - Non-staff cannot flip createdByAnonymous == true to false or un-delete soft-deleted records
-      // - id and createdAt are immutable once set
+      // - id and createdAt are immutable once set for non-staff callers
       allow update: if isAuthenticated() &&
         (
           resource.data.ownerId == request.auth.uid ||
@@ -738,9 +788,11 @@ service cloud.firestore {
         // Only owner or engine staff can change lifecycle cleanup fields on teams
         ((resource.data.ownerId == request.auth.uid || isEngineStaff()) ||
           !request.resource.data.diff(resource.data).affectedKeys().hasAny(['status', 'createdByAnonymous', 'deletedAt', 'cleanupReason', 'purgeAfter'])) &&
-        // Immutable field protection
-        (!('id' in resource.data) || ('id' in request.resource.data && request.resource.data.id == resource.data.id)) &&
-        (!('createdAt' in resource.data) || ('createdAt' in request.resource.data && request.resource.data.createdAt == resource.data.createdAt));
+        // Immutable field protection for non-staff callers
+        (isEngineStaff() || (
+          (!('id' in resource.data) || ('id' in request.resource.data && request.resource.data.id == resource.data.id)) &&
+          (!('createdAt' in resource.data) || ('createdAt' in request.resource.data && request.resource.data.createdAt == resource.data.createdAt))
+        ));
 
       // Delete allowed only for creator/owner or engine staff
       allow delete: if isAuthenticated() &&
@@ -763,16 +815,16 @@ service cloud.firestore {
           isEngineStaff()
         ));
 
-      // Create allowed if authenticated and ownerId matches auth uid
+      // Create allowed if authenticated and ownerId matches auth uid (or caller is Engine Staff / Super Admin)
       allow create: if isAuthenticated() &&
-        request.resource.data.ownerId == request.auth.uid &&
+        (request.resource.data.ownerId == request.auth.uid || isEngineStaff()) &&
         isValidAdventurePayload(request.resource.data, adventureId) &&
         isValidAnonymousLifecycleOnCreate(request.resource.data);
 
       // Update allowed for owner, engine staff, or participant in userIds
       // - Only owner or engine staff can change ownerId, isPublic, or soft-delete / cleanup metadata
       // - Non-staff cannot flip createdByAnonymous == true to false or un-delete soft-deleted records
-      // - id and createdAt are immutable once set
+      // - id and createdAt are immutable once set for non-staff callers
       allow update: if isAuthenticated() &&
         (
           resource.data.ownerId == request.auth.uid ||
@@ -789,13 +841,31 @@ service cloud.firestore {
           !request.resource.data.diff(resource.data).affectedKeys().hasAny(['createdByAnonymous', 'deletedAt', 'cleanupReason', 'purgeAfter']) &&
           (!('status' in request.resource.data) || request.resource.data.status == null || !(request.resource.data.status in ['Deleted', 'deleted']))
         )) &&
-        // Immutable field protection
-        (!('id' in resource.data) || ('id' in request.resource.data && request.resource.data.id == resource.data.id)) &&
-        (!('createdAt' in resource.data) || ('createdAt' in request.resource.data && request.resource.data.createdAt == resource.data.createdAt));
+        // Immutable field protection for non-staff callers
+        (isEngineStaff() || (
+          (!('id' in resource.data) || ('id' in request.resource.data && request.resource.data.id == resource.data.id)) &&
+          (!('createdAt' in resource.data) || ('createdAt' in request.resource.data && request.resource.data.createdAt == resource.data.createdAt))
+        ));
 
       // Delete allowed only for creator/owner or engine staff
       allow delete: if isAuthenticated() &&
         (resource.data.ownerId == request.auth.uid || isEngineStaff());
+    }
+
+    // ===============================================================
+    // System Catalogs Collection (Live Admin Catalog Overlays)
+    // ===============================================================
+    match /system_catalogs/{domain} {
+      // Publicly readable so all visitors receive live catalog overrides across Outfitter,
+      // Adventure Setup, Flight Calculator, Character Life, and Combat Wizard
+      allow read: if true;
+
+      // Only Engine Staff / Super Admins may create or update validated catalog overlays
+      allow create, update: if isEngineStaff() &&
+        isValidSystemCatalogPayload(request.resource.data, domain);
+
+      // Only Engine Staff / Super Admins may delete a catalog overlay document
+      allow delete: if isEngineStaff();
     }
   }
 }

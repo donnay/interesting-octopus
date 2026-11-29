@@ -1,4 +1,4 @@
-import{j as e,t as x}from"./index-R2tO5q5v.js";import{r as h,L as g}from"./react-vendor-BIvturSt.js";import{ac as f,an as b,E as y,V as j,ap as N,v as C}from"./icons-vendor-cIp8INeO.js";import"./firebase-app-C4v40AcX.js";import"./firebase-firestore-DsMfz-lL.js";const v="https://genesisrpg.com/mcp",w=[{id:"machina-snip-antigravity",captionId:"machina-cap-antigravity",title:"Google Antigravity (~/.gemini/config/mcp_config.json)",ariaLabel:"Copy Google Antigravity MCP configuration JSON",code:`{
+import{j as e,t as x}from"./index-CpV0w_UN.js";import{r as h,L as g}from"./react-vendor-BIvturSt.js";import{af as f,aq as b,E as y,_ as j,as as N,y as C}from"./icons-vendor-97jK5FnH.js";import"./firebase-app-C4v40AcX.js";import"./firebase-firestore-DsMfz-lL.js";const v="https://genesisrpg.com/mcp",w=[{id:"machina-snip-antigravity",captionId:"machina-cap-antigravity",title:"Google Antigravity (~/.gemini/config/mcp_config.json)",ariaLabel:"Copy Google Antigravity MCP configuration JSON",code:`{
   "mcpServers": {
     "theEngine-carakuss-demo": {
       "url": "https://genesisrpg.com/mcp"

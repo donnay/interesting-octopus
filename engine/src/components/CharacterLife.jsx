@@ -7,6 +7,7 @@ import { hydrateCharacter, STARTING_AGE_TABLE_13 } from '../data/chargenRules';
 import { AIPC_DOCTRINE_MAP } from '../data/aipcDoctrines';
 import { trackEvent } from '../utils/analytics';
 import { recordDiceRoll } from '../services/rollLogService';
+import { useMergedCatalog } from '../services/catalogOverlayService';
 import {
   ADVENTURE_HANDOFF_STORAGE_KEY,
   ADVENTURES_CATALOG,
@@ -331,9 +332,14 @@ export default function CharacterLife({ onSelectCharacter, onOpenAuth }) {
     return list;
   }, [savedCtx.team, userTeams, publicTeams]);
 
+  const { items: liveAdventures } = useMergedCatalog('adventures');
+  const { items: liveLifeEvents } = useMergedCatalog('life_events');
+  const effectiveAdventures = liveAdventures.length > 0 ? liveAdventures : ADVENTURES_CATALOG;
+  const effectiveLifeEvents = liveLifeEvents.length > 0 ? liveLifeEvents : LIFE_EVENT_CATALOG;
+
   const currentAdventure = useMemo(
-    () => ADVENTURES_CATALOG.find((a) => a.id === selectedAdventureId) || ADVENTURES_CATALOG[0],
-    [selectedAdventureId]
+    () => effectiveAdventures.find((a) => a.id === selectedAdventureId) || effectiveAdventures[0],
+    [effectiveAdventures, selectedAdventureId]
   );
 
   const currentScenario = useMemo(() => {
@@ -434,7 +440,7 @@ export default function CharacterLife({ onSelectCharacter, onOpenAuth }) {
 
   const handleAdventureChange = (nextAdventureId) => {
     setSelectedAdventureId(nextAdventureId);
-    const adv = ADVENTURES_CATALOG.find((a) => a.id === nextAdventureId);
+    const adv = effectiveAdventures.find((a) => a.id === nextAdventureId);
     if (!adv) return;
     const defScenario = adv.scenarios ? adv.scenarios[1] || adv.scenarios[0] : null;
     setSelectedScenarioId(defScenario ? defScenario.id : '');
@@ -596,8 +602,8 @@ export default function CharacterLife({ onSelectCharacter, onOpenAuth }) {
   };
 
   const currentEventMeta = useMemo(
-    () => LIFE_EVENT_CATALOG.find((ev) => ev.id === eventId) || LIFE_EVENT_CATALOG[0],
-    [eventId]
+    () => effectiveLifeEvents.find((ev) => ev.id === eventId) || effectiveLifeEvents[0],
+    [effectiveLifeEvents, eventId]
   );
 
   const combinedScript = useMemo(
@@ -795,7 +801,7 @@ export default function CharacterLife({ onSelectCharacter, onOpenAuth }) {
               onChange={(e) => handleAdventureChange(e.target.value)}
               className="min-h-[48px] px-3 py-2 rounded-xl border border-slate-700 bg-slate-950 text-base text-slate-100"
             >
-              {ADVENTURES_CATALOG.map((adv) => (
+              {effectiveAdventures.map((adv) => (
                 <option key={adv.id} value={adv.id}>
                   {adv.title}
                 </option>
@@ -1107,7 +1113,7 @@ export default function CharacterLife({ onSelectCharacter, onOpenAuth }) {
                 onChange={(e) => setEventId(e.target.value)}
                 className="min-h-[48px] px-3 py-2 rounded-xl border border-slate-700 bg-slate-950 text-base text-slate-100 font-semibold"
               >
-                {LIFE_EVENT_CATALOG.map((ev) => (
+                {effectiveLifeEvents.map((ev) => (
                   <option key={ev.id} value={ev.id}>
                     {ev.title}
                   </option>
