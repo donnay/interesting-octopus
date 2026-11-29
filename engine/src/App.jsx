@@ -152,13 +152,23 @@ function StandaloneCharacterRoute({ onSelectCharacter, onOpenShop }) {
 
   return (
     <div className="w-full">
-      <div className="w-full mb-4 flex items-center justify-between">
-        <button
-          onClick={() => navigate('/vault')}
-          className="flex items-center space-x-2 text-xs font-mono text-cyan-400 hover:text-cyan-300 transition"
-        >
-          <span>← Return to Character Vault</span>
-        </button>
+      <div className="w-full mb-4 flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-4">
+          <button
+            type="button"
+            onClick={() => navigate('/universe')}
+            className="flex items-center space-x-2 text-xs font-mono text-cyan-400 hover:text-cyan-300 transition cursor-pointer"
+          >
+            <span>← Browse Universe Personalities</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => navigate('/vault')}
+            className="flex items-center space-x-2 text-xs font-mono text-slate-400 hover:text-cyan-300 transition cursor-pointer"
+          >
+            <span>My Vault</span>
+          </button>
+        </div>
         <span className="text-xs font-mono text-slate-500">Standalone Character Record</span>
       </div>
       <CharacterSheetView

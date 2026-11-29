@@ -12,6 +12,12 @@ import {
   serverTimestamp 
 } from 'firebase/firestore';
 import { db } from '../firebase';
+import {
+  CANONICAL_UNIVERSE_PERSONALITIES,
+  getCanonicalPersonalityById,
+  mergeSingleCanonicalPersonality,
+  mergeWithCanonicalPersonalities
+} from '../data/universePersonalities';
 
 const SHOP_LEDGER_PREFIX = 'genesis_shop_ledger_';
 const QUERY_CACHE_TTL_MS = 3 * 60 * 1000; // 3-minute client read cache to curb repeat Firestore reads
@@ -86,6 +92,12 @@ const ALLOWED_CHARACTER_FIRESTORE_KEYS = new Set([
   'generalNotes',
   'notes',
   'isPublic',
+  'isCanonical',
+  'canonicalBatch',
+  'canonicalGroup',
+  'aliases',
+  'legacyIds',
+  'storyAppearances',
   'controlMode',
   'aiDoctrine',
   'aiPersona',
@@ -505,16 +517,21 @@ export async function getPublicCharacterById(characterId) {
   const cached = getCachedEntry(cacheKey);
   if (cached) return mergeWithLocalShopState(cached);
 
+  const canonMatch = getCanonicalPersonalityById(characterId);
+
   if (canUseCdnDirectoryFeed()) {
     try {
       const res = await fetch(`/machina/api/public-directory?type=character&id=${encodeURIComponent(characterId)}`);
-      if (res.status === 404) return null;
+      if (res.status === 404 && !canonMatch) return null;
       const contentType = res.headers.get('content-type') || '';
       if (res.ok && contentType.includes('application/json')) {
         const json = await res.json();
         if (json?.character) {
-          setCachedEntry(cacheKey, json.character);
-          return mergeWithLocalShopState(json.character);
+          const resolvedCdn = canonMatch
+            ? mergeSingleCanonicalPersonality(canonMatch, json.character)
+            : json.character;
+          setCachedEntry(cacheKey, resolvedCdn);
+          return mergeWithLocalShopState(resolvedCdn);
         }
       }
     } catch {
@@ -522,13 +539,27 @@ export async function getPublicCharacterById(characterId) {
     }
   }
 
-  const docRef = doc(db, 'public_characters', characterId);
-  const snap = await getDoc(docRef);
-  if (!snap.exists()) return null;
-  const raw = { ...snap.data(), id: snap.id };
-  if (isSoftDeletedRecord(raw)) return null;
-  setCachedEntry(cacheKey, raw);
-  return mergeWithLocalShopState(raw);
+  try {
+    const docRef = doc(db, 'public_characters', characterId);
+    const snap = await getDoc(docRef);
+    if (snap.exists()) {
+      const raw = { ...snap.data(), id: snap.id };
+      if (isSoftDeletedRecord(raw)) return null;
+      const resolvedDoc = canonMatch
+        ? mergeSingleCanonicalPersonality(canonMatch, raw)
+        : raw;
+      setCachedEntry(cacheKey, resolvedDoc);
+      return mergeWithLocalShopState(resolvedDoc);
+    }
+  } catch (err) {
+    if (!canonMatch) throw err;
+  }
+
+  if (canonMatch) {
+    setCachedEntry(cacheKey, canonMatch);
+    return mergeWithLocalShopState(canonMatch);
+  }
+  return null;
 }
 
 /**
@@ -648,8 +679,9 @@ export async function getUniverseCharacters(limitCount = 60, { forceRefresh = fa
         const json = await res.json();
         if (Array.isArray(json?.characters)) {
           const activeChars = json.characters.filter((c) => !isSoftDeletedRecord(c));
-          setCachedEntry(cacheKey, activeChars);
-          return activeChars.map((c) => mergeWithLocalShopState(c));
+          const merged = mergeWithCanonicalPersonalities(activeChars).slice(0, safeLimit);
+          setCachedEntry(cacheKey, merged);
+          return merged.map((c) => mergeWithLocalShopState(c));
         }
       }
     } catch {
@@ -682,12 +714,13 @@ export async function getUniverseCharacters(limitCount = 60, { forceRefresh = fa
       return timeB - timeA;
     });
 
-    const sliced = rawChars.slice(0, safeLimit);
-    setCachedEntry(cacheKey, sliced);
-    return sliced.map((c) => mergeWithLocalShopState(c));
+    const merged = mergeWithCanonicalPersonalities(rawChars).slice(0, safeLimit);
+    setCachedEntry(cacheKey, merged);
+    return merged.map((c) => mergeWithLocalShopState(c));
   } catch (err) {
     console.error("Failed to fetch universe characters:", err);
-    return [];
+    const fallbackCanon = CANONICAL_UNIVERSE_PERSONALITIES.slice(0, safeLimit);
+    return fallbackCanon.map((c) => mergeWithLocalShopState(c));
   }
 }
 

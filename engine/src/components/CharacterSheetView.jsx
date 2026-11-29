@@ -1070,6 +1070,7 @@ export default function CharacterSheetView({ character: initialChar, onClose, on
               <img
                 src={characterImageUrl}
                 alt={`${character.name} Portrait`}
+                fetchPriority={isStandalone ? 'high' : undefined}
                 className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                 onError={(e) => { e.currentTarget.src = '/images/Genesislogo1.webp'; }}
               />
@@ -1083,7 +1084,11 @@ export default function CharacterSheetView({ character: initialChar, onClose, on
               {/* Badge */}
               <div className="absolute bottom-0 inset-x-0 p-2.5 bg-gradient-to-t from-black/90 via-black/60 to-transparent flex items-center justify-between font-mono text-[10px]">
                 <span className="text-cyan-300 font-bold uppercase truncate">
-                  {character.imageUrl || character.aiPortrait ? '🍌 Nano Banana Portrait' : 'Canonical Race Archetype'}
+                  {character.isCanonical
+                    ? '📜 Canonical Caudex Portrait'
+                    : character.imageUrl || character.aiPortrait
+                      ? '🍌 Nano Banana Portrait'
+                      : 'Canonical Race Archetype'}
                 </span>
                 <span className="text-slate-400 shrink-0 flex items-center space-x-1">
                   <Maximize2 className="w-3 h-3" />
@@ -1289,6 +1294,45 @@ export default function CharacterSheetView({ character: initialChar, onClose, on
                 </div>
               )}
             </div>
+
+            {/* Canonical Story & Caudex Appearances Cross-Links */}
+            {Array.isArray(character.storyAppearances) && character.storyAppearances.length > 0 && (
+              <div className="bg-[#111726]/80 border border-amber-500/35 rounded-xl p-4 space-y-2.5 font-mono text-xs">
+                <div className="flex items-center justify-between pb-1.5 border-b border-slate-800">
+                  <span className="text-amber-300 font-bold uppercase flex items-center space-x-1.5">
+                    <BookOpen className="w-3.5 h-3.5 text-amber-400" aria-hidden="true" />
+                    <span>Canonical Story &amp; Caudex Appearances</span>
+                  </span>
+                  {character.canonicalGroup && (
+                    <span className="text-[10px] text-amber-400/80">{character.canonicalGroup}</span>
+                  )}
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  {character.storyAppearances.map((st, idx) => (
+                    <a
+                      key={`${st.url}-${idx}`}
+                      href={st.url}
+                      className="p-2.5 rounded-lg bg-slate-900/90 hover:bg-cyan-950/50 border border-slate-800 hover:border-cyan-500/50 transition flex items-start justify-between gap-2 group"
+                    >
+                      <div className="min-w-0">
+                        <div className="font-bold text-cyan-300 group-hover:text-cyan-200 truncate">
+                          {st.title}
+                        </div>
+                        {st.section && (
+                          <div className="text-[10px] text-amber-300/80 uppercase">{st.section}</div>
+                        )}
+                        {st.role && (
+                          <div className="text-[11px] text-slate-400 font-sans leading-snug mt-0.5">
+                            {st.role}
+                          </div>
+                        )}
+                      </div>
+                      <ExternalLink className="w-3.5 h-3.5 text-slate-500 group-hover:text-cyan-300 shrink-0 mt-0.5" aria-hidden="true" />
+                    </a>
+                  ))}
+                </div>
+              </div>
+            )}
 
             {/* Canonical Race Reference Profile */}
             <div className="bg-[#111726]/80 border border-slate-800 rounded-xl p-4 space-y-2 font-mono text-xs">

@@ -1,0 +1,1563 @@
+[
+  {
+    "id": "vaughn-marie-pendleton",
+    "legacyIds": [
+      "2t5DlS2EdbhSptu2t4pi"
+    ],
+    "aliases": [
+      "Vaughn Pendelton",
+      "Vaughan Pendelton",
+      "Vaugh Pendelton",
+      "Cmdr. Pendleton",
+      "Vaughn"
+    ],
+    "isPublic": true,
+    "isCanonical": true,
+    "canonicalBatch": "#168",
+    "canonicalGroup": "Core Universe Icons",
+    "status": "Active",
+    "authorId": "genesis-canon",
+    "name": "Vaughn Marie Pendleton",
+    "raceKey": "human",
+    "raceName": "Human",
+    "sex": "Female",
+    "imageUrl": "/images/Portrait-VaughnPendleton-Adult.webp",
+    "controlMode": "aiPC",
+    "aiDoctrine": "tactical",
+    "aiPersona": "Veteran frontier marksman and celebrated 42nd Squad-era figure; disciplined on overwatch, lethal at close range with a hydrogen-fusion rifle, and pragmatic in brokered field truces.",
+    "appearance": 78,
+    "appearanceInfo": {
+      "min": 66,
+      "max": 85,
+      "mod": 5,
+      "desc": "Attractive"
+    },
+    "attributes": {
+      "ps": 58,
+      "ag": 50,
+      "co": 60,
+      "pr": 53,
+      "ws": 64,
+      "it": 66,
+      "mc": 85,
+      "in": 69,
+      "baseIn": 64,
+      "appearance": 78
+    },
+    "secondaryStats": {
+      "aim": 67,
+      "brawl": 55,
+      "move": 56
+    },
+    "vitals": {
+      "occupationId": "mercenary",
+      "occupationName": "Mercenary / Frontier Icon",
+      "affiliation": "Independent Security • 42nd Squad Cultural Era",
+      "origin": "Burrard Island, Coast Salish, Earth (b. 0703h UTC March 21, 2198)",
+      "age": 37,
+      "height": 1.74,
+      "mass": 66,
+      "wealth": 18500
+    },
+    "skillOverrides": [
+      {
+        "id": 7,
+        "name": "Weapon Science: Hydrogen-Fusion Rifle",
+        "aptitude": 61
+      },
+      {
+        "id": 5,
+        "name": "Personnel Combat Tactics: Jungle Overwatch",
+        "aptitude": 78
+      },
+      {
+        "id": 4,
+        "name": "Security",
+        "aptitude": 76
+      },
+      {
+        "id": 14,
+        "name": "Concealment: Stealth",
+        "aptitude": 79
+      },
+      {
+        "id": 18,
+        "name": "Surveillance",
+        "aptitude": 80
+      },
+      {
+        "id": 19,
+        "name": "Survival Science",
+        "aptitude": 75
+      },
+      {
+        "id": 49,
+        "name": "Streetwise",
+        "aptitude": 74
+      }
+    ],
+    "storyAppearances": [
+      {
+        "title": "Vaughn Marie Pendleton",
+        "url": "/universum/vaughmariependelton/index.html",
+        "section": "Caudex Universum",
+        "role": "Origin story — born March 21, 2198 on Burrard Island, Earth"
+      },
+      {
+        "title": "The Rising Sun",
+        "url": "/universum/risingsun/index.html",
+        "section": "Caudex Universum",
+        "role": "Carakuss dawn truce & extraction alongside Phillip Trent, Nixole & K'tchk"
+      },
+      {
+        "title": "Combat Example (Carakuss Dawn)",
+        "url": "/regulum/combat/combat-example/index.html",
+        "section": "Caudex Regulum",
+        "role": "Canonical 5-step combat sniper (PR 53, Aim 67, Fusion Rifle 61)"
+      },
+      {
+        "title": "Politics & Military",
+        "url": "/centia/politics/index.html",
+        "section": "Caudex Centia",
+        "role": "Birth & adult portraits; 37 Đ Carakuss IX cultural icon posters"
+      }
+    ],
+    "narrative": "## Biography & Lore Context\nBorn at `0703h UTC` on **March 21, 2198** during a torrential Coast Salish rainstorm on **Burrard Island, Canada (Earth)** to **Sarah** and **Peter Pendleton**, **Vaughn Marie Pendleton** entered known space under the care of Academy-trained Eebek village xenomedic **Dr. Jelan Proda**. Growing up in the vibrant post-Revolution **PolySolar Foundation**, she rose during the Second Sphere Contact era to become one of the First Sphere's defining cultural icons—celebrated alongside **42nd Squad** rebel **Rikky Jack** on `37 Đ` posters distributed through Carakuss IX.\n\nBy the late `2230s CE`, Pendleton was operating on the frontier world of **Carakuss** (*Constella B* system) as an elite contract security marksman. Detecting an unscheduled ship landing `15 km` from an inner-city syndicate compound, she tracked a **CCOP** field team for a full day through dense jungle, stalking Low Kaa officer **Nixole** to `5.5 m` in pre-dawn `8°C` mist and landing a `27 DP` placed shot with her hydrogen-fusion rifle. Seconds later, senior CCOP operative **Phillip Trent** stepped through a short-hop Delta-Warp aperture with proof that the Carakuss Inner-City Don's syndicate was terminated—forging an instant field truce in which Pendleton helped extract the wounded Nixole and Aracnian scout **K'tchk** `15 km` west.\n\n> *\"After several hours in labour, Vaughn Marie Pendleton was born at 0703h UTC March 21, 2198 on Burrard Island, Coast Salish, Canada.\"*\n\n### Affiliation & Key Relationships\n- **Parents**: **Sarah Pendleton** & **Peter Pendleton** (Burrard Island, Earth)\n- **Delivering Physician**: **Dr. Jelan Proda** (Eebek village xenomedic)\n- **Cultural Counterpart**: **Rikky Jack** (fellow First Sphere poster icon)\n- **Carakuss Field Truce**: **Phillip Trent** (CCOP), **Nixole** (Low Kaa CCOP officer), and **K'tchk** (Aracnian scout)\n\n### Canonical Spelling Note\n- Standardized across Genesis archives as **Vaughn Marie Pendleton** (`-le-`), reconciling legacy directory/caption variants *Vaughn Pendelton*, *Vaughan Pendelton*, and URL slug `/universum/vaughmariependelton/`.",
+    "weaponsNotes": "Hydrogen-Fusion Rifle (WEP DIF 55, WEP MOD 215, Marksmanship 61%), backup sidearm, tactical combat knife.",
+    "equipmentNotes": "Commpac long-range transceiver, neural temple/ear cyber-clasp, jungle thermal cloak, trauma field dressing.",
+    "vehiclesNotes": "Frontier courier & drop-shuttle transport across First Sphere and Constella B.",
+    "commentsNotes": "Canonical Universe Entry (#168). Replaces and aliases legacy stub 2t5DlS2EdbhSptu2t4pi."
+  },
+  {
+    "id": "kao-pueblo",
+    "legacyIds": [],
+    "aliases": [
+      "Kao Pueblo",
+      "Kão Pueblo",
+      "Secretariat Pueblo",
+      "Pueblo Blueprint",
+      "Great House Meop"
+    ],
+    "isPublic": true,
+    "isCanonical": true,
+    "canonicalBatch": "#168",
+    "canonicalGroup": "Core Universe Icons",
+    "status": "Active",
+    "authorId": "genesis-canon",
+    "name": "Kão Pueblo",
+    "raceKey": "eebek",
+    "raceName": "Eebek",
+    "sex": "Male",
+    "imageUrl": "/images/Portrait-KaoPueblo.webp",
+    "controlMode": "aiPC",
+    "aiDoctrine": "support",
+    "aiPersona": "Measured, visionary Eebek elder statesman and architect of interstellar law; bridges Human and Bekian cultures through consensus diplomacy and constitutional rigor.",
+    "appearance": 74,
+    "appearanceInfo": {
+      "min": 66,
+      "max": 85,
+      "mod": 5,
+      "desc": "Distinguished"
+    },
+    "attributes": {
+      "ps": 72,
+      "ag": 44,
+      "co": 245,
+      "pr": 52,
+      "ws": 88,
+      "it": 92,
+      "mc": 85,
+      "in": 95,
+      "baseIn": 90,
+      "appearance": 74
+    },
+    "secondaryStats": {
+      "aim": 74,
+      "brawl": 103,
+      "move": 120
+    },
+    "vitals": {
+      "occupationId": "chaendler_free",
+      "occupationName": "First Secretariat of the PSF",
+      "affiliation": "PolySolar Foundation • Eebek Great House Meop",
+      "origin": "Awmonee / Raised on United Earth (Secretariat 2186–2197 CE)",
+      "age": 94,
+      "height": 1.88,
+      "mass": 98,
+      "wealth": 48000
+    },
+    "skillOverrides": [
+      {
+        "id": 39,
+        "name": "Diplomacy: Interstellar Negotiation",
+        "aptitude": 96
+      },
+      {
+        "id": 44,
+        "name": "Law: PSF Constitutional & Circuit Law",
+        "aptitude": 95
+      },
+      {
+        "id": 43,
+        "name": "History",
+        "aptitude": 90
+      },
+      {
+        "id": 48,
+        "name": "Sociology",
+        "aptitude": 89
+      },
+      {
+        "id": 47,
+        "name": "Psychology: Human & Eebek",
+        "aptitude": 88
+      },
+      {
+        "id": 53,
+        "name": "Communication",
+        "aptitude": 91
+      },
+      {
+        "id": 9,
+        "name": "Language: Oxford English",
+        "aptitude": 98
+      }
+    ],
+    "storyAppearances": [
+      {
+        "title": "Politics & Military — The Pueblo Blueprint",
+        "url": "/centia/politics/index.html",
+        "section": "Caudex Centia",
+        "role": "First Secretariat of the PolySolar Foundation (2186–2197 CE) & canonical portrait"
+      },
+      {
+        "title": "History — 2183 to Present",
+        "url": "/centia/history/index.html",
+        "section": "Caudex Centia",
+        "role": "Post-Revolution Eebek-Human reconstruction and founding of the PSF"
+      },
+      {
+        "title": "Eebek Species Dossier",
+        "url": "/centia/races/eebek/index.html",
+        "section": "Caudex Centia",
+        "role": "Great House diplomacy & U.L.F. cultural bridge between Awmonee and Earth"
+      }
+    ],
+    "narrative": "## Biography & Lore Context\n**Kão Pueblo** (*also indexed as **Kao Pueblo***) was one of the first **Eebek** to mature fully within Human society—giving him an unmatched command of both Terran civic ambition and Eebek Great House statecraft. Following the collapse of Corporate Earth in the **2183 Great People's Revolution**, leaders from **Earth**, **Luna**, and **Awmonee** (backed by **Eebek Great House Meop**) convened on Awmonee in **2186 CE** to forge the **PolySolar Foundation (PSF)** and unanimously elected Pueblo as its **First Secretariat**.\n\nOver an extraordinary ten-year tenure (`2186–2197 CE`—extended four years past the normal six-year constitutional mandate by member acclaim), Pueblo executed the seven-point **Pueblo Blueprint**: establishing **CCOP** and **M.A.S.S.**, building the interstellar judicial circuit courts, launching **IGAL** universal higher education and the **CSEP / Contact Society** exploration fleet, erecting the twin PolySolar Summit Houses on **Earth** and **Awmonee**, and expanding full PSF membership from three founding worlds to nine (*Earth, Luna, Awmonee, Gateway, Carioden, Carakuss, Mars, Rilan,* and *Awmonor*).\n\n> *\"This Five-Year plan later came to be known as the Pueblo Blueprint, named for the first Secretariat, Kao Pueblo; one of the first Eebek to mature fully within a human society. With the end of Pueblo's term came the true beginning of the PolySolar Foundation.\"*\n\n### Affiliation & Key Relationships\n- **Primary Office**: **First Secretariat of the PolySolar Foundation** (`2186–2197 CE`)\n- **Sponsoring House**: **Eebek Great House Meop** (Awmonee)\n- **Institutional Legacy**: Founder of **ITAG** (*M.A.S.S.*, *MFC*, circuit courts), **IGAL**, **CSEP**, **CCOP**, **IGTA**, and **IGEF**\n- **Successors**: Later Secretariats including **Lu-cian Anders** (`2214 CE`)",
+    "weaponsNotes": "Unarmed by diplomatic custom; protected by ITAG & Great House Meop honor detail.",
+    "equipmentNotes": "Ceremonial jeweled Bekian collar & striped Secretariat robes, diplomatic Dit-Disk, encrypted Summit House datalink, emergency Awmonee Bolb reserve.",
+    "vehiclesNotes": "PSF Diplomatic Envoy Cruiser (Awmonee–Earth–Luna circuit).",
+    "commentsNotes": "Canonical Universe Entry (#168)."
+  },
+  {
+    "id": "rikky-jack",
+    "legacyIds": [],
+    "aliases": [
+      "Ricky Jack",
+      "RikkyJack",
+      "Rikky Jacky",
+      "Jacky Vaughan",
+      "42nd Squad",
+      "The Beatnik"
+    ],
+    "isPublic": true,
+    "isCanonical": true,
+    "canonicalBatch": "#168",
+    "canonicalGroup": "Core Universe Icons",
+    "status": "Active",
+    "authorId": "genesis-canon",
+    "name": "Rikky Jack",
+    "raceKey": "human",
+    "raceName": "Human",
+    "sex": "Male",
+    "imageUrl": "/images/Portrait-RikkyJack.webp",
+    "controlMode": "aiPC",
+    "aiDoctrine": "aggressive",
+    "aiPersona": "Irreverent, razor-sharp 42nd Squad Contact Corps commander; improvises audacious diplomatic and covert plays aboard the battered cruiser Beatnik.",
+    "appearance": 84,
+    "appearanceInfo": {
+      "min": 66,
+      "max": 85,
+      "mod": 5,
+      "desc": "Charismatic Rebel"
+    },
+    "attributes": {
+      "ps": 66,
+      "ag": 74,
+      "co": 71,
+      "pr": 72,
+      "ws": 75,
+      "it": 74,
+      "mc": 72,
+      "in": 89,
+      "baseIn": 84,
+      "appearance": 84
+    },
+    "secondaryStats": {
+      "aim": 73,
+      "brawl": 71,
+      "move": 70
+    },
+    "vitals": {
+      "occupationId": "explorer_scout",
+      "occupationName": "Commander, PSF 42nd Contact Squad",
+      "affiliation": "PSF 42nd Squad (IGEF / CSEP) • Cruiser Beatnik",
+      "origin": "First Sphere Frontier (Active 2214–2239 CE)",
+      "age": 31,
+      "height": 1.81,
+      "mass": 78,
+      "wealth": 24300
+    },
+    "skillOverrides": [
+      {
+        "id": 6,
+        "name": "Vehicle Combat Tactics: Special Forces Cruiser",
+        "aptitude": 91
+      },
+      {
+        "id": 60,
+        "name": "Transportation: Delta-Warp & Space Pilot",
+        "aptitude": 90
+      },
+      {
+        "id": 39,
+        "name": "Diplomacy: Second Sphere Contact",
+        "aptitude": 88
+      },
+      {
+        "id": 49,
+        "name": "Streetwise",
+        "aptitude": 92
+      },
+      {
+        "id": 18,
+        "name": "Surveillance: Clandestine Recon",
+        "aptitude": 86
+      },
+      {
+        "id": 7,
+        "name": "Weapon Science: Personal Weaponry",
+        "aptitude": 85
+      },
+      {
+        "id": 9,
+        "name": "Language: Wa Wien Leng",
+        "aptitude": 76
+      }
+    ],
+    "storyAppearances": [
+      {
+        "title": "Politics & Military — The 42nd Squad",
+        "url": "/centia/politics/index.html",
+        "section": "Caudex Centia",
+        "role": "Most famous operative of the 42nd Squad aboard special forces cruiser the Beatnik"
+      },
+      {
+        "title": "History — The Second Sphere",
+        "url": "/centia/history/index.html",
+        "section": "Caudex Centia",
+        "role": "First/Second Sphere contact tensions & frontier cultural boom"
+      }
+    ],
+    "narrative": "## Biography & Lore Context\nWhen the Contact Society's deep-space scouts discovered the ancient, heavily populated **Second Sphere** (*Mahendoshi* and *Aracnian* territories) in `2212–2214 CE`, PSF Secretariat **Lu-cian Anders** authorized an elite special-forces unit operated jointly by **IGEF** and **CSEP**: the **42nd Squad**. Trained to the absolute pinnacle of First Contact diplomacy, **CCOP** covert tradecraft, and deep-space reconnaissance, the Squad operated inside Second Sphere borders under diplomatic cover to map its politics and prevent interstellar war.\n\nNo operative of the 42nd Squad became more legendary than **Rikky Jack** (*also celebrated in First Sphere media as **Ricky Jack**, **RikkyJack**, **Rikky Jacky**, and **Jacky Vaughan***). Commanding a colorful crew aboard their battered special-forces cruiser ***the Beatnik***, his scruffy rebel defiance and high-wire Second Sphere exploits ignited a youth cultural revolution across known space—making `37 Đ` Carakuss IX holo-posters of Rikky Jack and *the Beatnik* a fixture on *\"the walls of every hip kid this side of Okaha 5.\"*\n\n> *\"The scruffy rebel attitude and outlook of he, his crew and their battered special forces cruiser, the Beatnik, came to adorn the walls of every hip kid this side of Okaha 5.\"*\n\n### Affiliation & Key Relationships\n- **Unit**: **PSF 42nd Squad / Contact Squad** (joint **IGEF** & **CSEP** special forces)\n- **Commanding Secretariat**: **Lu-cian Anders**\n- **Flagship**: Special forces cruiser ***the Beatnik***\n- **Cultural Peer**: **Vaughn Marie Pendleton** (paired on Carakuss IX `37 Đ` youth movement posters)",
+    "weaponsNotes": "Custom-tuned laser pistol, concealed CCOP Sting Ray sidearm, boarding stun baton.",
+    "equipmentNotes": "Shoulder-armored Contact Corps flight jacket, Second Sphere diplomatic cipher, polyglot translator ear-link, 37 Đ Beatnik tour patch.",
+    "vehiclesNotes": "PSF Special Forces Cruiser 'the Beatnik' (battered hull, upgraded Delta-Warp & Second Sphere sensor mask).",
+    "commentsNotes": "Canonical Universe Entry (#168)."
+  },
+  {
+    "id": "high-chaendler-barene",
+    "legacyIds": [],
+    "aliases": [
+      "High Chandler Bareen",
+      "High Chaendler Barene",
+      "Master Chaendler Barene",
+      "High Trader Master Chaendler Barene",
+      "Steven Guild",
+      "Stevin Guild",
+      "Stevin Merchantiles"
+    ],
+    "isPublic": true,
+    "isCanonical": true,
+    "canonicalBatch": "#169",
+    "canonicalGroup": "The Rising Sun & Stevin Guild",
+    "status": "Active",
+    "authorId": "genesis-canon",
+    "name": "High Chaendler Barene",
+    "raceKey": "human",
+    "raceName": "Human",
+    "sex": "Male",
+    "imageUrl": "/images/HistoryChaendler.webp",
+    "controlMode": "aiPC",
+    "aiDoctrine": "tactical",
+    "aiPersona": "Calculating High Trader and Master Chaendler of the Stevin Merchantiles; masks ruthless pirate-fencing and off-book contraband logistics behind ornate guild robes and mercantile courtesy.",
+    "appearance": 58,
+    "appearanceInfo": {
+      "min": 36,
+      "max": 65,
+      "mod": 0,
+      "desc": "Shrewd & Imposing"
+    },
+    "attributes": {
+      "ps": 61,
+      "ag": 58,
+      "co": 65,
+      "pr": 69,
+      "ws": 79,
+      "it": 82,
+      "mc": 68,
+      "in": 81,
+      "baseIn": 81,
+      "appearance": 58
+    },
+    "secondaryStats": {
+      "aim": 69,
+      "brawl": 63,
+      "move": 61
+    },
+    "vitals": {
+      "occupationId": "chaendler_stevin",
+      "occupationName": "High Trader & Master Chaendler (Stevin Guild)",
+      "affiliation": "Stevin Merchantiles / Stevin Trading Guild • Pirate Underworld",
+      "origin": "Carakuss–First Sphere Bulk Trade Lanes",
+      "age": 51,
+      "height": 1.79,
+      "mass": 84,
+      "wealth": 92500
+    },
+    "skillOverrides": [
+      {
+        "id": 40,
+        "name": "Economics: Bulk Freight & Contraband Pricing",
+        "aptitude": 94
+      },
+      {
+        "id": 16,
+        "name": "Gambling: Cargo Appraisal",
+        "aptitude": 92
+      },
+      {
+        "id": 39,
+        "name": "Diplomacy: Syndicate & Guild Negotiation",
+        "aptitude": 90
+      },
+      {
+        "id": 49,
+        "name": "Streetwise: Pirate Fencing Networks",
+        "aptitude": 89
+      },
+      {
+        "id": 58,
+        "name": "Navigation: Smuggler Lanes",
+        "aptitude": 84
+      },
+      {
+        "id": 6,
+        "name": "Vehicle Combat Tactics: Armed Freighter",
+        "aptitude": 82
+      },
+      {
+        "id": 9,
+        "name": "Language: Draelsik (Smuggler's Tongue)",
+        "aptitude": 87
+      }
+    ],
+    "storyAppearances": [
+      {
+        "title": "The Rising Sun",
+        "url": "/universum/risingsun/index.html",
+        "section": "Caudex Universum",
+        "role": "Stevin Guild illicit-tech & Carakuss syndicate contraband backdrop hunted by CCOP"
+      },
+      {
+        "title": "Occupations — Chaendlers & The Stevin Trading Guild",
+        "url": "/regulum/characters/occupations/index.html#chaendlers",
+        "section": "Caudex Regulum",
+        "role": "Stevin Mercantile guild lore, Carakuss syndicate origins & pirate ties"
+      },
+      {
+        "title": "History",
+        "url": "/centia/history/index.html",
+        "section": "Caudex Centia",
+        "role": "Featured archival plate: 'High Trader Master Chaendler Barene of the Stevin Merchantiles (Pirate)'"
+      }
+    ],
+    "narrative": "## Biography & Lore Context\nDocumented in PolySolar intelligence plates under the full title ***\"High Trader Master Chaendler Barene of the Stevin Merchantiles (Pirate)\"*** (*also referenced in field dossiers as **High Chandler Bareen** of the Stevin/Steven Guild*), Barene exemplifies the shadowy upper echelon of the **Stevin Trading Guild**. Incorporated in `2172 CE` by Carakuss inner-city Don **Bintch Sanglweio** to launder **Mentangleo** crime-family profits—and later rescued from `2185 CE` racketeering liquidation by reclusive pirate widow **Chakàndra A’kolib**—the Stevin Mercantile dominates low-qualification, bulk interstellar haulage aboard endlessly refitted freighters while maintaining deep underworld ties with the **Chock**, **Merikann**, and **Ganall** pirate factions.\n\nWearing the wide-sleeved ceremonial robes, shoulder insignia, and bandolier sash of a **Master Chaendler**, Barene brokers high-margin bulk manifests by day while quietly moving unlicensed Foundation weaponry and alien gadgets past **CSEP** embargoes by night. On worlds like **Carakuss**, Stevin guild contraband pipelines directly feed the inner-city **techno-pollution** and **TPD** (*Technology, Prostitution, Drug*) syndicates targeted for covert neutralization by **CCOP** operatives such as **Phillip Trent** in *The Rising Sun*.\n\n> *\"High Trader Master Chaendler Barene of the Stevin Merchantiles (Pirate)\" — Canonical Archival Plate*\n\n### Affiliation & Key Relationships\n- **Guild**: **Stevin Merchantiles / Stevin Trading Guild** (est. `2172 CE`)\n- **Guild Leadership**: **Chakàndra A’kolib** (owner, widow of pirate **Francis duGhow**); legacy syndicate roots under **Bintch Sanglweio**\n- **Adversaries**: **Phillip Trent** & **CCOP** anti-techno-pollution field operatives; **M.A.S.S.** customs patrols",
+    "weaponsNotes": "Concealed plasma holdout pistol beneath Chaendler robes, ornate vibro-dagger, freighter turret batteries.",
+    "equipmentNotes": "Master Chaendler robes with Stevin Mercantile shoulder crest, dual encrypted Dit-Disks (clean IGTA ledger + black-market Slash/League cipher), cargo assay scanner.",
+    "vehiclesNotes": "Heavily patched Stevin bulk-cargo freighter with shielded smuggler holds.",
+    "commentsNotes": "Canonical Universe Entry (#169)."
+  },
+  {
+    "id": "phillip-trent",
+    "legacyIds": [],
+    "aliases": [
+      "Agent Trent",
+      "Investigator Phillip Trent",
+      "CCOP Operative Trent",
+      "The Rising Sun"
+    ],
+    "isPublic": true,
+    "isCanonical": true,
+    "canonicalBatch": "#169",
+    "canonicalGroup": "The Rising Sun & Stevin Guild",
+    "status": "Active",
+    "authorId": "genesis-canon",
+    "name": "Phillip Trent",
+    "raceKey": "human",
+    "raceName": "Human",
+    "sex": "Male",
+    "imageUrl": "/images/RisingSun.webp",
+    "controlMode": "aiPC",
+    "aiDoctrine": "tactical",
+    "aiPersona": "Hard-boiled, methodical CCOP covert investigator; speaks in clipped ten-second truths, replays evidence through his cerebral cortex overlay, and relentlessly punishes techno-polluters.",
+    "appearance": 62,
+    "appearanceInfo": {
+      "min": 36,
+      "max": 65,
+      "mod": 0,
+      "desc": "Weather-Worn Noir"
+    },
+    "attributes": {
+      "ps": 64,
+      "ag": 68,
+      "co": 67,
+      "pr": 78,
+      "ws": 84,
+      "it": 83,
+      "mc": 77,
+      "in": 71,
+      "baseIn": 71,
+      "appearance": 62
+    },
+    "secondaryStats": {
+      "aim": 76,
+      "brawl": 69,
+      "move": 66
+    },
+    "vitals": {
+      "occupationId": "investigator_ccop",
+      "occupationName": "Senior Covert Operative (CCOP)",
+      "affiliation": "Council for Clandestine Operations on Planets (CCOP)",
+      "origin": "Earth / Stationed on Carakuss (Constella B)",
+      "age": 42,
+      "height": 1.82,
+      "mass": 80,
+      "wealth": 19400
+    },
+    "skillOverrides": [
+      {
+        "id": 18,
+        "name": "Surveillance: Cerebral Sight Overlay",
+        "aptitude": 94
+      },
+      {
+        "id": 44,
+        "name": "Law: Criminology & CCOP Directives",
+        "aptitude": 92
+      },
+      {
+        "id": 49,
+        "name": "Streetwise: Carakuss Underworld",
+        "aptitude": 92
+      },
+      {
+        "id": 14,
+        "name": "Concealment: Covert Infiltration",
+        "aptitude": 90
+      },
+      {
+        "id": 7,
+        "name": "Weapon Science: CCOP Sting Ray & Sidearms",
+        "aptitude": 86
+      },
+      {
+        "id": 39,
+        "name": "Diplomacy: Field Interrogation & Truce",
+        "aptitude": 84
+      },
+      {
+        "id": 9,
+        "name": "Language: Draelsik (Smuggler's Tongue)",
+        "aptitude": 85
+      }
+    ],
+    "storyAppearances": [
+      {
+        "title": "The Rising Sun",
+        "url": "/universum/risingsun/index.html",
+        "section": "Caudex Universum",
+        "role": "Protagonist — avenges partner Jonathan Bishop & extracts Carakuss field team"
+      },
+      {
+        "title": "Occupations — Investigators",
+        "url": "/regulum/characters/occupations/index.html#investigators",
+        "section": "Caudex Regulum",
+        "role": "Canonical CCOP covert investigator fiction & operational doctrine"
+      },
+      {
+        "title": "Combat Example (Carakuss Dawn)",
+        "url": "/regulum/combat/combat-example/index.html",
+        "section": "Caudex Regulum",
+        "role": "Arrives via short-hop Delta-Warp seconds after Vaughn's ambush of Nixole"
+      }
+    ],
+    "narrative": "## Biography & Lore Context\n**Phillip Trent** is a senior covert operative of the **Council for Clandestine Operations on Planets (CCOP)** assigned to the scarred, three-mooned world of **Carakuss** (*Constella B* system)—the first planet contacted and devastated by Corporate-era Earth miners. Wearing a weathered trench coat, smoking plant-and-paper sticks over bitter synthetic coffee, and carrying a worn Polaroid of his murdered partner **Jonathan Bishop**, Trent wages an unyielding shadow war against corrupt **Stevin Guild** smugglers and inner-city crime bosses who poison vulnerable worlds with **techno-pollution**.\n\nReplaying street interrogations across his cortex via a **50% computer/sight cerebral implant**, Trent shook down an inner-city illicit-tech fence, linked three-time mob hitman **Joey Scarpini** to the **Carakuss Inner-City Don**'s **TPD** (*Technology, Prostitution, Drug*) syndicate, and spent nearly every favor he owned to secure an official **CCOP termination license** on the Don himself. As Constella B's red sun broke the horizon, his female CCOP executioner partner eliminated the sleeping Don in his Metroplex penthouse with eight silent **Sting Ray** rounds and left the silver anodized CCOP triangle. Seconds later, Trent triggered his pocket **short-hop Delta-Warp** calculator (`5 s` countdown) into a Carakuss jungle clearing—showing hologram proof of the dead Don to mercenary sniper **Vaughn Marie Pendleton** in ten flat seconds to seal a truce and evacuate wounded CCOP officer **Nixole** and Aracnian scout **K'tchk** `15 km` west.\n\n> *\"As he stood, with one half of his body on either side of the galaxy, he turned to face the rising sun. The first photons of light from the red sun struck his face — he turned and walked to his next assignment.\"*\n\n### Affiliation & Key Relationships\n- **Agency**: **CCOP** (*Council for Clandestine Operations on Planets*)\n- **Late Partner**: **Jonathan Bishop** (murdered CCOP investigator)\n- **Operative Associates**: **Female CCOP Penthouse Assassin**, **Nixole**, and **K'tchk**\n- **Field Truce**: **Vaughn Marie Pendleton**\n- **Targets**: **The Carakuss Inner-City Don**, hitman **Joey Scarpini**, and illicit **Chaendler** techno-polluters",
+    "weaponsNotes": "Issued silenced CCOP Sting Ray pistol, heavy service auto-pistol, concealed trench-coat holster.",
+    "equipmentNotes": "Cerebral Implant (50% sight/file overlay & holo-emitter), pocket short-hop Delta-Warp unit (5-second aperture timer), encrypted CCOP communicator, silver anodized CCOP triangle patches, Jonathan Bishop's Polaroid.",
+    "vehiclesNotes": "Clandestine CCOP courier & planetary short-hop Delta-Warp insertion.",
+    "commentsNotes": "Canonical Universe Entry (#169)."
+  },
+  {
+    "id": "btr-first-crew-captain",
+    "legacyIds": [],
+    "aliases": [
+      "The Captain",
+      "First Crew Captain",
+      "Milmoth Mining Captain",
+      "Between the Rocks First Crew"
+    ],
+    "isPublic": true,
+    "isCanonical": true,
+    "canonicalBatch": "#170",
+    "canonicalGroup": "Between the Rocks! — First Crew",
+    "status": "Active",
+    "authorId": "genesis-canon",
+    "name": "The Captain (First Mining Vessel)",
+    "raceKey": "human",
+    "raceName": "Human",
+    "sex": "Male",
+    "imageUrl": "/images/Uni-BetweentheRocks.webp",
+    "controlMode": "aiPC",
+    "aiDoctrine": "aggressive",
+    "aiPersona": "High-stakes Milmoth asteroid-belt mining captain; pushes ship and out-rigger pods to 130% across Kirkwood gaps for a Courant strike, yet knows the exact second to fold rather than lose his crew.",
+    "appearance": 54,
+    "appearanceInfo": {
+      "min": 36,
+      "max": 65,
+      "mod": 0,
+      "desc": "Hard-Bitten Spacer"
+    },
+    "attributes": {
+      "ps": 63,
+      "ag": 59,
+      "co": 68,
+      "pr": 66,
+      "ws": 81,
+      "it": 74,
+      "mc": 67,
+      "in": 76,
+      "baseIn": 76,
+      "appearance": 54
+    },
+    "secondaryStats": {
+      "aim": 67,
+      "brawl": 64,
+      "move": 63
+    },
+    "vitals": {
+      "occupationId": "explorer_prospector",
+      "occupationName": "Mining Vessel Captain (First Crew)",
+      "affiliation": "Independent Milmoth Belt Duster • First Crew",
+      "origin": "Milmoth (Vega) Asteroid Belt",
+      "age": 46,
+      "height": 1.78,
+      "mass": 82,
+      "wealth": 34000
+    },
+    "skillOverrides": [
+      {
+        "id": 51,
+        "name": "Agriculture/Mining: Asteroid Dusting Operations",
+        "aptitude": 91
+      },
+      {
+        "id": 6,
+        "name": "Vehicle Combat Tactics: Belt Brinkmanship",
+        "aptitude": 84
+      },
+      {
+        "id": 40,
+        "name": "Economics: Courant & Precious Ore Valuation",
+        "aptitude": 86
+      },
+      {
+        "id": 58,
+        "name": "Navigation: Kirkwood Gap Transit",
+        "aptitude": 82
+      },
+      {
+        "id": 39,
+        "name": "Diplomacy: Crew Command",
+        "aptitude": 80
+      }
+    ],
+    "storyAppearances": [
+      {
+        "title": "Between the Rocks!",
+        "url": "/universum/betweentherocks/index.html",
+        "section": "Caudex Universum",
+        "role": "Commanding officer of the First Crew racing to dust a Courant-rich asteroid"
+      },
+      {
+        "title": "Writers' Guide to Genesis",
+        "url": "/universum/writersguidetogenesis/index.html",
+        "section": "Caudex Universum",
+        "role": "Milmoth (Vega) claim-jumping conflict & M.A.S.S. policing context"
+      }
+    ],
+    "narrative": "## Biography & Lore Context\nAddressed strictly as ***\"Captain\"*** and ***\"Sir\"*** on his bridge, the unnamed commander of the **First Mining Vessel** epitomizes the razor-thin margins of independent asteroid dusters working the **Milmoth (Vega)** belt (`26.5 ly` from Sol). When assay officer **Mr. Kielan** flags a `1,000,000 m³` rock bearing `3.5%` gold, `1.7%` platinum, `2.5%` cobalt, `1.1%` palladium, and a bonanza **`0.5% Courant`** about to drift out of their registered claim, the Captain gambles everything: ordering **Mr. Dlameani** through a perilous **Kirkwood gap** in `15 minutes` and pushing **Mr. Bycore**'s seven out-rigger pods to `130%` power.\n\nWith **Mr. Harcher** calling out the shrinking boundary clock and pods `#3` and `#7` blowing power relays to drift on backup batteries without pitons, the Captain holds position past the claim line to reach **`89%` completion**—only ordering full retreat and pod recovery when the **Second Mining Vessel** locks weapons and threatens lethal force under M.A.S.S. anti-claim-jumping law.\n\n> *\"Pack it up boys, we got greedy and stayed too long. Recover the pods and set course back into our claim.\"*\n\n### Affiliation & Key Relationships\n- **Bridge Crew (*First Crew*)**: **Mr. Kielan** (Assay/Sensors), **Mr. Harcher** (Astrogation/Boundary Timer), **Mr. Dlameani** (Helm/Comms), and **Mr. Bycore** (Out-Rigger Pods/Engineering)\n- **Rival**: **The Captain (Second Mining Vessel)** (`+1` rival claim-holder)",
+    "weaponsNotes": "Industrial mining lasers & point-defense rock-breakers; sidearm holstered on bridge.",
+    "equipmentNotes": "Milmoth claim registry transponder, heavy pressure suit, Courant market ledger.",
+    "vehiclesNotes": "Independent Milmoth Asteroid Duster Mother-Vessel carrying 7 out-rigger dusting pods.",
+    "commentsNotes": "Canonical Universe Entry (#170 — First Crew)."
+  },
+  {
+    "id": "mr-kielan",
+    "legacyIds": [],
+    "aliases": [
+      "Kielan",
+      "Mr Kielan",
+      "First Crew Assay Officer"
+    ],
+    "isPublic": true,
+    "isCanonical": true,
+    "canonicalBatch": "#170",
+    "canonicalGroup": "Between the Rocks! — First Crew",
+    "status": "Active",
+    "authorId": "genesis-canon",
+    "name": "Mr. Kielan",
+    "raceKey": "human",
+    "raceName": "Human",
+    "sex": "Male",
+    "imageUrl": "/images/Sensor.webp",
+    "controlMode": "aiPC",
+    "aiDoctrine": "support",
+    "aiPersona": "Precise spectrographic sensor and ore-assay officer; tracks Courant percentages and dusting yield metrics to the decimal under bridge pressure.",
+    "appearance": 51,
+    "appearanceInfo": {
+      "min": 36,
+      "max": 65,
+      "mod": 0,
+      "desc": "Average"
+    },
+    "attributes": {
+      "ps": 52,
+      "ag": 58,
+      "co": 56,
+      "pr": 74,
+      "ws": 70,
+      "it": 86,
+      "mc": 78,
+      "in": 59,
+      "baseIn": 59,
+      "appearance": 51
+    },
+    "secondaryStats": {
+      "aim": 74,
+      "brawl": 60,
+      "move": 55
+    },
+    "vitals": {
+      "occupationId": "specialist_tech",
+      "occupationName": "Science, Sensor & Ore Assay Officer",
+      "affiliation": "Independent Milmoth Belt Duster • First Crew",
+      "origin": "Milmoth (Vega) Sector",
+      "age": 33,
+      "height": 1.76,
+      "mass": 73,
+      "wealth": 14800
+    },
+    "skillOverrides": [
+      {
+        "id": 29,
+        "name": "Geophysics: Asteroid Spectrographic Assay",
+        "aptitude": 92
+      },
+      {
+        "id": 28,
+        "name": "Geology",
+        "aptitude": 90
+      },
+      {
+        "id": 20,
+        "name": "Astronomy",
+        "aptitude": 86
+      },
+      {
+        "id": 18,
+        "name": "Surveillance: Deep-Belt Sensor Array",
+        "aptitude": 88
+      },
+      {
+        "id": 51,
+        "name": "Agriculture/Mining: Dusting Yield Telemetry",
+        "aptitude": 85
+      }
+    ],
+    "storyAppearances": [
+      {
+        "title": "Between the Rocks!",
+        "url": "/universum/betweentherocks/index.html",
+        "section": "Caudex Universum",
+        "role": "First Crew Science & Assay Officer tracking the 1,000,000 m³ Courant strike"
+      }
+    ],
+    "narrative": "## Biography & Lore Context\n**Mr. Kielan** serves as Chief Science, Sensor, and Spectrographic Assay Officer aboard the **First Mining Vessel** in *Between the Rocks!*. Scanning outbound rubble along the edge of their **Milmoth (Vega)** belt lease, Kielan's deep-core assay locks onto a `1,000,000 m³` paydirt asteroid containing `3.5%` gold, `1.7%` platinum, `2.5%` cobalt, `1.1%` palladium, and `0.5% Courant`—the rare magneto-gravitational mineral backing the Foundation **Dit (`Đ`)**.\n\nThroughout the frantic Kirkwood-gap sprint and `130%`-load extraction, Kielan monitors real-time dusting progress from `5%` through `89%`, balancing extraction yield against **Mr. Harcher**'s claim-exit timer and **Mr. Bycore**'s pod-failure warnings until rival guns force withdrawal.\n\n### Affiliation & Key Relationships\n- **Vessel**: **First Mining Vessel** (*Milmoth Belt*)\n- **Bridge Crewmates**: **The Captain (First Mining Vessel)**, **Mr. Harcher**, **Mr. Dlameani**, and **Mr. Bycore**\n- **Rival Counterpart**: **Mr. Raoklan** (*Second Mining Vessel*)",
+    "weaponsNotes": "Shipboard emergency laser carbine.",
+    "equipmentNotes": "Multi-band spectrographic ore scanner, Courant magneto-gravimetric assay kit, bridge telemetry slate.",
+    "vehiclesNotes": "Milmoth Belt Duster Mother-Vessel (Bridge Science Station).",
+    "commentsNotes": "Canonical Universe Entry (#170 — First Crew)."
+  },
+  {
+    "id": "mr-harcher",
+    "legacyIds": [],
+    "aliases": [
+      "Harcher",
+      "Mr Harcher",
+      "Mr. Marcher",
+      "Marcher",
+      "Mr. Ha",
+      "First Crew Astrogator"
+    ],
+    "isPublic": true,
+    "isCanonical": true,
+    "canonicalBatch": "#170",
+    "canonicalGroup": "Between the Rocks! — First Crew",
+    "status": "Active",
+    "authorId": "genesis-canon",
+    "name": "Mr. Harcher",
+    "raceKey": "human",
+    "raceName": "Human",
+    "sex": "Male",
+    "imageUrl": "/images/Full_Explorer.webp",
+    "controlMode": "aiPC",
+    "aiDoctrine": "tactical",
+    "aiPersona": "Unflappable orbital astrogator and claim-boundary vector officer; counts down drift trajectories and legal lease borders to the second.",
+    "appearance": 49,
+    "appearanceInfo": {
+      "min": 36,
+      "max": 65,
+      "mod": 0,
+      "desc": "Average"
+    },
+    "attributes": {
+      "ps": 55,
+      "ag": 62,
+      "co": 59,
+      "pr": 71,
+      "ws": 68,
+      "it": 83,
+      "mc": 75,
+      "in": 57,
+      "baseIn": 57,
+      "appearance": 49
+    },
+    "secondaryStats": {
+      "aim": 73,
+      "brawl": 62,
+      "move": 59
+    },
+    "vitals": {
+      "occupationId": "spacer",
+      "occupationName": "Astrogation & Claim-Boundary Officer",
+      "affiliation": "Independent Milmoth Belt Duster • First Crew",
+      "origin": "Milmoth (Vega) Sector",
+      "age": 35,
+      "height": 1.77,
+      "mass": 75,
+      "wealth": 13600
+    },
+    "skillOverrides": [
+      {
+        "id": 58,
+        "name": "Navigation: Belt Astrogation & Drift Vectors",
+        "aptitude": 90
+      },
+      {
+        "id": 31,
+        "name": "Mathematics: Orbital Mechanics",
+        "aptitude": 88
+      },
+      {
+        "id": 20,
+        "name": "Astronomy",
+        "aptitude": 84
+      },
+      {
+        "id": 44,
+        "name": "Law: Milmoth Claim-Boundary Statutes",
+        "aptitude": 76
+      }
+    ],
+    "storyAppearances": [
+      {
+        "title": "Between the Rocks!",
+        "url": "/universum/betweentherocks/index.html",
+        "section": "Caudex Universum",
+        "role": "First Crew Astrogation & Boundary-Timer Officer"
+      }
+    ],
+    "narrative": "## Biography & Lore Context\n**Mr. Harcher** is the Astrogation and Claim-Boundary Vector Officer aboard the **First Mining Vessel** in *Between the Rocks!* (interrupted mid-syllable once on the bridge as *\"Mr. Ha…\"* and cross-indexed with archival note variant *\"Mr. Marcher\"*). In the cutthroat **Milmoth (Vega)** belt—where crossing an invisible orbital lease line turns a crew from licensed prospectors into fair-game claim-jumpers—Harcher computes the exact drift vector and boundary countdown of the `1,000,000 m³` `Courant` asteroid while **Mr. Dlameani** sprints the Kirkwood gap.\n\n### Affiliation & Key Relationships\n- **Vessel**: **First Mining Vessel** (*Milmoth Belt*)\n- **Bridge Crewmates**: **The Captain (First Mining Vessel)**, **Mr. Kielan**, **Mr. Dlameani**, and **Mr. Bycore**\n- **Rival Counterpart**: **Mr. Garone** (*Second Mining Vessel*)",
+    "weaponsNotes": "Zero-G boarding sidearm.",
+    "equipmentNotes": "Milmoth orbital lease transponder grid, gravitational perturbation plotter, EVA Vac-suit.",
+    "vehiclesNotes": "Milmoth Belt Duster Mother-Vessel (Astrogation Station).",
+    "commentsNotes": "Canonical Universe Entry (#170 — First Crew; aliases archival note variant 'Mr. Marcher')."
+  },
+  {
+    "id": "mr-dlameani",
+    "legacyIds": [],
+    "aliases": [
+      "Dlameani",
+      "Mr Dlameani",
+      "First Crew Helmsman"
+    ],
+    "isPublic": true,
+    "isCanonical": true,
+    "canonicalBatch": "#170",
+    "canonicalGroup": "Between the Rocks! — First Crew",
+    "status": "Active",
+    "authorId": "genesis-canon",
+    "name": "Mr. Dlameani",
+    "raceKey": "human",
+    "raceName": "Human",
+    "sex": "Male",
+    "imageUrl": "/images/Communicator.webp",
+    "controlMode": "aiPC",
+    "aiDoctrine": "aggressive",
+    "aiPersona": "Nerves-of-steel belt helmsman and comms officer; threads heavy mining hulls through Kirkwood gaps at high burn while monitoring hostile intercepts.",
+    "appearance": 63,
+    "appearanceInfo": {
+      "min": 36,
+      "max": 65,
+      "mod": 0,
+      "desc": "Sharp-Featured"
+    },
+    "attributes": {
+      "ps": 57,
+      "ag": 76,
+      "co": 63,
+      "pr": 73,
+      "ws": 69,
+      "it": 77,
+      "mc": 74,
+      "in": 64,
+      "baseIn": 64,
+      "appearance": 63
+    },
+    "secondaryStats": {
+      "aim": 76,
+      "brawl": 67,
+      "move": 65
+    },
+    "vitals": {
+      "occupationId": "spacer",
+      "occupationName": "Helm, Drive & Communications Officer",
+      "affiliation": "Independent Milmoth Belt Duster • First Crew",
+      "origin": "Gateway / Milmoth Run",
+      "age": 29,
+      "height": 1.75,
+      "mass": 72,
+      "wealth": 12900
+    },
+    "skillOverrides": [
+      {
+        "id": 60,
+        "name": "Transportation: Heavy Belt Helm & Kirkwood Gap Pilot",
+        "aptitude": 91
+      },
+      {
+        "id": 53,
+        "name": "Communication: Ship-to-Ship Tactical Comms",
+        "aptitude": 87
+      },
+      {
+        "id": 58,
+        "name": "Navigation",
+        "aptitude": 85
+      },
+      {
+        "id": 6,
+        "name": "Vehicle Combat Tactics: Evasive Burn",
+        "aptitude": 81
+      }
+    ],
+    "storyAppearances": [
+      {
+        "title": "Between the Rocks!",
+        "url": "/universum/betweentherocks/index.html",
+        "section": "Caudex Universum",
+        "role": "First Crew Helm & Comms Officer who pilots the 15-minute Kirkwood gap shortcut"
+      }
+    ],
+    "narrative": "## Biography & Lore Context\n**Mr. Dlameani** mans the Helm, Drive, and Communications console of the **First Mining Vessel** in *Between the Rocks!*. Faced with an impossible intercept window before a `Courant`-rich asteroid exits the ship's claim, Dlameani plots and flies a daring `15-minute` high-burn shortcut straight through a narrow **Kirkwood resonance gap**—delivering **Mr. Bycore**'s out-rigger pods onto the rock ahead of schedule, then tracking the inbound **Second Mining Vessel** and relaying its lethal claim-jumping ultimatum to **The Captain**.\n\n### Affiliation & Key Relationships\n- **Vessel**: **First Mining Vessel** (*Milmoth Belt*)\n- **Bridge Crewmates**: **The Captain (First Mining Vessel)**, **Mr. Kielan**, **Mr. Harcher**, and **Mr. Bycore**",
+    "weaponsNotes": "Bridge-locker stun pistol.",
+    "equipmentNotes": "High-G helm harness, multi-channel belt comms headset, emergency thruster override key.",
+    "vehiclesNotes": "Milmoth Belt Duster Mother-Vessel (Primary Helm & Comms).",
+    "commentsNotes": "Canonical Universe Entry (#170 — First Crew)."
+  },
+  {
+    "id": "mr-bycore",
+    "legacyIds": [],
+    "aliases": [
+      "Bycore",
+      "Mr Bycore",
+      "First Crew Engineer"
+    ],
+    "isPublic": true,
+    "isCanonical": true,
+    "canonicalBatch": "#170",
+    "canonicalGroup": "Between the Rocks! — First Crew",
+    "status": "Active",
+    "authorId": "genesis-canon",
+    "name": "Mr. Bycore",
+    "raceKey": "human",
+    "raceName": "Human",
+    "sex": "Male",
+    "imageUrl": "/images/Tech-ThermalSuit.webp",
+    "controlMode": "aiPC",
+    "aiDoctrine": "guardian",
+    "aiPersona": "Protective out-rigger deck chief and ship's engineer; speaks bluntly to the Captain when 130% overload threatens his seven pod crews' lives.",
+    "appearance": 47,
+    "appearanceInfo": {
+      "min": 36,
+      "max": 65,
+      "mod": 0,
+      "desc": "Rugged"
+    },
+    "attributes": {
+      "ps": 68,
+      "ag": 61,
+      "co": 72,
+      "pr": 65,
+      "ws": 74,
+      "it": 81,
+      "mc": 73,
+      "in": 60,
+      "baseIn": 60,
+      "appearance": 47
+    },
+    "secondaryStats": {
+      "aim": 72,
+      "brawl": 67,
+      "move": 67
+    },
+    "vitals": {
+      "occupationId": "specialist_tech",
+      "occupationName": "Out-Rigger Pod Deck & Chief Engineer",
+      "affiliation": "Independent Milmoth Belt Duster • First Crew",
+      "origin": "Milmoth (Vega) Belt",
+      "age": 38,
+      "height": 1.8,
+      "mass": 86,
+      "wealth": 15200
+    },
+    "skillOverrides": [
+      {
+        "id": 56,
+        "name": "Mechanics: Out-Rigger Dusting Pods",
+        "aptitude": 91
+      },
+      {
+        "id": 54,
+        "name": "Energy Plants: Overload & Relay Control",
+        "aptitude": 88
+      },
+      {
+        "id": 51,
+        "name": "Agriculture/Mining: Piton & Duster Rigging",
+        "aptitude": 89
+      },
+      {
+        "id": 55,
+        "name": "Hydro-Pneumatics",
+        "aptitude": 83
+      }
+    ],
+    "storyAppearances": [
+      {
+        "title": "Between the Rocks!",
+        "url": "/universum/betweentherocks/index.html",
+        "section": "Caudex Universum",
+        "role": "First Crew Out-Rigger Pod & Engineering Officer managing 130% overload"
+      }
+    ],
+    "narrative": "## Biography & Lore Context\n**Mr. Bycore** is the Out-Rigger Pod Deck Chief and Engineering Officer of the **First Mining Vessel** in *Between the Rocks!*. Responsible for the seven manned out-rigger dusting pods (`Pods 1–7`) clamped onto tumbling asteroids by magnetic/mechanical pitons, Bycore tracks rising failure rates (`5%` per 5 minutes surging to `30%` per minute) when **The Captain** demands `130%` overload output. When **Pods `#3` and `#7`** blow primary power and drift free on emergency batteries without piton anchors, Bycore coordinates their recovery under the guns of the approaching **Second Crew**.\n\n### Affiliation & Key Relationships\n- **Vessel**: **First Mining Vessel** (*Milmoth Belt*)\n- **Bridge Crewmates**: **The Captain (First Mining Vessel)**, **Mr. Kielan**, **Mr. Harcher**, and **Mr. Dlameani**\n- **Direct Reports**: Out-rigger dusting pod crews `#1` through `#7`",
+    "weaponsNotes": "Heavy industrial piton launcher & plasma cutting torch.",
+    "equipmentNotes": "Armored EVA thermal-rigging suit, remote pod telemetry board, emergency tow grapples.",
+    "vehiclesNotes": "7x Out-Rigger Asteroid Dusting Pods & Mother-Vessel Engineering Deck.",
+    "commentsNotes": "Canonical Universe Entry (#170 — First Crew)."
+  },
+  {
+    "id": "btr-second-crew-captain",
+    "legacyIds": [],
+    "aliases": [
+      "Second Crew Captain",
+      "Rival Mining Captain",
+      "Between the Rocks +1",
+      "The Second Captain"
+    ],
+    "isPublic": true,
+    "isCanonical": true,
+    "canonicalBatch": "#170",
+    "canonicalGroup": "Between the Rocks! — Second Crew (+1)",
+    "status": "Active",
+    "authorId": "genesis-canon",
+    "name": "The Captain (Second Mining Vessel)",
+    "raceKey": "human",
+    "raceName": "Human",
+    "sex": "Male",
+    "imageUrl": "/images/Full_Trader.webp",
+    "controlMode": "aiPC",
+    "aiDoctrine": "tactical",
+    "aiPersona": "Cold, opportunistic Milmoth syndicate captain; lets rivals burn their own pods softening up a boundary rock before sweeping in under legal claim rights to seize the Courant.",
+    "appearance": 67,
+    "appearanceInfo": {
+      "min": 66,
+      "max": 85,
+      "mod": 5,
+      "desc": "Commanding"
+    },
+    "attributes": {
+      "ps": 62,
+      "ag": 57,
+      "co": 66,
+      "pr": 68,
+      "ws": 83,
+      "it": 78,
+      "mc": 70,
+      "in": 79,
+      "baseIn": 74,
+      "appearance": 67
+    },
+    "secondaryStats": {
+      "aim": 68,
+      "brawl": 63,
+      "move": 62
+    },
+    "vitals": {
+      "occupationId": "explorer_prospector",
+      "occupationName": "Rival Claim-Holder Captain (+1)",
+      "affiliation": "Milmoth Belt Rival Mining Syndicate • Second Crew",
+      "origin": "Milmoth (Vega) Sector",
+      "age": 49,
+      "height": 1.83,
+      "mass": 85,
+      "wealth": 68000
+    },
+    "skillOverrides": [
+      {
+        "id": 40,
+        "name": "Economics: Claim Arbitrage & Ore Extraction",
+        "aptitude": 90
+      },
+      {
+        "id": 44,
+        "name": "Law: M.A.S.S. Claim-Jumping Enforcement",
+        "aptitude": 87
+      },
+      {
+        "id": 6,
+        "name": "Vehicle Combat Tactics: Armed Mining Cruiser",
+        "aptitude": 86
+      },
+      {
+        "id": 51,
+        "name": "Agriculture/Mining: Industrial Strip-Dusting",
+        "aptitude": 88
+      }
+    ],
+    "storyAppearances": [
+      {
+        "title": "Between the Rocks!",
+        "url": "/universum/betweentherocks/index.html",
+        "section": "Caudex Universum",
+        "role": "Rival claim-holding commander (+1) who forces the First Crew off the Courant strike"
+      }
+    ],
+    "narrative": "## Biography & Lore Context\nThe unnamed commander of the **Second Mining Vessel** (*the `+1` rival captain in the closing twist of **Between the Rocks!***) patrols the adjacent lease in the **Milmoth (Vega)** asteroid belt. Timing his intercept with ruthless precision as the `Courant`-bearing asteroid drifts out of the **First Crew**'s boundary and into his legal sector, he broadcasts an immediate ultimatum—backed by armed shipboard batteries and M.A.S.S. claim-protection statutes—forcing the First Crew to abandon the rock at `89%` dusted, then calmly directs **Mr. Raoklan** and **Mr. Garone** to strip the remaining `900,000 m³` prize at a `10:1` margin.\n\n### Affiliation & Key Relationships\n- **Bridge Crew (*Second Crew*)**: **Mr. Raoklan** (Sensors & Assay) and **Mr. Garone** (Navigation & Vector)\n- **Rival**: **The Captain (First Mining Vessel)**",
+    "weaponsNotes": "Shipboard anti-claim-jumper laser turrets; officer's sidearm.",
+    "equipmentNotes": "Monocle HUD link, registered Milmoth syndicate claim seal, high-limit Dit-Disk.",
+    "vehiclesNotes": "Heavily armed Milmoth Syndicate Mining Cruiser.",
+    "commentsNotes": "Canonical Universe Entry (#170 — Second Crew +1)."
+  },
+  {
+    "id": "mr-raoklan",
+    "legacyIds": [],
+    "aliases": [
+      "Raoklan",
+      "Mr Raoklan",
+      "Second Crew Assay Officer"
+    ],
+    "isPublic": true,
+    "isCanonical": true,
+    "canonicalBatch": "#170",
+    "canonicalGroup": "Between the Rocks! — Second Crew (+1)",
+    "status": "Active",
+    "authorId": "genesis-canon",
+    "name": "Mr. Raoklan",
+    "raceKey": "human",
+    "raceName": "Human",
+    "sex": "Male",
+    "imageUrl": "/images/Full_MilitaryAeroSpaceSecurity.webp",
+    "controlMode": "aiPC",
+    "aiDoctrine": "support",
+    "aiPersona": "Crisp corporate-syndicate assay officer; calculates remaining cubic volume and 10:1 profit margins on seized boundary asteroids.",
+    "appearance": 56,
+    "appearanceInfo": {
+      "min": 36,
+      "max": 65,
+      "mod": 0,
+      "desc": "Average"
+    },
+    "attributes": {
+      "ps": 54,
+      "ag": 59,
+      "co": 58,
+      "pr": 72,
+      "ws": 67,
+      "it": 84,
+      "mc": 75,
+      "in": 61,
+      "baseIn": 61,
+      "appearance": 56
+    },
+    "secondaryStats": {
+      "aim": 73,
+      "brawl": 61,
+      "move": 57
+    },
+    "vitals": {
+      "occupationId": "specialist_tech",
+      "occupationName": "Sensor & Ore Assay Officer (Second Crew)",
+      "affiliation": "Milmoth Belt Rival Mining Syndicate • Second Crew",
+      "origin": "Milmoth (Vega) Sector",
+      "age": 34,
+      "height": 1.78,
+      "mass": 76,
+      "wealth": 21500
+    },
+    "skillOverrides": [
+      {
+        "id": 29,
+        "name": "Geophysics: Deep-Rock Ore Assay",
+        "aptitude": 89
+      },
+      {
+        "id": 40,
+        "name": "Economics: Yield-to-Margin Analysis",
+        "aptitude": 87
+      },
+      {
+        "id": 18,
+        "name": "Surveillance: Claim-Border Radar",
+        "aptitude": 86
+      }
+    ],
+    "storyAppearances": [
+      {
+        "title": "Between the Rocks!",
+        "url": "/universum/betweentherocks/index.html",
+        "section": "Caudex Universum",
+        "role": "Second Crew Assay Officer confirming 900,000 m³ remaining at 10:1 margin"
+      }
+    ],
+    "narrative": "## Biography & Lore Context\n**Mr. Raoklan** serves as Sensor and Ore Assay Officer aboard the **Second Mining Vessel** in the closing scene of *Between the Rocks!*—mirroring **Mr. Kielan**'s role on the retreating First Crew. As soon as the rival dusters clear off their claim, Raoklan scans the partially worked asteroid and reports high mineral concentration with **`900,000 m³`** of payable mass still intact at a **`10:1`** return.\n\n### Affiliation & Key Relationships\n- **Vessel**: **Second Mining Vessel** (*Milmoth Belt*)\n- **Bridge Crewmates**: **The Captain (Second Mining Vessel)** and **Mr. Garone**\n- **Rival Counterpart**: **Mr. Kielan** (*First Crew*)",
+    "weaponsNotes": "Syndicate security sidearm.",
+    "equipmentNotes": "High-gain spectrographic assay console, Milmoth commodity pricing feed.",
+    "vehiclesNotes": "Milmoth Syndicate Mining Cruiser (Bridge Assay Console).",
+    "commentsNotes": "Canonical Universe Entry (#170 — Second Crew)."
+  },
+  {
+    "id": "mr-garone",
+    "legacyIds": [],
+    "aliases": [
+      "Garone",
+      "Mr Garone",
+      "Second Crew Navigator"
+    ],
+    "isPublic": true,
+    "isCanonical": true,
+    "canonicalBatch": "#170",
+    "canonicalGroup": "Between the Rocks! — Second Crew (+1)",
+    "status": "Active",
+    "authorId": "genesis-canon",
+    "name": "Mr. Garone",
+    "raceKey": "human",
+    "raceName": "Human",
+    "sex": "Male",
+    "imageUrl": "/images/Human_grey.webp",
+    "controlMode": "aiPC",
+    "aiDoctrine": "tactical",
+    "aiPersona": "Methodical belt navigator and vector officer; locks intercept geometry right along registered Milmoth claim boundaries.",
+    "appearance": 52,
+    "appearanceInfo": {
+      "min": 36,
+      "max": 65,
+      "mod": 0,
+      "desc": "Average"
+    },
+    "attributes": {
+      "ps": 58,
+      "ag": 66,
+      "co": 61,
+      "pr": 70,
+      "ws": 66,
+      "it": 80,
+      "mc": 72,
+      "in": 58,
+      "baseIn": 58,
+      "appearance": 52
+    },
+    "secondaryStats": {
+      "aim": 73,
+      "brawl": 64,
+      "move": 62
+    },
+    "vitals": {
+      "occupationId": "spacer",
+      "occupationName": "Navigation & Vector Officer (Second Crew)",
+      "affiliation": "Milmoth Belt Rival Mining Syndicate • Second Crew",
+      "origin": "Milmoth (Vega) Sector",
+      "age": 31,
+      "height": 1.76,
+      "mass": 74,
+      "wealth": 19800
+    },
+    "skillOverrides": [
+      {
+        "id": 58,
+        "name": "Navigation: Claim-Line Intercept Vectors",
+        "aptitude": 88
+      },
+      {
+        "id": 60,
+        "name": "Transportation: Space Pilot",
+        "aptitude": 85
+      },
+      {
+        "id": 31,
+        "name": "Mathematics",
+        "aptitude": 83
+      }
+    ],
+    "storyAppearances": [
+      {
+        "title": "Between the Rocks!",
+        "url": "/universum/betweentherocks/index.html",
+        "section": "Caudex Universum",
+        "role": "Second Crew Navigation & Position/Vector Officer"
+      }
+    ],
+    "narrative": "## Biography & Lore Context\n**Mr. Garone** is the Navigation and Orbital Vector Officer aboard the **Second Mining Vessel** in *Between the Rocks!*—counterpart to **Mr. Harcher** on the First Crew. Tracking the boundary crossing to the meter, Garone brings the Second Crew into weapons range the moment the `Courant` asteroid enters their claim and locks relative position and vector for extraction.\n\n### Affiliation & Key Relationships\n- **Vessel**: **Second Mining Vessel** (*Milmoth Belt*)\n- **Bridge Crewmates**: **The Captain (Second Mining Vessel)** and **Mr. Raoklan**\n- **Rival Counterpart**: **Mr. Harcher** (*First Crew*)",
+    "weaponsNotes": "Shipboard security sidearm.",
+    "equipmentNotes": "Precision orbital transponder & claim-boundary vector computer.",
+    "vehiclesNotes": "Milmoth Syndicate Mining Cruiser (Astrogation & Helm).",
+    "commentsNotes": "Canonical Universe Entry (#170 — Second Crew)."
+  },
+  {
+    "id": "first-tech-drive-specialist",
+    "legacyIds": [],
+    "aliases": [
+      "The First Tech",
+      "First Tech",
+      "Freelance Technical Specialist",
+      "Delta-Warp Specialist",
+      "Hell of a Way to Die"
+    ],
+    "isPublic": true,
+    "isCanonical": true,
+    "canonicalBatch": "#171",
+    "canonicalGroup": "Hell of a Way to Die",
+    "status": "Active",
+    "authorId": "genesis-canon",
+    "name": "The First Tech (Delta-Warp Specialist)",
+    "raceKey": "human",
+    "raceName": "Human",
+    "sex": "Male",
+    "imageUrl": "/images/Uni-WayToDie.webp",
+    "controlMode": "aiPC",
+    "aiDoctrine": "support",
+    "aiPersona": "Ice-cold freelance Delta-Warp technical specialist; brusque with clueless employers when seconds count, capable of coding a supercritical core telemetry simulation at 4,000c with seconds left to implosion.",
+    "appearance": 48,
+    "appearanceInfo": {
+      "min": 36,
+      "max": 65,
+      "mod": 0,
+      "desc": "Intense & Sleep-Deprived"
+    },
+    "attributes": {
+      "ps": 51,
+      "ag": 64,
+      "co": 58,
+      "pr": 76,
+      "ws": 88,
+      "it": 95,
+      "mc": 90,
+      "in": 54,
+      "baseIn": 54,
+      "appearance": 48
+    },
+    "secondaryStats": {
+      "aim": 83,
+      "brawl": 62,
+      "move": 58
+    },
+    "vitals": {
+      "occupationId": "specialist_tech",
+      "occupationName": "Freelance Delta-Warp Technical Specialist",
+      "affiliation": "Independent Contract Specialist",
+      "origin": "First Sphere Deep-Lanes",
+      "age": 32,
+      "height": 1.77,
+      "mass": 71,
+      "wealth": 22400
+    },
+    "skillOverrides": [
+      {
+        "id": 54,
+        "name": "Energy Plants: Delta-Warp Core & Court Crunch",
+        "aptitude": 97
+      },
+      {
+        "id": 53,
+        "name": "Communication: Telemetry Reconfiguration & Sim Coding",
+        "aptitude": 98
+      },
+      {
+        "id": 56,
+        "name": "Mechanics: FTL Drive Hardware",
+        "aptitude": 93
+      },
+      {
+        "id": 33,
+        "name": "Physics: Gravitics & Fizzing Dynamics",
+        "aptitude": 94
+      },
+      {
+        "id": 31,
+        "name": "Mathematics",
+        "aptitude": 92
+      }
+    ],
+    "storyAppearances": [
+      {
+        "title": "Hell of a Way to Die",
+        "url": "/universum/hellofawaytodie/index.html",
+        "section": "Caudex Universum",
+        "role": "Protagonist — averts a 4,000c Delta-Warp drive core crunch with seconds to spare"
+      },
+      {
+        "title": "Occupations — Specialists",
+        "url": "/regulum/characters/occupations/index.html#specialists",
+        "section": "Caudex Regulum",
+        "role": "Archetypal freelance Technical Specialist under life-or-death pressure"
+      }
+    ],
+    "narrative": "## Biography & Lore Context\nKnown in *Caudex Universum* archives as **The First Tech** (*the freelance **Technical Specialist** in **Hell of a Way to Die***), he embodies why starship captains pay top Dit rates for independent specialists during \"feast and famine\" deep-space contracts. Cruising at an apparent FTL velocity of **`4,000c`**, a meteorite strike and power drop-out smash the ship's command hardware—leaving the main computer screaming a **`5-minute` drive-core implosion (*Court Crunch*)** warning while the isolated **Delta-Warp drive computer** remains completely \"deaf\" to emergency shutdown commands.\n\nSnapping his panicking employer (**Tech Number 2**) into silence (*\"My god!! Don't you know anything about this ship and how it works? … So shut-up and let me do it!\"*), the Specialist rewires the surviving one-way core-fizzing telemetry line into an input channel and codes a real-time **computer simulation of a supercritical drive core** from scratch in seconds—tricking the Delta-Warp drive computer into tripping emergency FTL shutdown between **`5` and `0` seconds** before total implosion.\n\n> *\"We're not going to die … I figured out a way around it, just tell the drive what's going on … A computer simulation of a drive core going super critical.\"*\n\n### Affiliation & Key Relationships\n- **Role**: **Freelance Contract Delta-Warp Technical Specialist**\n- **Bridge Counterpart**: **Tech Number 2** (*Contracting Ship Owner-Captain*)",
+    "weaponsNotes": "Light personal defense sidearm stowed in tool locker.",
+    "equipmentNotes": "Neural-thought terminal interface, custom telemetry bus jumper kit, Delta-Warp core fizzing diagnostics suite, freelance contract Dit-Disk.",
+    "vehiclesNotes": "Contracted aboard independent 4,000c Delta-Warp starship.",
+    "commentsNotes": "Canonical Universe Entry (#171)."
+  },
+  {
+    "id": "tech-number-2-ship-owner",
+    "legacyIds": [],
+    "aliases": [
+      "Tech Number 2",
+      "Second Tech",
+      "Contracting Ship Captain",
+      "Ship Owner",
+      "Hell of a Way to Die"
+    ],
+    "isPublic": true,
+    "isCanonical": true,
+    "canonicalBatch": "#171",
+    "canonicalGroup": "Hell of a Way to Die",
+    "status": "Active",
+    "authorId": "genesis-canon",
+    "name": "Tech Number 2 (Contracting Ship Owner)",
+    "raceKey": "human",
+    "raceName": "Human",
+    "sex": "Male",
+    "imageUrl": "/images/delta-calc-1.webp",
+    "controlMode": "aiPC",
+    "aiDoctrine": "balanced",
+    "aiPersona": "Sardonic, high-strung independent ship owner-operator; hazy on Delta-Warp internals, quick with a gallows-humor quip, and smart enough to hire an elite specialist.",
+    "appearance": 60,
+    "appearanceInfo": {
+      "min": 36,
+      "max": 65,
+      "mod": 0,
+      "desc": "Well-Provisioned Spacer"
+    },
+    "attributes": {
+      "ps": 56,
+      "ag": 55,
+      "co": 60,
+      "pr": 58,
+      "ws": 52,
+      "it": 61,
+      "mc": 56,
+      "in": 68,
+      "baseIn": 68,
+      "appearance": 60
+    },
+    "secondaryStats": {
+      "aim": 57,
+      "brawl": 57,
+      "move": 57
+    },
+    "vitals": {
+      "occupationId": "chaendler_free",
+      "occupationName": "Independent Starship Owner-Operator",
+      "affiliation": "Independent Frontier Carrier • Contracting Employer",
+      "origin": "First Sphere Trade Lanes",
+      "age": 44,
+      "height": 1.79,
+      "mass": 81,
+      "wealth": 41000
+    },
+    "skillOverrides": [
+      {
+        "id": 40,
+        "name": "Economics: Independent Charter & Freight",
+        "aptitude": 80
+      },
+      {
+        "id": 39,
+        "name": "Diplomacy: Specialist Contracting",
+        "aptitude": 78
+      },
+      {
+        "id": 60,
+        "name": "Transportation: Standard Bridge Watch",
+        "aptitude": 74
+      },
+      {
+        "id": 58,
+        "name": "Navigation",
+        "aptitude": 72
+      }
+    ],
+    "storyAppearances": [
+      {
+        "title": "Hell of a Way to Die",
+        "url": "/universum/hellofawaytodie/index.html",
+        "section": "Caudex Universum",
+        "role": "Bridge co-lead — contracting owner who coins 'what a Hell of a Way to Die'"
+      },
+      {
+        "title": "Occupations — Specialists",
+        "url": "/regulum/characters/occupations/index.html#specialists",
+        "section": "Caudex Regulum",
+        "role": "Foil illustrating why captains hire dedicated Technical Specialists"
+      }
+    ],
+    "narrative": "## Biography & Lore Context\nCataloged in *Caudex Universum* production notes as **Tech Number 2** (*the contracting starship owner-captain on the bridge in **Hell of a Way to Die***), he represents the pragmatic frontier shipowner who knows how to charter cargo and plot FTL lanes—and hires a specialist for everything underneath the deckplates. Trapped at **`4,000c`** behind a meteorite-severed drive command bus with `5 minutes` to a **Court Crunch** core implosion, he spars nervously with **The First Tech** (*\"No, that's why I hired you … remember? … that's your job!\"*) and utters the story's signature line before standing shoulder-to-shoulder at the bridge porthole watching the shifting starfield freeze safely back into normal space with five seconds left on the clock.\n\n> *\"… that means we're dead — you tell the drive to shutdown but it doesn't think there's any problem … what a Hell of a Way to Die — from a computer glitch …\"*\n\n### Affiliation & Key Relationships\n- **Role**: **Independent Starship Owner-Operator & Contracting Employer**\n- **Contracted Specialist**: **The First Tech** (*Freelance Delta-Warp Technical Specialist*)",
+    "weaponsNotes": "Captain's cabin laser pistol.",
+    "equipmentNotes": "Charter manifest slate, owner's Dit-Disk, bridge comm-link.",
+    "vehiclesNotes": "Owner-operator of high-liner / fast courier capable of 4,000c Delta-Warp transit.",
+    "commentsNotes": "Canonical Universe Entry (#171)."
+  }
+]

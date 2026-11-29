@@ -2,6 +2,10 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 
+const CANONICAL_UNIVERSE_PERSONALITIES = JSON.parse(
+  fs.readFileSync(new URL('../../functions/canonicalPersonalities.json', import.meta.url), 'utf8')
+);
+
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
@@ -136,7 +140,32 @@ const ROUTES = [
     image: 'https://genesisrpg.com/machina/images/og-image.jpg',
     imageAlt: 'theEngine Public MCP & Agent API Connection Guide',
     url: 'https://genesisrpg.com/machina/mcp'
-  }
+  },
+  {
+    path: 'character',
+    title: 'Character Sheet Viewer — Genesis RPG Engine',
+    description: 'Inspect official Genesis RPG character sheets, d100 attributes, anatomical trauma records, skills, and canonical backstories.',
+    image: 'https://genesisrpg.com/machina/images/og-image.jpg',
+    imageAlt: 'Genesis Engine Character Sheet Viewer',
+    url: 'https://genesisrpg.com/machina/character'
+  },
+  ...CANONICAL_UNIVERSE_PERSONALITIES.map((char) => {
+    const imgPath = char.imageUrl || '/machina/images/og-image.jpg';
+    const fullImg = imgPath.startsWith('http')
+      ? imgPath
+      : imgPath.startsWith('/images/')
+        ? `https://genesisrpg.com${imgPath}`
+        : `https://genesisrpg.com/machina${imgPath.startsWith('/') ? '' : '/'}${imgPath}`;
+    const occ = char.vitals?.occupationName || 'Operative';
+    return {
+      path: `character/${char.id}`,
+      title: `${char.name} — Genesis Universe Dossier (${char.raceName} ${occ})`,
+      description: `Canonical Genesis RPG Universe Character Dossier for ${char.name} (${char.raceName} • ${occ}). Explore full attributes, skills, gear, and Caudex story appearances.`,
+      image: fullImg,
+      imageAlt: `Portrait of ${char.name}`,
+      url: `https://genesisrpg.com/machina/character/${char.id}`
+    };
+  })
 ];
 
 function injectMeta(html, route) {
