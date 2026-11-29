@@ -1,7 +1,35 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { User, ChevronDown, LogOut, LogIn, Key, Users, FolderKanban, Dices } from 'lucide-react';
-import { useAuth } from '../context/AuthContext';
+import {
+  User,
+  ChevronDown,
+  LogOut,
+  LogIn,
+  Key,
+  Users,
+  FolderKanban,
+  Dices,
+  Shield,
+  Database,
+  FileJson,
+  Layers,
+  Package,
+  Compass,
+  Globe,
+  BookOpen
+} from 'lucide-react';
+import { useAuth, isAdminUser } from '../context/AuthContext';
 import { openFloatingDiceTray, toggleFloatingDiceTray } from '../services/rollLogService';
+
+const ADMIN_MENU_LINKS = [
+  { tab: 'users', label: 'Overview & Users', icon: Users },
+  { tab: 'characters', label: 'Characters CRUD', icon: User },
+  { tab: 'teams', label: 'Teams CRUD', icon: Layers },
+  { tab: 'equipment', label: 'Equipment Catalog', icon: Package },
+  { tab: 'adventures', label: 'Adventures & Sessions', icon: BookOpen },
+  { tab: 'stars', label: 'Stars & Dossiers', icon: Globe },
+  { tab: 'reference', label: 'Reference Catalogs', icon: Database },
+  { tab: 'io', label: 'Data Export / Import (.json)', icon: FileJson }
+];
 
 export default function SiteHeader({
   theme,
@@ -12,9 +40,11 @@ export default function SiteHeader({
   setActiveTab
 }) {
   const { user, logout } = useAuth();
+  const isAdmin = isAdminUser(user);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeSubmenus, setActiveSubmenus] = useState({});
   const [userMenuOpen, setUserMenuOpen] = useState(false);
+  const [adminMenuOpen, setAdminMenuOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [searchResults, setSearchResults] = useState([]);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
@@ -24,6 +54,8 @@ export default function SiteHeader({
   const searchWrapperRef = useRef(null);
   const searchInputRef = useRef(null);
   const userMenuRef = useRef(null);
+  const adminMenuRef = useRef(null);
+  const adminBtnRef = useRef(null);
 
   const triggerSearchHint = () => {
     setShowSearchHint(true);
@@ -172,6 +204,78 @@ export default function SiteHeader({
           </div>
 
           <div className="flex items-center space-x-3">
+            {/* Upper-Right Admin Menu (visible only when signed in as Administrator) */}
+            {isAdmin && (
+              <div
+                className="user-menu-wrapper admin-menu-wrapper"
+                ref={adminMenuRef}
+                onBlur={(e) => {
+                  if (adminMenuRef.current && !adminMenuRef.current.contains(e.relatedTarget)) {
+                    setAdminMenuOpen(false);
+                  }
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === 'Escape' && adminMenuOpen) {
+                    e.stopPropagation();
+                    setAdminMenuOpen(false);
+                    adminBtnRef.current?.focus();
+                  }
+                }}
+              >
+                <button
+                  ref={adminBtnRef}
+                  id="utility-admin-menu-btn"
+                  data-testid="utility-admin-menu-btn"
+                  type="button"
+                  className="utility-admin-btn cursor-pointer"
+                  title="Foundation Administrator Menu"
+                  aria-expanded={adminMenuOpen ? 'true' : 'false'}
+                  onClick={() => {
+                    setUserMenuOpen(false);
+                    setAdminMenuOpen((prev) => !prev);
+                  }}
+                >
+                  <Shield className="w-3 h-3 text-amber-400 shrink-0" />
+                  <span>ADMIN MENU</span>
+                  <ChevronDown className="w-3 h-3 text-amber-400 shrink-0" />
+                </button>
+
+                {adminMenuOpen && (
+                  <div
+                    id="utility-admin-menu-dropdown"
+                    data-testid="utility-admin-menu-dropdown"
+                    className="user-menu-dropdown admin-menu-dropdown"
+                    aria-labelledby="utility-admin-menu-btn"
+                  >
+                    <div className="user-menu-header">
+                      <div className="user-menu-name text-amber-300">Foundation Admin</div>
+                      <div className="user-menu-email">Data CRUD &amp; JSON I/O</div>
+                    </div>
+                    {ADMIN_MENU_LINKS.map((item) => {
+                      const Icon = item.icon;
+                      return (
+                        <a
+                          key={item.tab}
+                          href={`/machina/admin?tab=${item.tab}`}
+                          className="user-menu-item"
+                          onClick={(e) => {
+                            if (e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
+                              e.preventDefault();
+                              setAdminMenuOpen(false);
+                              handleEngineTabClick(`admin?tab=${item.tab}`);
+                            }
+                          }}
+                        >
+                          <Icon className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                          <span>{item.label}</span>
+                        </a>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            )}
+
             {/* Floating Dice Tray Toggle in Utility Bar */}
             <button
               id="utility-dice-tray-toggle"

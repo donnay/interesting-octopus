@@ -362,4 +362,44 @@ test.describe('Mobile Navigation Drawer & Submenus', () => {
     await dropdown.locator('text=AI Key Configuration').click();
     await expect(page).toHaveURL(/.*\/machina\/ai-key/);
   });
+
+  test('Upper-right Admin Menu (#149) stays hidden for guests/non-admins and opens CRUD & JSON I/O sections for admins', async ({ page }) => {
+    // 1. Unauthenticated visitor on static rulebook page -> Admin Menu hidden
+    await page.goto('/index.html');
+    await expect(page.locator('#portal-admin-menu-wrapper')).toBeHidden();
+
+    // 2. Non-admin user in localStorage -> Admin Menu still hidden
+    await page.evaluate(() => {
+      localStorage.setItem(
+        'genesis_auth_user',
+        JSON.stringify({ uid: 'player-99', email: 'player@example.com', displayName: 'Player' })
+      );
+      window.dispatchEvent(new StorageEvent('storage', { key: 'genesis_auth_user' }));
+    });
+    await expect(page.locator('#portal-admin-menu-wrapper')).toBeHidden();
+
+    // 3. Administrator user -> Upper-right Admin Menu appears to the left of Dice / Theme / Login
+    await page.evaluate(() => {
+      localStorage.setItem(
+        'genesis_auth_user',
+        JSON.stringify({ uid: 'admin-1', email: 'kevindclarke@gmail.com', displayName: 'Kevin Clarke' })
+      );
+      window.dispatchEvent(new StorageEvent('storage', { key: 'genesis_auth_user' }));
+    });
+    const portalAdminBtn = page.locator('#portal-admin-menu-btn');
+    await expect(portalAdminBtn).toBeVisible();
+
+    // Verify Admin Menu is positioned to the left of the Utility Login button
+    const [adminBox, loginBox] = await Promise.all([
+      portalAdminBtn.boundingBox(),
+      page.locator('#portal-user-menu-btn').boundingBox()
+    ]);
+    expect(adminBox.x).toBeLessThan(loginBox.x);
+
+    await portalAdminBtn.click();
+    const portalAdminDropdown = page.locator('#portal-admin-menu-dropdown');
+    await expect(portalAdminDropdown).toBeVisible();
+    await expect(portalAdminDropdown.locator('a[href="/machina/admin?tab=equipment"]')).toBeVisible();
+    await expect(portalAdminDropdown.locator('a[href="/machina/admin?tab=io"]')).toBeVisible();
+  });
 });

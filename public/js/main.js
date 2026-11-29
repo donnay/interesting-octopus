@@ -470,8 +470,17 @@ document.addEventListener('DOMContentLoaded', function() {
     const emailEl = document.getElementById('portal-user-menu-email');
     const signInLink = document.getElementById('portal-user-signin-link');
     const logoutWrap = document.getElementById('portal-user-logout-wrap');
+    const adminWrapper = document.getElementById('portal-admin-menu-wrapper');
+    const adminBtn = document.getElementById('portal-admin-menu-btn');
+    const adminDropdown = document.getElementById('portal-admin-menu-dropdown');
 
     if (!wrapper || !btn || !dropdown) return;
+
+    function isPortalAdminEmail(email) {
+      if (!email || typeof email !== 'string') return false;
+      const lower = email.trim().toLowerCase();
+      return lower.endsWith('@theengine.com') || lower === 'kevindclarke@gmail.com';
+    }
 
     function syncAuthUserFromStorage() {
       try {
@@ -495,6 +504,9 @@ document.addEventListener('DOMContentLoaded', function() {
             }
             if (signInLink) signInLink.style.display = 'none';
             if (logoutWrap) logoutWrap.style.display = 'block';
+            if (adminWrapper) {
+              adminWrapper.style.display = isPortalAdminEmail(parsed.email) ? 'block' : 'none';
+            }
             return;
           }
         }
@@ -504,14 +516,32 @@ document.addEventListener('DOMContentLoaded', function() {
       if (headerBox) headerBox.style.display = 'none';
       if (signInLink) signInLink.style.display = 'flex';
       if (logoutWrap) logoutWrap.style.display = 'none';
+      if (adminWrapper) adminWrapper.style.display = 'none';
+      if (adminDropdown) adminDropdown.style.display = 'none';
     }
 
     syncAuthUserFromStorage();
     window.addEventListener('storage', syncAuthUserFromStorage);
 
+    if (adminBtn && adminDropdown && adminWrapper) {
+      adminBtn.addEventListener('click', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        dropdown.style.display = 'none';
+        btn.setAttribute('aria-expanded', 'false');
+        const openNow = adminDropdown.style.display === 'block';
+        adminDropdown.style.display = openNow ? 'none' : 'block';
+        adminBtn.setAttribute('aria-expanded', openNow ? 'false' : 'true');
+      });
+    }
+
     btn.addEventListener('click', function(e) {
       e.preventDefault();
       e.stopPropagation();
+      if (adminDropdown && adminBtn) {
+        adminDropdown.style.display = 'none';
+        adminBtn.setAttribute('aria-expanded', 'false');
+      }
       const isOpen = dropdown.style.display === 'block';
       dropdown.style.display = isOpen ? 'none' : 'block';
       btn.setAttribute('aria-expanded', isOpen ? 'false' : 'true');
@@ -522,12 +552,21 @@ document.addEventListener('DOMContentLoaded', function() {
         dropdown.style.display = 'none';
         btn.setAttribute('aria-expanded', 'false');
       }
+      if (adminWrapper && adminDropdown && adminBtn && !adminWrapper.contains(e.target)) {
+        adminDropdown.style.display = 'none';
+        adminBtn.setAttribute('aria-expanded', 'false');
+      }
     });
 
     document.addEventListener('keydown', function(e) {
       if (e.key === 'Escape') {
         dropdown.style.display = 'none';
         btn.setAttribute('aria-expanded', 'false');
+        if (adminDropdown && adminBtn && adminDropdown.style.display === 'block') {
+          adminDropdown.style.display = 'none';
+          adminBtn.setAttribute('aria-expanded', 'false');
+          adminBtn.focus();
+        }
       }
     });
   }

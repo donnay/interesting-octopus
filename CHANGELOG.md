@@ -6,6 +6,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+## [1.34.0] - 2026-11-29
+
+### Added
+- **Upper-Right Administrator Menu, Live Catalog CRUD & `.json` Data Export/Import Workbench (#149)** (`engine/src/components/AdminDashboard.jsx`, `engine/src/components/AdminRecordModal.jsx`, `engine/src/services/adminService.js`, `engine/src/services/catalogOverlayService.js`, `engine/src/components/SiteHeader.jsx`, `src/_includes/partials/header.njk`, `src/assets/js/main.js`, `src/assets/css/site-chrome.css`, `firestore.rules`):
+  - Added a conditional **Admin Menu** dropdown in the upper-right `.site-utility-bar` (to the left of Dice, Theme, and Sign-In controls) across both static Eleventy pages and `theEngine` (`/machina/*`) when signed in as an administrator, deep-linking directly to each `/machina/admin?tab=<section>` workspace while preserving the discreet sub-footer fallback link.
+  - Built full Data Admin CRUD workspaces with a dual **Guided Form + Advanced Raw JSON** native modal `<dialog>` editor covering **Users**, **Characters** (Vault & Public Universe), **Teams / Squads**, **Equipment** (`400+` Outfitter items across Tables `#10.1`–`#10.23`), **Adventures** (Adventure Module templates + active Cloud Sessions), **3D Stars & Planetary Dossiers**, and **Reference Catalogs** (*Character Life Events*, *Combat Weapons*, *Combat Armours*, and *AI Doctrines*).
+  - Implemented live Firestore catalog overlays (`system_catalogs/{domain}` with memory + `localStorage` caching, 1-click **Revert to Canon**, and `isEngineStaff()` rules in `firestore.rules`) wired directly into `GenesisShop.jsx`, `AdventureSetup.jsx`, `FlightCalculator.jsx`, and `CharacterLife.jsx`.
+  - Added a **Data Export & Data Import (`.json`)** workbench supporting per-domain and Full-Site Bundle exports, automatic **Dry-Run Diff Previews** (*Create*, *Update*, *Skip*, *Remove*), schema validation, and selectable **Merge / Upsert by ID**, **Skip Existing IDs**, or confirmation-gated **Replace Domain** modes.
+
 ## [1.33.0] - 2026-11-29
 
 ### Added
@@ -1187,7 +1196,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **Firebase Deployment**: Initial setup and deployment to Firebase Hosting.
 - **Multi-Remote Support**: Configured concurrent synchronization with GitHub and GitLab.
 
-[unreleased]: https://gitlab.com/theengine-public/interesting-octopus/-/compare/v1.33.0...HEAD
+[unreleased]: https://gitlab.com/theengine-public/interesting-octopus/-/compare/v1.34.0...HEAD
+[1.34.0]: https://gitlab.com/theengine-public/interesting-octopus/-/compare/v1.33.0...v1.34.0
 [1.33.0]: https://gitlab.com/theengine-public/interesting-octopus/-/compare/v1.32.0...v1.33.0
 [1.32.0]: https://gitlab.com/theengine-public/interesting-octopus/-/compare/v1.31.1...v1.32.0
 [1.31.1]: https://gitlab.com/theengine-public/interesting-octopus/-/compare/v1.31.0...v1.31.1

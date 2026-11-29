@@ -33,6 +33,7 @@ import {
 import { updateFlightCalculatorMeta, updateCharacterShareMeta } from '../utils/seoMeta';
 import { trackEvent } from '../utils/analytics';
 import { recordDiceRoll } from '../services/rollLogService';
+import { useMergedCatalog } from '../services/catalogOverlayService';
 
 function resolveInitialEndpoints() {
   let initialOrigin = PRESET_SYSTEMS[0];
@@ -110,6 +111,10 @@ export default function FlightCalculator() {
   const [catalogSearch, setCatalogSearch] = useState('');
   const [catalogQuadrant, setCatalogQuadrant] = useState('ALL');
   const [activeCatalogView, setActiveCatalogView] = useState('stars');
+  const { items: liveStars } = useMergedCatalog('stars');
+  const { items: liveDossiers } = useMergedCatalog('dossiers');
+  const effectiveStarCatalog = liveStars.length > 0 ? liveStars : MASTER_STAR_CATALOG;
+  const effectivePlanetaryDossiers = liveDossiers.length > 0 ? liveDossiers : PLANETARY_DOSSIERS;
 
   const selectedOriginMeta = useMemo(
     () => PRESET_SYSTEMS.find((s) => s.name === originPreset) || null,
@@ -320,7 +325,7 @@ export default function FlightCalculator() {
 
   const filteredCatalog = useMemo(() => {
     const q = catalogSearch.toLowerCase().trim();
-    return MASTER_STAR_CATALOG.filter((sys) => {
+    return effectiveStarCatalog.filter((sys) => {
       const qLetter = sys.quadrantLetter || '';
       const quadMatch =
         catalogQuadrant === 'ALL' ||
@@ -342,18 +347,18 @@ export default function FlightCalculator() {
         .toLowerCase();
       return haystack.includes(q);
     });
-  }, [catalogSearch, catalogQuadrant]);
+  }, [effectiveStarCatalog, catalogSearch, catalogQuadrant]);
 
   const filteredDossiers = useMemo(() => {
     const q = catalogSearch.toLowerCase().trim();
-    if (!q) return PLANETARY_DOSSIERS;
-    return PLANETARY_DOSSIERS.filter((d) =>
+    if (!q) return effectivePlanetaryDossiers;
+    return effectivePlanetaryDossiers.filter((d) =>
       [d.planet, d.system, d.counterpart, d.species, d.climate, d.government, d.capital, d.summary]
         .join(' ')
         .toLowerCase()
         .includes(q)
     );
-  }, [catalogSearch]);
+  }, [effectivePlanetaryDossiers, catalogSearch]);
 
   return (
     <div className="w-full space-y-6 animate-fadeIn">

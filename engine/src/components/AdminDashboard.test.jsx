@@ -6,13 +6,18 @@ import AdminDashboard from './AdminDashboard';
 import * as AuthContextModule from '../context/AuthContext';
 import * as adminService from '../services/adminService';
 
-vi.mock('../services/adminService', () => ({
-  getAdminSiteOverview: vi.fn(),
-  adminDeleteCharacterRecord: vi.fn(),
-  adminDeleteTeamRecord: vi.fn(),
-  adminRunAnonymousCleanup: vi.fn(),
-  isRecordSoftDeleted: (r) => typeof r?.status === 'string' && r.status.trim().toLowerCase() === 'deleted'
-}));
+vi.mock('../services/adminService', async (importOriginal) => {
+  const actual = await importOriginal();
+  return {
+    ...actual,
+    getAdminSiteOverview: vi.fn(),
+    adminSaveCharacterRecord: vi.fn(),
+    adminDeleteCharacterRecord: vi.fn(),
+    adminSaveTeamRecord: vi.fn(),
+    adminDeleteTeamRecord: vi.fn(),
+    adminRunAnonymousCleanup: vi.fn()
+  };
+});
 
 const mockUsersData = {
   users: [
@@ -245,5 +250,61 @@ describe('AdminDashboard Component', () => {
     fireEvent.click(screen.getByRole('button', { name: /ALL CHARACTERS/i }));
     expect(screen.getByText('Temp Operative')).toBeInTheDocument();
     expect(screen.getByText('DELETED')).toBeInTheDocument();
+  });
+
+  it('supports Equipment, Stars, and Adventures CRUD modal editing plus ?tab=io JSON Export/Import dry-run (#149)', async () => {
+    window.localStorage.clear();
+    vi.spyOn(AuthContextModule, 'useAuth').mockReturnValue({
+      user: { uid: 'admin-uid-1', email: 'kevindclarke@gmail.com', displayName: 'Kevin Clarke' },
+      loading: false
+    });
+    adminService.getAdminSiteOverview.mockResolvedValue(mockUsersData);
+
+    render(
+      <MemoryRouter initialEntries={['/admin?tab=stars']}>
+        <AdminDashboard onSelectCharacter={vi.fn()} onOpenAuth={vi.fn()} />
+      </MemoryRouter>
+    );
+
+    // Deep-linked directly to STARS tab
+    await waitFor(() => {
+      expect(screen.getByText(/Alpha Centauri/i)).toBeInTheDocument();
+    });
+
+    // Open Add Star System modal and switch between Guided Form & Advanced Raw JSON
+    fireEvent.click(screen.getByRole('button', { name: /Add Star System/i }));
+    expect(screen.getByText(/Create Star System Record/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Advanced Raw JSON/i }));
+    expect(screen.getByLabelText(/Raw JSON Document Payload/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Cancel/i }));
+
+    // Switch to EQUIPMENT tab
+    fireEvent.click(screen.getByRole('button', { name: /EQUIPMENT \(/i }));
+    expect(screen.getByText(/Athletic shoes/i)).toBeInTheDocument();
+
+    // Switch to EXPORT / IMPORT tab and verify Dry-Run Diff Preview + Replace confirmation lock
+    fireEvent.click(screen.getByRole('button', { name: /^EXPORT \/ IMPORT$/i }));
+    expect(screen.getByTestId('admin-io-workbench')).toBeInTheDocument();
+
+    const importTextarea = screen.getByLabelText(/Or Paste `\.json` Payload/i);
+    fireEvent.change(importTextarea, {
+      target: {
+        value: JSON.stringify({
+          domain: 'stars',
+          items: [{ name: 'Frontier Outpost Star', quadrant: 'D10-1', x: 10, y: 5, z: -3 }]
+        })
+      }
+    });
+
+    const dryRun = await screen.findByTestId('admin-import-dryrun');
+    expect(dryRun).toHaveTextContent('VALIDATED');
+    expect(dryRun).toHaveTextContent('+1');
+
+    // Selecting 'replace' requires explicit confirmation checkbox before enabling button
+    fireEvent.change(screen.getByLabelText(/Conflict Resolution Mode/i), {
+      target: { value: 'replace' }
+    });
+    const execBtn = screen.getByRole('button', { name: /EXECUTE JSON IMPORT/i });
+    expect(execBtn).toBeDisabled();
   });
 });

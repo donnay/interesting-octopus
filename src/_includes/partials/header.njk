@@ -1,6 +1,33 @@
 <div class="site-utility-bar outer" style="height:35px;background:#000000;border-bottom:1px solid rgba(255,255,255,0.1);box-sizing:border-box;">
   <div class="inner" style="display:flex;align-items:center;justify-content:flex-end;height:100%;">
     <div style="display:flex;align-items:center;gap:12px;">
+      <div class="user-menu-wrapper admin-menu-wrapper" id="portal-admin-menu-wrapper" style="display:none;">
+        <button id="portal-admin-menu-btn" type="button" class="utility-admin-btn" aria-expanded="false" title="Foundation Administrator Menu">
+          <svg viewBox="0 0 24 24" width="12" height="12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" style="color:#fbbf24;flex-shrink:0;" aria-hidden="true">
+            <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path>
+          </svg>
+          <span>ADMIN MENU</span>
+          <svg viewBox="0 0 24 24" width="12" height="12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" style="color:#fbbf24;flex-shrink:0;" aria-hidden="true">
+            <polyline points="6 9 12 15 18 9"></polyline>
+          </svg>
+        </button>
+
+        <div id="portal-admin-menu-dropdown" class="user-menu-dropdown admin-menu-dropdown" aria-labelledby="portal-admin-menu-btn" style="display:none;">
+          <div class="user-menu-header">
+            <div class="user-menu-name" style="color:#fcd34d;">Foundation Admin</div>
+            <div class="user-menu-email">Data CRUD &amp; JSON I/O</div>
+          </div>
+          <a href="/machina/admin?tab=users" class="user-menu-item"><span>Overview &amp; Users</span></a>
+          <a href="/machina/admin?tab=characters" class="user-menu-item"><span>Characters CRUD</span></a>
+          <a href="/machina/admin?tab=teams" class="user-menu-item"><span>Teams CRUD</span></a>
+          <a href="/machina/admin?tab=equipment" class="user-menu-item"><span>Equipment Catalog</span></a>
+          <a href="/machina/admin?tab=adventures" class="user-menu-item"><span>Adventures &amp; Sessions</span></a>
+          <a href="/machina/admin?tab=stars" class="user-menu-item"><span>Stars &amp; Dossiers</span></a>
+          <a href="/machina/admin?tab=reference" class="user-menu-item"><span>Reference Catalogs</span></a>
+          <a href="/machina/admin?tab=io" class="user-menu-item"><span>Data Export / Import (.json)</span></a>
+        </div>
+      </div>
+
       <button id="utility-dice-tray-toggle" type="button" class="utility-dice-btn" aria-label="Toggle Floating Dice Roll Tray (Alt+D)" title="Floating Dice Roll Tray (Alt+D)">
         <svg viewBox="0 0 24 24" width="13" height="13" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" style="color:#22d3ee;flex-shrink:0;" aria-hidden="true">
           <rect width="12" height="12" x="2" y="10" rx="2" ry="2"></rect>

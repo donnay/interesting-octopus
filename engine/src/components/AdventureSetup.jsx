@@ -6,6 +6,7 @@ import { getCharacters, getPublicCharacterById, getCharacterById } from '../serv
 import { hydrateCharacter, STARTING_AGE_TABLE_13 } from '../data/chargenRules';
 import { AIPC_DOCTRINES, AIPC_DOCTRINE_MAP } from '../data/aipcDoctrines';
 import { trackEvent } from '../utils/analytics';
+import { useMergedCatalog } from '../services/catalogOverlayService';
 import {
   ACTIVE_ADVENTURE_CONTEXT_KEY,
   ADVENTURE_HANDOFF_STORAGE_KEY,
@@ -262,10 +263,15 @@ export default function AdventureSetup({ onSelectCharacter, onOpenAuth }) {
     };
   }, [selectedTeam, user]);
 
+  const { items: liveAdventures } = useMergedCatalog('adventures');
+  const { items: liveDoctrines } = useMergedCatalog('doctrines');
+  const effectiveAdventures = liveAdventures.length > 0 ? liveAdventures : ADVENTURES_CATALOG;
+  const effectiveDoctrines = liveDoctrines.length > 0 ? liveDoctrines : AIPC_DOCTRINES;
+
   // Derived Adventure, Scenario, and Scene objects
   const currentAdventure = useMemo(
-    () => ADVENTURES_CATALOG.find((a) => a.id === selectedAdventureId) || ADVENTURES_CATALOG[0],
-    [selectedAdventureId]
+    () => effectiveAdventures.find((a) => a.id === selectedAdventureId) || effectiveAdventures[0],
+    [effectiveAdventures, selectedAdventureId]
   );
 
   const currentScenario = useMemo(() => {
@@ -285,7 +291,7 @@ export default function AdventureSetup({ onSelectCharacter, onOpenAuth }) {
   // Keep scenario/scene defaults synced when Adventure changes
   const handleSelectAdventure = (adventureId) => {
     setSelectedAdventureId(adventureId);
-    const adv = ADVENTURES_CATALOG.find((a) => a.id === adventureId);
+    const adv = effectiveAdventures.find((a) => a.id === adventureId);
     if (!adv) return;
     const defaultScenario = adv.scenarios ? adv.scenarios[1] || adv.scenarios[0] : null;
     setSelectedScenarioId(defaultScenario ? defaultScenario.id : '');
@@ -936,7 +942,7 @@ export default function AdventureSetup({ onSelectCharacter, onOpenAuth }) {
                                     }
                                     className="min-h-[44px] px-2.5 py-1.5 rounded-lg border border-fuchsia-500/45 bg-slate-900 text-sm text-fuchsia-100"
                                   >
-                                    {AIPC_DOCTRINES.map((doc) => (
+                                    {effectiveDoctrines.map((doc) => (
                                       <option key={doc.id} value={doc.id}>
                                         {doc.label}
                                       </option>
@@ -1000,7 +1006,7 @@ export default function AdventureSetup({ onSelectCharacter, onOpenAuth }) {
               Choose a Canonical Genesis RPG Adventure Module
             </legend>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              {ADVENTURES_CATALOG.map((adv) => {
+              {effectiveAdventures.map((adv) => {
                 const radioId = `adv-${adv.id}`;
                 const checked = selectedAdventureId === adv.id;
                 return (
