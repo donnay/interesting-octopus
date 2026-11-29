@@ -60,9 +60,13 @@ describe('/machina/ <-> MCP Single Source of Truth Parity Suite', () => {
       shipPreset: PRESET_SHIPS[0].name,
       isRoundTrip: false
     });
-    expect(res.distLy).toBe('4.323');
+    expect(PRESET_SYSTEMS.length).toBeGreaterThanOrEqual(55);
+    expect(res.distLy).toBe('4.373');
+    expect(res.deltaRatio).toBe('1.3900e-5');
+    expect(res.warpTime.totalHours).toBe('5.33');
     expect(res.accelTime.totalHours).toBe('3.33');
-    expect(res.isCrunch).toBe(true);
+    expect(res.totalTrip.totalHours).toBe('8.66');
+    expect(res.isCrunch).toBe(false);
     expect(res.mathAudit.engine).toBe('theEngine');
   });
 

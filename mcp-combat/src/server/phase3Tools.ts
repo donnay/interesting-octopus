@@ -57,14 +57,14 @@ const FlightCalculateInputSchema = z.object({
   originPreset: z
     .string()
     .optional()
-    .describe('Origin star system preset name or fragment (e.g. "Sol", "Alpha Centauri", "Vega", "Talemeed").'),
+    .describe('Origin star system or planet name/alias from the 55-system Star Catalog (e.g. "Sol", "Alpha Centauri", "Awmonee", "Carakuss", "Tabell", "Vega", "Pleiades", "The Commons").'),
   originX: z.number().optional().describe('Custom Origin galactic X coordinate in light-years.'),
   originY: z.number().optional().describe('Custom Origin galactic Y coordinate in light-years.'),
   originZ: z.number().optional().describe('Custom Origin galactic Z coordinate in light-years.'),
   destPreset: z
     .string()
     .optional()
-    .describe('Destination star system preset name or fragment (default "Alpha Centauri").'),
+    .describe('Destination star system or planet name/alias from the 55-system Star Catalog (default "Alpha Centauri").'),
   destX: z.number().optional().describe('Custom Destination galactic X coordinate in light-years.'),
   destY: z.number().optional().describe('Custom Destination galactic Y coordinate in light-years.'),
   destZ: z.number().optional().describe('Custom Destination galactic Z coordinate in light-years.'),
@@ -73,15 +73,46 @@ const FlightCalculateInputSchema = z.object({
     .optional()
     .describe('Canonical starship profile preset (e.g. "Andromedian", "Heavy High-Liner", "Corvette", "Fast Courier", "Ultra-Sprint Racer").'),
   vMax: z.number().positive().optional().describe('Maximum sub-light velocity (m/s).'),
-  power: z.number().positive().optional().describe('DWarp core power output (MW, standard P^a = 60).'),
-  coreMass: z.number().positive().optional().describe('DWarp core mass (kg, standard M^a = 10).'),
+  power: z.number().positive().optional().describe('DWarp core power output (MW, average ship P = 60, reference P_0 = 120).'),
+  coreMass: z.number().positive().optional().describe('DWarp core mass (kg, average ship M = 10, reference M_0 = 20).'),
   dampeners: z.number().min(0).optional().describe('Inertial G-dampener rating (G).'),
   isRoundTrip: z.boolean().optional().describe('Multiply warp and accel/decel time by 2x for round-trip transit.'),
   deltaRatioOverride: z
     .number()
     .positive()
     .optional()
-    .describe('Optional direct DeltaRatio override (for testing supercritical micro-singularity crunch hazard alerts).')
+    .describe('Optional direct DeltaRatio override (for testing supercritical micro-singularity crunch hazard alerts when <= 1.39e-8).'),
+  astrogation: z
+    .object({
+      procedure: z.union([z.literal(1), z.literal(2)]).optional().describe('Skill resolution procedure: 1 (Simple d100 + Adv <= Apt) or 2 (Table #2.1 Apt + Exp vs Adv).'),
+      skillName: z.string().optional().describe('Astrogation skill name (default "Navigation (Astrogation)").'),
+      skillCategory: z.enum(['TECH', 'SCI']).optional().describe('Skill category (TECH for Navigation/Pilot, SCI for Astronomy).'),
+      skillAptitude: z.number().min(1).max(150).optional().describe('Navigator skill aptitude (1–150).'),
+      categoryExperience: z.number().min(0).max(150).optional().describe('Navigator category experience (0–150).'),
+      routeTier: z
+        .enum(['charted_first_sphere', 'colonial_border', 'second_sphere', 'deep_frontier', 'uncharted_anomaly'])
+        .optional()
+        .describe('Route corridor difficulty tier (auto-detected from origin/destination if omitted).'),
+      hazards: z
+        .array(
+          z.enum([
+            'deltawarp_sensor',
+            'outdated_chart',
+            'combat_duress',
+            'gravity_well_fringe',
+            'no_chart',
+            'inside_counterpoise'
+          ])
+        )
+        .optional()
+        .describe('Optional situational astrogation modifiers.'),
+      extraAdversity: z.number().optional().describe('Additional GM situational adversity modifier.'),
+      baseSkillTimeTurns: z.number().positive().optional().describe('Base plotting turns before Table #2.1 divisor (default 10).'),
+      manualRoll: z.number().min(1).max(100).optional().describe('Optional manual 1:100sd roll for deterministic verification.'),
+      rngSeed: z.string().optional().describe('Optional RNG seed for deterministic verification.')
+    })
+    .optional()
+    .describe('Optional Astro-navigation course-plotting skill check resolved alongside the transit calculation.')
 });
 
 export const PHASE3_TOOL_DEFINITIONS: McpToolDefinition<any>[] = [
@@ -137,7 +168,7 @@ export const PHASE3_TOOL_DEFINITIONS: McpToolDefinition<any>[] = [
     name: 'flight_calculate_transit',
     title: 'Calculate Interstellar Delta-Warp Transit & Crunch Hazard',
     description:
-      'WHEN TO CALL: Computing 3D interstellar distances (ly and meters), DeltaRatio drive tuning (P vs M), DWarp flight duration, inertial dampener G acceleration/deceleration time, and critical Micro-Singularity Crunch Hazard warnings (> 1.39e-8) using exact Caudex Machina Flight Calculator physics.',
+      'WHEN TO CALL: Computing 3D interstellar distances across the 55-system Master Star Catalog, DeltaRatio drive tuning (P vs M), canonical DWarp flight duration, inertial dampener G acceleration/deceleration time, optional Table #2.1 Astro-navigation course-plotting checks, and critical Micro-Singularity Court Crunch warnings (DeltaRatio <= 1.39e-8).',
     zodSchema: FlightCalculateInputSchema,
     annotations: {
       readOnlyHint: true,

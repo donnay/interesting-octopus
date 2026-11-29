@@ -6,6 +6,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+## [1.32.0] - 2026-11-29
+
+### Added
+- **Master 3D Star Catalog, Flight Matrix & Planetary Dossiers (`/centia/star-systems/catalog/`) (#160)** (`src/centia/star-systems/catalog/index.html`, `shared/genesis-rules/tables/starCatalog.ts`, `src/assets/css/main.css`, `src/_includes/partials/centia-sidebar.njk`, `src/_includes/partials/docs-sidebar.njk`, `src/centia/index.html`, `src/centia/star-systems/index.html`):
+  - Added a dedicated *Caudex Centia* **Master 3D Star Catalog** page containing all 55 harmonized Sol-centered `(X, Y, Z)` light-year systems across Quadrants Alpha, Beta, Gamma, Delta, and The Commons (`ABCD00=0`), progressive Invoker Commands column sorting, `<search>` + quadrant filtering, one-click **Plot &rarr;** deep links into `/machina/flight`, the 12&times;12 Core Worlds Distance Matrix, and 15 Planetary & Species Homeworld Dossiers.
+- **Astro-Navigation Mechanics, Searchable Catalog & Table #2.1 Plotting Resolver (#160)** (`src/regulum/character-life/star-travel/index.html`, `shared/genesis-rules/flight.ts`, `engine/src/components/FlightCalculator.jsx`, `mcp-combat/src/server/phase3Tools.ts`, `mcp-combat/src/server/resources.ts`):
+  - Documented Galactic Quadrant & Sector Code notation, Procedure 1 & Procedure 2 (`Table #2.1`) Astrogation course-plotting checks, route/hazard adversity modifiers, Counterpoise gravity-well limits, Drive Core Fizzing, Court Crunch, and In-Warp Comms Isolation in *Star Travel & Astro-Navigation*.
+  - Loaded all 55 3D star systems and 15 planetary dossiers into `theEngine` Flight Calculator (`/machina/flight`), `flight_calculate_transit`, and `genesis://tables/star-travel`, with an interactive searchable catalog browser and live Table #2.1 `1:100sd` Astrogation plotting check resolver.
+
+### Fixed
+- **Delta-Warp Transit Duration 1,000&times; Inflation, `DeltaRatio` Reference Calibration & Inverted Court Crunch Alert (#160)** (`shared/genesis-rules/flight.ts`, `src/regulum/character-life/star-travel/index.html`, `engine/src/components/FlightCalculator.jsx`):
+  - Replaced the `9.46073 × 10¹⁵ m/ly` conversion in `calculateStellarTransit` with the canonical `9.46073 × 10¹² km/ly` factor from *Caudex Regulum*, restoring Sol &rarr; Alpha Centauri on an *Andromedian*-class explorer from 222 days back to **8.66 hours** (`5.33h` warp + `3.33h` accel/decel; **8.9 hours** at `4.6 ly`, and ~21.5 hours on a commercial transport matching *An Interstellar Christmas*).
+  - Calibrated `DeltaRatio` reference denominators to `P₀ = 120 MW` and `M₀ = 20 kg` so an average vessel (`60 MW`, `10 kg`) produces the canonical `1.39 × 10⁻⁵`, fixed the inverted supercritical Court Crunch check (`<= 1.39 × 10⁻⁸` instead of `> 1.39 × 10⁻⁸`) that previously flagged every standard ship as supercritical, and aligned the sub-light acceleration MathML formula to `(4 × V_max) / (G + 1)`.
+
 ## [1.31.1] - 2026-11-28
 
 ### Added
@@ -1161,7 +1175,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **Firebase Deployment**: Initial setup and deployment to Firebase Hosting.
 - **Multi-Remote Support**: Configured concurrent synchronization with GitHub and GitLab.
 
-[unreleased]: https://gitlab.com/theengine-public/interesting-octopus/-/compare/v1.31.1...HEAD
+[unreleased]: https://gitlab.com/theengine-public/interesting-octopus/-/compare/v1.32.0...HEAD
+[1.32.0]: https://gitlab.com/theengine-public/interesting-octopus/-/compare/v1.31.1...v1.32.0
 [1.31.1]: https://gitlab.com/theengine-public/interesting-octopus/-/compare/v1.31.0...v1.31.1
 [1.31.0]: https://gitlab.com/theengine-public/interesting-octopus/-/compare/v1.30.1...v1.31.0
 [1.30.1]: https://gitlab.com/theengine-public/interesting-octopus/-/compare/v1.30.0...v1.30.1

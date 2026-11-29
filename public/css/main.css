@@ -1433,6 +1433,244 @@ ol.procedure-list-roman > li + li {
   }
 }
 
+/* =========================================================================
+   Master 3D Star Catalog Search, Radio Filter & Sortable Tables (#160)
+   ========================================================================= */
+.visually-hidden {
+  position: absolute;
+  clip-path: inset(50%);
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  white-space: nowrap;
+}
+
+.catalog-search-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  margin: 1rem 0 1.25rem;
+  padding: 1rem 1.15rem;
+  background-color: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+}
+
+html.theme-dark .catalog-search-bar,
+html.dark .catalog-search-bar {
+  background-color: rgba(15, 23, 42, 0.75);
+  border-color: rgba(148, 163, 184, 0.25);
+}
+
+.catalog-search-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.catalog-search-field label,
+.catalog-quadrant-fieldset legend {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #1e293b;
+}
+
+html.theme-dark .catalog-search-field label,
+html.dark .catalog-search-field label,
+html.theme-dark .catalog-quadrant-fieldset legend,
+html.dark .catalog-quadrant-fieldset legend {
+  color: #e2e8f0;
+}
+
+.catalog-search-field input[type="search"] {
+  font: inherit;
+  font-size: max(1rem, 0.95em);
+  min-height: 44px;
+  padding: 0.55rem 0.8rem;
+  border-radius: 8px;
+  border: 1px solid #64748b;
+  background-color: #ffffff;
+  color: #0f172a;
+  box-sizing: border-box;
+}
+
+html.theme-dark .catalog-search-field input[type="search"],
+html.dark .catalog-search-field input[type="search"] {
+  background-color: #090d16;
+  border-color: #475569;
+  color: #f8fafc;
+}
+
+.catalog-search-field input[type="search"]:focus-visible {
+  outline: 2px solid #0891b2;
+  outline-offset: 2px;
+}
+
+.catalog-quadrant-fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.catalog-quadrant-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.85rem;
+  margin-top: 0.35rem;
+}
+
+.catalog-radio-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.88rem;
+  color: #0f172a;
+}
+
+html.theme-dark .catalog-radio-pill,
+html.dark .catalog-radio-pill {
+  color: #e2e8f0;
+}
+
+.catalog-radio-pill input[type="radio"] {
+  accent-color: #0891b2;
+  margin: 0;
+}
+
+.catalog-count-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.catalog-visible-badge {
+  font-size: 0.8rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  color: #475569;
+}
+
+html.theme-dark .catalog-visible-badge,
+html.dark .catalog-visible-badge {
+  color: #94a3b8;
+}
+
+.post-content th:has(> button) {
+  padding: 0;
+}
+
+.sortable-catalog-table thead th > button {
+  appearance: none;
+  background: transparent;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  width: 100%;
+  min-height: 36px;
+  padding: 0.5rem 0.65rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem;
+  cursor: pointer;
+  text-align: inherit;
+}
+
+.sortable-catalog-table thead th.cell-num > button {
+  justify-content: flex-end;
+}
+
+.sortable-catalog-table thead th > button:focus-visible {
+  outline: 2px solid #0891b2;
+  outline-offset: -2px;
+}
+
+.sortable-catalog-table .sort-indicator {
+  flex-shrink: 0;
+  opacity: 0.4;
+}
+
+.sortable-catalog-table th[aria-sort] .sort-indicator {
+  opacity: 1;
+  color: #0891b2;
+}
+
+html.theme-dark .sortable-catalog-table th[aria-sort] .sort-indicator,
+html.dark .sortable-catalog-table th[aria-sort] .sort-indicator {
+  color: #22d3ee;
+}
+
+.sortable-catalog-table th[aria-sort="ascending"] .sort-arrow-down,
+.sortable-catalog-table th[aria-sort="descending"] .sort-arrow-up {
+  opacity: 0.25;
+}
+
+.catalog-subtext {
+  color: #475569;
+  font-size: 0.78rem;
+}
+
+html.theme-dark .catalog-subtext,
+html.dark .catalog-subtext {
+  color: #94a3b8;
+}
+
+.catalog-alignment-tag {
+  font-size: 0.8rem;
+  color: #475569;
+}
+
+html.theme-dark .catalog-alignment-tag,
+html.dark .catalog-alignment-tag {
+  color: #94a3b8;
+}
+
+.catalog-plot-link {
+  display: inline-block;
+  padding: 0.2rem 0.55rem;
+  border-radius: 6px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  white-space: nowrap;
+  text-decoration: none;
+  background-color: rgba(8, 145, 178, 0.12);
+  color: #0e7490;
+  border: 1px solid rgba(8, 145, 178, 0.35);
+}
+
+html.theme-dark .catalog-plot-link,
+html.dark .catalog-plot-link {
+  background-color: rgba(6, 182, 212, 0.14);
+  color: #67e8f9;
+  border-color: rgba(6, 182, 212, 0.35);
+}
+
+.catalog-plot-link:hover {
+  background-color: rgba(8, 145, 178, 0.24);
+}
+
+.distance-matrix-table tbody th {
+  position: sticky;
+  inset-inline-start: 0;
+  background-color: #f8fafc;
+  color: #0f172a;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+html.theme-dark .distance-matrix-table tbody th,
+html.dark .distance-matrix-table tbody th {
+  background-color: #0f172a;
+  color: #f8fafc;
+}
+
+.distance-matrix-table .matrix-zero {
+  opacity: 0.45;
+}
+
 
 
 

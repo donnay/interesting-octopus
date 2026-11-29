@@ -48,7 +48,7 @@
 - [Occupations](https://genesisrpg.com/regulum/characters/occupations/): Profiles for career paths including Explorers, Pirates, Traders, Technicians, Investigators, and Combat specialists.
 - [Character Life & Career](https://genesisrpg.com/regulum/character-life/character-life/): Ageing, career terms, experience gain, injury recovery, and life events.
 - [Character Life Tables](https://genesisrpg.com/regulum/character-life/char-life-tables/): Random event tables, occupational risks, and advancement milestones.
-- [Star Travel Rules](https://genesisrpg.com/regulum/character-life/star-travel/): High-DWarp star travel mechanics, transit times, life support requirements, and jump hazards.
+- [Star Travel & Astro-Navigation Rules](https://genesisrpg.com/regulum/character-life/star-travel/): Canonical Delta-Warp interstellar transit equations, 3D Euclidean astrogation procedures, Table #2.1 plotting modifiers, Counterpoise limits, and Court Crunch hazards.
 
 ### Tactical Combat System (Caudex Regulum)
 - [Combat Rules](https://genesisrpg.com/regulum/combat/combat/): Initiative, turn structure, ranged and melee actions, recoil, cover, and tactical movement.
@@ -84,7 +84,8 @@
 - [Equipment & Price Tables](https://genesisrpg.com/centia/technology/equipment-tables/): Master credit pricing, mass, power requirements, and availability codes for all gear.
 
 ### Setting, Worlds & Cosmology (Caudex Centia)
-- [Star Systems Overview](https://genesisrpg.com/centia/star-systems/): Astrography of the settled galaxy, warp routes, and frontier navigation.
+- [Star Systems Overview](https://genesisrpg.com/centia/star-systems/): Galactic quadrant overview, spectral legend, and the 151-system Foundation sector registry.
+- [Master 3D Star Catalog](https://genesisrpg.com/centia/star-systems/catalog/): Harmonized 55-system 3D Cartesian light-year star catalog, 12x12 interstellar flight distance matrix, and 15 planetary & species homeworld dossiers.
 - [Sol System](https://genesisrpg.com/centia/star-systems/sol/): Earth, Luna colonies, Mars terraforming domes, the Asteroid Belt, and Outer Rim stations.
 - [First Sphere Worlds](https://genesisrpg.com/centia/star-systems/firstshpere/): Dense population centers, planetary demographics, atmospheric types, and political treaties.
 - [History](https://genesisrpg.com/centia/history/): Chronology of early space exploration, First Contact events, the Colony Wars, and modern era treaties.
