@@ -86,11 +86,31 @@ describe('Phase 3: Cross-Module & MCP Tool Deterministic Parity', () => {
       store
     );
 
-    expect(mcpFlight.distLy).toBe('4.323');
+    expect(mcpFlight.distLy).toBe('4.373');
+    expect(mcpFlight.deltaRatio).toBe('1.3900e-5');
+    expect((mcpFlight.warpTime as any).totalHours).toBe('5.33');
     expect((mcpFlight.accelTime as any).totalHours).toBe('3.33');
-    expect(mcpFlight.isCrunch).toBe(true);
+    expect((mcpFlight.totalTrip as any).totalHours).toBe('8.66');
+    expect(mcpFlight.isCrunch).toBe(false);
     expect(mcpFlight.totalSeconds).toBe(sharedFlight.totalSeconds);
     expect((mcpFlight.mathAudit as any).engine).toBe('theEngine');
+
+    // Verify supercritical Court Crunch triggers when DeltaRatio is compressed <= 1.39e-8
+    const crunchFlight = calculateStellarTransit({
+      originPreset: 'Sol',
+      destPreset: 'Carakuss',
+      deltaRatioOverride: 1.0e-8,
+      astrogation: {
+        procedure: 2,
+        skillAptitude: 70,
+        categoryExperience: 20,
+        hazards: ['deltawarp_sensor'],
+        manualRoll: 25
+      }
+    });
+    expect(crunchFlight.isCrunch).toBe(true);
+    expect(crunchFlight.astrogationCheck?.passed).toBe(true);
+    expect(crunchFlight.astrogationCheck?.outcomeTier).toBe('gravity_crunch');
   });
 
   it('maintains identical Character Life Procedure 2/3 & Pharmaceutical Grim Reaper parity', async () => {

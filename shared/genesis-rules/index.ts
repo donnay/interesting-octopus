@@ -5,6 +5,7 @@ export * from './equipment.js';
 export * from './tables/chargenTables.js';
 export * from './tables/lifeTables.js';
 export * from './tables/medicalTables.js';
+export * from './tables/starCatalog.js';
 export * from './chargen.js';
 export * from './characterLife.js';
 export * from './adventures.js';

@@ -74,4 +74,26 @@ test.describe('Rulebook Polish: <pre> Blocks, Formula Cards, Type I/II Procedure
     await page.goto('/regulum/characters/char-gen-tables/#16_occupation_prerequisites');
     await expect(page.locator('[id="16_occupation_prerequisites"]')).toContainText('Table #1.16 - Occupation Prerequisite Skills');
   });
+
+  test('star-travel Astro-navigation rules and 55-system 3D Star Catalog filter & sort cleanly (#160)', async ({ page }) => {
+    await page.goto('/regulum/character-life/star-travel/');
+    await expect(page.locator('#astro-navigation')).toContainText('Astro-Navigation Rules & Mechanics');
+    await expect(page.locator('#astrogation-modifiers')).toBeVisible();
+    await expect(page.locator('.post-content')).toContainText('8.9 hours');
+
+    await page.goto('/centia/star-systems/catalog/');
+    const rows = page.locator('#master-star-catalog-table tbody tr');
+    expect(await rows.count()).toBe(55);
+
+    // Filter by search query
+    await page.fill('#star-catalog-query', 'Awmonee');
+    await expect(page.locator('#star-catalog-visible-count')).toContainText('Showing 1 of 55');
+
+    // Reset search and sort by System ascending/descending
+    await page.fill('#star-catalog-query', '');
+    await expect(page.locator('#star-catalog-visible-count')).toContainText('Showing 55 of 55');
+    const systemSortBtn = page.locator('#master-star-catalog-table thead th').first().locator('button');
+    await systemSortBtn.click();
+    await expect(page.locator('#master-star-catalog-table thead th').first()).toHaveAttribute('aria-sort', 'ascending');
+  });
 });

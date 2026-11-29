@@ -282,10 +282,98 @@ export interface AdventureSessionState {
 export interface StarSystemPreset {
   name: string;
   quadrant: string;
+  quadrantLetter?: 'A' | 'B' | 'C' | 'D' | 'Nexus' | 'Custom' | string;
+  category?: string;
+  counterpart?: string;
+  constellation?: string;
+  spectralClass?: string;
+  realSpectralClass?: string;
+  distFromSolLy?: number;
   x: number;
   y: number;
   z: number;
+  raHours?: number;
+  decDeg?: number;
   notes: string;
+  alignment?: string;
+  aliases?: string[];
+  isSublightWaypoint?: boolean;
+}
+
+export interface PlanetaryDossier {
+  planet: string;
+  system: string;
+  counterpart: string;
+  species: string;
+  gravityG: number;
+  distFromSolLy: number;
+  climate: string;
+  government: string;
+  capital: string;
+  summary: string;
+}
+
+export interface InterstellarMatrixRow {
+  origin: string;
+  distances: number[];
+}
+
+export type AstrogationRouteTierId =
+  | 'charted_first_sphere'
+  | 'colonial_border'
+  | 'second_sphere'
+  | 'deep_frontier'
+  | 'uncharted_anomaly';
+
+export type AstrogationHazardId =
+  | 'outdated_chart'
+  | 'no_chart'
+  | 'deltawarp_sensor'
+  | 'gravity_well_fringe'
+  | 'inside_counterpoise'
+  | 'combat_duress';
+
+export interface AstrogationCheckInput {
+  procedure?: 1 | 2;
+  skillName?: string;
+  skillCategory?: 'TECH' | 'SCI';
+  skillAptitude?: number;
+  categoryExperience?: number;
+  routeTier?: AstrogationRouteTierId;
+  hazards?: AstrogationHazardId[];
+  extraAdversity?: number;
+  baseSkillTimeTurns?: number;
+  manualRoll?: number;
+  rngSeed?: string;
+  originSystem?: StarSystemPreset;
+  destSystem?: StarSystemPreset;
+  distLyNum?: number;
+  isCrunch?: boolean;
+}
+
+export interface AstrogationCheckResult {
+  procedure: 1 | 2;
+  skillName: string;
+  skillCategory: 'TECH' | 'SCI';
+  skillAptitude: number;
+  categoryExperience: number;
+  combinedSkill: number;
+  routeTier: AstrogationRouteTierId;
+  routeTierLabel: string;
+  baseRouteAdversity: number;
+  appliedHazards: Array<{ id: AstrogationHazardId; label: string; modifier: number }>;
+  totalAdversity: number;
+  effectiveTarget: number;
+  table2_1Value: number;
+  roll: number;
+  modifiedRoll: number;
+  passed: boolean;
+  margin: number;
+  outcomeTier: 'nominal_lock' | 'minor_drift' | 'cascade_abort' | 'gravity_crunch';
+  outcomeSummary: string;
+  driftAu: number;
+  timeRequiredTurns: number;
+  mathAudit: MathAudit;
 }
 
 export interface ShipProfilePreset {
@@ -321,11 +409,12 @@ export interface FlightTransitInput {
   dampeners?: number;
   isRoundTrip?: boolean;
   deltaRatioOverride?: number;
+  astrogation?: AstrogationCheckInput;
 }
 
 export interface FlightTransitResult {
-  origin: { name: string; x: number; y: number; z: number };
-  destination: { name: string; x: number; y: number; z: number };
+  origin: { name: string; quadrant?: string; x: number; y: number; z: number };
+  destination: { name: string; quadrant?: string; x: number; y: number; z: number };
   ship: {
     name: string;
     vMax: number;
@@ -338,8 +427,10 @@ export interface FlightTransitResult {
   dY: string;
   dZ: string;
   distLy: string;
+  distKm: string;
   distMeters: string;
   distLyNum: number;
+  distKmNum: number;
   distMetersNum: number;
   deltaRatio: string;
   deltaRatioNum: number;
@@ -352,5 +443,7 @@ export interface FlightTransitResult {
   accelTimeSeconds: number;
   oneWaySeconds: number;
   totalSeconds: number;
+  recommendedRouteTier: AstrogationRouteTierId;
+  astrogationCheck?: AstrogationCheckResult;
   mathAudit: MathAudit;
 }

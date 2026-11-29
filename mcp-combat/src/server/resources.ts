@@ -6,10 +6,19 @@ import {
 import { AIPC_DOCTRINES } from '../../../shared/genesis-rules/doctrines.js';
 import { CANONICAL_EQUIPMENT_CATALOG } from '../../../shared/genesis-rules/equipment.js';
 import {
+  ASTROGATION_HAZARDS,
+  ASTROGATION_ROUTE_TIERS,
   CRITICAL_CRUNCH_THRESHOLD,
+  INTERSTELLAR_FLIGHT_MATRIX,
+  INTERSTELLAR_MATRIX_HEADERS,
+  KM_PER_LY,
+  MASTER_STAR_CATALOG,
   METERS_PER_LY,
+  PLANETARY_DOSSIERS,
   PRESET_SHIPS,
   PRESET_SYSTEMS,
+  REFERENCE_CORE_MASS,
+  REFERENCE_POWER_OUTPUT,
   STANDARD_CORE_MASS,
   STANDARD_DELTA_RATIO,
   STANDARD_POWER_OUTPUT
@@ -267,20 +276,29 @@ export const STATIC_RESOURCES: StaticResourceEntry[] = [
   {
     name: 'genesis-tables-star-travel',
     uri: 'genesis://tables/star-travel',
-    title: 'Star Travel & Delta-Warp Astrogation Tables',
-    description: 'Known Genesis star system coordinates, canonical ship drive profiles, METERS_PER_LY, standard DWarp constants, and Crunch Hazard threshold.',
+    title: 'Star Travel, Astro-Navigation & 55-System Star Catalog',
+    description: 'Master 55-system 3D Star Catalog, 12x12 Interstellar Distance Matrix, 15 Planetary Dossiers, ship drive profiles, canonical DWarp constants, and Table #2.1 Astrogation modifiers.',
     mimeType: 'application/json',
     getText: () =>
       JSON.stringify(
         {
           CONSTANTS: {
+            KM_PER_LY,
             METERS_PER_LY,
+            REFERENCE_POWER_OUTPUT,
+            REFERENCE_CORE_MASS,
             STANDARD_POWER_OUTPUT,
             STANDARD_CORE_MASS,
             STANDARD_DELTA_RATIO,
             CRITICAL_CRUNCH_THRESHOLD
           },
+          ASTROGATION_ROUTE_TIERS,
+          ASTROGATION_HAZARDS,
           PRESET_SYSTEMS,
+          MASTER_STAR_CATALOG,
+          INTERSTELLAR_MATRIX_HEADERS,
+          INTERSTELLAR_FLIGHT_MATRIX,
+          PLANETARY_DOSSIERS,
           PRESET_SHIPS
         },
         null,

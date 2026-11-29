@@ -3,25 +3,25 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Star Travel</title>
+  <title>Star Travel &amp; Astro-Navigation</title>
   
-  <meta name="description" content="In this section we will review the calculations you can make to determine the time Interstellar voyages will take.">
-  <meta property="og:description" content="In this section we will review the calculations you can make to determine the time Interstellar voyages will take.">
-  <meta name="twitter:description" content="In this section we will review the calculations you can make to determine the time Interstellar voyages will take.">
+  <meta name="description" content="Canonical Delta-Warp interstellar transit equations, 3D Euclidean astrogation procedures, Table #2.1 plotting modifiers, and gravity-well hazards.">
+  <meta property="og:description" content="Canonical Delta-Warp interstellar transit equations, 3D Euclidean astrogation procedures, Table #2.1 plotting modifiers, and gravity-well hazards.">
+  <meta name="twitter:description" content="Canonical Delta-Warp interstellar transit equations, 3D Euclidean astrogation procedures, Table #2.1 plotting modifiers, and gravity-well hazards.">
   
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Star Travel">
+  <meta property="og:title" content="Star Travel &amp; Astro-Navigation">
   <meta property="og:site_name" content="Genesis - The Role Playing Game">
   <meta property="og:url" content="https://genesisrpg.com/regulum/character-life/star-travel/">
   <meta property="og:image" content="https://genesisrpg.com/images/space-travel-Einstein-Rosen-Bridge-JGabas-Esteban.webp">
   <meta property="og:image:width" content="770">
   <meta property="og:image:height" content="433">
-  <meta property="og:image:alt" content="Star Travel">
+  <meta property="og:image:alt" content="Star Travel &amp; Astro-Navigation">
 
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Star Travel">
+  <meta name="twitter:title" content="Star Travel &amp; Astro-Navigation">
   <meta name="twitter:image" content="https://genesisrpg.com/images/space-travel-Einstein-Rosen-Bridge-JGabas-Esteban.webp">
-  <meta name="twitter:image:alt" content="Star Travel">
+  <meta name="twitter:image:alt" content="Star Travel &amp; Astro-Navigation">
   <link rel="canonical" href="https://genesisrpg.com/regulum/character-life/star-travel/">
   
 
@@ -80,8 +80,8 @@
         "@type": "TechArticle",
         "@id": "https://genesisrpg.com/regulum/character-life/star-travel/#article",
         "isPartOf": { "@id": "https://genesisrpg.com/#website" },
-        "headline": "Star Travel",
-        "description": "In this section we will review the calculations you can make to determine the time Interstellar voyages will take.",
+        "headline": "Star Travel &amp; Astro-Navigation",
+        "description": "Canonical Delta-Warp interstellar transit equations, 3D Euclidean astrogation procedures, Table #2.1 plotting modifiers, and gravity-well hazards.",
         "url": "https://genesisrpg.com/regulum/character-life/star-travel/",
         "inLanguage": "en-CA",
         "about": { "@id": "https://genesisrpg.com/#game" }
@@ -105,7 +105,7 @@
           {
             "@type": "ListItem",
             "position": 3,
-            "name": "Star Travel",
+            "name": "Star Travel &amp; Astro-Navigation",
             "item": "https://genesisrpg.com/regulum/character-life/star-travel/"
           }
         ]
@@ -508,275 +508,579 @@
     <article class="post type-docs">
       <div class="post-inside">
         <header class="post-header">
-          <h1 class="post-title line-left">Star Travel</h1>
+          <h1 class="post-title line-left">Star Travel &amp; Astro-Navigation</h1>
         </header>
         <div class="post-content">
-          <h2>Introduction</h2>
-                      <p>
-                        Much has been said about Delta Warp and its ability to
-                        close the distance between worlds, what is less
-                        frequently noted is its ability to connect peoples from
-                        across the galaxy.
-                      </p>
-                      <p>
-                        Put simply Delta Warp is the colloquial name for a
-                        technology that can create Einstein-Rosen Bridges or
-                        “wormholes” between two points in space. These to points
-                        are effectively parallel planes — wherein there is
-                        effectively no intervening space. anything that enters
-                        into one side of the wormhole, immediately emerges on
-                        the other side of the wormhole. A Delta Warp drive can
-                        creates numerous sequential holes, along the flight path
-                        of an interstellar ship, thus dramatically reducing the
-                        amount of space that must be traversed — and making
-                        interstellar travel at non-relativistic speeds possible
-                        — almost enjoyable.
-                      </p>
-                      <p>
-                        <img src="../../../images/space-travel-Einstein-Rosen-Bridge-JGabas-Esteban.webp" alt="Einstein-Rosen Bridge by J.Gabás Esteban">
-                      </p>
-                      <p></p>
-                      <p>
-                        In this section we will review the calculations you can
-                        make to determine the time Interstellar voyages will
-                        take. This will add realism to your game, and give your
-                        characters time to interact and get to know each other
-                        outside of the trials and tribulations of combat,
-                        encumbrance and adventures.
-                      </p>
-                      <h3>Travel Time</h3>
-                      <p>
-                        To calculate the time required for any interstellar
-                        journey simply follow the set of steps below:<br>
-                      </p>
-                      <ol>
-                        <li>
-                          Determine the actual distance of the voyage.<br>
-                          This can be done by selecting the X, Y, and Z
-                          coordinates of the origin star and the destination
-                          star (in lightyears). Plug the numbers into the
-                          following 3D distance equation:
-                          <div style="margin: 0.75rem 0; font-size: 1.2rem; overflow-x: auto; padding: 0.5rem 0;">
-                            <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
-                              <mi>D</mi>
-                              <mo>=</mo>
-                              <msqrt>
-                                <mrow>
-                                  <msup>
-                                    <mrow><mo>(</mo><mi mathvariant="normal">&Delta;</mi><mi>X</mi><mo>)</mo></mrow>
-                                    <mn>2</mn>
-                                  </msup>
-                                  <mo>+</mo>
-                                  <msup>
-                                    <mrow><mo>(</mo><mi mathvariant="normal">&Delta;</mi><mi>Y</mi><mo>)</mo></mrow>
-                                    <mn>2</mn>
-                                  </msup>
-                                  <mo>+</mo>
-                                  <msup>
-                                    <mrow><mo>(</mo><mi mathvariant="normal">&Delta;</mi><mi>Z</mi><mo>)</mo></mrow>
-                                    <mn>2</mn>
-                                  </msup>
-                                </mrow>
-                              </msqrt>
-                            </math>
-                          </div>
-                        </li>
-                        <li>
-                          Determine the VelocityMax of your spacecraft. This
-                          can’t be found in the description of the spaceship you
-                          or can use the guidelines provided detailed below.
-                        </li>
-                        <li>
-                          Determine the DeltaRatio for your ship based on the
-                          effect of CoreMass from the section below. The
-                          standard DeltaRatio is 1.39 x 10⁻⁵.
-                        </li>
-                        <li>
-                          Calculate the time spent in Delta-warp is the ratio of
-                          space between the warp-holes and their length of the
-                          wormholes (DeltaRatio) multiplied by the length of
-                          journey in meters (distance) divided by the maximum
-                          sustainable speed of the craft (VelocityMax)
-                        </li>
-                        <li>
-                          The results of the equation are in seconds. To get
-                          days, hours, minutes simply divide by 60 to get
-                          minutes, by 60 again to get hours, and by 24 to get
-                          days.
-                        </li>
-                        <li>
-                          Now to account for Acceleration and deceleration the
-                          VelocityMax is divided by the number of G-forces (G’s)
-                          the vehicle can protect it’s occupants from+1
-                          multiplied by 4.
-                        </li>
-                      </ol>
-                      <h3>Calculation</h3>
-                      <div class="machina-callout">
-                        <div class="machina-callout-header">
-                          <strong class="machina-callout-title">
-                            <svg class="machina-callout-icon" aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon></svg>
-                            Caudex Machina • Star Travel Flight Computer
-                          </strong>
-                          <div class="machina-callout-actions">
-                            <a href="/machina/flight" class="machina-callout-btn">LAUNCH FLIGHT CALCULATOR &rarr;</a>
-                          </div>
-                        </div>
-                        <p>
-                          Skip manual pen-and-paper math: plan interstellar journeys with our interactive Astrogation Computer in Caudex Machina. Select origin and target star systems, adjust drive power output and core mass, and calculate exact D-Warp time, acceleration limits, and total round-trip voyage duration with live supercritical crunch warnings.
-                        </p>
-                      </div>
-                      <div class="formula-card">
-                        <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
-                          <mrow>
-                            <msub><mi>Time</mi><mi>warp</mi></msub>
-                            <mo>=</mo>
-                            <mfrac>
-                              <mrow>
-                                <mi>DeltaRatio</mi>
-                                <mo>&times;</mo>
-                                <mi>Distance</mi>
-                              </mrow>
-                              <msub><mi>Velocity</mi><mi>max</mi></msub>
-                            </mfrac>
-                          </mrow>
-                        </math>
-                      </div>
-                      <p></p>
-                      <h3>Core Mass &amp; DeltaRatio</h3>
-                      <p>
-                        The factors that affect the DeltaRatio are Power Output
-                        (P) for the average ship, typically 60MW and the Mass
-                        (M) of the average size DWarp core which is 10 Kg.
-                      </p>
-                      <p>
-                        P — Output of your ships in MW<br>
-                        Pª — Standard power output 60MW<br>
-                        M — Mass of the ship’s drive in kgs<br>
-                        Mª — Standard drive core mass 10 kg<br>
-                      </p>
-                      <div class="important">
-                        Warning: if the DeltaRatio exceeds 1.39 x 10⁻⁸ the
-                        DeltaWarp process will produce a “fizzing” effect the
-                        DeltaWarp drive will go super critical, produce a
-                        mini-black hole and then quickly implode then explode.
-                        This is colloquially referred to as a ‘crunch’.
-                      </div>
-                      <hr>
-                      <h2>Example</h2>
-                      <p>
-                        The pilot of an Andromedian Class vessel wants to
-                        travel from Earth to Alpha Centauri. After attaining the
-                        ship’s maximum velocity (VelocityMax) of 30,000 m/s the
-                        pilot engages the D-Warp drive. The power plant produces
-                        a DeltaRatio of 1.39 x 10⁻⁵. The distance from Earth is 4.6
-                        light years. The ship has 9G inertial dampeners.
-                      </p>
-                      <h3>D-Warp Time</h3>
-                      <div class="formula-card">
-                        <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
-                          <mrow>
-                            <mi>Time</mi>
-                            <mo>=</mo>
-                            <mfrac>
-                              <mrow>
-                                <mrow>
-                                  <mo>(</mo>
-                                  <mn>1.39</mn>
-                                  <mo>&times;</mo>
-                                  <msup>
-                                    <mn>10</mn>
-                                    <mn>&minus;5</mn>
-                                  </msup>
-                                  <mo>)</mo>
-                                </mrow>
-                                <mo>&times;</mo>
-                                <mrow>
-                                  <mo>(</mo>
-                                  <mn>4.35</mn>
-                                  <mo>&times;</mo>
-                                  <msup>
-                                    <mn>10</mn>
-                                    <mn>16</mn>
-                                  </msup>
-                                  <mspace width="0.25em" />
-                                  <mi mathvariant="normal">m</mi>
-                                  <mo>)</mo>
-                                </mrow>
-                              </mrow>
-                              <mrow>
-                                <mn>30,000</mn>
-                                <mspace width="0.25em" />
-                                <mrow>
-                                  <mi mathvariant="normal">m</mi>
-                                  <mo>/</mo>
-                                  <mi mathvariant="normal">s</mi>
-                                </mrow>
-                              </mrow>
-                            </mfrac>
-                          </mrow>
-                        </math>
-                      </div>
-                      <h5>= 2,016 seconds, which is 5.6 hours</h5>
-                      <h3>Accel-Decel Time</h3>
-                      <div class="formula-card">
-                        <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
-                          <mrow>
-                            <msub><mi>Time</mi><mrow><mi>accel</mi><mo>/</mo><mi>decel</mi></mrow></msub>
-                            <mo>=</mo>
-                            <mfrac>
-                              <msub><mi>Velocity</mi><mi>max</mi></msub>
-                              <mrow>
-                                <mrow><mo>(</mo><mi>G</mi><mo>+</mo><mn>1</mn><mo>)</mo></mrow>
-                                <mo>&times;</mo>
-                                <mn>4</mn>
-                              </mrow>
-                            </mfrac>
-                            <mo>=</mo>
-                            <mfrac>
-                              <mn>30,000</mn>
-                              <mrow>
-                                <mrow><mo>(</mo><mn>9</mn><mo>+</mo><mn>1</mn><mo>)</mo></mrow>
-                                <mo>&times;</mo>
-                                <mn>4</mn>
-                              </mrow>
-                            </mfrac>
-                          </mrow>
-                        </math>
-                      </div>
-                      <h5>= 3.3 hours</h5>
-                      <h5>= 5.6 + 3.3 = 8.9 hours</h5>
-                      <h3>Total Trip Duration</h3>
-                      <p>
-                        One way travel time Earth to Alpha Centauri in 8.9
-                        hours. The return trip will take an additional 8.9
-                        hours.
-                      </p>
-                      <center>. . .</center>
-                      <h2>Sample Spacecraft</h2>
-                      <p>Typical VelocityMax of everyday Spacecraft<br></p>
-                      <ul>
-                        <li>
-                          Older or larger craft (High-liners), slower Vmax =
-                          1,000–5,000 m/sec.
-                        </li>
-                        <li>
-                          Newer, smaller, typical vessel, moderate Vmax =
-                          5,000–10,000
-                        </li>
-                        <li>
-                          New, small, fast craft, fast Vmax = 10,000–20,000
-                        </li>
-                        <li>
-                          Ultra, smallest, designed to speed, Ultra fast Vmax =
-                          20,000–30,000
-                        </li>
-                      </ul>
-                      <p>
-                        <img src="../../../images/space-travel-Wormhole_edobric-Shutterstock.webp" alt="Wormhole - edobric | Shutterstock">
-                      </p>
-                      <p></p>
-                      <hr>
+          <h2 id="introduction">Introduction</h2>
+<p>
+  Much has been said about Delta-Warp and its ability to close the distance
+  between worlds; what is less frequently noted is its ability to connect
+  peoples from across the galaxy.
+</p>
+<p>
+  Put simply, Delta-Warp is the colloquial name for a technology that creates
+  Einstein-Rosen Bridges—or “wormholes”—between two points in space. These two
+  points act as parallel planes with effectively zero intervening distance:
+  anything that enters one side of the aperture immediately emerges on the
+  other side. A Delta-Warp drive generates hundreds of sequential micro-wormholes
+  per second along the flight path of an interstellar vessel, dramatically
+  reducing the real space that must be traversed and making interstellar travel
+  at non-relativistic speeds possible—almost enjoyable.
+</p>
+<p>
+  <img src="../../../images/space-travel-Einstein-Rosen-Bridge-JGabas-Esteban.webp" alt="Einstein-Rosen Bridge diagram by J. Gabás Esteban">
+</p>
+<p>
+  In this section we cover both the deterministic physics equations for
+  calculating interstellar voyage durations and the <strong>Astro-navigation</strong>
+  rules for plotting routes, resolving course checks, and surviving gravitational
+  and drive-core hazards. Accurate transit times ground your campaign in lived
+  scale and give operatives room to plan, recover, and interact between
+  encounters.
+</p>
+
+<div class="machina-callout">
+  <div class="machina-callout-header">
+    <strong class="machina-callout-title">
+      <svg class="machina-callout-icon" aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon></svg>
+      Caudex Machina • Star Travel &amp; Astrogation Computer
+    </strong>
+    <div class="machina-callout-actions">
+      <a href="/machina/flight" class="machina-callout-btn">LAUNCH FLIGHT CALCULATOR &rarr;</a>
+      <a href="/centia/star-systems/catalog/index.html" class="machina-callout-btn machina-callout-btn-secondary">3D STAR CATALOG</a>
+    </div>
+  </div>
+  <p>
+    Skip manual pen-and-paper math: select any of the 55 3D-mapped systems in
+    <strong>theEngine</strong> to compute Euclidean light-year distance, drive
+    <code>DeltaRatio</code>, Delta-Warp transit hours, inertial acceleration
+    padding, and Table #2.1 Astrogation checks with live Court Crunch warnings.
+  </p>
+</div>
+
+<h2 id="travel-time">Delta-Warp Travel Time</h2>
+<p>
+  To calculate the time required for any interstellar journey, follow these six
+  steps:
+</p>
+<ol>
+  <li>
+    <strong>Determine the 3D Euclidean distance of the voyage (in light-years).</strong><br>
+    Look up the Sol-centered Cartesian coordinates <math xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>(</mo><mi>X</mi><mo>,</mo><mi>Y</mi><mo>,</mo><mi>Z</mi><mo>)</mo></mrow></math>
+    of your departure star and arrival star in the
+    <a href="/centia/star-systems/catalog/index.html">Master Astrographic Star Catalog</a>
+    and apply the 3D distance equation:
+    <div class="formula-card">
+      <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+        <mrow>
+          <mi>D</mi>
+          <mo>=</mo>
+          <msqrt>
+            <mrow>
+              <msup>
+                <mrow><mo>(</mo><msub><mi>X</mi><mn>2</mn></msub><mo>&minus;</mo><msub><mi>X</mi><mn>1</mn></msub><mo>)</mo></mrow>
+                <mn>2</mn>
+              </msup>
+              <mo>+</mo>
+              <msup>
+                <mrow><mo>(</mo><msub><mi>Y</mi><mn>2</mn></msub><mo>&minus;</mo><msub><mi>Y</mi><mn>1</mn></msub><mo>)</mo></mrow>
+                <mn>2</mn>
+              </msup>
+              <mo>+</mo>
+              <msup>
+                <mrow><mo>(</mo><msub><mi>Z</mi><mn>2</mn></msub><mo>&minus;</mo><msub><mi>Z</mi><mn>1</mn></msub><mo>)</mo></mrow>
+                <mn>2</mn>
+              </msup>
+            </mrow>
+          </msqrt>
+        </mrow>
+      </math>
+    </div>
+  </li>
+  <li>
+    <strong>Determine the <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>Velocity</mi><mi>max</mi></msub></math> of your spacecraft (in m/s).</strong><br>
+    Use the cruising speed listed in your vessel’s specifications or select a
+    vessel tier from <a href="#sample-spacecraft">Typical Spacecraft Velocities</a>
+    below.
+  </li>
+  <li>
+    <strong>Determine your ship’s <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>DeltaRatio</mi></math>.</strong><br>
+    The standard baseline <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>DeltaRatio</mi></math> for an average ship
+    (<math xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>P</mi><mo>=</mo><mn>60</mn><mspace width="0.25em"/><mi mathvariant="normal">MW</mi></mrow></math>,
+    <math xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>M</mi><mo>=</mo><mn>10</mn><mspace width="0.25em"/><mi mathvariant="normal">kg</mi></mrow></math>)
+    is <math xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1.39</mn><mo>&times;</mo><msup><mn>10</mn><mrow><mo>&minus;</mo><mn>5</mn></mrow></msup></mrow></math>.
+    Custom drive configurations use the <a href="#core-mass-deltaratio">Core Mass &amp; Power Output</a> formula below.
+  </li>
+  <li>
+    <strong>Calculate time spent in Delta-Warp (in seconds).</strong><br>
+    Convert light-years to kilometers (<math xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1</mn><mspace width="0.25em"/><mi mathvariant="normal">ly</mi><mo>=</mo><mn>9.46073</mn><mo>&times;</mo><msup><mn>10</mn><mn>12</mn></msup><mspace width="0.25em"/><mi mathvariant="normal">km</mi></mrow></math>),
+    multiply by <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>DeltaRatio</mi></math>, and divide by
+    <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>Velocity</mi><mi>max</mi></msub></math> (m/s):
+    <div class="formula-card">
+      <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+        <mrow>
+          <msub><mi>Time</mi><mi>warp</mi></msub>
+          <mo>=</mo>
+          <mi>DeltaRatio</mi>
+          <mo>&times;</mo>
+          <mfrac>
+            <mrow>
+              <msub><mi>D</mi><mi mathvariant="normal">ly</mi></msub>
+              <mo>&times;</mo>
+              <mn>9.46</mn>
+              <mo>&times;</mo>
+              <msup><mn>10</mn><mn>12</mn></msup>
+            </mrow>
+            <msub><mi>Velocity</mi><mi>max</mi></msub>
+          </mfrac>
+        </mrow>
+      </math>
+    </div>
+  </li>
+  <li>
+    <strong>Convert seconds to minutes, hours, and days.</strong><br>
+    Divide <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>Time</mi><mi>warp</mi></msub></math> (seconds) by
+    <code>60</code> for minutes, by <code>3,600</code> for hours, and by <code>24</code>
+    hours for standard Earth days.
+  </li>
+  <li>
+    <strong>Add sub-light acceleration and deceleration time.</strong><br>
+    Before engaging Delta-Warp outside a planet’s Counterpoise limit—and again
+    upon arrival to match orbital velocity—the vessel must accelerate to and
+    decelerate from <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>Velocity</mi><mi>max</mi></msub></math>:
+    <div class="formula-card">
+      <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+        <mrow>
+          <msub><mi>Time</mi><mrow><mi>accel</mi><mo>/</mo><mi>decel</mi></mrow></msub>
+          <mo>=</mo>
+          <mfrac>
+            <mrow>
+              <mn>4</mn>
+              <mo>&times;</mo>
+              <msub><mi>Velocity</mi><mi>max</mi></msub>
+            </mrow>
+            <mrow>
+              <mi>G</mi>
+              <mo>+</mo>
+              <mn>1</mn>
+            </mrow>
+          </mfrac>
+        </mrow>
+      </math>
+    </div>
+    where <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>G</mi></math> is the rating of the ship’s inertial dampeners (in Gs) and the result is in seconds.
+  </li>
+</ol>
+
+<h3 id="core-mass-deltaratio">Core Mass &amp; DeltaRatio</h3>
+<p>
+  A vessel’s <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>DeltaRatio</mi></math> depends on the power plant output
+  fed to the warp coils (<math xmlns="http://www.w3.org/1998/Math/MathML"><mi>P</mi></math>) and the containment mass of the
+  drive core (<math xmlns="http://www.w3.org/1998/Math/MathML"><mi>M</mi></math>) relative to standard calibration baselines:
+</p>
+<div class="formula-card">
+  <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+    <mrow>
+      <mi>DeltaRatio</mi>
+      <mo>=</mo>
+      <mfrac>
+        <mn>0.00139</mn>
+        <mrow>
+          <mn>100</mn>
+          <mo>&times;</mo>
+          <mrow>
+            <mo>(</mo>
+            <mfrac><mi>P</mi><msub><mi>P</mi><mn>0</mn></msub></mfrac>
+            <mo>+</mo>
+            <mfrac><mi>M</mi><msub><mi>M</mi><mn>0</mn></msub></mfrac>
+            <mo>)</mo>
+          </mrow>
+        </mrow>
+      </mfrac>
+    </mrow>
+  </math>
+</div>
+<ul>
+  <li><strong>P</strong> — Output of the ship’s power plant in MW (average vessel: <code>60 MW</code>)</li>
+  <li><strong>P<sub>0</sub></strong> — Standard reference power calibration: <code>120 MW</code></li>
+  <li><strong>M</strong> — Mass of the ship’s Delta-Warp drive core in kg (average vessel: <code>10 kg</code>)</li>
+  <li><strong>M<sub>0</sub></strong> — Standard reference core mass calibration: <code>20 kg</code></li>
+</ul>
+<p>
+  For an average vessel (<math xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>P</mi><mo>=</mo><mn>60</mn><mspace width="0.25em"/><mi mathvariant="normal">MW</mi></mrow></math>,
+  <math xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>M</mi><mo>=</mo><mn>10</mn><mspace width="0.25em"/><mi mathvariant="normal">kg</mi></mrow></math>),
+  <math xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>60</mn><mo>/</mo><mn>120</mn><mo>+</mo><mn>10</mn><mo>/</mo><mn>20</mn><mo>=</mo><mn>1.0</mn></mrow></math>,
+  producing the standard <math xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>DeltaRatio</mi><mo>=</mo><mn>1.39</mn><mo>&times;</mo><msup><mn>10</mn><mrow><mo>&minus;</mo><mn>5</mn></mrow></msup></mrow></math>.
+</p>
+<div class="important">
+  <strong>Warning — Supercritical Fizzing &amp; Court Crunch:</strong> If drive
+  over-channelling compresses the <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>DeltaRatio</mi></math> to or past
+  <math xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1.39</mn><mo>&times;</mo><msup><mn>10</mn><mrow><mo>&minus;</mo><mn>8</mn></mrow></msup></mrow></math>,
+  unstable gravitonic collapse begins “fizzing” inside the crystalline core rods,
+  forming coalescing quantum micro-singularities that implode and detonate the
+  vessel in a catastrophic <strong>Court Crunch</strong>.
+</div>
+
+<hr>
+
+<h2 id="example">Worked Example: Earth to Alpha Centauri</h2>
+<p>
+  The pilot of an <em>Andromedian</em>-class explorer plots a jump from Earth
+  (Sol) to Alpha Centauri. After climbing clear of Earth’s Counterpoise and
+  accelerating to <math xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>Velocity</mi><mi>max</mi></msub><mo>=</mo><mn>30,000</mn><mspace width="0.25em"/><mi mathvariant="normal">m/s</mi></mrow></math>,
+  the pilot engages a standard Delta-Warp core
+  (<math xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>DeltaRatio</mi><mo>=</mo><mn>1.39</mn><mo>&times;</mo><msup><mn>10</mn><mrow><mo>&minus;</mo><mn>5</mn></mrow></msup></mrow></math>)
+  with <code>9G</code> inertial dampeners across the classic <code>4.6 ly</code> survey baseline:
+</p>
+<h3>1. Delta-Warp Transit Time</h3>
+<div class="formula-card">
+  <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+    <mrow>
+      <msub><mi>Time</mi><mi>warp</mi></msub>
+      <mo>=</mo>
+      <mrow>
+        <mo>(</mo>
+        <mn>1.39</mn>
+        <mo>&times;</mo>
+        <msup><mn>10</mn><mrow><mo>&minus;</mo><mn>5</mn></mrow></msup>
+        <mo>)</mo>
+      </mrow>
+      <mo>&times;</mo>
+      <mfrac>
+        <mrow>
+          <mn>4.6</mn>
+          <mspace width="0.25em"/><mi mathvariant="normal">ly</mi>
+          <mo>&times;</mo>
+          <mn>9.46</mn>
+          <mo>&times;</mo>
+          <msup><mn>10</mn><mn>12</mn></msup>
+          <mspace width="0.25em"/><mi mathvariant="normal">km/ly</mi>
+        </mrow>
+        <mrow>
+          <mn>30,000</mn>
+          <mspace width="0.25em"/><mi mathvariant="normal">m/s</mi>
+        </mrow>
+      </mfrac>
+      <mo>=</mo>
+      <mn>20,162</mn>
+      <mspace width="0.25em"/><mi mathvariant="normal">s</mi>
+      <mo>&approx;</mo>
+      <mn>5.6</mn>
+      <mspace width="0.25em"/><mi mathvariant="normal">hours</mi>
+    </mrow>
+  </math>
+</div>
+
+<h3>2. Sub-Light Acceleration &amp; Deceleration Time</h3>
+<div class="formula-card">
+  <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+    <mrow>
+      <msub><mi>Time</mi><mrow><mi>accel</mi><mo>/</mo><mi>decel</mi></mrow></msub>
+      <mo>=</mo>
+      <mfrac>
+        <mrow>
+          <mn>4</mn>
+          <mo>&times;</mo>
+          <mn>30,000</mn>
+          <mspace width="0.25em"/><mi mathvariant="normal">m/s</mi>
+        </mrow>
+        <mrow>
+          <mn>9</mn>
+          <mo>+</mo>
+          <mn>1</mn>
+        </mrow>
+      </mfrac>
+      <mo>=</mo>
+      <mn>12,000</mn>
+      <mspace width="0.25em"/><mi mathvariant="normal">s</mi>
+      <mo>&approx;</mo>
+      <mn>3.3</mn>
+      <mspace width="0.25em"/><mi mathvariant="normal">hours</mi>
+    </mrow>
+  </math>
+</div>
+
+<h3>3. Total Trip Duration</h3>
+<p>
+  Combining <math xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>5.6</mn><mo>+</mo><mn>3.3</mn><mo>=</mo><mn>8.9</mn><mspace width="0.25em"/><mi mathvariant="normal">hours</mi></mrow></math>,
+  the one-way voyage from Earth to Alpha Centauri takes <strong>8.9 hours</strong>
+  (or <strong>8.66 hours</strong> using the refined <code>4.373 ly</code> astrometric
+  coordinates in the <a href="/centia/star-systems/catalog/index.html">3D Star Catalog</a>).
+  A round-trip return flight requires an additional <strong>8.9 hours</strong>.
+  By comparison, a commercial transport cruising at <code>8,000 m/s</code> with
+  <code>5G</code> dampeners completes the same Centauran run in roughly
+  <strong>21.5 hours</strong>—matching the overnight schedule chronicled in
+  <a href="/universum/aninterstellarchristmas/index.html"><em>An Interstellar Christmas</em></a>.
+</p>
+
+<h2 id="sample-spacecraft">Typical Spacecraft Velocities</h2>
+<div class="responsive-table" tabindex="0" role="region" aria-labelledby="sample-spacecraft">
+  <table>
+    <thead>
+      <tr>
+        <th scope="col">Velocity<sub>max</sub> (m/s)</th>
+        <th scope="col">Speed Class</th>
+        <th scope="col">Hull &amp; Era Profile</th>
+        <th scope="col">Typical Craft</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="cell-num">1,000–5,000</td>
+        <td>Slow</td>
+        <td>Older or massive bulk hulls</td>
+        <td>Commercial High-Liners, heavy ore carriers</td>
+      </tr>
+      <tr>
+        <td class="cell-num">5,000–10,000</td>
+        <td>Moderate</td>
+        <td>Newer, mid-tonnage civilian vessels</td>
+        <td>Standard colonial transports, corvettes</td>
+      </tr>
+      <tr>
+        <td class="cell-num">10,000–20,000</td>
+        <td>Fast</td>
+        <td>Modern compact high-thrust hulls</td>
+        <td>Fast couriers, MASS patrol cutters</td>
+      </tr>
+      <tr>
+        <td class="cell-num">20,000–30,000</td>
+        <td>Ultra-Fast</td>
+        <td>Newest specialized or single-seat craft</td>
+        <td><em>Andromedian</em>-class explorers, dispatch racers</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<hr>
+
+<h2 id="astro-navigation">Astro-Navigation Rules &amp; Mechanics</h2>
+<p>
+  Knowing how long a Delta-Warp transit takes is only half of void travel. Before
+  engaging a drive core, a ship’s navigator must translate galactic sector
+  charts into a precise Einstein-Rosen aperture sequence that avoids stellar
+  mass shadows and clears planetary gravity wells.
+</p>
+
+<h3 id="galactic-coordinates">1. Galactic Quadrants &amp; Sector Notation</h3>
+<p>
+  PolySolar Foundation (PSF) and SAGE New Astronomical Survey (<code>SNAS 2237</code>)
+  charts reference stars in two complementary systems:
+</p>
+<ul>
+  <li>
+    <strong>3D Cartesian Coordinates <math xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>(</mo><mi>X</mi><mo>,</mo><mi>Y</mi><mo>,</mo><mi>Z</mi><mo>)</mo></mrow></math>:</strong>
+    Measured in light-years from <strong>Sol</strong> <math xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>(</mo><mn>0</mn><mo>,</mo><mn>0</mn><mo>,</mo><mn>0</mn><mo>)</mo></mrow></math>
+    using the equatorial J2000 astrographic frame. Used directly in Step 1 of all
+    Delta-Warp calculations.
+  </li>
+  <li>
+    <strong>Genesis Sector Codes (e.g., <code>C27-2</code>, <code>A310+4</code>, <code>ABCD00=0</code>):</strong>
+    <ul>
+      <li>
+        <strong>Quadrant Prefix (<code>A</code>–<code>D</code>):</strong> Divides
+        known space into four macro-quadrants anchored by deep-space landmarks:
+        <strong>Alpha (<code>A</code>)</strong> — Pleiades / Aries;
+        <strong>Beta (<code>B</code>)</strong> — Hyades / Orion / Betelgeuse;
+        <strong>Gamma (<code>C</code>)</strong> — Nova / Scorpius (containing Sol and most First Sphere cores);
+        <strong>Delta (<code>D</code>)</strong> — Helix Nebula / Aquarius.
+      </li>
+      <li>
+        <strong>Sector Ring &amp; Azimuth Digits:</strong> Identify the radial
+        corridor and sector wedge within that quadrant (for example, <code>27</code>
+        marks the Sol–Centauri–Sirius core cluster in Quadrant Gamma).
+      </li>
+      <li>
+        <strong>Galactic Elevation Suffix (<code>+N</code> / <code>-N</code>):</strong>
+        Indicates the vertical <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>Z</mi></math>-slab above (<code>+</code>) or
+        below (<code>-</code>) the reference plane. The diplomatic summit station
+        <strong>The Commons</strong> sits at the neutral barycentric crossroads
+        designated <code>ABCD00=0</code>.
+      </li>
+    </ul>
+  </li>
+</ul>
+
+<h3 id="astrogation-checks">2. Plotting Courses &amp; Astrogation Skill Checks</h3>
+<p>
+  Every interstellar jump requires an <strong>Astrogation Plot</strong> prior to
+  engaging the Delta-Warp drive, paired with sub-light <strong>Piloting</strong>
+  when climbing out of or descending into a planetary orbit:
+</p>
+<ul>
+  <li>
+    <strong>Course Plotting Skill:</strong> <code>Navigation (Astrogation)</code>
+    (Technical) or <code>Astronomy</code> (Science). Base plotting time is
+    <strong>10 turns</strong> divided by the lookup value on
+    <a href="/regulum/character-life/char-life-tables/">Table #2.1 — Skill Resolution</a>.
+  </li>
+  <li>
+    <strong>Orbital Climb &amp; Drive Handling:</strong> <code>Transportation (Pilot - Delta Warp)</code>
+    or <code>Transportation (Astronautics)</code> (Technical; standard orbital
+    insertion or altitude launch baseline is Adversity <code>30</code> without
+    automated flight-control beacons).
+  </li>
+  <li>
+    <strong>Resolution Procedures:</strong> As with all Chapter 2 checks, GMs
+    may resolve routine hops with <strong>Procedure 1</strong>
+    (<math xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mtext>1:100sd</mtext><mo>+</mo><mi>Adversity</mi><mo>&le;</mo><mi>Aptitude</mi></mrow></math>)
+    or full frontier navigation with <strong>Procedure 2</strong>
+    (cross-referencing <code>Aptitude + Category Experience</code> against total
+    <code>Adversity</code> on <a href="/regulum/character-life/char-life-tables/">Table #2.1</a>).
+  </li>
+</ul>
+
+<h4 id="astrogation-modifiers">Astrogation Route &amp; Situational Adversity Modifiers</h4>
+<div class="responsive-table" tabindex="0" role="region" aria-labelledby="astrogation-modifiers">
+  <table>
+    <thead>
+      <tr>
+        <th scope="col">Route Corridor / Navigational Condition</th>
+        <th scope="col" class="cell-num">Adversity</th>
+        <th scope="col">Notes &amp; Equipment Requirements</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr class="table-group-row">
+        <th colspan="3" scope="colgroup">Base Route Corridor Tier (Select One)</th>
+      </tr>
+      <tr>
+        <td>Charted First Sphere Beacon Lane</td>
+        <td class="cell-num">2</td>
+        <td>Established PSF high-liner circuits (e.g., Sol &harr; Alpha Centauri, Sirius, Rilla And) with live beacons</td>
+      </tr>
+      <tr>
+        <td>Colonial / Outer First Sphere Vector</td>
+        <td class="cell-num">5</td>
+        <td>Standard inhabited colony jump (&gt;20 ly or corporate border worlds) requiring drift calibration</td>
+      </tr>
+      <tr>
+        <td>Second Sphere / Restricted Enclave</td>
+        <td class="cell-num">10</td>
+        <td>Alien beacon protocols, CSEP-restricted worlds (Fabi), Guild corridors, or conflict zones (Milmoth)</td>
+      </tr>
+      <tr>
+        <td>Deep Frontier / Perimeter Survey (&gt;50 ly)</td>
+        <td class="cell-num">20</td>
+        <td>Long-baseline wormhole drift, cluster/nebula interference, or sparse survey buoys</td>
+      </tr>
+      <tr>
+        <td>Uncharted System / Blind Jump</td>
+        <td class="cell-num">40</td>
+        <td>Unsurveyed stellar mass shadow with unknown planetary Counterpoise limits</td>
+      </tr>
+      <tr class="table-group-row">
+        <th colspan="3" scope="colgroup">Cumulative Situational Modifiers</th>
+      </tr>
+      <tr>
+        <td>Calibrated Deltawarp Sensor Array (<a href="/centia/technology/equipment-tables/index.html#22_deltawarp_sensors">Table #10.22</a>)</td>
+        <td class="cell-num">&minus;2</td>
+        <td>Gravimetric sensor suite refines exit-aperture alignment (minimum total Adversity <code>1</code>)</td>
+      </tr>
+      <tr>
+        <td>Current Astrogation Chart Database (<a href="/centia/technology/equipment-tables/index.html#6_computer_devices">Table #10.6</a>)</td>
+        <td class="cell-num">+0</td>
+        <td>Standard requirement for plotted coordinates and published planetary Counterpoise radii</td>
+      </tr>
+      <tr>
+        <td>Outdated / Partial Astrogation Chart</td>
+        <td class="cell-num">+10</td>
+        <td>Stale orbital ephemeris or incomplete sector holomap cushion</td>
+      </tr>
+      <tr>
+        <td>Emergency Plot Under Fire / Combat Duress</td>
+        <td class="cell-num">+10</td>
+        <td>Rushed vector lock while evading pursuit, boarding, or shipboard trauma</td>
+      </tr>
+      <tr>
+        <td>Outer Gravity-Well / Counterpoise Skim</td>
+        <td class="cell-num">+20</td>
+        <td>Exit hole pulled toward primary mass; demands active warp-rate compensation</td>
+      </tr>
+      <tr>
+        <td>Missing Astrogation Chart (Raw Triangulation)</td>
+        <td class="cell-num">+30</td>
+        <td>Manual spectrographic and pulsar triangulation without a system chart database</td>
+      </tr>
+      <tr>
+        <td>Illegal Jump Inside Planetary Counterpoise</td>
+        <td class="cell-num">+50</td>
+        <td>Suicidal deep-well engagement; failure risks sub-crust emergence or Court Crunch</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<h4 id="astrogation-outcomes">Astrogation Check Outcomes</h4>
+<div class="responsive-table" tabindex="0" role="region" aria-labelledby="astrogation-outcomes">
+  <table>
+    <thead>
+      <tr>
+        <th scope="col">Check Result</th>
+        <th scope="col">Mechanical Effect</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Success (Nominal Lock)</strong></td>
+        <td>Clean Einstein-Rosen vector lock. Vessel emerges outside the destination Counterpoise on schedule.</td>
+      </tr>
+      <tr>
+        <td><strong>Marginal Failure (Miss by 1–20)</strong></td>
+        <td>Off-axis gravitational drift: vessel emerges <code>1:10sd</code> AU further out-system (adding sub-light cruise time) or crew must spend another plotting cycle to re-lock before jumping.</td>
+      </tr>
+      <tr>
+        <td><strong>Severe Failure (Miss by 21+ or Roll 96–00)</strong></td>
+        <td>Misaligned aperture cascade: safety interlocks abort the jump after plotting time is spent and core rods suffer minor fizzing wear.</td>
+      </tr>
+      <tr>
+        <td><strong>Failure Inside Counterpoise / Supercritical Core</strong></td>
+        <td>Gravitational attraction drags the exit aperture toward the planet’s core (sub-crust collision) or triggers runaway <strong>Drive Rod Fizzing</strong> escalating into a <strong>Court Crunch</strong>.</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<h3 id="astrographic-hazards">3. Gravity Wells, Counterpoise &amp; Drive Hazards</h3>
+<div class="responsive-table" tabindex="0" role="region" aria-labelledby="astrographic-hazards">
+  <table>
+    <thead>
+      <tr>
+        <th scope="col">Hazard</th>
+        <th scope="col">Threshold / Trigger</th>
+        <th scope="col">Operational Consequence</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Counterpoise Limit</strong></td>
+        <td>Planetary / stellar gravity well</td>
+        <td>Gravity pulls every exit wormhole closer to the center of mass than plotted. Inside a world’s published <em>Counterpoise</em> safety radius, no drive manipulation can compensate—the next aperture opens beneath the planet’s crust. Ships must climb clear on sub-light fusion drives before engaging Delta-Warp (personal pocket units are limited to short surface hops).</td>
+      </tr>
+      <tr>
+        <td><strong>Drive Core Fizzing</strong></td>
+        <td>Over-channelled power or repeated jumps without maintenance</td>
+        <td>Excess energy collapses into larger quantum micro-singularities inside the drive’s crystalline rods, evaporating in bursts of gamma radiation that fracture rod lattices and degrade drive efficiency until replaced.</td>
+      </tr>
+      <tr>
+        <td><strong>Court Crunch</strong></td>
+        <td><math xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>DeltaRatio</mi><mo>&le;</mo><mn>1.39</mn><mo>&times;</mo><msup><mn>10</mn><mrow><mo>&minus;</mo><mn>8</mn></mrow></msup></mrow></math></td>
+        <td>Micro-singularities reach critical density and accrete exponentially instead of evaporating. A small cargo tug implodes and detonates in ~30 seconds; an alliance high-liner may take up to 30 minutes before erupting in a 500-megaton fireball.</td>
+      </tr>
+      <tr>
+        <td><strong>In-Warp Isolation</strong></td>
+        <td>Active Delta-Warp transit</td>
+        <td>No electromagnetic signal, sensor sweep, or physical munition can reliably bridge sequential wormhole apertures. Vessels in Delta-Warp are completely isolated from outside communication or interception until dropping back to sub-light space.</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<p>
+  <img src="../../../images/space-travel-Wormhole_edobric-Shutterstock.webp" alt="Interstellar wormhole aperture">
+</p>
+<hr>
 
         </div>
       </div>
