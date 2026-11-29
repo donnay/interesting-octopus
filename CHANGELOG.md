@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+## [1.36.0] - 2026-11-29
+
+### Added
+- **Official PolySolar Foundation (PSF) Branch Seals & Tactical Patches (#176)** (`src/assets/images/patches/*.svg`, `src/assets/images/patches/*.png`, `engine/public/images/patches/*`, `scripts/generate-psf-patches.mjs`, `docs/PSF_BRANCH_HERALDRY.md`, `engine/src/data/psfBranches.js`, `src/centia/politics/index.html`, `src/centia/economics/index.html`, `src/regulum/characters/character-generation/index.html`, `src/regulum/characters/occupations/index.html`, `src/universum/risingsun/index.html`, `src/universum/betweentherocks/index.html`, `engine/src/components/CharacterSheetView.jsx`, `engine/src/components/UniverseDirectory.jsx`):
+  - Cataloged all 10 canonical PSF branches and sub-agencies (**PSF Great Seal**, **ITAG**, **M.A.S.S.**, **MFC**, **IGAL**, **CSEP**, **CCOP**, **IGTA**, **IGEF**, and the **42nd Contact Squad**) along with affiliated commands and academies in `docs/PSF_BRANCH_HERALDRY.md`.
+  - Designed a unified vector heraldic emblem suite (`.svg`) with pixel-matched `1024×1024` alpha-transparent raster exports (`.png`), including the canonical brushed silver anodized equilateral triangle patch with Galactic script for **CCOP**, binary Earth–Awmonee and 9-star *Pueblo Blueprint* motifs for **PSF**, open codex & astrolabe seal for **IGAL**, hexagonal `Courant`/Dit (`Đ`) seal for **IGTA**, and twin-sphere special-forces patch for the **42nd Squad**.
+  - Embedded inline branch emblems and a 10-emblem SVG/PNG download gallery on *Politics & Military*, added **IGAL**, **CCOP**, **M.A.S.S.**, **CSEP**, and **IGTA** insignia callouts across *Character Generation*, *Occupations*, *Economics & Commerce*, *The Rising Sun*, and *Between the Rocks!*, and surfaced automatic PSF branch insignia badges in `/machina/universe` and `/machina/character/:id`.
+
 ## [1.35.0] - 2026-11-29
 
 ### Added
@@ -1213,7 +1221,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **Firebase Deployment**: Initial setup and deployment to Firebase Hosting.
 - **Multi-Remote Support**: Configured concurrent synchronization with GitHub and GitLab.
 
-[unreleased]: https://gitlab.com/theengine-public/interesting-octopus/-/compare/v1.35.0...HEAD
+[unreleased]: https://gitlab.com/theengine-public/interesting-octopus/-/compare/v1.36.0...HEAD
+[1.36.0]: https://gitlab.com/theengine-public/interesting-octopus/-/compare/v1.35.0...v1.36.0
 [1.35.0]: https://gitlab.com/theengine-public/interesting-octopus/-/compare/v1.34.0...v1.35.0
 [1.34.0]: https://gitlab.com/theengine-public/interesting-octopus/-/compare/v1.33.0...v1.34.0
 [1.33.0]: https://gitlab.com/theengine-public/interesting-octopus/-/compare/v1.32.0...v1.33.0

@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="PSF 42nd Contact Squad Special Forces Patch">
+  <defs>
+    <linearGradient id="sq42-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1e1b4b" />
+      <stop offset="50%" stop-color="#0f172a" />
+      <stop offset="100%" stop-color="#3b0764" />
+    </linearGradient>
+    <linearGradient id="sq42-rim" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#22d3ee" />
+      <stop offset="50%" stop-color="#f472b6" />
+      <stop offset="100%" stop-color="#fbbf24" />
+    </linearGradient>
+  </defs>
+
+  <!-- Tactical Special-Forces Lozenge Shield -->
+  <polygon points="256,22 466,148 424,386 256,490 88,386 46,148" fill="url(#sq42-bg)" stroke="url(#sq42-rim)" stroke-width="10" stroke-linejoin="round" />
+  <polygon points="256,44 446,158 408,374 256,468 104,374 66,158" fill="none" stroke="#e2e8f0" stroke-width="2" stroke-opacity="0.45" />
+
+  <!-- Top Unit Scroll -->
+  <rect x="128" y="102" width="256" height="36" rx="6" fill="#070a18" stroke="#22d3ee" stroke-width="2.2" />
+  <text x="256" y="126" text-anchor="middle" fill="#67e8f9" font-family="'Share Tech Mono', 'Consolas', monospace" font-size="16" font-weight="700" letter-spacing="3.5">CONTACT SQUAD</text>
+
+  <!-- Overlapping First Sphere (Cyan) & Second Sphere (Magenta/Gold) -->
+  <circle cx="206" cy="256" r="72" fill="#082f49" fill-opacity="0.6" stroke="#22d3ee" stroke-width="4" />
+  <circle cx="298" cy="256" r="88" fill="#4a044e" fill-opacity="0.55" stroke="#f472b6" stroke-width="4" stroke-dasharray="12 5" />
+
+  <!-- Recon Lightning / Delta Vector Flash -->
+  <polygon points="146,318 274,174 256,240 366,192 238,338 256,272" fill="#fde047" opacity="0.28" />
+
+  <!-- Bold Stencil 42 Centerpiece -->
+  <text x="256" y="286" text-anchor="middle" fill="#ffffff" stroke="#090d1a" stroke-width="4" paint-order="stroke" font-family="'Orbitron', 'Arial Black', sans-serif" font-size="88" font-weight="900" letter-spacing="4">42</text>
+
+  <!-- Lower IGEF / CSEP Joint Command Tab -->
+  <rect x="132" y="366" width="248" height="36" rx="6" fill="#070a18" stroke="#f472b6" stroke-width="2.2" />
+  <text x="256" y="389" text-anchor="middle" fill="#fbcfe8" font-family="'Share Tech Mono', 'Consolas', monospace" font-size="14" font-weight="700" letter-spacing="2.8">IGEF • CSEP • EST. 2214</text>
+</svg>

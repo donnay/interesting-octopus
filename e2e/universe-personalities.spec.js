@@ -23,7 +23,19 @@ test.describe('Universe Personalities & Story Cross-Links (#168–#171)', () => 
     await expect(page).toHaveURL(/\/machina\/character\/phillip-trent/);
     await expect(page.getByRole('heading', { name: 'Phillip Trent' })).toBeVisible();
     await expect(page.getByText('Canonical Story & Caudex Appearances')).toBeVisible();
+    await expect(page.getByAltText(/Council for Clandestine Operations on Planets official emblem/i)).toBeVisible();
     await expect(page.getByRole('link', { name: /The Rising Sun/i }).first()).toBeVisible();
+  });
+
+  test('displays all 10 official PSF branch SVG and PNG seals on Politics & Military (#176)', async ({ page }) => {
+    await page.goto('/centia/politics/index.html');
+    await expect(
+      page.getByRole('heading', { name: /Official PSF Branch Seals & Tactical Patches/i })
+    ).toBeVisible();
+    await expect(page.locator('.psf-patch-card')).toHaveCount(10);
+    await expect(page.locator('img[src="/images/patches/igal-seal.svg"]').first()).toBeVisible();
+    await expect(page.locator('img[src="/images/patches/ccop-patch.svg"]').first()).toBeVisible();
+    await expect(page.locator('a[href="/images/patches/igal-seal.png"]')).toBeVisible();
   });
 
   test('cross-links Caudex Universum stories directly to Universe character sheets', async ({ page }) => {
