@@ -1,6 +1,7 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { ADVENTURE_HANDOFF_STORAGE_KEY } from '../data/adventuresCatalog';
 import { trackEvent } from '../utils/analytics';
+import { recordDiceRoll } from '../services/rollLogService';
 import {
   Shield,
   Crosshair,
@@ -583,6 +584,30 @@ export default function CombatWizard() {
     eligible.sort((a, b) => (b.rawMargin ?? 0) - (a.rawMargin ?? 0));
     const winner = eligible[0] || null;
 
+    entries.forEach((entry) => {
+      if (entry.roll !== null) {
+        recordDiceRoll({
+          characterName: entry.name,
+          source: 'combat',
+          notation: '1:100sd',
+          count: 1,
+          sides: 100,
+          rolls: [entry.roll],
+          sum: entry.roll,
+          label: `Surprise Check (R${round})`,
+          target: entry.threshold,
+          passed: entry.roll <= entry.threshold,
+          margin: entry.rawMargin ?? entry.threshold - entry.roll,
+          outcomeLabel:
+            winner && winner.id === entry.id
+              ? 'SURPRISE WON'
+              : entry.roll <= entry.threshold
+                ? 'PASS'
+                : 'FAIL'
+        });
+      }
+    });
+
     setEncounter((prev) => ({
       ...prev,
       combatants: winner
@@ -642,6 +667,20 @@ export default function CombatWizard() {
 
     rolled.sort((a, b) => b.roll - a.roll);
     const topRoll = rolled[0]?.roll ?? 50;
+
+    rolled.forEach((r, idx) => {
+      recordDiceRoll({
+        characterName: r.name,
+        source: 'combat',
+        notation: '1:100sd',
+        count: 1,
+        sides: 100,
+        rolls: [r.roll],
+        sum: r.roll,
+        label: `Primary Attack Initiative (R${round})`,
+        outcomeLabel: idx === 0 ? 'INIT #1' : `INIT #${idx + 1}`
+      });
+    });
 
     const updatedCombatants = combatants.map((c) => {
       const rObj = rolled.find((r) => r.id === c.id);
@@ -844,6 +883,21 @@ export default function CombatWizard() {
       };
       setHitOutcome(missObj);
 
+      recordDiceRoll({
+        characterName: attacker.name,
+        source: 'combat',
+        notation: '1:100sd',
+        count: 1,
+        sides: 100,
+        rolls: [roll],
+        sum: roll,
+        label: `${weapon.name} → ${target.name}`,
+        target: netToHit,
+        passed: false,
+        margin: marginUnder,
+        outcomeLabel: 'MISS'
+      });
+
       const missSensory = nearMiss
         ? `${attacker.name} unleashes ${weapon.sensory}, scorching the cover centimetres from ${target.name}'s ${SEGMENT_LABELS[validAimedSegment]} and filling the air with the tang of ${weapon.smell}!`
         : `${attacker.name}'s ${weapon.name} discharges wide as ${target.name} shifts profile—${weapon.sensory} streaks harmlessly past into the backdrop.`;
@@ -904,6 +958,21 @@ export default function CombatWizard() {
     };
     setHitOutcome(outcome);
     setExpandedAnatomyId(target.id);
+
+    recordDiceRoll({
+      characterName: attacker.name,
+      source: 'combat',
+      notation: '1:100sd',
+      count: 1,
+      sides: 100,
+      rolls: [roll],
+      sum: roll,
+      label: `${weapon.name} → ${target.name} (${SEGMENT_LABELS[struckSegmentKey]})`,
+      target: netToHit,
+      passed: true,
+      margin: marginUnder,
+      outcomeLabel: isPlacedShot ? 'PLACED HIT' : 'HIT'
+    });
 
     setNarration({
       title: isPlacedShot
@@ -1305,6 +1374,20 @@ export default function CombatWizard() {
       setHitOutcome({ isHit: false, roll, netToHit, marginUnder });
       setDamageOutcome(null);
       setStep(4);
+      recordDiceRoll({
+        characterName: attacker.name,
+        source: 'combat',
+        notation: '1:100sd',
+        count: 1,
+        sides: 100,
+        rolls: [roll],
+        sum: roll,
+        label: `[aiPC] ${weapon.name} → ${chosenTarget.name}`,
+        target: netToHit,
+        passed: false,
+        margin: marginUnder,
+        outcomeLabel: 'MISS'
+      });
       setNarration({
         title: `[aiPC] ${attacker.name} Fires from ${STANCES[nextStance].label} — Miss (${roll} vs ${netToHit}%)`,
         text: `${attacker.name} takes ${STANCES[nextStance].label} and fires ${weapon.name} at ${chosenTarget.name}, rolling ${roll} against ${netToHit}% as ${weapon.sensory} scores the bulkhead.${personaSnippet}`,
@@ -1336,6 +1419,20 @@ export default function CombatWizard() {
     }
 
     const t33 = calcTable3_3(weapon.wepMod, isMelee ? 1.0 : encounter.rangeM);
+    recordDiceRoll({
+      characterName: attacker.name,
+      source: 'combat',
+      notation: '1:100sd',
+      count: 1,
+      sides: 100,
+      rolls: [roll],
+      sum: roll,
+      label: `[aiPC] ${weapon.name} → ${chosenTarget.name} (${SEGMENT_LABELS[struckSegmentKey]})`,
+      target: netToHit,
+      passed: true,
+      margin: marginUnder,
+      outcomeLabel: isPlacedShot ? 'PLACED HIT' : 'HIT'
+    });
     const rawDamage = t33.total;
     const targetArmor = ARMORS[chosenTarget.armorId] || ARMORS.none;
     const coversSegment = targetArmor.covers.includes(struckSegmentKey);

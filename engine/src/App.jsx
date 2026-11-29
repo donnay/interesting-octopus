@@ -3,6 +3,7 @@ import { Routes, Route, useNavigate, useLocation, useParams, useSearchParams } f
 import { AuthProvider, useAuth } from './context/AuthContext';
 import SiteHeader from './components/SiteHeader';
 import SiteFooter from './components/SiteFooter';
+import FloatingDiceTray from './components/FloatingDiceTray';
 import { trackEnginePageView, trackEvent } from './utils/analytics';
 
 const AuthModal = lazy(() => import('./components/AuthModal'));
@@ -370,6 +371,32 @@ function AppContent() {
     navigate(`/${tab}`);
   };
 
+  const isDicePopupWindow =
+    activeTab === 'dice' && searchParams.get('popup') === '1';
+
+  if (isDicePopupWindow) {
+    return (
+      <div className="site min-h-screen bg-[#070a12] text-slate-100 flex flex-col font-['Rajdhani'] p-3 sm:p-4">
+        <div className="flex items-center justify-between pb-2.5 mb-3 border-b border-slate-800">
+          <div className="flex items-center gap-2 text-cyan-400 font-['Orbitron'] text-xs font-bold tracking-wider">
+            <span className="w-2 h-2 rounded-full bg-cyan-400 animate-pulse" />
+            <span>GENESIS DICE TRAY • POP-OUT</span>
+          </div>
+          <button
+            type="button"
+            onClick={toggleTheme}
+            className="text-[11px] font-mono px-2 py-1 rounded border border-slate-700 text-slate-300 hover:border-cyan-400"
+          >
+            {theme === 'theme-dark' ? 'Light Theme' : 'Dark Theme'}
+          </button>
+        </div>
+        <Suspense fallback={<RouteLoadingFallback />}>
+          <DiceRoller isPopupWindow={true} />
+        </Suspense>
+      </div>
+    );
+  }
+
   return (
     <div className="site min-h-screen overflow-x-hidden bg-[#070a12] text-slate-100 flex flex-col font-['Rajdhani'] selection:bg-cyan-500 selection:text-black">
       {/* Site Header matching genesisrpg.com */}
@@ -566,6 +593,9 @@ function AppContent() {
 
       {/* Site Footer matching genesisrpg.com */}
       <SiteFooter />
+
+      {/* Persistent Draggable Floating Dice Tray */}
+      <FloatingDiceTray suppressed={isDicePopupWindow} />
 
       {/* Authentication Modal */}
       {isAuthOpen && (

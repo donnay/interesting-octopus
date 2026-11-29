@@ -74,19 +74,80 @@ test.describe('Mobile Navigation Drawer & Submenus', () => {
     }
   });
 
-  test('switches tabs in Caudex Machina correctly', async ({ page }) => {
+  test('switches tabs in Caudex Machina and opens Floating Dice Tray in-place (#150)', async ({ page, isMobile }) => {
     await page.goto('/machina/');
 
     // Check that engine header or title renders
     await expect(page.locator('#root')).toBeVisible();
 
-    // Check dice roller button or tab works and updates URL
-    const diceTab = page.locator('.site-navigation a:has-text("Dice Roller Tray")').first();
-    if (await diceTab.isVisible()) {
-      await diceTab.click();
-      await expect(page).toHaveURL(/.*\/machina\/dice/);
-      await expect(page.locator('h2:has-text("GAME MASTER DICE TRAY")')).toBeVisible();
+    // Clicking utility bar DICE toggle opens the non-modal floating tray in-place without leaving /machina/
+    const diceUtilityBtn = page.locator('#utility-dice-tray-toggle');
+    await expect(diceUtilityBtn).toBeVisible();
+    await diceUtilityBtn.click();
+
+    const floatingTray = page.locator('[data-testid="floating-dice-tray-dialog"]');
+    await expect(floatingTray).toBeVisible();
+    await expect(floatingTray.locator('h2:has-text("Dice Roll Tray")')).toBeVisible();
+    await expect(page).toHaveURL(/.*\/machina\/$/);
+
+    // Dismiss floating tray via Close button
+    await floatingTray.getByRole('button', { name: 'Close Dice Roll tray' }).click();
+    await expect(floatingTray).not.toBeVisible();
+
+    if (!isMobile) {
+      // Hover Caudex Machina menu and verify Dice Roller Tray link opens floating tray in-place
+      const machinaMenu = page.locator('.site-navigation .menu-item:has-text("Caudex Machina")').first();
+      await machinaMenu.hover();
+      const diceLink = machinaMenu.locator('a:has-text("Dice Roller Tray")');
+      await diceLink.click();
+      await expect(floatingTray).toBeVisible();
     }
+  });
+
+  test('Floating Dice Roll Tray (#150) persists rolls across static rulebook and theEngine and supports ?popup=1', async ({ page }) => {
+    // 1. Open on static rulebook page (/regulum/combat/index.html) via .machina-callout /machina/dice link
+    await page.goto('/regulum/combat/index.html');
+    const portalCalloutDiceLink = page.locator('.machina-callout a[href*="/machina/dice"]').first();
+    await expect(portalCalloutDiceLink).toBeVisible();
+    await portalCalloutDiceLink.click();
+
+    // Should stay on /regulum/combat and open #portal-floating-dice-tray
+    await expect(page).toHaveURL(/.*\/regulum\/combat/);
+    const portalTray = page.locator('#portal-floating-dice-tray');
+    await expect(portalTray).toBeVisible();
+
+    // Configure roller identity, check label, and guaranteed PASS target %
+    await page.fill('#portal-roller-name', 'Cmdr. Vaughn');
+    await page.fill('#portal-check-label', 'Ambush Aim');
+    await page.fill('#portal-target-pct', '100');
+    await page.click('#portal-dice-exec-btn');
+
+    await expect(portalTray.locator('[data-testid="latest-roll-banner"]')).toContainText('PASS');
+    await expect(portalTray.locator('#portal-dice-log-list')).toContainText('Cmdr. Vaughn');
+    await expect(portalTray.locator('#portal-dice-log-list')).toContainText('Ambush Aim');
+
+    // Minimize to corner pill on rulebook page
+    await page.click('#portal-dice-min-btn');
+    await expect(page.locator('#portal-dice-minimized-pill')).toBeVisible();
+
+    // 2. Navigate across to theEngine (/machina/) and verify roll log & minimized pill state persisted!
+    await page.goto('/machina/');
+    const enginePill = page.locator('[data-testid="dice-tray-minimized-pill"]');
+    await expect(enginePill).toBeVisible();
+    await expect(enginePill).toContainText('PASS');
+
+    // Expand pill in theEngine and verify shared roll history entry is present
+    await enginePill.locator('.genesis-dice-pill-expand').click();
+    const engineTray = page.locator('[data-testid="floating-dice-tray-dialog"]');
+    await expect(engineTray).toBeVisible();
+    await expect(engineTray).toContainText('Cmdr. Vaughn');
+    await expect(engineTray).toContainText('Ambush Aim');
+
+    // 3. Verify dedicated chromeless pop-out window route (/machina/dice?popup=1)
+    await page.goto('/machina/dice?popup=1');
+    await expect(page.locator('text=GENESIS DICE TRAY • POP-OUT')).toBeVisible();
+    await expect(page.locator('.site-header')).toHaveCount(0);
+    await expect(page.locator('text=Ambush Aim').first()).toBeVisible();
   });
 
   test('deep links to specific routes in Caudex Machina directly via React Router', async ({ page }) => {

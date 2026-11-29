@@ -1,5 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import { openFloatingDiceTray } from '../services/rollLogService';
 
 export default function SiteFooter() {
   return (
@@ -148,7 +149,17 @@ export default function SiteFooter() {
                   <Link to="/teams">Squads</Link>
                 </li>
                 <li className="menu-group-start">
-                  <Link to="/dice">Dice Roller Tray</Link>
+                  <Link
+                    to="/dice"
+                    onClick={(e) => {
+                      if (e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
+                        e.preventDefault();
+                        openFloatingDiceTray();
+                      }
+                    }}
+                  >
+                    Dice Roller Tray
+                  </Link>
                 </li>
                 <li>
                   <a href="/regulum/about/mcp/index.html">MCP &amp; Agent API</a>

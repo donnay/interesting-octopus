@@ -6,6 +6,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+## [1.33.0] - 2026-11-29
+
+### Added
+- **Site-Wide Draggable Floating Dice Roll Tray, Unified Session Roll Log & Optional Squad Live Sync (#150)** (`engine/src/services/rollLogService.js`, `engine/src/components/FloatingDiceTray.jsx`, `engine/src/components/DiceRoller.jsx`, `src/assets/js/dice-tray.js`, `src/assets/css/site-chrome.css`, `src/_includes/partials/header.njk`, `src/_includes/layouts/base.njk`, `engine/src/App.jsx`, `firestore.rules`):
+  - Added a non-modal draggable `<dialog>` **Floating Dice Roll Tray** across both static Eleventy rulebook/lore pages and `theEngine` (`/machina/*`), accessible via the top utility bar **DICE** button and `Alt+D` keyboard shortcut, with pointer-captured drag grip, `Arrow` key 15px repositioning, single-click screen-corner snapping, minimize-to-corner pill, `Esc` dismissal, and a dedicated chromeless **Pop Out Window** (`/machina/dice?popup=1`) synced in real time via `BroadcastChannel('genesis_dice_channel')`.
+  - Built a unified persistent session roll log (`genesis_dice_roll_log_v1`) recording manual preset/custom rolls (`1:100sd`, `1:10sd`, `3:10sd`, `5:10sd`, `1:1000sd`, `N:Ssd`) alongside gameplay checks from `CombatWizard.tsx`, `CharacterLife.jsx`, `FlightCalculator.jsx`, and `CharacterSheetView.jsx`, with editable **Rolling As** identity, optional **Check Label** + **Target %** automatic `PASS`/`FAIL`/`CRIT PASS`/`CRIT FAIL` and signed-margin scoring, roller/source filters, and `.json`/`.csv` export.
+  - Added optional real-time **Party Channel** Firestore synchronization (`recentRolls` bounded to 50 entries on `teams/{teamId}` with RBAC and immutable-field protections in `firestore.rules`) so signed-in Squad members and Game Masters see shared party rolls live across devices.
+
+### Changed
+- **In-Place Floating Tray Launch for `/machina/dice` Menu & Rulebook Callout Links (#150)** (`engine/src/components/SiteHeader.jsx`, `engine/src/components/SiteFooter.jsx`, `src/assets/js/dice-tray.js`):
+  - Updated normal left-clicks on **Dice Roller Tray** links in the site header, footer, and rulebook `.machina-callout` cards to open or expand the Floating Dice Tray in-place without losing scroll position or active wizard state, while preserving `/machina/dice` for direct navigation and modifier-clicks.
+
 ## [1.32.0] - 2026-11-29
 
 ### Added
@@ -1175,7 +1187,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **Firebase Deployment**: Initial setup and deployment to Firebase Hosting.
 - **Multi-Remote Support**: Configured concurrent synchronization with GitHub and GitLab.
 
-[unreleased]: https://gitlab.com/theengine-public/interesting-octopus/-/compare/v1.32.0...HEAD
+[unreleased]: https://gitlab.com/theengine-public/interesting-octopus/-/compare/v1.33.0...HEAD
+[1.33.0]: https://gitlab.com/theengine-public/interesting-octopus/-/compare/v1.32.0...v1.33.0
 [1.32.0]: https://gitlab.com/theengine-public/interesting-octopus/-/compare/v1.31.1...v1.32.0
 [1.31.1]: https://gitlab.com/theengine-public/interesting-octopus/-/compare/v1.31.0...v1.31.1
 [1.31.0]: https://gitlab.com/theengine-public/interesting-octopus/-/compare/v1.30.1...v1.31.0

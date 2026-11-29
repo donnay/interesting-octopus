@@ -152,6 +152,18 @@
     <div class="site-utility-bar outer" style="height:35px;background:#000000;border-bottom:1px solid rgba(255,255,255,0.1);box-sizing:border-box;">
   <div class="inner" style="display:flex;align-items:center;justify-content:flex-end;height:100%;">
     <div style="display:flex;align-items:center;gap:12px;">
+      <button id="utility-dice-tray-toggle" type="button" class="utility-dice-btn" aria-label="Toggle Floating Dice Roll Tray (Alt+D)" title="Floating Dice Roll Tray (Alt+D)">
+        <svg viewBox="0 0 24 24" width="13" height="13" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" style="color:#22d3ee;flex-shrink:0;" aria-hidden="true">
+          <rect width="12" height="12" x="2" y="10" rx="2" ry="2"></rect>
+          <path d="m17.92 14 3.5-3.5a2.24 2.24 0 0 0 0-3l-5-4.92a2.24 2.24 0 0 0-3 0L10 6"></path>
+          <path d="M6 18h.01"></path>
+          <path d="M10 14h.01"></path>
+          <path d="M15 6h.01"></path>
+          <path d="M18 9h.01"></path>
+        </svg>
+        <span>DICE</span>
+      </button>
+
       <button id="theme-toggle" type="button" class="theme-toggle-btn" aria-label="Toggle dark and light theme" title="Toggle theme" style="margin:0;width:24px;height:24px;">
         <span class="theme-icon-light" aria-hidden="true">
           <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
@@ -747,6 +759,7 @@
   <script defer src="/js/plugins.js"></script>
   <script defer src="/js/main.js"></script>
   <script defer src="/js/search.js"></script>
+  <script defer src="/js/dice-tray.js"></script>
 </body>
 </html>
 

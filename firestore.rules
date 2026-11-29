@@ -117,6 +117,7 @@ rules_version = '2';
 //   - memberIds: list of character IDs (optional, max 100 entries)
 //   - userIds: list of user UIDs (optional, max 100 entries)
 //   - invitations: list of invitation maps (optional, max 100 entries)
+//   - recentRolls: list of roll entry maps or null (optional, max 50 entries)
 //   - adventureState: map or null (optional, active synchronized adventure session metadata)
 //   - status: string or null (optional, enum in ['Active', 'Deleted', 'active', 'deleted']) - Record lifecycle state
 //   - createdByAnonymous: bool or null (optional, true when created by an anonymous auth session)
@@ -459,6 +460,7 @@ service cloud.firestore {
         'memberIds',
         'userIds',
         'invitations',
+        'recentRolls',
         'adventureState',
         'status',
         'createdByAnonymous',
@@ -490,6 +492,8 @@ service cloud.firestore {
         (!('memberIds' in data) || (data.memberIds is list && data.memberIds.size() <= 100)) &&
         (!('userIds' in data) || (data.userIds is list && data.userIds.size() <= 100)) &&
         (!('invitations' in data) || (data.invitations is list && data.invitations.size() <= 100)) &&
+        // Optional shared party dice roll ring buffer (bounded to 50 items or null)
+        (!('recentRolls' in data) || data.recentRolls == null || (data.recentRolls is list && data.recentRolls.size() <= 50)) &&
         // Optional synchronized adventure session metadata
         (!('adventureState' in data) || data.adventureState == null || data.adventureState is map) &&
         // Optional lifecycle status and anonymous cleanup metadata
@@ -728,16 +732,15 @@ service cloud.firestore {
         ) &&
         isValidTeamPayload(request.resource.data, teamId) &&
         isValidAnonymousLifecycleOnUpdate() &&
-        // Only owner or engine staff can transfer ownership
-        ((resource.data.ownerId == request.auth.uid || isEngineStaff()) || request.resource.data.ownerId == resource.data.ownerId) &&
-        // Only owner or engine staff can change public visibility
-        ((resource.data.ownerId == request.auth.uid || isEngineStaff()) || request.resource.data.isPublic == resource.data.isPublic) &&
+        // Only owner or engine staff can transfer ownership or change public visibility
+        ((resource.data.ownerId == request.auth.uid || isEngineStaff()) ||
+          !request.resource.data.diff(resource.data).affectedKeys().hasAny(['ownerId', 'isPublic'])) &&
         // Only owner or engine staff can change lifecycle cleanup fields on teams
         ((resource.data.ownerId == request.auth.uid || isEngineStaff()) ||
           !request.resource.data.diff(resource.data).affectedKeys().hasAny(['status', 'createdByAnonymous', 'deletedAt', 'cleanupReason', 'purgeAfter'])) &&
         // Immutable field protection
-        (!('id' in resource.data) || request.resource.data.id == resource.data.id) &&
-        (!('createdAt' in resource.data) || request.resource.data.createdAt == resource.data.createdAt);
+        (!('id' in resource.data) || ('id' in request.resource.data && request.resource.data.id == resource.data.id)) &&
+        (!('createdAt' in resource.data) || ('createdAt' in request.resource.data && request.resource.data.createdAt == resource.data.createdAt));
 
       // Delete allowed only for creator/owner or engine staff
       allow delete: if isAuthenticated() &&
