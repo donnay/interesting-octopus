@@ -722,7 +722,8 @@
                         mikko an wien
                       </p>
                       <h3>Conversions</h3>
-                      <table>
+                      <div class="responsive-table" tabindex="0" role="region" aria-label="Conversions">
+<table>
                         <thead>
                           <tr>
                             <th>From \ To</th>
@@ -763,6 +764,7 @@
                           </tr>
                         </tbody>
                       </table>
+</div>
                       <p></p>
                       <h4>Batts</h4>
                       <p>
@@ -809,7 +811,8 @@
                         services. The batt description shown in the equipment
                         listings provide about 50 hours of continuous usage.
                       </p>
-                      <table>
+                      <div class="responsive-table" tabindex="0" role="region" aria-label="Batts">
+<table>
                         <thead>
                           <tr>
                             <th>Size</th>
@@ -857,6 +860,7 @@
                           </tr>
                         </tbody>
                       </table>
+</div>
                       <p>
                         <img src="../../images/Genesis-small-bat.webp" alt="small batt">
                       </p>
@@ -978,7 +982,8 @@
                         <img src="../../images/BusinessWoman.webp" alt="Business Woman">
                       </p>
                       <p></p>
-                      <table>
+                      <div class="responsive-table" tabindex="0" role="region" aria-label="CSEPS role">
+<table>
                         <thead>
                           <tr>
                             <th>SUPPLY</th>
@@ -1004,6 +1009,7 @@
                           </tr>
                         </tbody>
                       </table>
+</div>
                       <p>
                         As you can see if many people want a product but there a
                         short supply then the seller can figuratively walk back
@@ -1024,16 +1030,15 @@
                         same basic calculations except the variables are derived
                         differently. Those calculations are:<br>
                       </p>
-                      <pre><code>  N.D. = Net Demand   
-  T.D. = Total Demand  
+                      <pre role="region" aria-label="Trade equation variable definitions" tabindex="0"><code>  N.D. = Net Demand
+  T.D. = Total Demand
   R.S. = Residual Supply
   A.S. = Actual Supply
-  P.W. = Price Window 
-  E.P. = Equilib. Price
-</code></pre>
-                      <div class="formula-card" style="margin: 1.25rem 0; padding: 1.25rem; background: rgba(15, 23, 42, 0.6); border: 1px solid rgba(148, 163, 184, 0.2); border-radius: 8px; display: flex; flex-direction: column; gap: 1.25rem; align-items: center;">
-                        <div style="width: 100%; text-align: center;">
-                          <p style="margin: 0 0 0.5rem 0; font-size: 0.9rem; color: #94a3b8; font-family: monospace;">(1) Units Demanded</p>
+  P.W. = Price Window
+  E.P. = Equilib. Price</code></pre>
+                      <div class="formula-card formula-card--stack">
+                        <div class="formula-card-item">
+                          <p class="formula-card-label formula-card-label--mono">(1) Units Demanded</p>
                           <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
                             <mrow>
                               <mtext>NUMBER OF UNITS</mtext>
@@ -1046,8 +1051,8 @@
                             </mrow>
                           </math>
                         </div>
-                        <div style="width: 100%; text-align: center;">
-                          <p style="margin: 0 0 0.5rem 0; font-size: 0.9rem; color: #94a3b8; font-family: monospace;">(2a) When Actual Supply &le; Net Demand</p>
+                        <div class="formula-card-item">
+                          <p class="formula-card-label formula-card-label--mono">(2a) When Actual Supply &le; Net Demand</p>
                           <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
                             <mrow>
                               <mtext>Price / Unit</mtext>
@@ -1077,8 +1082,8 @@
                             </mrow>
                           </math>
                         </div>
-                        <div style="width: 100%; text-align: center;">
-                          <p style="margin: 0 0 0.5rem 0; font-size: 0.9rem; color: #94a3b8; font-family: monospace;">(2b) When Actual Supply &gt; Net Demand</p>
+                        <div class="formula-card-item">
+                          <p class="formula-card-label formula-card-label--mono">(2b) When Actual Supply &gt; Net Demand</p>
                           <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
                             <mrow>
                               <mtext>Price / Unit</mtext>
@@ -1109,29 +1114,28 @@
                           </math>
                         </div>
                       </div>
-                      <h2>Basic Trade Rules</h2>
+                      <h2 id="basic-trade-rules">Basic Trade Rules</h2>
                       <p>
                         The complex social, political and economical factors are
                         disregarded and a random approach is implemented.
                       </p>
-                      <pre><code>  T.D. For every planet and commodity is listed in the planet files (see TRADE and COMMERCE section).
+                      <pre role="region" aria-labelledby="basic-trade-rules" tabindex="0"><code>  T.D. For every planet and commodity is listed in the planet files (see TRADE and COMMERCE section).
   A.S. The number of units of a commodity the trade wants to sell.
-  P.W. Are calculated variables listed for each planet.(see TRADE and COMMERCE section).
+  P.W. Are calculated variables listed for each planet. (see TRADE and COMMERCE section).
   N.D. A calculated value from equation (1)
   R.S. This is a value of units traded on prior month's dealings (see TRADE and COMMERCE section).
 
 Several basic categories exist for these products which are listed below.
 
- 1) RAW MATERIALS                     
-  i) FARM or NATURAL PRODUCTS                    
-  ii) COMPONENT MATERIALS                        
- iii) COMPONENT PARTS                  
+  1) RAW MATERIALS
+    i) FARM or NATURAL PRODUCTS
+   ii) COMPONENT MATERIALS
+  iii) COMPONENT PARTS
 
- 2) INSTALLATIONS                            
-  i) BUILDINGS   
-  ii) FIXED EQUIPMENT              
- iii) ACCESSORY EQUIPMENT &amp; SUPPLIES    
-</code></pre>
+  2) INSTALLATIONS
+    i) BUILDINGS
+   ii) FIXED EQUIPMENT
+  iii) ACCESSORY EQUIPMENT &amp; SUPPLIES</code></pre>
                       <p>
                         <img src="../../images/Genesis-Scan-164.webp" alt="small batt">
                       </p>

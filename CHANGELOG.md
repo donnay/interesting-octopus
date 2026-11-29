@@ -6,6 +6,22 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+## [1.31.1] - 2026-11-28
+
+### Added
+- **Table #1.16 — Occupation Prerequisite Skills (`char-gen-tables`) (#159, #165)** (`src/regulum/characters/char-gen-tables/index.html`, `src/regulum/characters/character-generation/index.html`):
+  - Added canonical **Table #1.16 - Occupation Prerequisite Skills** to *Character Generation Tables* covering all 20 occupational paths and guild branches (`OCCUPATIONS_TABLE_14` / `SHEET_SKILLS_MANIFEST`) and linked the occupation prerequisite reference in *Character Generation Rules* directly to `#16_occupation_prerequisites`.
+
+### Changed
+- **Type I (Static) & Type II (Dynamic) Character Creation Procedure Numbering (#159)** (`src/regulum/characters/character-generation/index.html`, `src/assets/css/main.css`):
+  - Reconciled the chapter introduction and procedure lists (*Choosing a Race*, *Primary Attributes*, *Secondary Attributes*, and *Damage Record*) to use upper-Roman **Type (I)** (quick racial-average rules for static NPCs & quick PCs) and **Type (II)** (detailed rolled/calculated rules for PCs & dynamic NPCs) in consistent **I &rarr; II** order matching `theEngine`, and standardized `PCs`/`NPCs` pluralization.
+
+### Fixed
+- **Rulebook `<pre>` Block Spacing, Formula Card Light/Dark Contrast & Documentation Table QA (#164, #165)** (`src/assets/css/main.css`, `src/regulum/**`, `src/centia/**`, `src/universum/aninterstellarchristmas/index.html`, `docs/GA4_ANALYTICS_TAXONOMY.md`):
+  - Refined `<pre>` vertical margins, mobile/desktop padding, dark `color-scheme` scrollbars, trailing whitespace, and keyboard-focusable `role="region"` + `tabindex="0"` attributes across *Combat Example*, *Combat*, *Weapons*, *Economics*, and *Star Systems*.
+  - Replaced hardcoded dark inline styles on all 10 MathML `.formula-card` blocks (*Character Generation Examples*, *Character Life*, *Star Travel*, *Combat*, and *Economics*) with theme-aware stylesheet classes so equations render with full contrast in both Light Mode and Dark Mode, and corrected the *Power Points* example formula (`(1:100sd + Attr Avg) / 3 + Xeno Exp = 40`).
+  - Removed the legacy `:not(.responsive-table) > table { display: block }` and `td { min-width: 7em }` rules that distorted unwrapped tables, wrapped all documentation tables in accessible `<div class="responsive-table" tabindex="0" role="region">` containers with sticky `<thead>` headers and `tabular-nums` alignment, and fixed empty `<th>` headers, trailing empty columns, nested `<h2>`-in-`<td>` system rows (*First Sphere* Constella B total `14,146.036`), displaced OCR sentences, and table typos (*Character Generation Examples*, *Combat Damage Tables #3.22.3*, *Star Systems*, and *An Interstellar Christmas*).
+
 ## [1.31.0] - 2026-11-28
 
 ### Added
@@ -1145,7 +1161,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **Firebase Deployment**: Initial setup and deployment to Firebase Hosting.
 - **Multi-Remote Support**: Configured concurrent synchronization with GitHub and GitLab.
 
-[unreleased]: https://gitlab.com/theengine-public/interesting-octopus/-/compare/v1.21.0...HEAD
+[unreleased]: https://gitlab.com/theengine-public/interesting-octopus/-/compare/v1.31.1...HEAD
+[1.31.1]: https://gitlab.com/theengine-public/interesting-octopus/-/compare/v1.31.0...v1.31.1
+[1.31.0]: https://gitlab.com/theengine-public/interesting-octopus/-/compare/v1.30.1...v1.31.0
+[1.30.1]: https://gitlab.com/theengine-public/interesting-octopus/-/compare/v1.30.0...v1.30.1
+[1.30.0]: https://gitlab.com/theengine-public/interesting-octopus/-/compare/v1.21.0...v1.30.0
 [1.21.0]: https://gitlab.com/theengine-public/interesting-octopus/-/compare/v1.20.0...v1.21.0
 [1.20.0]: https://gitlab.com/theengine-public/interesting-octopus/-/compare/v1.19.0...v1.20.0
 [1.19.0]: https://gitlab.com/theengine-public/interesting-octopus/-/compare/v1.18.1...v1.19.0

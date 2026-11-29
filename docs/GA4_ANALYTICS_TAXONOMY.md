@@ -30,7 +30,7 @@ In **Admin &rarr; Data display &rarr; Custom definitions &rarr; Create custom di
 | **Procedure Level** | `procedure_level` | Complexity tier usage (`1`, `2`, `3`) across Combat, Life, and MCP |
 | **MCP Tool** | `mcp_tool` | Which `/mcp` tools (`carakuss_start_encounter`, `carakuss_execute_action`, etc.) AI agents call most |
 | **MCP Client** | `mcp_client` | AI client breakdown (`antigravity`, `gemini_cli`, `claude`, `cursor`, `mcp_remote`, `browser`, `social_crawler`) |
-| **Scenario / Preset** | `preset` | `carakuss` vs. `andromedian` encounter launches |
+| **Scenario Preset** | `preset` | `carakuss` vs. `andromedian` encounter launches |
 | **Surface** | `surface` | `portal`, `machina`, or `cloud_function` |
 
 ### Step C — Recommended Key Events (Conversions)
