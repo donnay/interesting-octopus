@@ -5,6 +5,11 @@ const formData = require("form-data");
 const Mailgun = require("mailgun.js");
 const { cleanupAnonymousRecords, isRecordSoftDeleted } = require("./cleanupAnonymous");
 const {
+  findCanonicalPersonality,
+  mergeSingleCanonicalWithOverride,
+  mergeCanonicalWithPublicCharacters
+} = require("./canonicalPersonalities");
+const {
   classifyClientFamily,
   extractMcpTelemetryEvent,
   sendServerGa4Event
@@ -146,12 +151,22 @@ exports.characterShareMeta = functions
 
   if (sheetId && typeof sheetId === "string" && sheetId.length < 128) {
     try {
+      const canonMatch = findCanonicalPersonality(sheetId);
       const snap = await admin.firestore().collection("public_characters").doc(sheetId).get();
-      if (snap.exists && !isRecordSoftDeleted(snap.data())) {
-        const char = snap.data();
+      const rawSnapData = snap.exists ? { ...snap.data(), id: snap.id } : null;
+      const isDeleted = rawSnapData ? isRecordSoftDeleted(rawSnapData) : false;
+
+      const resolvedChar = isDeleted
+        ? null
+        : canonMatch
+          ? mergeSingleCanonicalWithOverride(canonMatch, rawSnapData)
+          : rawSnapData;
+
+      if (resolvedChar) {
+        const char = resolvedChar;
         charName = char.name || charName;
         raceName = char.raceName || char.raceKey || raceName;
-        occupation = char.vitals?.occupation || char.occupation || occupation;
+        occupation = char.vitals?.occupationName || char.vitals?.occupation || char.occupation || occupation;
 
         const sex = char.sex || "";
         const age = char.vitals?.age ? `${char.vitals.age} yrs` : "";
@@ -189,15 +204,20 @@ exports.characterShareMeta = functions
           const ext = imageType === "image/png" ? ".png" : (imageType === "image/webp" ? ".webp" : ".jpg");
           previewPhoto = `https://genesisrpg.com/machina/share-image/${sheetId}${ext}`;
         } else if (img) {
-          if (!img.startsWith("http://") && !img.startsWith("https://")) {
-            previewPhoto = `https://genesisrpg.com/machina${img.startsWith("/") ? "" : "/"}${img}`;
-          } else {
+          if (img.startsWith("http://") || img.startsWith("https://")) {
             previewPhoto = img;
+          } else if (img.startsWith("/images/")) {
+            previewPhoto = `https://genesisrpg.com${img}`;
+          } else {
+            previewPhoto = `https://genesisrpg.com/machina${img.startsWith("/") ? "" : "/"}${img}`;
           }
+          if (previewPhoto.endsWith(".webp")) imageType = "image/webp";
+          else if (previewPhoto.endsWith(".png")) imageType = "image/png";
         } else {
           const rKey = (char.raceKey || "").toLowerCase();
           if (RACE_IMAGE_MAP[rKey]) {
             previewPhoto = RACE_IMAGE_MAP[rKey];
+            imageType = "image/webp";
           }
         }
       }
@@ -315,13 +335,21 @@ exports.characterShareImage = functions
   }
 
   try {
+    const canonMatch = findCanonicalPersonality(sheetId);
     const snap = await admin.firestore().collection("public_characters").doc(sheetId).get();
-    if (!snap.exists || isRecordSoftDeleted(snap.data())) {
+    if (snap.exists && isRecordSoftDeleted(snap.data())) {
+      res.redirect(302, "https://genesisrpg.com/machina/images/og-image.jpg");
+      return;
+    }
+    if (!snap.exists && !canonMatch) {
       res.redirect(302, "https://genesisrpg.com/machina/images/og-image.jpg");
       return;
     }
 
-    const char = snap.data() || {};
+    const rawSnapData = snap.exists ? { ...snap.data(), id: snap.id } : null;
+    const char = canonMatch
+      ? mergeSingleCanonicalWithOverride(canonMatch, rawSnapData)
+      : rawSnapData || {};
     let img = char.imageUrl || char.aiPortrait;
 
     // Fallback to public team roster portrait if legacy public_characters record lacked imageUrl
@@ -361,6 +389,9 @@ exports.characterShareImage = functions
       }
     } else if (img && (img.startsWith("http://") || img.startsWith("https://"))) {
       res.redirect(302, img);
+      return;
+    } else if (img && img.startsWith("/images/")) {
+      res.redirect(302, `https://genesisrpg.com${img}`);
       return;
     } else if (img) {
       res.redirect(302, `https://genesisrpg.com/machina${img.startsWith("/") ? "" : "/"}${img}`);
@@ -589,6 +620,9 @@ exports.teamShareImage = functions
     } else if (img && (img.startsWith("http://") || img.startsWith("https://"))) {
       res.redirect(302, img);
       return;
+    } else if (img && img.startsWith("/images/")) {
+      res.redirect(302, `https://genesisrpg.com${img}`);
+      return;
     } else if (img) {
       res.redirect(302, `https://genesisrpg.com/machina${img.startsWith("/") ? "" : "/"}${img}`);
       return;
@@ -680,14 +714,24 @@ exports.publicDirectoryFeed = functions
           res.status(400).json({ error: "Invalid character id" });
           return;
         }
+        const canonMatch = findCanonicalPersonality(sheetId);
         const snap = await db.collection("public_characters").doc(sheetId).get();
-        if (!snap.exists || isRecordSoftDeleted(snap.data())) {
+        if (snap.exists && isRecordSoftDeleted(snap.data())) {
           res.set("Cache-Control", "public, max-age=30, s-maxage=60");
           res.status(404).json({ character: null });
           return;
         }
+        if (!snap.exists && !canonMatch) {
+          res.set("Cache-Control", "public, max-age=30, s-maxage=60");
+          res.status(404).json({ character: null });
+          return;
+        }
+        const rawSnapData = snap.exists ? { ...snap.data(), id: snap.id } : null;
+        const resolved = canonMatch
+          ? mergeSingleCanonicalWithOverride(canonMatch, rawSnapData)
+          : rawSnapData || {};
         res.set("Cache-Control", "public, max-age=60, s-maxage=300, stale-while-revalidate=600");
-        res.status(200).json({ character: slimCharacter(snap.id, snap.data() || {}) });
+        res.status(200).json({ character: slimCharacter(resolved.id || sheetId, resolved) });
         return;
       }
 
@@ -719,9 +763,12 @@ exports.publicDirectoryFeed = functions
         snap = await db.collection("public_characters").limit(safeLimit).get();
       }
 
-      const characters = snap.docs
+      const rawPublicDocs = snap.docs
         .filter((d) => !isRecordSoftDeleted(d.data()))
-        .map((d) => slimCharacter(d.id, d.data() || {}));
+        .map((d) => ({ ...d.data(), id: d.id }));
+      const characters = mergeCanonicalWithPublicCharacters(rawPublicDocs)
+        .slice(0, safeLimit)
+        .map((c) => slimCharacter(c.id, c));
       res.set("Cache-Control", "public, max-age=60, s-maxage=300, stale-while-revalidate=600");
       res.status(200).json({ characters });
     } catch (err) {
@@ -805,10 +852,14 @@ exports.getAdminOverview = functions
       return sanitizeCharForTransport(docSnap.id, docSnap.data(), ownerUid);
     });
 
-    const publicCharacters = publicSnap.docs.map((docSnap) => {
-      const d = docSnap.data();
-      return sanitizeCharForTransport(docSnap.id, d, d.authorId || "unknown");
-    });
+    const rawPublicDocs = publicSnap.docs.map((docSnap) => ({
+      ...docSnap.data(),
+      id: docSnap.id
+    }));
+    const mergedAdminPublic = mergeCanonicalWithPublicCharacters(rawPublicDocs);
+    const publicCharacters = mergedAdminPublic.map((d) =>
+      sanitizeCharForTransport(d.id, d, d.authorId || "genesis-canon")
+    );
 
     const teams = teamsSnap.docs.map((docSnap) => ({
       id: docSnap.id,

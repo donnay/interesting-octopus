@@ -6,6 +6,23 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+## [1.35.0] - 2026-11-29
+
+### Added
+- **Master Universe Character Audit & Standardized Entry Schema (#167)** (`docs/UNIVERSE_CHARACTER_AUDIT.md`):
+  - Cataloged 44 distinct named characters and 20 notable unnamed characters, crews, and sentient entities across *Caudex Universum*, *Caudex Regulum*, and *Caudex Centia* (including archival rulebook plates and `Others` backlog references), reconciled historical name/spelling variants, and documented the canonical `CharacterRecord` + `storyAppearances` dossier schema.
+- **15 Canonical Universe Character Dossiers & Bi-Directional *Caudex* Story Cross-Links (#168, #169, #170, #171)** (`functions/canonicalPersonalities.js`, `engine/src/data/universePersonalities.js`, `engine/src/services/characterService.js`, `engine/src/services/adminService.js`, `functions/index.js`, `engine/src/components/UniverseDirectory.jsx`, `engine/src/components/CharacterSheetView.jsx`, `engine/scripts/prerender-routes.js`, `src/universum/**`, `src/centia/politics/index.html`, `src/centia/history/index.html`, `src/assets/css/site-chrome.css`):
+  - Published full `theEngine` character dossiers (d100 attributes, CO-scaled trauma records, 69-skill occupational/encultured sheets, portraits, biographies, relationships, and Open Graph `/share/:id` + pre-rendered `/machina/character/:id` cards) for:
+    - **Core Universe Icons (#168)**: **Vaughn Marie Pendleton** (`vaughn-marie-pendleton`), **Kão Pueblo** (`kao-pueblo`), and **Rikky Jack** (`rikky-jack`).
+    - ***The Rising Sun* & Stevin Guild (#169)**: **High Chaendler Barene** (`high-chaendler-barene`, from the canonical *"High Trader Master Chaendler Barene of the Stevin Merchantiles (Pirate)"* plate) and **Phillip Trent** (`phillip-trent`).
+    - ***Between the Rocks!* First & Second Crews (#170)**: **The Captain (First Mining Vessel)**, **Mr. Kielan**, **Mr. Harcher** (aliasing archival note variant *Mr. Marcher*), **Mr. Dlameani**, and **Mr. Bycore**, plus rival Second Crew **The Captain (Second Mining Vessel)** (`+1`), **Mr. Raoklan**, and **Mr. Garone**.
+    - ***Hell of a Way to Die* Bridge Pair (#171)**: **The First Tech (Delta-Warp Specialist)** (`first-tech-drive-specialist`) and **Tech Number 2 (Contracting Ship Owner)** (`tech-number-2-ship-owner`).
+  - Added archive origin filtering (`ALL ARCHIVES`, `CANONICAL LORE`, `COMMUNITY OPERATIVES`), alias/story search, and semantic `<article>` stretched-link dossier cards in `/machina/universe`, **Canonical Story & Caudex Appearances** cards on standalone character sheets, and responsive **Dramatis Personae** cross-link cards across *Caudex Universum*, *Politics & Military*, and *History*.
+
+### Fixed
+- **Canonical Spelling Standardization & Legacy Stub Deduplication for Vaughn Marie Pendleton (#168)** (`functions/canonicalPersonalities.js`, `engine/src/data/universePersonalities.js`, `src/centia/politics/index.html`, `src/llms.txt`):
+  - Standardized display text to **Vaughn Marie Pendleton** across captions and LLM indexes (preserving `/universum/vaughmariependelton/` URL compatibility) and deduplicated legacy Firestore stub `2t5DlS2EdbhSptu2t4pi` (*"Vaughn Pendelton"*) so both `/machina/character/vaughn-marie-pendleton` and existing squad links to `2t5DlS2EdbhSptu2t4pi` resolve to the complete canonical dossier.
+
 ## [1.34.0] - 2026-11-29
 
 ### Added
@@ -1196,7 +1213,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **Firebase Deployment**: Initial setup and deployment to Firebase Hosting.
 - **Multi-Remote Support**: Configured concurrent synchronization with GitHub and GitLab.
 
-[unreleased]: https://gitlab.com/theengine-public/interesting-octopus/-/compare/v1.34.0...HEAD
+[unreleased]: https://gitlab.com/theengine-public/interesting-octopus/-/compare/v1.35.0...HEAD
+[1.35.0]: https://gitlab.com/theengine-public/interesting-octopus/-/compare/v1.34.0...v1.35.0
 [1.34.0]: https://gitlab.com/theengine-public/interesting-octopus/-/compare/v1.33.0...v1.34.0
 [1.33.0]: https://gitlab.com/theengine-public/interesting-octopus/-/compare/v1.32.0...v1.33.0
 [1.32.0]: https://gitlab.com/theengine-public/interesting-octopus/-/compare/v1.31.1...v1.32.0

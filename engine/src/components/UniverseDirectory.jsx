@@ -1,18 +1,32 @@
 import React, { useState, useEffect } from 'react';
+import { Link, useInRouterContext } from 'react-router-dom';
 import { getUniverseCharacters } from '../services/characterService';
 import { hydrateCharacter } from '../data/chargenRules';
 import { RACE_VISUAL_PROFILES } from '../data/raceVisuals';
 import { AIPC_DOCTRINE_MAP } from '../data/aipcDoctrines';
 import { updateCharacterShareMeta } from '../utils/seoMeta';
-import { Globe, Search, User, Filter, RefreshCw, ExternalLink, Share2, Check, Sparkles, Shield, Bot } from 'lucide-react';
+import {
+  Globe,
+  Search,
+  User,
+  Filter,
+  RefreshCw,
+  ExternalLink,
+  Share2,
+  Check,
+  BookOpen,
+  Bot
+} from 'lucide-react';
 
 export default function UniverseDirectory({ onSelectCharacter }) {
+  const inRouter = useInRouterContext();
   const [characters, setCharacters] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedRace, setSelectedRace] = useState('ALL');
   const [controlFilter, setControlFilter] = useState('ALL');
+  const [originFilter, setOriginFilter] = useState('ALL');
   const [copyStatus, setCopyStatus] = useState({});
 
   const fetchUniverse = async (forceRefresh = false) => {
@@ -20,9 +34,9 @@ export default function UniverseDirectory({ onSelectCharacter }) {
     setError('');
     try {
       const data = forceRefresh
-        ? await getUniverseCharacters(60, { forceRefresh: true })
-        : await getUniverseCharacters(60);
-      const hydrated = data.map(c => hydrateCharacter(c));
+        ? await getUniverseCharacters(80, { forceRefresh: true })
+        : await getUniverseCharacters(80);
+      const hydrated = data.map((c) => hydrateCharacter(c));
       setCharacters(hydrated);
     } catch (err) {
       console.error('Failed to load Genesis Universe directory:', err);
@@ -35,23 +49,6 @@ export default function UniverseDirectory({ onSelectCharacter }) {
   useEffect(() => {
     fetchUniverse(false);
   }, []);
-
-  const openSheetInNewTab = (char, e) => {
-    if (e) e.stopPropagation();
-    try {
-      if (char.id) {
-        const url = `${window.location.origin}/share/${char.id}`;
-        window.open(url, '_blank', 'noopener,noreferrer');
-      } else {
-        const charKey = `genesis_sheet_${Date.now()}`;
-        localStorage.setItem(charKey, JSON.stringify(char));
-        const url = `${window.location.origin}${window.location.pathname}?storageKey=${charKey}#sheet`;
-        window.open(url, '_blank', 'noopener,noreferrer');
-      }
-    } catch (err) {
-      console.error('Failed to open character sheet in new tab:', err);
-    }
-  };
 
   const copyShareUrl = async (char, e) => {
     if (e) e.stopPropagation();
@@ -80,28 +77,62 @@ export default function UniverseDirectory({ onSelectCharacter }) {
   };
 
   // Distinct species/races for filtering
-  const distinctRaces = ['ALL', ...Array.from(new Set(characters.map(c => c.raceKey?.toLowerCase()).filter(Boolean)))];
+  const distinctRaces = [
+    'ALL',
+    ...Array.from(new Set(characters.map((c) => c.raceKey?.toLowerCase()).filter(Boolean)))
+  ];
 
   const filteredCharacters = characters.filter((char) => {
     const q = searchQuery.trim().toLowerCase();
+    const aliasMatch =
+      Array.isArray(char.aliases) &&
+      char.aliases.some((alias) => String(alias).toLowerCase().includes(q));
+    const storyMatch =
+      Array.isArray(char.storyAppearances) &&
+      char.storyAppearances.some(
+        (st) =>
+          String(st?.title || '').toLowerCase().includes(q) ||
+          String(st?.section || '').toLowerCase().includes(q)
+      );
     const matchQuery =
       !q ||
       char.name?.toLowerCase().includes(q) ||
       char.raceKey?.toLowerCase().includes(q) ||
       char.vitals?.occupationName?.toLowerCase().includes(q) ||
+      char.vitals?.affiliation?.toLowerCase().includes(q) ||
+      char.canonicalGroup?.toLowerCase().includes(q) ||
       char.narrative?.toLowerCase().includes(q) ||
-      char.aiPersona?.toLowerCase().includes(q);
+      char.aiPersona?.toLowerCase().includes(q) ||
+      aliasMatch ||
+      storyMatch;
 
     const matchRace =
       selectedRace === 'ALL' ||
       char.raceKey?.toLowerCase() === selectedRace.toLowerCase();
 
     const charMode = char.controlMode === 'aiPC' ? 'aiPC' : 'pc';
-    const matchControl =
-      controlFilter === 'ALL' || charMode === controlFilter;
+    const matchControl = controlFilter === 'ALL' || charMode === controlFilter;
 
-    return matchQuery && matchRace && matchControl;
+    const matchOrigin =
+      originFilter === 'ALL' ||
+      (originFilter === 'CANONICAL' && Boolean(char.isCanonical)) ||
+      (originFilter === 'COMMUNITY' && !char.isCanonical);
+
+    return matchQuery && matchRace && matchControl && matchOrigin;
   });
+
+  const stripMarkdownSnippet = (raw) => {
+    if (!raw) return '';
+    return String(raw)
+      .replace(/^#+\s+.*$/gm, '')
+      .replace(/^>\s?/gm, '')
+      .replace(/\*\*([^*]+)\*\*/g, '$1')
+      .replace(/\*([^*]+)\*/g, '$1')
+      .replace(/`([^`]+)`/g, '$1')
+      .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+      .replace(/\s+/g, ' ')
+      .trim();
+  };
 
   return (
     <div className="space-y-6 animate-fadeIn pb-12">
@@ -118,11 +149,12 @@ export default function UniverseDirectory({ onSelectCharacter }) {
               THE UNIVERSE
             </h1>
             <p className="text-xs sm:text-sm font-mono text-slate-400 mt-1 max-w-2xl">
-              Public character sheets created by agents across known space. No login required to review records, inspect combat specs, or share links.
+              Canonical personalities from <em>Caudex Universum</em>, <em>Centia</em> &amp; <em>Regulum</em> alongside public operative sheets created across known space.
             </p>
           </div>
 
           <button
+            type="button"
             onClick={() => fetchUniverse(true)}
             disabled={loading}
             className="px-3.5 py-2 bg-[#121828] hover:bg-cyan-950/60 border border-cyan-500/40 text-cyan-300 rounded-xl text-xs font-mono flex items-center space-x-2 transition cursor-pointer self-start md:self-auto shrink-0"
@@ -134,25 +166,47 @@ export default function UniverseDirectory({ onSelectCharacter }) {
         </div>
 
         {/* Search & Filter Bar */}
-        <div role="search" aria-label="Filter public characters" className="mt-6 pt-5 border-t border-slate-800/80 flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-3">
+        <div
+          role="search"
+          aria-label="Filter public characters"
+          className="mt-6 pt-5 border-t border-slate-800/80 flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-3"
+        >
           <div className="relative flex-1 min-w-[220px]">
             <label htmlFor="universe-search-input" className="sr-only">
               Search Personalities
             </label>
-            <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500" aria-hidden="true" />
+            <Search
+              className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500"
+              aria-hidden="true"
+            />
             <input
               id="universe-search-input"
               name="q"
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search by name, species, occupation, or backstory..."
+              placeholder="Search by name, species, occupation, guild, or story..."
               className="w-full bg-[#070a12] border border-slate-800 focus:border-cyan-500/60 rounded-xl pl-10 pr-4 py-2 text-sm text-slate-200 placeholder:text-slate-600 focus:outline-none font-mono"
             />
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
             <Filter className="w-4 h-4 text-slate-500 hidden sm:block" aria-hidden="true" />
+            <label htmlFor="universe-origin-filter" className="sr-only">
+              Filter by Archive Origin
+            </label>
+            <select
+              id="universe-origin-filter"
+              name="originFilter"
+              value={originFilter}
+              onChange={(e) => setOriginFilter(e.target.value)}
+              className="bg-[#070a12] border border-amber-500/40 focus:border-amber-400 rounded-xl px-3 py-2 text-xs font-mono text-amber-300 focus:outline-none"
+            >
+              <option value="ALL">ALL ARCHIVES</option>
+              <option value="CANONICAL">CANONICAL LORE</option>
+              <option value="COMMUNITY">COMMUNITY OPERATIVES</option>
+            </select>
+
             <label htmlFor="universe-control-filter" className="sr-only">
               Filter by Operative Control Mode
             </label>
@@ -214,66 +268,114 @@ export default function UniverseDirectory({ onSelectCharacter }) {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
           {filteredCharacters.map((char) => {
             const normalizedRace = (char.raceKey || 'human').toLowerCase().replace(/_.*$/, '');
-            const fallbackImage = RACE_VISUAL_PROFILES[normalizedRace]?.image || '/images/Genesislogo1.webp';
+            const fallbackImage =
+              RACE_VISUAL_PROFILES[normalizedRace]?.image || '/images/Genesislogo1.webp';
             const portrait = char.imageUrl || char.aiPortrait || fallbackImage;
+            const sheetHref = char.id ? `/character/${encodeURIComponent(char.id)}` : null;
+            const shareHref = char.id ? `/share/${encodeURIComponent(char.id)}` : '#';
+            const cleanSnippet = stripMarkdownSnippet(char.narrative);
+            const primaryStory = Array.isArray(char.storyAppearances)
+              ? char.storyAppearances[0]
+              : null;
 
             return (
-              <div
+              <article
                 key={char.id}
-                onClick={(e) => openSheetInNewTab(char, e)}
-                className="bg-[#111726] border border-slate-800 hover:border-cyan-500/50 rounded-2xl p-5 cursor-pointer transition transform hover:-translate-y-1 shadow-lg shadow-black/40 group relative flex flex-col justify-between"
+                className="bg-[#111726] border border-slate-800 rounded-2xl p-5 transition transform shadow-lg shadow-black/40 group relative flex flex-col justify-between has-[a.card-link:hover]:border-cyan-500/60 has-[a.card-link:hover]:-translate-y-1 has-[a.card-link:focus-visible]:ring-2 has-[a.card-link:focus-visible]:ring-cyan-400"
               >
                 <div>
-                  <div className="flex items-start justify-between gap-3">
+                  <header className="flex items-start justify-between gap-3">
                     <div className="flex items-start space-x-3 min-w-0">
-                      {/* Portrait Thumbnail */}
-                      <div className="w-12 h-12 rounded-xl bg-slate-900 border border-slate-700 overflow-hidden shrink-0">
-                        <img
-                          src={portrait}
-                          alt={char.name}
-                          className="w-full h-full object-cover"
-                          onError={(e) => { e.currentTarget.src = '/images/Genesislogo1.webp'; }}
-                        />
-                      </div>
+                      <img
+                        src={portrait}
+                        alt={char.name}
+                        loading="lazy"
+                        className="w-12 h-12 rounded-xl bg-slate-900 border border-slate-700 aspect-square object-cover shrink-0"
+                        onError={(e) => {
+                          e.currentTarget.src = '/images/Genesislogo1.webp';
+                        }}
+                      />
                       <div className="min-w-0">
                         <h3 className="font-['Orbitron'] font-bold text-lg text-white group-hover:text-cyan-400 transition truncate">
-                          {char.name}
+                          {sheetHref && inRouter ? (
+                            <Link
+                              to={sheetHref}
+                              className="card-link focus-visible:outline-none after:content-[''] after:absolute after:inset-0"
+                            >
+                              {char.name}
+                            </Link>
+                          ) : (
+                            <a
+                              href={shareHref}
+                              onClick={(e) => {
+                                if (onSelectCharacter) {
+                                  e.preventDefault();
+                                  onSelectCharacter(char);
+                                }
+                              }}
+                              className="card-link focus-visible:outline-none after:content-[''] after:absolute after:inset-0"
+                            >
+                              {char.name}
+                            </a>
+                          )}
                         </h3>
                         <p className="text-xs font-mono text-slate-400 truncate">
-                          {char.raceKey?.toUpperCase()} • {char.sex} • {char.vitals?.occupationName || 'Spacer'}
+                          {char.raceKey?.toUpperCase()} • {char.sex} •{' '}
+                          {char.vitals?.occupationName || char.occupation || 'Spacer'}
                         </p>
+                        {char.vitals?.affiliation && (
+                          <p className="text-[10px] font-mono text-amber-300/90 truncate mt-0.5">
+                            {char.vitals.affiliation}
+                          </p>
+                        )}
                       </div>
                     </div>
-                    
+
                     <div className="flex flex-col items-end gap-1 shrink-0">
-                      <span className="px-2 py-0.5 text-[9px] font-mono rounded bg-cyan-950/80 text-cyan-300 border border-cyan-800/60 uppercase">
-                        PUBLIC
-                      </span>
+                      {char.isCanonical ? (
+                        <span className="px-2 py-0.5 text-[9px] font-mono rounded bg-amber-950/80 text-amber-300 border border-amber-500/50 uppercase">
+                          CANON LORE
+                        </span>
+                      ) : (
+                        <span className="px-2 py-0.5 text-[9px] font-mono rounded bg-cyan-950/80 text-cyan-300 border border-cyan-800/60 uppercase">
+                          PUBLIC
+                        </span>
+                      )}
                       {char.controlMode === 'aiPC' && (
                         <span
                           className="px-2 py-0.5 text-[9px] font-mono rounded bg-fuchsia-950/80 text-fuchsia-300 border border-fuchsia-500/50 flex items-center gap-1"
-                          title={`Recruitable AI GM Companion (${AIPC_DOCTRINE_MAP[char.aiDoctrine]?.shortLabel || 'Balanced'})`}
+                          title={`Recruitable AI GM Companion (${
+                            AIPC_DOCTRINE_MAP[char.aiDoctrine]?.shortLabel || 'Balanced'
+                          })`}
                         >
                           <Bot className="w-2.5 h-2.5" aria-hidden="true" />
-                          <span>aiPC • {AIPC_DOCTRINE_MAP[char.aiDoctrine]?.shortLabel || 'Balanced'}</span>
+                          <span>
+                            aiPC • {AIPC_DOCTRINE_MAP[char.aiDoctrine]?.shortLabel || 'Balanced'}
+                          </span>
                         </span>
                       )}
                     </div>
-                  </div>
+                  </header>
 
                   {/* Combat Specs / Primary Stats Snippet */}
                   <div className="grid grid-cols-4 gap-2 mt-4 pt-3 border-t border-slate-800/80 text-center font-mono text-xs">
                     <div className="p-1.5 bg-[#0a0d14] rounded-lg">
                       <span className="text-[10px] text-slate-500 block">AIM</span>
-                      <span className="font-bold text-cyan-400">{char.secondaryStats?.aim ?? '-'}</span>
+                      <span className="font-bold text-cyan-400">
+                        {char.secondaryStats?.aim ?? '-'}
+                      </span>
                     </div>
                     <div className="p-1.5 bg-[#0a0d14] rounded-lg">
                       <span className="text-[10px] text-slate-500 block">BRAWL</span>
-                      <span className="font-bold text-cyan-400">{char.secondaryStats?.brawl ?? '-'}</span>
+                      <span className="font-bold text-cyan-400">
+                        {char.secondaryStats?.brawl ?? '-'}
+                      </span>
                     </div>
                     <div className="p-1.5 bg-[#0a0d14] rounded-lg">
                       <span className="text-[10px] text-slate-500 block">MOVE</span>
-                      <span className="font-bold text-cyan-400">{char.secondaryStats?.move ?? '-'}</span>
+                      <span className="font-bold text-cyan-400">
+                        {char.secondaryStats?.move ?? '-'}
+                      </span>
                     </div>
                     <div className="p-1.5 bg-[#0a0d14] rounded-lg">
                       <span className="text-[10px] text-slate-500 block">WEALTH</span>
@@ -284,19 +386,37 @@ export default function UniverseDirectory({ onSelectCharacter }) {
                   </div>
 
                   {/* Narrative snippet if available */}
-                  {char.narrative && (
+                  {cleanSnippet && (
                     <p className="mt-3 text-[11px] font-mono text-slate-400 line-clamp-2 italic">
-                      &ldquo;{char.narrative}&rdquo;
+                      &ldquo;{cleanSnippet}&rdquo;
                     </p>
+                  )}
+
+                  {primaryStory?.url && (
+                    <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
+                      <a
+                        href={primaryStory.url}
+                        className="relative z-10 inline-flex items-center gap-1 px-2 py-0.5 rounded bg-slate-900/90 hover:bg-cyan-950/70 border border-slate-700/80 hover:border-cyan-500/50 text-[10px] font-mono text-cyan-300 transition"
+                        title={`Read canonical source: ${primaryStory.title}`}
+                      >
+                        <BookOpen className="w-2.5 h-2.5 shrink-0" aria-hidden="true" />
+                        <span className="truncate max-w-[210px]">{primaryStory.title}</span>
+                      </a>
+                      {char.storyAppearances.length > 1 && (
+                        <span className="text-[10px] font-mono text-slate-500">
+                          +{char.storyAppearances.length - 1} more
+                        </span>
+                      )}
+                    </div>
                   )}
                 </div>
 
                 {/* Footer Action Links */}
-                <div className="mt-4 pt-3 border-t border-slate-800/60 flex items-center justify-between text-[11px] font-mono text-slate-500">
+                <footer className="mt-4 pt-3 border-t border-slate-800/60 flex items-center justify-between text-[11px] font-mono text-slate-500">
                   <button
                     type="button"
                     onClick={(e) => copyShareUrl(char, e)}
-                    className="text-slate-400 hover:text-cyan-300 font-semibold flex items-center space-x-1 cursor-pointer transition"
+                    className="relative z-10 text-slate-400 hover:text-cyan-300 font-semibold flex items-center space-x-1 cursor-pointer transition"
                     title="Copy direct shareable link for this character sheet"
                   >
                     {copyStatus[char.id] === 'Copied!' ? (
@@ -307,17 +427,18 @@ export default function UniverseDirectory({ onSelectCharacter }) {
                     <span>{copyStatus[char.id] || 'Share Link'}</span>
                   </button>
 
-                  <button
-                    type="button"
-                    onClick={(e) => openSheetInNewTab(char, e)}
-                    className="text-cyan-400 hover:text-cyan-300 hover:underline font-semibold flex items-center space-x-1 cursor-pointer"
-                    title="Inspect full Official Character Record"
+                  <a
+                    href={shareHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`Open Sheet for ${char.name} in new tab`}
+                    className="relative z-10 text-cyan-400 hover:text-cyan-300 hover:underline font-semibold flex items-center space-x-1"
                   >
-                    <span>Inspect Sheet</span>
-                    <ExternalLink className="w-3 h-3" />
-                  </button>
-                </div>
-              </div>
+                    <span>Open Sheet</span>
+                    <ExternalLink className="w-3 h-3" aria-hidden="true" />
+                  </a>
+                </footer>
+              </article>
             );
           })}
         </div>

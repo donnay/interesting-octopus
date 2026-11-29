@@ -7,16 +7,22 @@ import * as characterService from '../services/characterService';
 describe('UniverseDirectory Component', () => {
   const mockUniverseCharacters = [
     {
-      id: 'char-1',
+      id: 'vaughn-marie-pendleton',
       name: 'Vaughn Marie Pendleton',
+      aliases: ['Vaughn Pendelton'],
+      isCanonical: true,
       race: 'Human',
       raceKey: 'human',
-      occupation: 'Explorer (Scout)',
-      attributes: { ps: 55, ag: 55, co: 55, pr: 55, ws: 55, it: 55, mc: 55, in: 55 }
+      occupation: 'Mercenary / Frontier Icon',
+      storyAppearances: [
+        { title: 'The Rising Sun', url: '/universum/risingsun/index.html', section: 'Caudex Universum' }
+      ],
+      attributes: { ps: 58, ag: 50, co: 60, pr: 53, ws: 64, it: 66, mc: 85, in: 69 }
     },
     {
       id: 'char-2',
       name: 'Kragor Storm',
+      isCanonical: false,
       race: 'Krane',
       raceKey: 'krane',
       occupation: 'Bounty Hunter / Assassin',
@@ -36,10 +42,11 @@ describe('UniverseDirectory Component', () => {
     await waitFor(() => {
       expect(screen.getByText(/Vaughn Marie Pendleton/i)).toBeInTheDocument();
       expect(screen.getByText(/Kragor Storm/i)).toBeInTheDocument();
+      expect(screen.getByText(/CANON LORE/i)).toBeInTheDocument();
     });
   });
 
-  it('filters characters based on search input', async () => {
+  it('filters characters based on search input, aliases, and archive origin', async () => {
     render(<UniverseDirectory onSelectCharacter={vi.fn()} />);
 
     await waitFor(() => {
@@ -51,5 +58,16 @@ describe('UniverseDirectory Component', () => {
 
     expect(screen.getByText(/Kragor Storm/i)).toBeInTheDocument();
     expect(screen.queryByText(/Vaughn Marie Pendleton/i)).not.toBeInTheDocument();
+
+    // Alias lookup ("Vaughn Pendelton") matches canonical Vaughn Marie Pendleton
+    fireEvent.change(searchInput, { target: { value: 'Pendelton' } });
+    expect(screen.getByText(/Vaughn Marie Pendleton/i)).toBeInTheDocument();
+    expect(screen.queryByText(/Kragor Storm/i)).not.toBeInTheDocument();
+
+    fireEvent.change(searchInput, { target: { value: '' } });
+    const originSelect = screen.getByLabelText(/Filter by Archive Origin/i);
+    fireEvent.change(originSelect, { target: { value: 'CANONICAL' } });
+    expect(screen.getByText(/Vaughn Marie Pendleton/i)).toBeInTheDocument();
+    expect(screen.queryByText(/Kragor Storm/i)).not.toBeInTheDocument();
   });
 });

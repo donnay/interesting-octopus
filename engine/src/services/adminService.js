@@ -13,6 +13,7 @@ import { isAdminUser } from '../context/AuthContext';
 import { sanitizeCharacterForFirestore, invalidateCharacterCaches } from './characterService';
 import { invalidateTeamCaches } from './teamService';
 import { hydrateCharacter } from '../data/chargenRules';
+import { CANONICAL_UNIVERSE_PERSONALITIES, mergeSingleCanonicalPersonality } from '../data/universePersonalities';
 import {
   ALL_CATALOG_DOMAINS,
   CATALOG_DOMAIN_META,
@@ -277,6 +278,26 @@ export async function getAdminSiteOverview(currentUser = null) {
       }
     });
   }
+
+  // Merge canonical Universe personalities so admins can inspect/edit them in Characters CRUD
+  CANONICAL_UNIVERSE_PERSONALITIES.forEach((canon) => {
+    const directOverride = publicCharactersMap.get(canon.id) || null;
+    let legacyOverride = null;
+    for (const lid of canon.legacyIds || []) {
+      if (publicCharactersMap.has(lid)) {
+        legacyOverride = publicCharactersMap.get(lid);
+        publicCharactersMap.delete(lid);
+      }
+    }
+    const merged = mergeSingleCanonicalPersonality(canon, directOverride || legacyOverride);
+    publicCharactersMap.set(canon.id, {
+      ...merged,
+      ...(directOverride ? { status: directOverride.status || 'Active' } : {}),
+      ownerUid: directOverride?.ownerUid || 'genesis-canon',
+      isPublic: true,
+      isCanonical: true
+    });
+  });
 
   if (teamsRes.status === 'fulfilled') {
     sourcesUsed.push('Firestore Teams');
