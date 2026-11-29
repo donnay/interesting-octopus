@@ -9,6 +9,7 @@ import { generateGeminiNanoBananaPortrait, getStoredGeminiApiKey, setStoredGemin
 import { optimizeImageForStorage } from '../utils/imageOptimizer';
 import { updateCharacterShareMeta } from '../utils/seoMeta';
 import { trackEvent } from '../utils/analytics';
+import { recordDiceRoll } from '../services/rollLogService';
 import { MarkdownRenderer } from './MarkdownRenderer';
 import GeminiKeyModal from './GeminiKeyModal';
 import { getTeamsForCharacter, getUserTeams, addCharacterToTeam, removeCharacterFromTeam } from '../services/teamService';
@@ -828,21 +829,36 @@ export default function CharacterSheetView({ character: initialChar, onClose, on
   const handleRollDice = (diceType = '1:100sd', targetOverride = null) => {
     let rollValue = 0;
     let rollDetail = '';
+    let individualRolls = [];
+    let diceCount = 1;
+    let diceSides = 100;
 
     if (diceType === '1:100sd') {
       rollValue = rollDie(100);
+      individualRolls = [rollValue];
+      diceCount = 1;
+      diceSides = 100;
       rollDetail = `d100 = ${rollValue}`;
     } else if (diceType === '1:10sd') {
       rollValue = rollDie(10);
+      individualRolls = [rollValue];
+      diceCount = 1;
+      diceSides = 10;
       rollDetail = `d10 = ${rollValue}`;
     } else if (diceType === '3:10sd') {
       const d1 = rollDie(10);
       const d2 = rollDie(10);
       const d3 = rollDie(10);
+      individualRolls = [d1, d2, d3];
+      diceCount = 3;
+      diceSides = 10;
       rollValue = d1 + d2 + d3;
       rollDetail = `3d10 (${d1}+${d2}+${d3}) = ${rollValue}`;
     } else if (diceType === '5:10sd') {
       const dice = [rollDie(10), rollDie(10), rollDie(10), rollDie(10), rollDie(10)];
+      individualRolls = dice;
+      diceCount = 5;
+      diceSides = 10;
       rollValue = dice.reduce((a, b) => a + b, 0);
       rollDetail = `5d10 (${dice.join('+')}) = ${rollValue}`;
     }
@@ -872,6 +888,21 @@ export default function CharacterSheetView({ character: initialChar, onClose, on
       isCritical,
       timestamp: new Date().toLocaleTimeString()
     };
+
+    recordDiceRoll({
+      characterName: character?.name || 'Operative',
+      source: 'sheet',
+      notation: diceType,
+      count: diceCount,
+      sides: diceSides,
+      rolls: individualRolls,
+      sum: rollValue,
+      label: target?.name ? `${target.name}${target.type ? ` (${target.type})` : ''}` : 'Sheet Roll',
+      target: target && target.value !== undefined && diceType === '1:100sd' ? target.value : null,
+      passed: isSuccess,
+      margin: isSuccess !== null ? margin : null,
+      critical: isCritical || null
+    });
 
     setDiceRollResult(result);
     setRollHistory(prev => [result, ...prev.slice(0, 19)]);

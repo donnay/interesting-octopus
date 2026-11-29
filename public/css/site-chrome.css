@@ -1765,7 +1765,481 @@ html.dark .mcp-snippet-figure {
 @media print {
   .machina-callout,
   .mcp-demo-hero .copy,
-  .mcp-snippet-bar .copy {
+  .mcp-snippet-bar .copy,
+  .genesis-dice-tray-dialog,
+  .genesis-dice-minimized-pill,
+  .utility-dice-btn {
     display: none !important;
+  }
+}
+
+/* =========================================================================
+   Site-Wide Draggable Floating Dice Roll Tray & Utility Bar Trigger (#150)
+   Shared across static Eleventy rulebook pages and theEngine React SPA
+   ========================================================================= */
+.utility-dice-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 24px;
+  padding: 0 9px;
+  margin: 0;
+  border-radius: 6px;
+  border: 1px solid rgba(34, 211, 238, 0.35);
+  background: rgba(8, 145, 178, 0.14);
+  color: #e2e8f0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.utility-dice-btn:hover,
+.utility-dice-btn:focus-visible {
+  background: rgba(8, 145, 178, 0.3);
+  border-color: #22d3ee;
+  color: #ffffff;
+}
+
+.utility-dice-btn:focus-visible {
+  outline: 2px solid #22d3ee;
+  outline-offset: 2px;
+}
+
+/* Non-modal <dialog>: Set margin: 0 for clamped viewport coordinates and
+   NEVER set display unconditionally on dialog (scope strictly to [open]). */
+dialog.genesis-dice-tray-dialog {
+  margin: 0;
+  padding: 0;
+  position: fixed;
+  z-index: 950;
+  width: min(396px, calc(100vw - 16px));
+  max-height: calc(100vh - 64px);
+  border-radius: 16px;
+  border: 1.5px solid rgba(6, 182, 212, 0.48);
+  background-color: #0d1322;
+  color: #f8fafc;
+  box-shadow: 0 22px 52px rgba(0, 0, 0, 0.68);
+  box-sizing: border-box;
+}
+
+dialog.genesis-dice-tray-dialog[open] {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+html.theme-light dialog.genesis-dice-tray-dialog,
+html.light dialog.genesis-dice-tray-dialog {
+  background-color: #ffffff;
+  color: #0f172a;
+  border-color: #0891b2;
+  box-shadow: 0 18px 44px rgba(15, 23, 42, 0.24);
+}
+
+.genesis-dice-tray-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 12px;
+  background: linear-gradient(90deg, #090e1a 0%, #111c30 100%);
+  border-bottom: 1px solid rgba(51, 65, 85, 0.85);
+  flex-shrink: 0;
+}
+
+html.theme-light .genesis-dice-tray-header,
+html.light .genesis-dice-tray-header {
+  background: linear-gradient(90deg, #f0f9ff 0%, #e0f2fe 100%);
+  border-bottom-color: #bae6fd;
+}
+
+.genesis-dice-tray-title {
+  margin: 0 !important;
+  font-size: 0.84rem !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #f8fafc !important;
+  font-family: 'Orbitron', ui-monospace, SFMono-Regular, Menlo, monospace;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+html.theme-light .genesis-dice-tray-title,
+html.light .genesis-dice-tray-title {
+  color: #0f172a !important;
+}
+
+/* Dedicated drag handle button: user-select & touch-action scoped ONLY to handle */
+.genesis-dice-drag-handle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border-radius: 6px;
+  border: 1px solid rgba(71, 85, 105, 0.7);
+  background-color: rgba(15, 23, 42, 0.85);
+  color: #94a3b8;
+  cursor: grab;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  flex-shrink: 0;
+}
+
+.genesis-dice-drag-handle.dragging {
+  cursor: grabbing;
+  border-color: #22d3ee;
+  color: #22d3ee;
+}
+
+.genesis-dice-drag-handle:hover,
+.genesis-dice-drag-handle:focus-visible {
+  border-color: #22d3ee;
+  color: #22d3ee;
+  outline: 2px solid #22d3ee;
+  outline-offset: 1px;
+}
+
+html.theme-light .genesis-dice-drag-handle,
+html.light .genesis-dice-drag-handle {
+  background-color: #ffffff;
+  border-color: #94a3b8;
+  color: #334155;
+}
+
+.genesis-dice-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #94a3b8;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.genesis-dice-icon-btn:hover,
+.genesis-dice-icon-btn:focus-visible {
+  background-color: rgba(30, 41, 59, 0.9);
+  border-color: rgba(56, 189, 248, 0.45);
+  color: #f8fafc;
+}
+
+.genesis-dice-close-btn:hover,
+.genesis-dice-close-btn:focus-visible {
+  background-color: rgba(225, 29, 72, 0.2);
+  border-color: rgba(244, 63, 94, 0.55);
+  color: #fda4af;
+}
+
+html.theme-light .genesis-dice-icon-btn,
+html.light .genesis-dice-icon-btn {
+  color: #334155;
+}
+
+html.theme-light .genesis-dice-icon-btn:hover,
+html.light .genesis-dice-icon-btn:hover {
+  background-color: #e0f2fe;
+  border-color: #0284c7;
+  color: #0c4a6e;
+}
+
+.genesis-dice-tray-body {
+  padding: 12px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  flex: 1 1 auto;
+}
+
+/* Minimized Floating Corner Pill */
+.genesis-dice-minimized-pill {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 950;
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  border: 1.5px solid rgba(6, 182, 212, 0.55);
+  background-color: #0b1120;
+  color: #f8fafc;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+  overflow: hidden;
+}
+
+html.theme-light .genesis-dice-minimized-pill,
+html.light .genesis-dice-minimized-pill {
+  background-color: #ffffff;
+  color: #0f172a;
+  border-color: #0891b2;
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.2);
+}
+
+.genesis-dice-pill-expand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 12px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 12px;
+}
+
+.genesis-dice-pill-expand:hover {
+  background-color: rgba(6, 182, 212, 0.12);
+}
+
+.genesis-dice-pill-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 32px;
+  border: 0;
+  border-left: 1px solid rgba(51, 65, 85, 0.7);
+  background: transparent;
+  color: #94a3b8;
+  cursor: pointer;
+}
+
+.genesis-dice-pill-close:hover {
+  background-color: rgba(225, 29, 72, 0.18);
+  color: #fb7185;
+}
+
+/* Vanilla Portal Tray Inner Controls (Static Eleventy Pages) */
+.portal-dice-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 12px;
+}
+
+.portal-dice-grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.portal-dice-grid-3 {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 8px;
+}
+
+.portal-dice-field label {
+  display: block;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #94a3b8;
+  margin-bottom: 3px;
+}
+
+html.theme-light .portal-dice-field label,
+html.light .portal-dice-field label {
+  color: #475569;
+}
+
+.portal-dice-input,
+.portal-dice-select {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 5px 8px !important;
+  border-radius: 7px !important;
+  border: 1px solid #334155 !important;
+  background-color: #090d16 !important;
+  color: #f8fafc !important;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace !important;
+  font-size: 12px !important;
+  line-height: 1.35 !important;
+}
+
+.portal-dice-input:focus,
+.portal-dice-select:focus {
+  border-color: #22d3ee !important;
+  outline: none !important;
+}
+
+html.theme-light .portal-dice-input,
+html.light .portal-dice-input,
+html.theme-light .portal-dice-select,
+html.light .portal-dice-select {
+  background-color: #f8fafc !important;
+  border-color: #cbd5e1 !important;
+  color: #0f172a !important;
+}
+
+.portal-dice-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.portal-dice-preset-btn {
+  padding: 5px 9px;
+  border-radius: 7px;
+  border: 1px solid #334155;
+  background-color: #090d16;
+  color: #67e8f9;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.portal-dice-preset-btn:hover,
+.portal-dice-preset-btn:focus-visible {
+  border-color: #06b6d4;
+  background-color: rgba(8, 145, 178, 0.2);
+}
+
+html.theme-light .portal-dice-preset-btn,
+html.light .portal-dice-preset-btn {
+  background-color: #f0f9ff;
+  border-color: #7dd3fc;
+  color: #0e7490;
+}
+
+.portal-dice-exec-btn {
+  width: 100%;
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid #0891b2;
+  background-color: #0891b2;
+  color: #020617;
+  font-weight: 800;
+  font-size: 12px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.portal-dice-exec-btn:hover,
+.portal-dice-exec-btn:focus-visible {
+  background-color: #22d3ee;
+  border-color: #22d3ee;
+}
+
+html.theme-light .portal-dice-exec-btn,
+html.light .portal-dice-exec-btn {
+  background-color: #0e7490;
+  border-color: #0e7490;
+  color: #ffffff;
+}
+
+.portal-dice-spotlight {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 11px;
+  border-radius: 10px;
+  border: 1px solid rgba(6, 182, 212, 0.35);
+  background-color: #090d16;
+}
+
+html.theme-light .portal-dice-spotlight,
+html.light .portal-dice-spotlight {
+  background-color: #f0f9ff;
+  border-color: #7dd3fc;
+}
+
+.portal-dice-log-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 200px;
+  overflow-y: auto;
+}
+
+.portal-dice-log-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 9px;
+  border-radius: 9px;
+  border: 1px solid #1e293b;
+  background-color: #090d16;
+}
+
+html.theme-light .portal-dice-log-row,
+html.light .portal-dice-log-row {
+  background-color: #f8fafc;
+  border-color: #e2e8f0;
+}
+
+.portal-dice-badge {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.portal-dice-badge-pass {
+  background-color: rgba(16, 185, 129, 0.18);
+  border: 1px solid rgba(16, 185, 129, 0.45);
+  color: #6ee7b7;
+}
+
+html.theme-light .portal-dice-badge-pass,
+html.light .portal-dice-badge-pass {
+  background-color: #d1fae5;
+  border-color: #10b981;
+  color: #065f46;
+}
+
+.portal-dice-badge-fail {
+  background-color: rgba(244, 63, 94, 0.18);
+  border: 1px solid rgba(244, 63, 94, 0.45);
+  color: #fda4af;
+}
+
+html.theme-light .portal-dice-badge-fail,
+html.light .portal-dice-badge-fail {
+  background-color: #ffe4e6;
+  border-color: #f43f5e;
+  color: #9f1239;
+}
+
+.portal-dice-help {
+  padding: 7px 11px;
+  background-color: rgba(8, 145, 178, 0.18);
+  border-bottom: 1px solid rgba(6, 182, 212, 0.35);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 11px;
+  color: #a5f3fc;
+}
+
+html.theme-light .portal-dice-help,
+html.light .portal-dice-help {
+  background-color: #e0f2fe;
+  border-bottom-color: #7dd3fc;
+  color: #0c4a6e;
+}
+
+@media (forced-colors: active) {
+  dialog.genesis-dice-tray-dialog,
+  .genesis-dice-minimized-pill,
+  .utility-dice-btn {
+    border: 1px solid CanvasText;
   }
 }

@@ -76,7 +76,8 @@ In **Admin &rarr; Data display &rarr; Key events**, mark these 5 high-value mile
 - `aipc_turn_execute` (`engine_module: "combat"`, `ai_doctrine`, `procedure_level`)
 - `flight_route_select` (`engine_module: "flight"`, `origin_system`, `dest_system`, `ship_preset`)
 - `astrogation_check_roll` (`engine_module: "flight"`, `procedure`, `route_tier`, `roll`)
-- `dice_roll` (`engine_module: "dice"`, `dice_notation`, `dice_count`, `dice_sides`)
+- `dice_roll` (`engine_module: "dice" | "dice_tray" | "dice_popup" | "portal_dice_tray"`, `dice_notation`, `dice_count`, `dice_sides`, `has_target`, `synced_squad`)
+- `dice_tray_popout` (`surface: "machina"`)
 - `mcp_snippet_copy` (`engine_module: "mcp"`, `snippet_id`, `surface: "machina"`)
 
 ### Server-Side Cloud Functions (`functions/` via GA4 Measurement Protocol)

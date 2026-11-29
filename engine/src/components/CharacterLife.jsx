@@ -6,6 +6,7 @@ import { getCharacters, getPublicCharacterById, getCharacterById } from '../serv
 import { hydrateCharacter, STARTING_AGE_TABLE_13 } from '../data/chargenRules';
 import { AIPC_DOCTRINE_MAP } from '../data/aipcDoctrines';
 import { trackEvent } from '../utils/analytics';
+import { recordDiceRoll } from '../services/rollLogService';
 import {
   ADVENTURE_HANDOFF_STORAGE_KEY,
   ADVENTURES_CATALOG,
@@ -562,6 +563,24 @@ export default function CharacterLife({ onSelectCharacter, onOpenAuth }) {
 
     setCurrentResults(resolved);
     setSessionLog((prev) => [...resolved, ...prev].slice(0, 30));
+    resolved.forEach((r) => {
+      if (typeof r.roll === 'number') {
+        recordDiceRoll({
+          characterName: r.character?.name || 'Operative',
+          source: 'life',
+          notation: '1:100sd',
+          count: 1,
+          sides: 100,
+          rolls: [r.roll],
+          sum: r.roll,
+          label: r.eventTitle || 'Life Check',
+          target: r.targetPct,
+          passed: Boolean(r.passed),
+          margin: typeof r.targetPct === 'number' ? r.targetPct - r.roll : null,
+          outcomeLabel: r.outcomeLabel || (r.passed ? 'PASS' : 'FAIL')
+        });
+      }
+    });
     trackEvent('life_check_resolve', {
       engine_module: 'life',
       life_event_id: eventId,

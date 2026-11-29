@@ -32,6 +32,7 @@ import {
 } from '@genesis-rules/flight';
 import { updateFlightCalculatorMeta, updateCharacterShareMeta } from '../utils/seoMeta';
 import { trackEvent } from '../utils/analytics';
+import { recordDiceRoll } from '../services/rollLogService';
 
 function resolveInitialEndpoints() {
   let initialOrigin = PRESET_SYSTEMS[0];
@@ -274,6 +275,41 @@ export default function FlightCalculator() {
   const handleRollAstrogation = () => {
     const rolled = Math.floor(Math.random() * 100) + 1;
     setLastRolledD100(rolled);
+    const resolved = resolveAstrogationCheck({
+      procedure: astroProcedure,
+      skillName: parsedSkillName,
+      skillCategory: parsedSkillCategory,
+      skillAptitude: Number(skillAptitude) || 1,
+      categoryExperience: Number(categoryExp) || 0,
+      routeTier: effectiveRouteTier,
+      hazards: selectedHazards,
+      manualRoll: rolled,
+      originSystem: selectedOriginMeta || undefined,
+      destSystem: selectedDestMeta || undefined,
+      distLyNum: calculations.distLyNum,
+      isCrunch: calculations.isCrunch
+    });
+    const targetPct =
+      typeof resolved?.effectiveTarget === 'number' ? resolved.effectiveTarget : null;
+    const didPass =
+      typeof resolved?.passed === 'boolean'
+        ? resolved.passed
+        : targetPct !== null
+          ? rolled <= targetPct
+          : null;
+    recordDiceRoll({
+      source: 'flight',
+      notation: '1:100sd',
+      count: 1,
+      sides: 100,
+      rolls: [rolled],
+      sum: rolled,
+      label: `Astrogation (${originPreset} → ${destPreset})`,
+      target: targetPct,
+      passed: didPass,
+      margin: targetPct !== null ? targetPct - rolled : null,
+      outcomeLabel: didPass === true ? 'COURSE LOCKED' : didPass === false ? 'PLOT DRIFT' : null
+    });
     trackEvent('astrogation_check_roll', {
       engine_module: 'flight',
       procedure: astroProcedure,

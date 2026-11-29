@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { User, ChevronDown, LogOut, LogIn, Key, Users, FolderKanban } from 'lucide-react';
+import { User, ChevronDown, LogOut, LogIn, Key, Users, FolderKanban, Dices } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { openFloatingDiceTray, toggleFloatingDiceTray } from '../services/rollLogService';
 
 export default function SiteHeader({
   theme,
@@ -171,6 +172,19 @@ export default function SiteHeader({
           </div>
 
           <div className="flex items-center space-x-3">
+            {/* Floating Dice Tray Toggle in Utility Bar */}
+            <button
+              id="utility-dice-tray-toggle"
+              type="button"
+              className="utility-dice-btn"
+              aria-label="Toggle Floating Dice Roll Tray (Alt+D)"
+              title="Floating Dice Roll Tray (Alt+D)"
+              onClick={() => toggleFloatingDiceTray()}
+            >
+              <Dices className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
+              <span className="hidden xs:inline sm:inline">DICE</span>
+            </button>
+
             {/* Theme Toggle Button in Utility Bar */}
             <button
               id="theme-toggle"
@@ -555,8 +569,12 @@ export default function SiteHeader({
                       <a
                         href="/machina/dice"
                         onClick={(e) => {
-                          e.preventDefault();
-                          handleEngineTabClick('dice');
+                          if (e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
+                            e.preventDefault();
+                            setMobileMenuOpen(false);
+                            setActiveSubmenus({});
+                            openFloatingDiceTray();
+                          }
                         }}
                       >
                         Dice Roller Tray
