@@ -5,6 +5,7 @@ import { RACE_VISUAL_PROFILES, buildCharacterPortraitPrompt, generateAiPortraitU
 import { hydrateCharacter, rollDie, rollDice } from '../data/chargenRules';
 import { AIPC_DOCTRINES, AIPC_DOCTRINE_MAP } from '../data/aipcDoctrines';
 import { resolveCharacterBranchPatch } from '../data/psfBranches';
+import { resolveCharacterOccupationLogo } from '../data/occupationLogos';
 import { updateCharacterNotes, updateCharacterSkills, updateCharacterImage, updateCharacterDamage, updateCharacterNarrative, updateCharacterAiConfig, publishCharacterToPublic, unpublishCharacterFromPublic } from '../services/characterService';
 import { generateGeminiNanoBananaPortrait, getStoredGeminiApiKey, setStoredGeminiApiKey } from '../services/geminiService';
 import { optimizeImageForStorage } from '../utils/imageOptimizer';
@@ -252,6 +253,7 @@ export default function CharacterSheetView({ character: initialChar, onClose, on
   const raceProfile = RACE_VISUAL_PROFILES[normalizedRace] || RACE_VISUAL_PROFILES.human;
   const characterImageUrl = character.imageUrl || character.aiPortrait || raceProfile?.image || '/images/Genesislogo1.webp';
   const branchPatch = resolveCharacterBranchPatch(character);
+  const occupationLogo = !branchPatch ? resolveCharacterOccupationLogo(character) : null;
 
   // Caudex Centia Documentation URLs
   const raceCaudexUrl = `https://genesisrpg.com/centia/races/${normalizedRace}/index.html`;
@@ -1326,6 +1328,38 @@ export default function CharacterSheetView({ character: initialChar, onClose, on
                   className="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-cyan-950/70 border border-cyan-500/40 text-cyan-300 text-[11px] shrink-0 flex items-center gap-1 transition"
                 >
                   <span>Heraldry</span>
+                  <ExternalLink className="w-3 h-3" aria-hidden="true" />
+                </a>
+              </div>
+            )}
+            {occupationLogo && (
+              <div className="bg-[#111726]/80 border border-amber-500/35 rounded-xl p-3.5 flex items-center justify-between gap-3 font-mono text-xs">
+                <div className="flex items-center gap-3 min-w-0">
+                  <img
+                    src={occupationLogo.svgUrl}
+                    alt={`${occupationLogo.name} official emblem`}
+                    loading="lazy"
+                    width="52"
+                    height="52"
+                    className="w-13 h-13 shrink-0 object-contain drop-shadow-md"
+                  />
+                  <div className="min-w-0">
+                    <div className="text-[10px] text-amber-300 uppercase tracking-wider">
+                      Occupation / Guild Heraldry
+                    </div>
+                    <div className="font-bold text-white truncate">
+                      {occupationLogo.name}
+                    </div>
+                    <div className="text-[11px] text-slate-400 font-sans truncate">
+                      {occupationLogo.subtitle}
+                    </div>
+                  </div>
+                </div>
+                <a
+                  href={occupationLogo.loreUrl}
+                  className="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-amber-950/70 border border-amber-500/40 text-amber-300 text-[11px] shrink-0 flex items-center gap-1 transition"
+                >
+                  <span>Lore</span>
                   <ExternalLink className="w-3 h-3" aria-hidden="true" />
                 </a>
               </div>
