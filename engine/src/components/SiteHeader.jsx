@@ -592,6 +592,17 @@ export default function SiteHeader({
                         Character Generator
                       </a>
                     </li>
+                    <li className={`menu-item ${activeTab === 'manual' || activeTab === 'create' ? 'current' : ''}`}>
+                      <a
+                        href="/machina/manual"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          handleEngineTabClick('manual');
+                        }}
+                      >
+                        Manual Character
+                      </a>
+                    </li>
                     <li className={`menu-item ${activeTab === 'shop' || activeTab === 'outfitter' ? 'current' : ''}`}>
                       <a
                         href="/machina/shop"

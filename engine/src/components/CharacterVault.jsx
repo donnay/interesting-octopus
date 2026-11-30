@@ -5,7 +5,7 @@ import { RACE_VISUAL_PROFILES } from '../data/raceVisuals';
 import { updateCharacterShareMeta } from '../utils/seoMeta';
 import { Trash2, User, Eye, Shield, Calendar, Award, BookOpen, X, Sparkles, Wand2, FileText, ExternalLink, Share2, Check, Globe, Lock } from 'lucide-react';
 
-export default function CharacterVault({ onSelectCharacter, onOpenAuth }) {
+export default function CharacterVault({ onSelectCharacter, onOpenAuth, onOpenManual }) {
   const { user } = useAuth();
   const [characters, setCharacters] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -172,12 +172,22 @@ export default function CharacterVault({ onSelectCharacter, onOpenAuth }) {
             {characters.length} CHARACTER SHEET{characters.length === 1 ? '' : 'S'} STORED IN FIRESTORE
           </p>
         </div>
-        <button
-          onClick={() => fetchVault(true)}
-          className="text-xs font-mono text-cyan-400 hover:text-cyan-300 transition"
-        >
-          [ REFRESH ARCHIVES ]
-        </button>
+        <div className="flex flex-wrap items-center gap-3">
+          <button
+            type="button"
+            onClick={() => (onOpenManual ? onOpenManual() : (window.location.href = '/machina/manual'))}
+            className="px-3.5 py-2 bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/40 text-cyan-300 font-mono text-xs font-bold rounded-xl transition flex items-center space-x-1.5 cursor-pointer"
+          >
+            <FileText className="w-3.5 h-3.5" />
+            <span>+ Manual Character</span>
+          </button>
+          <button
+            onClick={() => fetchVault(true)}
+            className="text-xs font-mono text-cyan-400 hover:text-cyan-300 transition cursor-pointer"
+          >
+            [ REFRESH ARCHIVES ]
+          </button>
+        </div>
       </div>
 
       {characters.length === 0 ? (

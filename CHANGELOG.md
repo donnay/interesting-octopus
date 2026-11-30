@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+### Added
+- **Manual Character Creator Screen (`/machina/manual`)** (`engine/src/components/ManualCharacterCreator.jsx`, `engine/src/components/ManualCharacterCreator.test.jsx`, `engine/src/App.jsx`, `engine/src/components/SiteHeader.jsx`, `engine/src/components/CharacterGenerator.jsx`, `engine/src/components/CharacterVault.jsx`, `engine/scripts/prerender-routes.js`, `src/_includes/partials/header.njk`):
+  - Added a dedicated manual character creation screen at `/machina/manual` (aliased at `/machina/create`) for directly transcribing tabletop Genesis RPG sheets or authoring custom PC/`aiPC` operatives with editable identity, vitals, primary/secondary attributes, anatomical Damage Points, searchable 69-skill sheet editor, equipment/weapons/vehicles notes, Outfitter & Shop handoff, and shared narrative/portrait synthesis.
+  - Defaults to purely manual entry with an optional **Calculate Derived Stats** button that computes Aim/Brawl/Move, Table `#1-4` Influence modifier, Table `#1-5` Damage Points, Encultured Skills, and all 69 Sheet Skills on demand while keeping every field editable.
+  - Linked **Manual Character** in the *Caudex Machina* menu across both the static portal and `theEngine`, plus quick-switch buttons in **Character Generator** and **Character Vault**.
+
 ## [1.38.1] - 2026-11-29
 
 ### Fixed
