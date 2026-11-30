@@ -11,6 +11,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
   - Generated high-resolution monochrome ink-and-graphite technical plates (`54 KB` and `58 KB` WebP) to replace missing legacy `PLAZMA.jpg` and `MercatorEmpty.png` placeholders.
 
 ### Changed
+- **`theEngine` Bundle Splitting (`shoppingCatalog` Lazy Chunk)** (`engine/src/services/catalogOverlayService.js`, `engine/src/data/shoppingCatalogMeta.js`, `engine/src/components/GenesisShop.jsx`, `engine/src/components/AdminDashboard.jsx`, `engine/src/components/AdminRecordModal.jsx`, `engine/vite.config.js`):
+  - Extracted `SHOPPING_CATEGORY_GROUPS` metadata and converted `catalogOverlayService.js` to dynamically `import('../data/shoppingCatalog')` into a dedicated `shopping-catalog` lazy chunk (`239 KB`), slashing `catalogOverlayService` from `318 KB` to `79 KB` (`-75%`) across non-Shop routes (*Flight Calculator*, *Character Life*, *Adventure Setup*, *Combat Wizard*, and *Universe*).
 - **Asset Deduplication, Repository Hygiene & GitLab CI Optimization** (`.gitignore`, `.gitlab-ci.yml`, `engine/vite.config.js`, `src/assets/images/`, `engine/public/images/`):
   - Removed the duplicated `engine/public/images/` tree (`32 MB`) and configured Vite dev middleware to serve `/images/*` directly from `src/assets/images/`.
   - Deleted 145 unreferenced legacy `.jpg`/`.png` raster twins (`47.45 MB`) that already had `.webp` replacements, and untracked generated `public/` build output (`135 MB`) via `.gitignore`.

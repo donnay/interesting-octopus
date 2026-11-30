@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef, useId } from 'react';
 import { X, Save, Code2, SlidersHorizontal, AlertCircle, Sparkles } from 'lucide-react';
-import { SHOPPING_CATEGORY_GROUPS } from '../data/shoppingCatalog';
+import { SHOPPING_CATEGORY_GROUPS } from '../data/shoppingCatalogMeta';
 
 const SPECIES_OPTIONS = [
   { value: 'human', label: 'Human' },

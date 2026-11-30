@@ -28,7 +28,7 @@ import {
   revertCatalogItemToCanon,
   resetCatalogDomainToCanon
 } from '../services/catalogOverlayService';
-import { SHOPPING_CATEGORY_GROUPS } from '../data/shoppingCatalog';
+import { SHOPPING_CATEGORY_GROUPS } from '../data/shoppingCatalogMeta';
 import { RACE_VISUAL_PROFILES } from '../data/raceVisuals';
 import AdminRecordModal, { buildDefaultRecordForDomain } from './AdminRecordModal';
 import {

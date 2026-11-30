@@ -5,7 +5,7 @@ import { getCharacters, updateCharacterShopping } from '../services/characterSer
 import { hydrateCharacter } from '../data/chargenRules';
 import { AIPC_DOCTRINE_MAP } from '../data/aipcDoctrines';
 import { trackEvent } from '../utils/analytics';
-import { useMergedCatalog } from '../services/catalogOverlayService';
+import { useMergedCatalog, registerCanonicalShoppingItems } from '../services/catalogOverlayService';
 import {
   ACTIVE_ADVENTURE_CONTEXT_KEY,
   STARTER_TEAMS,
@@ -32,6 +32,8 @@ import {
   summarizeInventory,
   syncInventoryToNotes
 } from '../data/shoppingCatalog';
+
+registerCanonicalShoppingItems(SHOPPING_ITEMS);
 import {
   Activity,
   AlertCircle,

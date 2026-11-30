@@ -59,7 +59,8 @@ export default defineConfig({
           'firebase-app': ['firebase/app', 'firebase/auth', 'firebase/app-check'],
           'firebase-firestore': ['firebase/firestore'],
           'genai-vendor': ['@google/genai'],
-          'icons-vendor': ['lucide-react']
+          'icons-vendor': ['lucide-react'],
+          'shopping-catalog': ['./src/data/shoppingCatalog.js']
         }
       }
     }

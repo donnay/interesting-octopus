@@ -1,10 +1,35 @@
 import { useState, useEffect, useMemo, useCallback } from 'react';
-import { SHOPPING_ITEMS } from '../data/shoppingCatalog';
 import { ADVENTURES_CATALOG } from '../data/adventuresCatalog';
 import { MASTER_STAR_CATALOG, PLANETARY_DOSSIERS } from '@genesis-rules/flight';
 import { LIFE_EVENT_CATALOG } from '@genesis-rules/characterLife';
 import { AIPC_DOCTRINES } from '../data/aipcDoctrines';
 import { WEAPONS, ARMORS } from '../../../mcp-combat/src/engine/index.ts';
+
+let loadedShoppingItems = null;
+let shoppingItemsPromise = null;
+
+export function registerCanonicalShoppingItems(items) {
+  if (Array.isArray(items) && items.length > 0) {
+    loadedShoppingItems = items;
+  }
+}
+
+export async function ensureCatalogDomainLoaded(domain) {
+  if (domain !== 'equipment') return;
+  if (loadedShoppingItems) return loadedShoppingItems;
+  if (!shoppingItemsPromise) {
+    shoppingItemsPromise = import('../data/shoppingCatalog')
+      .then((mod) => {
+        loadedShoppingItems = mod.SHOPPING_ITEMS || [];
+        return loadedShoppingItems;
+      })
+      .catch((err) => {
+        shoppingItemsPromise = null;
+        throw err;
+      });
+  }
+  return shoppingItemsPromise;
+}
 
 export const OVERLAY_STORAGE_PREFIX = 'genesis_catalog_overlay_v1_';
 export const OVERLAY_BUS_EVENT = 'genesis:catalog-overlay-updated';
@@ -95,7 +120,7 @@ export function getCatalogItemId(domain, item) {
 export function getCanonicalCatalogItems(domain) {
   switch (domain) {
     case 'equipment':
-      return SHOPPING_ITEMS.map((it) => ({ ...it, id: getCatalogItemId('equipment', it) }));
+      return (loadedShoppingItems || []).map((it) => ({ ...it, id: getCatalogItemId('equipment', it) }));
     case 'adventures':
       return ADVENTURES_CATALOG.map((it) => ({ ...it, id: getCatalogItemId('adventures', it) }));
     case 'stars':
@@ -223,6 +248,7 @@ function stripUndefinedDeep(val) {
 
 export async function fetchCatalogOverlay(domain, { forceRefresh = false } = {}) {
   if (!CATALOG_DOMAIN_META[domain]) return emptyOverlay(domain);
+  await ensureCatalogDomainLoaded(domain);
 
   const mem = memoryOverlays.get(domain);
   if (!forceRefresh && mem && mem.fetchedAt > 0 && Date.now() - mem.fetchedAt < OVERLAY_CACHE_TTL_MS) {
@@ -487,6 +513,7 @@ export async function bulkImportCatalogItems(domain, incomingItems, mode = 'merg
   if (!CATALOG_DOMAIN_META[domain]) throw new Error(`Unsupported catalog domain: ${domain}`);
   if (!Array.isArray(incomingItems)) throw new Error('Catalog import expects an array of items');
 
+  await ensureCatalogDomainLoaded(domain);
   const canonItems = getCanonicalCatalogItems(domain);
   const canonMap = new Map(canonItems.map((it) => [getCatalogItemId(domain, it), it]));
   const current = await fetchCatalogOverlay(domain);
@@ -555,10 +582,13 @@ export async function bulkImportCatalogItems(domain, incomingItems, mode = 'merg
  */
 export function useMergedCatalog(domain) {
   const [overlay, setOverlay] = useState(() => getCachedCatalogOverlay(domain));
+  const [canonVersion, setCanonVersion] = useState(0);
 
   const refresh = useCallback(
     async (force = false) => {
+      await ensureCatalogDomainLoaded(domain);
       const latest = await fetchCatalogOverlay(domain, { forceRefresh: force });
+      setCanonVersion((v) => v + 1);
       setOverlay(latest);
       return latest;
     },
@@ -567,6 +597,9 @@ export function useMergedCatalog(domain) {
 
   useEffect(() => {
     let active = true;
+    ensureCatalogDomainLoaded(domain).then(() => {
+      if (active) setCanonVersion((v) => v + 1);
+    });
     fetchCatalogOverlay(domain).then((latest) => {
       if (active) setOverlay(latest);
     });
@@ -587,8 +620,8 @@ export function useMergedCatalog(domain) {
     };
   }, [domain]);
 
-  const items = useMemo(() => getMergedCatalog(domain, overlay), [domain, overlay]);
-  const itemMap = useMemo(() => getMergedCatalogMap(domain, overlay), [domain, overlay]);
+  const items = useMemo(() => getMergedCatalog(domain, overlay), [domain, overlay, canonVersion]);
+  const itemMap = useMemo(() => getMergedCatalogMap(domain, overlay), [domain, overlay, canonVersion]);
 
   return { items, itemMap, overlay, refresh };
 }
