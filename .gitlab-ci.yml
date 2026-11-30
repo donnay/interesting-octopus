@@ -17,8 +17,14 @@ test:
     - cd engine && (npm ci --cache ../.npm --prefer-offline || npm install --cache ../.npm --prefer-offline) && cd ..
     - cd mcp-combat && (npm ci --cache ../.npm --prefer-offline || npm install --cache ../.npm --prefer-offline) && npm run build && cd ..
     - npm run build
+    - cd engine && npm run build && cd ..
+    - mkdir -p public/machina && rm -rf public/machina/* && cp -r engine/dist/* public/machina/
     - npm test
-    - cd engine && npm run build
+  artifacts:
+    expire_in: 1 hour
+    paths:
+      - public/
+      - mcp-combat/dist/
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
     - if: $CI_COMMIT_BRANCH == "development"
@@ -30,14 +36,10 @@ test:
 deploy:
   stage: deploy
   resource_group: production
+  needs:
+    - job: test
+      artifacts: true
   script:
-    - npm ci --cache .npm --prefer-offline || npm install --cache .npm --prefer-offline
-    - cd engine && (npm ci --cache ../.npm --prefer-offline || npm install --cache ../.npm --prefer-offline) && cd ..
-    - cd mcp-combat && (npm ci --cache ../.npm --prefer-offline || npm install --cache ../.npm --prefer-offline) && npm run build && cd ..
-    - npm run build
-    - npm test
-    - cd engine && npm run build && cd ..
-    - mkdir -p public/machina && rm -rf public/machina/* && cp -r engine/dist/* public/machina/
     - cd functions && npm ci && cd ..
     # Support either FIREBASE_SERVICE_ACCT, FIREBASE_SERVICE_ACCOUNT, or FIREBASE_TOKEN
     - |

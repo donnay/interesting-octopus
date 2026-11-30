@@ -6,6 +6,27 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+### Added
+- **Mazer Rifle & Empty Mercator Planetary Survey Grid Technical Plates** (`src/assets/images/PLAZMA.webp`, `src/assets/images/MercatorEmpty.webp`, `src/centia/technology/weapons/index.html`, `src/centia/star-systems/sol/index.html`):
+  - Generated high-resolution monochrome ink-and-graphite technical plates (`54 KB` and `58 KB` WebP) to replace missing legacy `PLAZMA.jpg` and `MercatorEmpty.png` placeholders.
+
+### Changed
+- **Asset Deduplication, Repository Hygiene & GitLab CI Optimization** (`.gitignore`, `.gitlab-ci.yml`, `engine/vite.config.js`, `src/assets/images/`, `engine/public/images/`):
+  - Removed the duplicated `engine/public/images/` tree (`32 MB`) and configured Vite dev middleware to serve `/images/*` directly from `src/assets/images/`.
+  - Deleted 145 unreferenced legacy `.jpg`/`.png` raster twins (`47.45 MB`) that already had `.webp` replacements, and untracked generated `public/` build output (`135 MB`) via `.gitignore`.
+  - Updated `.gitlab-ci.yml` to pass `public/` and `mcp-combat/dist/` as CI artifacts from `test` → `deploy`, eliminating redundant double-builds.
+
+### Fixed
+- **Broken Hero Backgrounds & Self-URL Link Auditing** (`src/contact/index.html`, `src/success/index.html`, `src/centia/player-races/index.html`, `src/centia/non-player-races/index.html`, `scripts/verify-links.js`):
+  - Replaced 4 broken `https://genesisrpg.com/images/5.jpg` hero backgrounds with `/images/cyber-punk.webp` and upgraded `scripts/verify-links.js` to validate self-referential `https://genesisrpg.com/...` URLs and CSS `background-image: url(...)` paths.
+- **Firebase Hosting Cache-Control & Baseline Security Headers** (`firebase.json`):
+  - Removed 1-year `immutable` caching from unhashed `**/*.@(js|css)` and `images/**` (reserving `immutable` strictly for hashed `machina/assets/**`), pruned obsolete Gatsby rules, and added `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, and `X-Frame-Options: SAMEORIGIN`.
+
+### Security
+- **Firestore Security Rules Hardening** (`firestore.rules`):
+  - Required `'email' in request.auth.token && request.auth.token.email is string && request.auth.token.email_verified == true` inside `isEngineStaff()`, preventing unverified-email privilege escalation and runtime errors on anonymous JWTs.
+  - Removed the exploitable legacy `public_characters` vault-existence fallback (restricting `authorId`-less updates/deletes to `isEngineStaff()`), guarded optional `isPublic` on `teams` reads, locked `userIds`/`invitations` mutations to owners/staff on `teams` and `adventures`, enforced `createdByAnonymous == true` on anonymous creates, and preserved `createdAt` immutability on `users/{userId}` updates.
+
 ## [1.37.0] - 2026-11-29
 
 ### Added

@@ -1,7 +1,0 @@
-User-agent: *
-Allow: /
-
-# Direct links to sitemap and LLM context endpoints
-Sitemap: https://genesisrpg.com/sitemap.xml
-Sitemap: https://genesisrpg.com/llms.txt
-Sitemap: https://genesisrpg.com/llms-full.txt

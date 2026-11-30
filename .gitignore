@@ -57,6 +57,9 @@ typings/
 # gatsby files
 .cache/
 
+# Generated Eleventy + Engine build output (rebuilt by GitLab CI)
+public/
+
 # firebase deployment files
 .firebase
 functions/generated/
