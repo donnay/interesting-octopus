@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+## [1.38.1] - 2026-11-29
+
+### Fixed
+- **GitLab CI Hosting Artifact** (`.gitlab-ci.yml`):
+  - Included `engine/dist/` in `test.artifacts.paths` alongside `public/` and `mcp-combat/dist/` so the `deploy` job cleanly publishes both `genesisrpg-site` and `genesisrpg-engine` Firebase Hosting targets.
+
 ## [1.38.0] - 2026-11-29
 
 ### Added
