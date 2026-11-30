@@ -7,12 +7,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 ## [Unreleased]
 
 ### Added
+- **Photorealistic Translucent d10 Dice Illustration** (`src/assets/images/three-d10-dice.webp`, `src/regulum/index.html`):
+  - Generated and embedded a photorealistic translucent blue/red/green d10 dice illustration (with unique `0–9` digits) into the `#dice_rolls` section of *Caudex Regulum*.
 - **Mazer Rifle & Empty Mercator Planetary Survey Grid Technical Plates** (`src/assets/images/PLAZMA.webp`, `src/assets/images/MercatorEmpty.webp`, `src/centia/technology/weapons/index.html`, `src/centia/star-systems/sol/index.html`):
   - Generated high-resolution monochrome ink-and-graphite technical plates (`54 KB` and `58 KB` WebP) to replace missing legacy `PLAZMA.jpg` and `MercatorEmpty.png` placeholders.
 
 ### Changed
-- **`theEngine` Component Modularization** (`engine/src/components/character-sheet/CharacterSheetModals.jsx`, `engine/src/components/admin/AdminExportImportTab.jsx`, `engine/src/components/CharacterSheetView.jsx`, `engine/src/components/AdminDashboard.jsx`):
-  - Extracted `CharacterSheetModals` (portrait lightbox, anatomical layout viewer, and floating dice roller portal) from `CharacterSheetView.jsx` (`-292` lines) and `AdminExportImportTab` (JSON export/import dry-run diff workbench) from `AdminDashboard.jsx` (`-217` lines).
+- **`theEngine` Component Modularization** (`engine/src/components/character-sheet/CharacterSheetModals.jsx`, `engine/src/components/admin/AdminExportImportTab.jsx`, `engine/src/components/admin/adminRecordDefaults.js`, `engine/src/components/shop/ShopMarketModal.jsx`, `engine/src/components/teams/TeamsDirectoryModals.jsx`, `engine/src/components/life/CharacterLifeRosterPanel.jsx`, `engine/src/components/chargen/CharacterPortraitPanel.jsx`):
+  - Extracted 7 focused modules out of the largest `theEngine` views: `CharacterSheetModals` (`-292` lines), `AdminExportImportTab` (`-217` lines), `ShopMarketModal` (`-214` lines), `adminRecordDefaults` (`-227` lines), `TeamsDirectoryModals` (`-174` lines), `CharacterLifeRosterPanel` (`-197` lines), and `CharacterPortraitPanel` (`-302` lines).
 - **`theEngine` Bundle Splitting (`shoppingCatalog` Lazy Chunk)** (`engine/src/services/catalogOverlayService.js`, `engine/src/data/shoppingCatalogMeta.js`, `engine/src/components/GenesisShop.jsx`, `engine/src/components/AdminDashboard.jsx`, `engine/src/components/AdminRecordModal.jsx`, `engine/vite.config.js`):
   - Extracted `SHOPPING_CATEGORY_GROUPS` metadata and converted `catalogOverlayService.js` to dynamically `import('../data/shoppingCatalog')` into a dedicated `shopping-catalog` lazy chunk (`239 KB`), slashing `catalogOverlayService` from `318 KB` to `79 KB` (`-75%`) across non-Shop routes (*Flight Calculator*, *Character Life*, *Adventure Setup*, *Combat Wizard*, and *Universe*).
 - **Asset Deduplication, Repository Hygiene & GitLab CI Optimization** (`.gitignore`, `.gitlab-ci.yml`, `engine/vite.config.js`, `src/assets/images/`, `engine/public/images/`):
