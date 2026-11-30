@@ -41,7 +41,7 @@ import { AIPC_DOCTRINES, inferDefaultAiDoctrine } from '../data/aipcDoctrines';
 
 const SHOP_DRAFT_CHAR_KEY = 'genesis_shop_draft_character';
 
-export default function CharacterGenerator({ onSaveSuccess, onOpenAuth, onOpenShop }) {
+export default function CharacterGenerator({ onSaveSuccess, onOpenAuth, onOpenShop, onOpenManual }) {
   const { user } = useAuth();
 
   // Step 1: Character identity & race
@@ -520,6 +520,16 @@ export default function CharacterGenerator({ onSaveSuccess, onOpenAuth, onOpenSh
             >
               <Dices className="w-5 h-5" />
               <span>ROLL NEW CHARACTER</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => (onOpenManual ? onOpenManual() : (window.location.href = '/machina/manual'))}
+              className="px-4 py-3 bg-[#0a0d14] hover:bg-slate-800 text-slate-200 border border-slate-700 hover:border-cyan-500/50 rounded-xl text-sm font-semibold flex items-center space-x-2 transition cursor-pointer"
+              title="Enter attributes, trauma, skills, and gear manually"
+            >
+              <FileText className="w-4 h-4 text-cyan-400" />
+              <span>MANUAL ENTRY</span>
             </button>
 
             <button

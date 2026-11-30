@@ -9,6 +9,7 @@ import { trackEnginePageView, trackEvent } from './utils/analytics';
 const AuthModal = lazy(() => import('./components/AuthModal'));
 const GeminiKeyModal = lazy(() => import('./components/GeminiKeyModal'));
 const CharacterGenerator = lazy(() => import('./components/CharacterGenerator'));
+const ManualCharacterCreator = lazy(() => import('./components/ManualCharacterCreator'));
 const CharacterVault = lazy(() => import('./components/CharacterVault'));
 const UniverseDirectory = lazy(() => import('./components/UniverseDirectory'));
 const DiceRoller = lazy(() => import('./components/DiceRoller'));
@@ -431,6 +432,7 @@ function AppContent() {
                   onSaveSuccess={() => navigate('/vault')}
                   onOpenAuth={() => setIsAuthOpen(true)}
                   onOpenShop={handleOpenShopForCharacter}
+                  onOpenManual={() => navigate('/manual')}
                 />
               }
             />
@@ -438,6 +440,27 @@ function AppContent() {
               path="/generator"
               element={
                 <CharacterGenerator
+                  onSaveSuccess={() => navigate('/vault')}
+                  onOpenAuth={() => setIsAuthOpen(true)}
+                  onOpenShop={handleOpenShopForCharacter}
+                  onOpenManual={() => navigate('/manual')}
+                />
+              }
+            />
+            <Route
+              path="/manual"
+              element={
+                <ManualCharacterCreator
+                  onSaveSuccess={() => navigate('/vault')}
+                  onOpenAuth={() => setIsAuthOpen(true)}
+                  onOpenShop={handleOpenShopForCharacter}
+                />
+              }
+            />
+            <Route
+              path="/create"
+              element={
+                <ManualCharacterCreator
                   onSaveSuccess={() => navigate('/vault')}
                   onOpenAuth={() => setIsAuthOpen(true)}
                   onOpenShop={handleOpenShopForCharacter}
@@ -458,6 +481,7 @@ function AppContent() {
                 <CharacterVault
                   onSelectCharacter={handleOpenCharacterModal}
                   onOpenAuth={() => setIsAuthOpen(true)}
+                  onOpenManual={() => navigate('/manual')}
                 />
               }
             />

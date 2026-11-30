@@ -30,6 +30,14 @@ const ROUTES = [
     url: 'https://genesisrpg.com/machina/generator'
   },
   {
+    path: 'manual',
+    title: 'Manual Character Creator — Genesis RPG Engine',
+    description: 'Manually enter and customize a Genesis RPG operative sheet with direct attribute, trauma segment, skill, equipment, and portrait controls plus optional derived-stat calculation.',
+    image: 'https://genesisrpg.com/machina/images/og-image.jpg',
+    imageAlt: 'Genesis Engine Manual Character Creator',
+    url: 'https://genesisrpg.com/machina/manual'
+  },
+  {
     path: 'flight',
     title: 'Star Travel & Delta-Warp Flight Calculator — Genesis RPG Engine',
     description: 'Calculate interstellar travel times, 3D Euclidean distances, DWarp core mass-to-power DeltaRatio, and inertial dampening G-limits for space travel in Genesis RPG.',
