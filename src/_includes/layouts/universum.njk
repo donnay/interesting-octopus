@@ -14,6 +14,13 @@ layout: layouts/base.njk
   <div class="docs-content universum-content">
     <article class="post type-docs universum-feed-main">
       <div class="post-inside">
+        {% if not hideCanonPrintBar %}
+        <div class="canon-print-bar" role="region" aria-label="Print and PDF options">
+          <button type="button" class="canon-print-btn" onclick="window.print()">&#x1F5A8; Print Story</button>
+          <a href="/downloads/Genesis-RPG-Original-Rulebook.pdf" class="canon-pdf-link" download>&#x1F4D6; Download Original Rulebook PDF</a>
+          <span class="canon-print-note">Paper-ready layout (omits /machina/ web widgets)</span>
+        </div>
+        {% endif %}
         <div class="post-content">
           {{ content | safe }}
         </div>

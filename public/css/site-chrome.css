@@ -1762,14 +1762,259 @@ html.dark .mcp-snippet-figure {
   }
 }
 
+/* =========================================================================
+   Original Canon Print-Ready Bar & Old-School Paper Print Stylesheet (#182)
+   ========================================================================= */
+.canon-print-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0.5rem 0 1.25rem 0;
+  padding: 0.5rem 0.75rem;
+  border-radius: 10px;
+  background: rgba(15, 23, 42, 0.55);
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  font-size: 0.8rem;
+}
+
+html.theme-light .canon-print-bar,
+html.light .canon-print-bar {
+  background: #f8fafc;
+  border-color: #cbd5e1;
+}
+
+.canon-print-btn,
+.canon-pdf-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.35rem 0.7rem;
+  border-radius: 7px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.canon-print-btn {
+  background: rgba(30, 41, 59, 0.9);
+  border: 1px solid rgba(148, 163, 184, 0.45);
+  color: #e2e8f0;
+}
+
+.canon-print-btn:hover,
+.canon-print-btn:focus-visible {
+  background: rgba(51, 65, 85, 0.95);
+  border-color: #38bdf8;
+  color: #ffffff;
+}
+
+html.theme-light .canon-print-btn,
+html.light .canon-print-btn {
+  background: #ffffff;
+  border-color: #94a3b8;
+  color: #0f172a;
+}
+
+.canon-pdf-link {
+  background: rgba(180, 83, 9, 0.22);
+  border: 1px solid rgba(251, 191, 36, 0.45);
+  color: #fde68a;
+}
+
+.canon-pdf-link:hover,
+.canon-pdf-link:focus-visible {
+  background: rgba(217, 119, 6, 0.35);
+  border-color: #fbbf24;
+  color: #ffffff;
+  text-decoration: none;
+}
+
+html.theme-light .canon-pdf-link,
+html.light .canon-pdf-link {
+  background: #fffbeb;
+  border-color: #d97706;
+  color: #92400e;
+}
+
+.canon-print-note {
+  color: #94a3b8;
+  font-size: 0.74rem;
+  margin-left: auto;
+}
+
+html.theme-light .canon-print-note,
+html.light .canon-print-note {
+  color: #475569;
+}
+
+@page {
+  size: letter portrait;
+  margin: 0.75in 0.7in;
+}
+
 @media print {
+  /* Strip all web chrome, /machina/ widgets, and interactive overlays */
+  #masthead,
+  .site-header,
+  .site-utility-bar,
+  #colophon,
+  .site-footer,
+  .docs-nav,
+  #docs-nav,
+  #page-nav,
+  .page-nav,
+  .skip-link,
+  .canon-print-bar,
   .machina-callout,
-  .mcp-demo-hero .copy,
-  .mcp-snippet-bar .copy,
+  .dramatis-personae,
+  .universe-dossier-section,
+  .universe-dossier-grid,
+  .psf-subbranch-strip,
+  .psf-heraldry-grid,
+  .mcp-demo-hero,
+  .mcp-snippet-bar,
   .genesis-dice-tray-dialog,
   .genesis-dice-minimized-pill,
-  .utility-dice-btn {
+  .utility-dice-btn,
+  .utility-admin-btn,
+  #page-header-bg,
+  .page-header .bg-img {
     display: none !important;
+  }
+
+  /* Old-school paper tabletop RPG rulebook styling */
+  html,
+  body,
+  #page,
+  .site-content,
+  .inner,
+  .outer,
+  .docs-content,
+  .post,
+  .post-inside,
+  .post-content {
+    background: #ffffff !important;
+    color: #111111 !important;
+    box-shadow: none !important;
+    border: none !important;
+    max-width: 100% !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    display: block !important;
+    position: static !important;
+  }
+
+  body {
+    font-family: Georgia, "Times New Roman", serif !important;
+    font-size: 10.5pt !important;
+    line-height: 1.48 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .page-header {
+    background: none !important;
+    color: #111111 !important;
+    padding: 0 0 0.75rem 0 !important;
+    margin: 0 0 1rem 0 !important;
+    border-bottom: 2px solid #111111 !important;
+  }
+
+  h1, h2, h3, h4, h5, h6,
+  .post-title,
+  .page-title {
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif !important;
+    color: #000000 !important;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  h1, .post-title, .page-title {
+    font-size: 20pt !important;
+    border-bottom: 2px solid #111111 !important;
+    padding-bottom: 0.25rem !important;
+    margin-bottom: 0.75rem !important;
+  }
+
+  h2 {
+    font-size: 14pt !important;
+    margin-top: 1.2rem !important;
+    border-bottom: 1px solid #666666 !important;
+    padding-bottom: 0.15rem !important;
+  }
+
+  h3 {
+    font-size: 11.5pt !important;
+    margin-top: 0.9rem !important;
+  }
+
+  a {
+    color: #111111 !important;
+    text-decoration: none !important;
+  }
+
+  p, li, blockquote {
+    color: #111111 !important;
+    orphans: 3;
+    widows: 3;
+  }
+
+  img {
+    max-width: 100% !important;
+    max-height: 7.5in !important;
+    height: auto !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+    box-shadow: none !important;
+  }
+
+  table {
+    width: 100% !important;
+    border-collapse: collapse !important;
+    font-size: 8.5pt !important;
+    margin: 0.75rem 0 !important;
+    background: #ffffff !important;
+    color: #111111 !important;
+  }
+
+  thead {
+    display: table-header-group;
+  }
+
+  tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  th, td {
+    border: 1px solid #333333 !important;
+    padding: 4px 6px !important;
+    color: #111111 !important;
+    background: #ffffff !important;
+  }
+
+  th {
+    background: #ececec !important;
+    font-weight: 700 !important;
+  }
+
+  .psf-branch-emblem-block {
+    display: flex !important;
+    flex-direction: row !important;
+    gap: 1rem !important;
+    align-items: flex-start !important;
+  }
+
+  .psf-branch-emblem-img {
+    width: 84px !important;
+    height: 84px !important;
+    filter: none !important;
   }
 }
 

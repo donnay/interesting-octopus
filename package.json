@@ -5,6 +5,7 @@
   "main": "index.js",
   "scripts": {
     "build": "eleventy",
+    "build:pdf": "node scripts/build-rulebook-pdf.mjs",
     "build:engine": "cd engine && npm ci && npm run build && mkdir -p ../public/machina && rm -rf ../public/machina/* && cp -r dist/* ../public/machina/",
     "build:mcp": "cd mcp-combat && npm run build",
     "build:all": "eleventy && cd engine && npm run build && mkdir -p ../public/machina && rm -rf ../public/machina/* && cp -r dist/* ../public/machina/ && cd ../mcp-combat && npm run build",

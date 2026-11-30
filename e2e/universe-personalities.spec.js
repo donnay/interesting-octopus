@@ -52,6 +52,31 @@ test.describe('Universe Personalities & Story Cross-Links (#168–#171)', () => 
     await expect(page.locator('a[href="/images/occupations/stevin-guild.png"]')).toBeVisible();
   });
 
+  test('provides print-ready paper mode without /machina/ and downloadable Original Canon PDF (#182)', async ({ page, request }) => {
+    await page.goto('/regulum/combat/combat/index.html');
+    await expect(page.locator('.canon-print-bar')).toBeVisible();
+    await expect(page.locator('.canon-pdf-link')).toHaveAttribute(
+      'href',
+      '/downloads/Genesis-RPG-Original-Rulebook.pdf'
+    );
+
+    // Emulate paper print media: /machina/ callouts, header, sidebar, and print bar must hide
+    await page.emulateMedia({ media: 'print' });
+    await expect(page.locator('.machina-callout').first()).not.toBeVisible();
+    await expect(page.locator('.canon-print-bar')).not.toBeVisible();
+    await expect(page.locator('#masthead')).not.toBeVisible();
+    await expect(page.locator('h1.post-title')).toBeVisible();
+
+    // Non-canon MCP page omits the canon print bar
+    await page.emulateMedia({ media: 'screen' });
+    await page.goto('/regulum/about/mcp/index.html');
+    await expect(page.locator('.canon-print-bar')).toHaveCount(0);
+
+    // Downloadable PDF is served cleanly
+    const pdfRes = await request.head('/downloads/Genesis-RPG-Original-Rulebook.pdf');
+    expect(pdfRes.status()).toBe(200);
+  });
+
   test('cross-links Caudex Universum stories directly to Universe character sheets', async ({ page }) => {
     await page.goto('/universum/betweentherocks/index.html');
     await expect(page.getByRole('heading', { name: /Dramatis Personae/i })).toBeVisible();
