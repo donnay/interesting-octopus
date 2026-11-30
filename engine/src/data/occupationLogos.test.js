@@ -3,7 +3,7 @@ import path from 'node:path';
 import { describe, it, expect } from 'vitest';
 import { OCCUPATION_LOGOS, resolveCharacterOccupationLogo } from './occupationLogos';
 
-const enginePublicDir = path.resolve(process.cwd(), 'public');
+const sharedAssetsDir = path.resolve(process.cwd(), '../src/assets');
 
 describe('Occupation, Guild & Faction Heraldry (#175)', () => {
   it('defines all 10 canonical occupation, guild, and faction emblems with SVG, PNG, and WebP assets on disk', () => {
@@ -26,9 +26,9 @@ describe('Occupation, Guild & Faction Heraldry (#175)', () => {
       expect(logo.svgUrl).toMatch(/^\/images\/occupations\/.+\.svg$/);
       expect(logo.pngUrl).toMatch(/^\/images\/occupations\/.+\.png$/);
       expect(logo.webpUrl).toMatch(/^\/images\/occupations\/.+\.webp$/);
-      expect(fs.existsSync(path.join(enginePublicDir, logo.svgUrl))).toBe(true);
-      expect(fs.existsSync(path.join(enginePublicDir, logo.pngUrl))).toBe(true);
-      expect(fs.existsSync(path.join(enginePublicDir, logo.webpUrl))).toBe(true);
+      expect(fs.existsSync(path.join(sharedAssetsDir, logo.svgUrl))).toBe(true);
+      expect(fs.existsSync(path.join(sharedAssetsDir, logo.pngUrl))).toBe(true);
+      expect(fs.existsSync(path.join(sharedAssetsDir, logo.webpUrl))).toBe(true);
     }
   });
 

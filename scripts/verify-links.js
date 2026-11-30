@@ -24,6 +24,18 @@ let brokenAssets = 0;
 
 const hrefRegex = /<(?:a|area)\s+[^>]*?href=["']([^"']+)["']/gi;
 const srcRegex = /<img\s+[^>]*?src=["']([^"']+)["']/gi;
+const bgUrlRegex = /background-image:\s*url\((?:&quot;|["'])?([^)"'&]+)(?:&quot;|["'])?\)/gi;
+
+function toLocalSitePath(rawUrl) {
+  if (!rawUrl || rawUrl.startsWith('data:')) return null;
+  if (rawUrl.startsWith('https://genesisrpg.com/')) {
+    return rawUrl.slice('https://genesisrpg.com'.length);
+  }
+  if (rawUrl.startsWith('http://') || rawUrl.startsWith('https://')) {
+    return null;
+  }
+  return rawUrl;
+}
 
 for (const file of htmlFiles) {
   const content = fs.readFileSync(file, 'utf8');
@@ -52,21 +64,22 @@ for (const file of htmlFiles) {
     }
   }
 
-  while ((match = srcRegex.exec(content)) !== null) {
-    const rawSrc = match[1].trim();
-    if (!rawSrc || rawSrc.startsWith('http://') || rawSrc.startsWith('https://') || rawSrc.startsWith('data:')) {
-      continue;
-    }
-    const parsedPath = url.parse(rawSrc).pathname;
-    if (!parsedPath) continue;
+  for (const regex of [srcRegex, bgUrlRegex]) {
+    regex.lastIndex = 0;
+    while ((match = regex.exec(content)) !== null) {
+      const localRef = toLocalSitePath(match[1].trim());
+      if (!localRef) continue;
+      const parsedPath = url.parse(localRef).pathname;
+      if (!parsedPath) continue;
 
-    const target = parsedPath.startsWith('/')
-      ? path.join(publicDir, parsedPath.replace(/^\//, ''))
-      : path.resolve(path.dirname(file), parsedPath);
+      const target = parsedPath.startsWith('/')
+        ? path.join(publicDir, parsedPath.replace(/^\//, ''))
+        : path.resolve(path.dirname(file), parsedPath);
 
-    if (!fs.existsSync(target)) {
-      console.error(`[Broken Asset] Image not found in ${path.relative(publicDir, file)} -> ${rawSrc}`);
-      brokenAssets++;
+      if (!fs.existsSync(target)) {
+        console.error(`[Broken Asset] Image not found in ${path.relative(publicDir, file)} -> ${match[1].trim()}`);
+        brokenAssets++;
+      }
     }
   }
 }

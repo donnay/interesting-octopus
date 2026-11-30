@@ -11,11 +11,28 @@
       "cleanUrls": true,
       "headers": [
         {
+          "source": "**",
+          "headers": [
+            {
+              "key": "X-Content-Type-Options",
+              "value": "nosniff"
+            },
+            {
+              "key": "Referrer-Policy",
+              "value": "strict-origin-when-cross-origin"
+            },
+            {
+              "key": "X-Frame-Options",
+              "value": "SAMEORIGIN"
+            }
+          ]
+        },
+        {
           "source": "**/*.@(js|css)",
           "headers": [
             {
               "key": "Cache-Control",
-              "value": "public, max-age=31536000, immutable"
+              "value": "public, max-age=3600, stale-while-revalidate=86400"
             }
           ]
         },
@@ -24,16 +41,16 @@
           "headers": [
             {
               "key": "Cache-Control",
-              "value": "public, max-age=31536000, immutable"
+              "value": "public, max-age=3600, stale-while-revalidate=86400"
             }
           ]
         },
         {
-          "source": "sw.js",
+          "source": "downloads/**",
           "headers": [
             {
               "key": "Cache-Control",
-              "value": "no-cache"
+              "value": "public, max-age=3600, stale-while-revalidate=86400"
             }
           ]
         },
@@ -56,25 +73,7 @@
           ]
         },
         {
-          "source": "page-data/**/*.json",
-          "headers": [
-            {
-              "key": "Cache-Control",
-              "value": "public, max-age=0, must-revalidate"
-            }
-          ]
-        },
-        {
-          "source": "app-data.json",
-          "headers": [
-            {
-              "key": "Cache-Control",
-              "value": "public, max-age=0, must-revalidate"
-            }
-          ]
-        },
-        {
-          "source": "@(machina/assets/**|/machina/assets/**|machina/images/**|/machina/images/**)",
+          "source": "@(machina/assets/**|/machina/assets/**)",
           "headers": [
             {
               "key": "Cache-Control",
@@ -88,15 +87,6 @@
             {
               "key": "Cache-Control",
               "value": "public, max-age=300, s-maxage=3600, stale-while-revalidate=86400"
-            }
-          ]
-        },
-        {
-          "source": "static/**",
-          "headers": [
-            {
-              "key": "Cache-Control",
-              "value": "public, max-age=31536000, immutable"
             }
           ]
         }

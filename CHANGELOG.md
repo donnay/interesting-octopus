@@ -6,6 +6,35 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+## [1.38.0] - 2026-11-29
+
+### Added
+- **Photorealistic Translucent d10 Dice Illustration** (`src/assets/images/three-d10-dice.webp`, `src/regulum/index.html`):
+  - Generated and embedded a photorealistic translucent blue/red/green d10 dice illustration (with unique `0–9` digits) into the `#dice_rolls` section of *Caudex Regulum*.
+- **Mazer Rifle & Empty Mercator Planetary Survey Grid Technical Plates** (`src/assets/images/PLAZMA.webp`, `src/assets/images/MercatorEmpty.webp`, `src/centia/technology/weapons/index.html`, `src/centia/star-systems/sol/index.html`):
+  - Generated high-resolution monochrome ink-and-graphite technical plates (`54 KB` and `58 KB` WebP) to replace missing legacy `PLAZMA.jpg` and `MercatorEmpty.png` placeholders.
+
+### Changed
+- **`theEngine` Component Modularization** (`engine/src/components/character-sheet/CharacterSheetModals.jsx`, `engine/src/components/admin/AdminExportImportTab.jsx`, `engine/src/components/admin/adminRecordDefaults.js`, `engine/src/components/shop/ShopMarketModal.jsx`, `engine/src/components/teams/TeamsDirectoryModals.jsx`, `engine/src/components/life/CharacterLifeRosterPanel.jsx`, `engine/src/components/chargen/CharacterPortraitPanel.jsx`):
+  - Extracted 7 focused modules out of the largest `theEngine` views: `CharacterSheetModals` (`-292` lines), `AdminExportImportTab` (`-217` lines), `ShopMarketModal` (`-214` lines), `adminRecordDefaults` (`-227` lines), `TeamsDirectoryModals` (`-174` lines), `CharacterLifeRosterPanel` (`-197` lines), and `CharacterPortraitPanel` (`-302` lines).
+- **`theEngine` Bundle Splitting (`shoppingCatalog` Lazy Chunk)** (`engine/src/services/catalogOverlayService.js`, `engine/src/data/shoppingCatalogMeta.js`, `engine/src/components/GenesisShop.jsx`, `engine/src/components/AdminDashboard.jsx`, `engine/src/components/AdminRecordModal.jsx`, `engine/vite.config.js`):
+  - Extracted `SHOPPING_CATEGORY_GROUPS` metadata and converted `catalogOverlayService.js` to dynamically `import('../data/shoppingCatalog')` into a dedicated `shopping-catalog` lazy chunk (`239 KB`), slashing `catalogOverlayService` from `318 KB` to `79 KB` (`-75%`) across non-Shop routes (*Flight Calculator*, *Character Life*, *Adventure Setup*, *Combat Wizard*, and *Universe*).
+- **Asset Deduplication, Repository Hygiene & GitLab CI Optimization** (`.gitignore`, `.gitlab-ci.yml`, `engine/vite.config.js`, `src/assets/images/`, `engine/public/images/`):
+  - Removed the duplicated `engine/public/images/` tree (`32 MB`) and configured Vite dev middleware to serve `/images/*` directly from `src/assets/images/`.
+  - Deleted 145 unreferenced legacy `.jpg`/`.png` raster twins (`47.45 MB`) that already had `.webp` replacements, and untracked generated `public/` build output (`135 MB`) via `.gitignore`.
+  - Updated `.gitlab-ci.yml` to pass `public/` and `mcp-combat/dist/` as CI artifacts from `test` → `deploy`, eliminating redundant double-builds.
+
+### Fixed
+- **Broken Hero Backgrounds & Self-URL Link Auditing** (`src/contact/index.html`, `src/success/index.html`, `src/centia/player-races/index.html`, `src/centia/non-player-races/index.html`, `scripts/verify-links.js`):
+  - Replaced 4 broken `https://genesisrpg.com/images/5.jpg` hero backgrounds with `/images/cyber-punk.webp` and upgraded `scripts/verify-links.js` to validate self-referential `https://genesisrpg.com/...` URLs and CSS `background-image: url(...)` paths.
+- **Firebase Hosting Cache-Control & Baseline Security Headers** (`firebase.json`):
+  - Removed 1-year `immutable` caching from unhashed `**/*.@(js|css)` and `images/**` (reserving `immutable` strictly for hashed `machina/assets/**`), pruned obsolete Gatsby rules, and added `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, and `X-Frame-Options: SAMEORIGIN`.
+
+### Security
+- **Firestore Security Rules Hardening** (`firestore.rules`):
+  - Required `'email' in request.auth.token && request.auth.token.email is string && request.auth.token.email_verified == true` inside `isEngineStaff()`, preventing unverified-email privilege escalation and runtime errors on anonymous JWTs.
+  - Removed the exploitable legacy `public_characters` vault-existence fallback (restricting `authorId`-less updates/deletes to `isEngineStaff()`), guarded optional `isPublic` on `teams` reads, locked `userIds`/`invitations` mutations to owners/staff on `teams` and `adventures`, enforced `createdByAnonymous == true` on anonymous creates, and preserved `createdAt` immutability on `users/{userId}` updates.
+
 ## [1.37.0] - 2026-11-29
 
 ### Added

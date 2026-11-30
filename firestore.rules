@@ -39,8 +39,8 @@ rules_version = '2';
 // Description: Operative teams consisting of one or more characters and participating users.
 //              Readable if public, or if caller is team owner, in userIds, or Engine Staff / Super Admins.
 //              Creatable by authenticated users where ownerId == request.auth.uid OR by Engine Staff / Super Admins.
-//              Updatable by owner, staff, or team members (userIds), with ownership and visibility
-//              changes restricted to owner and staff only.
+//              Updatable by owner, staff, or team members (userIds), with ownership, visibility,
+//              and membership/invitation ACL changes restricted to owner and staff only.
 //              Deletable only by the owner or Engine Staff / Super Admins.
 //
 // Collection: adventures/{adventureId}
@@ -48,8 +48,8 @@ rules_version = '2';
 // Description: Synchronized adventure sessions for Genesis RPG / theEngine / MCP server.
 //              Readable if public, or if caller is adventure owner, in userIds, or Engine Staff / Super Admins.
 //              Creatable by authenticated users where ownerId == request.auth.uid OR by Engine Staff / Super Admins.
-//              Updatable by owner, Engine Staff / Super Admins, or participants (userIds), with ownership
-//              and visibility changes restricted to owner and staff only.
+//              Updatable by owner, Engine Staff / Super Admins, or participants (userIds), with ownership,
+//              visibility, and participant ACL changes restricted to owner and staff only.
 //              Deletable only by the owner or Engine Staff / Super Admins.
 //
 // Collection: system_catalogs/{domain}
@@ -108,8 +108,7 @@ rules_version = '2';
 //   - authorId: string (required on public_characters create/update; must match request.auth.uid on create
 //               except for Engine Staff / Super Admins; immutable on update for non-staff authors once set;
 //               Engine Staff / Super Admins may reassign authorId on update/import; legacy public_characters
-//               missing authorId may be updated/backfilled or deleted only by Engine Staff / Super Admins or
-//               the character's Vault owner)
+//               missing authorId may be updated/backfilled or deleted strictly by Engine Staff / Super Admins)
 //
 // Fields for teams/{teamId}:
 //   - id: string (optional, must match teamId if present, immutable on update)
@@ -203,11 +202,14 @@ service cloud.firestore {
       return isAuthenticated() && request.auth.uid == userId;
     }
 
-    // Verifies whether the authenticated user has an email ending in @theengine.com
+    // Verifies whether the authenticated user has a verified email ending in @theengine.com
     // or is the designated super admin kevindclarke@gmail.com
     function isEngineStaff() {
       return isAuthenticated() &&
-        request.auth.token.email != null &&
+        'email' in request.auth.token &&
+        request.auth.token.email is string &&
+        'email_verified' in request.auth.token &&
+        request.auth.token.email_verified == true &&
         (
           request.auth.token.email.lower().matches('^[^@]+@theengine\\.com$') ||
           request.auth.token.email.lower() == 'kevindclarke@gmail.com'
@@ -231,11 +233,12 @@ service cloud.firestore {
         (!('purgeAfter' in data) || data.purgeAfter == null || data.purgeAfter is timestamp || (data.purgeAfter is string && data.purgeAfter.size() <= 60));
     }
 
-    // Prevents anonymous auth sessions from spoofing createdByAnonymous == false (or null) on create
+    // Requires anonymous auth sessions to set createdByAnonymous == true on create
+    // (preventing omission or spoofing to false/null to evade 48h/7d anonymous cleanup)
     function isValidAnonymousLifecycleOnCreate(data) {
-      return !isAnonymousAuth() ||
-        !('createdByAnonymous' in data) ||
-        data.createdByAnonymous == true;
+      return isEngineStaff() ||
+        !isAnonymousAuth() ||
+        ('createdByAnonymous' in data && data.createdByAnonymous == true);
     }
 
     // Prevents non-staff users from flipping createdByAnonymous == true to false/null
@@ -648,9 +651,17 @@ service cloud.firestore {
       // Only the profile owner or Engine Staff / Super Admins can read a user's profile
       allow read: if isOwner(userId) || isEngineStaff();
 
-      // Only the profile owner or Engine Staff / Super Admins can create or update a user's profile
-      allow create, update: if (isOwner(userId) || isEngineStaff()) &&
+      // Only the profile owner or Engine Staff / Super Admins can create a user's profile
+      allow create: if (isOwner(userId) || isEngineStaff()) &&
         isValidUserProfile(request.resource.data, userId);
+
+      // Only the profile owner or Engine Staff / Super Admins can update a user's profile
+      // Preserve createdAt immutability for non-staff callers when already set
+      allow update: if (isOwner(userId) || isEngineStaff()) &&
+        isValidUserProfile(request.resource.data, userId) &&
+        (isEngineStaff() ||
+          !('createdAt' in resource.data) ||
+          ('createdAt' in request.resource.data && request.resource.data.createdAt == resource.data.createdAt));
 
       // Only Engine Staff / Super Admins can delete a user profile document
       allow delete: if isEngineStaff();
@@ -703,9 +714,8 @@ service cloud.firestore {
         isValidPublicCharacter(request.resource.data, characterId) &&
         isValidAnonymousLifecycleOnCreate(request.resource.data);
 
-      // Updatable by Engine Staff / Super Admins (including authorId reassignment / JSON restore),
-      // by the existing author/creator (keeping authorId unchanged),
-      // or (for legacy records missing authorId) by the character's Vault owner backfilling authorId
+      // Updatable by Engine Staff / Super Admins (including authorId reassignment / JSON restore
+      // and legacy records missing authorId), or by the existing author/creator (keeping authorId unchanged)
       allow update: if isAuthenticated() &&
         (
           isEngineStaff() ||
@@ -714,12 +724,6 @@ service cloud.firestore {
             resource.data.authorId == request.auth.uid &&
             'authorId' in request.resource.data &&
             request.resource.data.authorId == resource.data.authorId
-          ) ||
-          (
-            (!('authorId' in resource.data) || resource.data.authorId == null) &&
-            exists(/databases/$(database)/documents/users/$(request.auth.uid)/characters/$(characterId)) &&
-            'authorId' in request.resource.data &&
-            request.resource.data.authorId == request.auth.uid
           )
         ) &&
         isValidPublicCharacter(request.resource.data, characterId) &&
@@ -730,20 +734,14 @@ service cloud.firestore {
           (!('createdAt' in resource.data) || ('createdAt' in request.resource.data && request.resource.data.createdAt == resource.data.createdAt))
         ));
 
-      // Deletable by the author/creator, by Engine Staff / Super Admins,
-      // or (for legacy records missing authorId) by the character's Vault owner
+      // Deletable by Engine Staff / Super Admins (including legacy records missing authorId)
+      // or by the existing author/creator
       allow delete: if isAuthenticated() &&
         (
+          isEngineStaff() ||
           (
             'authorId' in resource.data && resource.data.authorId != null &&
-            (resource.data.authorId == request.auth.uid || isEngineStaff())
-          ) ||
-          (
-            (!('authorId' in resource.data) || resource.data.authorId == null) &&
-            (
-              isEngineStaff() ||
-              exists(/databases/$(database)/documents/users/$(request.auth.uid)/characters/$(characterId))
-            )
+            resource.data.authorId == request.auth.uid
           )
         );
     }
@@ -757,7 +755,7 @@ service cloud.firestore {
       // 2. Authenticated user is the team owner
       // 3. Authenticated user is a member in userIds
       // 4. Authenticated user is Engine Staff / Super Admin
-      allow read: if (resource.data.isPublic == true) ||
+      allow read: if ('isPublic' in resource.data && resource.data.isPublic == true) ||
         (isAuthenticated() && (
           resource.data.ownerId == request.auth.uid ||
           ('userIds' in resource.data && request.auth.uid in resource.data.userIds) ||
@@ -771,7 +769,7 @@ service cloud.firestore {
         isValidAnonymousLifecycleOnCreate(request.resource.data);
 
       // Update allowed for owner, engine staff, or team member in userIds
-      // - Only owner or engine staff can change ownerId, isPublic, or lifecycle cleanup fields
+      // - Only owner or engine staff can change ownerId, isPublic, userIds, invitations, or lifecycle cleanup fields
       // - Non-staff cannot flip createdByAnonymous == true to false or un-delete soft-deleted records
       // - id and createdAt are immutable once set for non-staff callers
       allow update: if isAuthenticated() &&
@@ -782,9 +780,9 @@ service cloud.firestore {
         ) &&
         isValidTeamPayload(request.resource.data, teamId) &&
         isValidAnonymousLifecycleOnUpdate() &&
-        // Only owner or engine staff can transfer ownership or change public visibility
+        // Only owner or engine staff can transfer ownership, change public visibility, or modify membership/invitation ACLs
         ((resource.data.ownerId == request.auth.uid || isEngineStaff()) ||
-          !request.resource.data.diff(resource.data).affectedKeys().hasAny(['ownerId', 'isPublic'])) &&
+          !request.resource.data.diff(resource.data).affectedKeys().hasAny(['ownerId', 'isPublic', 'userIds', 'invitations'])) &&
         // Only owner or engine staff can change lifecycle cleanup fields on teams
         ((resource.data.ownerId == request.auth.uid || isEngineStaff()) ||
           !request.resource.data.diff(resource.data).affectedKeys().hasAny(['status', 'createdByAnonymous', 'deletedAt', 'cleanupReason', 'purgeAfter'])) &&
@@ -822,7 +820,7 @@ service cloud.firestore {
         isValidAnonymousLifecycleOnCreate(request.resource.data);
 
       // Update allowed for owner, engine staff, or participant in userIds
-      // - Only owner or engine staff can change ownerId, isPublic, or soft-delete / cleanup metadata
+      // - Only owner or engine staff can change ownerId, isPublic, userIds, or soft-delete / cleanup metadata
       // - Non-staff cannot flip createdByAnonymous == true to false or un-delete soft-deleted records
       // - id and createdAt are immutable once set for non-staff callers
       allow update: if isAuthenticated() &&
@@ -833,9 +831,9 @@ service cloud.firestore {
         ) &&
         isValidAdventurePayload(request.resource.data, adventureId) &&
         isValidAnonymousLifecycleOnUpdate() &&
-        // Only owner or engine staff can transfer ownership or change public visibility
+        // Only owner or engine staff can transfer ownership, change public visibility, or modify participant ACLs
         ((resource.data.ownerId == request.auth.uid || isEngineStaff()) ||
-          !request.resource.data.diff(resource.data).affectedKeys().hasAny(['ownerId', 'isPublic'])) &&
+          !request.resource.data.diff(resource.data).affectedKeys().hasAny(['ownerId', 'isPublic', 'userIds'])) &&
         // Non-owner, non-staff participants cannot modify cleanup metadata or soft-delete the adventure
         ((resource.data.ownerId == request.auth.uid || isEngineStaff()) || (
           !request.resource.data.diff(resource.data).affectedKeys().hasAny(['createdByAnonymous', 'deletedAt', 'cleanupReason', 'purgeAfter']) &&
