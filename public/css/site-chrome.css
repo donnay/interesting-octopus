@@ -1765,91 +1765,109 @@ html.dark .mcp-snippet-figure {
 /* =========================================================================
    Original Canon Print-Ready Bar & Old-School Paper Print Stylesheet (#182)
    ========================================================================= */
-.canon-print-bar {
+.post-header-row {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.6rem;
-  margin: 0.5rem 0 1.25rem 0;
-  padding: 0.5rem 0.75rem;
-  border-radius: 10px;
-  background: rgba(15, 23, 42, 0.55);
-  border: 1px solid rgba(148, 163, 184, 0.25);
-  font-size: 0.8rem;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
 }
 
-html.theme-light .canon-print-bar,
-html.light .canon-print-bar {
-  background: #f8fafc;
-  border-color: #cbd5e1;
+.post-header-row .post-title {
+  margin-bottom: 0;
+}
+
+.canon-print-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  flex-shrink: 0;
+  margin-top: 0.2rem;
+}
+
+.canon-print-bar-end {
+  display: flex;
+  justify-content: flex-end;
+  margin: 0 0 0.5rem 0;
 }
 
 .canon-print-btn,
 .canon-pdf-link {
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
-  padding: 0.35rem 0.7rem;
-  border-radius: 7px;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: 0.76rem;
-  font-weight: 700;
-  letter-spacing: 0.03em;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: rgba(148, 163, 184, 0.7);
   text-decoration: none;
   cursor: pointer;
   transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
 
-.canon-print-btn {
-  background: rgba(30, 41, 59, 0.9);
-  border: 1px solid rgba(148, 163, 184, 0.45);
+.canon-print-btn:hover,
+.canon-print-btn:focus-visible,
+.canon-pdf-link:hover,
+.canon-pdf-link:focus-visible {
+  background: rgba(148, 163, 184, 0.12);
+  border-color: rgba(148, 163, 184, 0.28);
   color: #e2e8f0;
+  text-decoration: none;
 }
 
-.canon-print-btn:hover,
-.canon-print-btn:focus-visible {
-  background: rgba(51, 65, 85, 0.95);
-  border-color: #38bdf8;
-  color: #ffffff;
+.canon-print-btn:focus-visible,
+.canon-pdf-link:focus-visible {
+  outline: 2px solid #38bdf8;
+  outline-offset: 2px;
 }
 
 html.theme-light .canon-print-btn,
-html.light .canon-print-btn {
-  background: #ffffff;
-  border-color: #94a3b8;
+html.light .canon-print-btn,
+html.theme-light .canon-pdf-link,
+html.light .canon-pdf-link {
+  color: rgba(71, 85, 105, 0.65);
+}
+
+html.theme-light .canon-print-btn:hover,
+html.light .canon-print-btn:hover,
+html.theme-light .canon-pdf-link:hover,
+html.light .canon-pdf-link:hover {
+  background: rgba(15, 23, 42, 0.06);
+  border-color: rgba(100, 116, 139, 0.3);
   color: #0f172a;
 }
 
-.canon-pdf-link {
+.canon-download-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.65rem 1.1rem;
+  border-radius: 8px;
   background: rgba(180, 83, 9, 0.22);
   border: 1px solid rgba(251, 191, 36, 0.45);
   color: #fde68a;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
 
-.canon-pdf-link:hover,
-.canon-pdf-link:focus-visible {
+.canon-download-cta:hover,
+.canon-download-cta:focus-visible {
   background: rgba(217, 119, 6, 0.35);
   border-color: #fbbf24;
   color: #ffffff;
   text-decoration: none;
 }
 
-html.theme-light .canon-pdf-link,
-html.light .canon-pdf-link {
+html.theme-light .canon-download-cta,
+html.light .canon-download-cta {
   background: #fffbeb;
   border-color: #d97706;
   color: #92400e;
-}
-
-.canon-print-note {
-  color: #94a3b8;
-  font-size: 0.74rem;
-  margin-left: auto;
-}
-
-html.theme-light .canon-print-note,
-html.light .canon-print-note {
-  color: #475569;
 }
 
 @page {
