@@ -6,9 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+## [1.37.0] - 2026-11-29
+
 ### Added
 - **Print-Ready Original Canon Rulebook PDF & Individual Page Print Mode (#182)** (`src/assets/downloads/Genesis-RPG-Original-Rulebook.pdf`, `scripts/build-rulebook-pdf.mjs`, `src/assets/css/site-chrome.css`, `src/_includes/layouts/regulum.njk`, `src/_includes/layouts/centia.njk`, `src/_includes/layouts/universum.njk`, `src/_includes/partials/footer.njk`, `src/_downloads.html`, `.eleventy.js`, `package.json`):
-  - Built a full old-school paper-tabletop `@media print` stylesheet and discreet **Print Canon Page** / **Download Original Rulebook PDF** toolbar across *Caudex Regulum*, *Caudex Centia*, and *Caudex Universum* (omitted on `/machina/`-specific pages like `mcp/` and `star-systems/catalog/`) that strips all web chrome, sidebars, dice trays, and `/machina/` widgets when printing.
+  - Built a full old-school paper-tabletop `@media print` stylesheet and discreet tooltip icon buttons (**Print Canon Page** and **Download Original Rulebook PDF**) across *Caudex Regulum*, *Caudex Centia*, and *Caudex Universum* (omitted on `/machina/`-specific pages like `mcp/` and `star-systems/catalog/`) that strip all web chrome, sidebars, dice trays, and `/machina/` widgets when printing.
   - Added reproducible `npm run build:pdf` generator (`scripts/build-rulebook-pdf.mjs`) compiling all 61 original canon chapters from the `[2026-05-23]` baseline (keeping every subsequent OCR fix, typo correction, and remastered race anatomical plate) into a print-ready US Letter PDF (`Genesis-RPG-Original-Rulebook.pdf`, `~11.9 MB`, 173 embedded images, clickable Table of Contents, running headers, and page numbers).
 - **High-Resolution Race Anatomical Reference Plates (#172)** (`src/assets/images/*Anatomical*.webp`, `engine/public/images/*Anatomical*.webp`, `docs/RACE_ANATOMICAL_ART_SPEC.md`, `src/centia/races/*/index.html`, `engine/src/data/raceVisuals.js`):
   - Documented the complete 11-species anatomical art specification, proportion matrix, and visual benchmark (`EebekAnatomical.webp`) in `docs/RACE_ANATOMICAL_ART_SPEC.md`.
@@ -18,6 +20,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
   - Audited `/regulum/characters/occupations/` and documented all 10 canonical occupation, trading guild, exploration league, and pirate faction emblems in `docs/OCCUPATION_LOGOS.md`.
   - Generated cohesive `512×512` vector `.svg` masters and `1024×1024` alpha-transparent `.png` and `.webp` exports covering **Bounty Hunters**, **The Stevin Trading Guild** (remastered swallowtail pennant, relocated from the end of Bounty Hunters to its proper Chaendlers subsection), **Jjaro Chaendlers** (remastered Delta-Warp gravity-well seal), **Ch'chien Wa Bow Guild**, **United Exploration League (UEL)** (remastered interlocking star-delta emblem), **Licensed Private Investigators**, **Chock Pirates**, **Merikann Pirates**, **Ganall Pirates**, and **Technical & Medical Specialists**.
   - Embedded inline emblems, sub-faction strips, and a 10-logo SVG/PNG/WebP heraldry gallery on the Occupations page, and integrated `OCCUPATION_LOGOS` + `resolveCharacterOccupationLogo` into `theEngine` (`OCCUPATION_VISUAL_PROFILES` and `CharacterSheetView.jsx`).
+- **Generated Media Archive & Foreword Credit Portraits** (`src/assets/images/Generated/*.jpg`, `engine/public/images/Generated/*.jpg`, `src/regulum/about/forward/index.html`):
+  - Added 13 generated Genesis RPG race and creator illustrations under `/images/Generated/` and linked **Kevin D. Clarke**, **Noel W. Clarke**, and **Donnay Winterford** on the *Foreword* page to their respective portraits.
 
 ## [1.36.0] - 2026-11-29
 
