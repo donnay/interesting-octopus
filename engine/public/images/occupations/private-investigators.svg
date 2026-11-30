@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Licensed Foundation Private Investigator Shield">
+  <defs>
+    <linearGradient id="pi-bg" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#1e293b" />
+      <stop offset="55%" stop-color="#0f172a" />
+      <stop offset="100%" stop-color="#050811" />
+    </linearGradient>
+    <linearGradient id="pi-brass" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fef3c7" />
+      <stop offset="48%" stop-color="#d97706" />
+      <stop offset="100%" stop-color="#78350f" />
+    </linearGradient>
+  </defs>
+
+  <!-- Classic Detective / Marshal Heater-Badge Silhouette -->
+  <path d="M 256,28 L 434,88 C 442,244 388,388 256,484 C 124,388 70,244 78,88 Z" fill="url(#pi-bg)" stroke="url(#pi-brass)" stroke-width="11" stroke-linejoin="round" />
+  <path d="M 256,50 L 414,102 C 420,238 372,368 256,458 C 140,368 92,238 98,102 Z" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-opacity="0.65" />
+
+  <!-- Top License Scroll -->
+  <rect x="104" y="96" width="304" height="38" rx="6" fill="#070c18" stroke="url(#pi-brass)" stroke-width="2.5" />
+  <text x="256" y="120" text-anchor="middle" fill="#fef3c7" font-family="'Orbitron', 'Arial Black', sans-serif" font-size="14.5" font-weight="900" letter-spacing="2">PRIVATE INVESTIGATOR</text>
+
+  <!-- 9-Pointed Alliance Star Behind Optic Lens -->
+  <polygon points="256.00,150.00 273.79,209.14 325.42,175.27 301.03,232.00 362.36,239.25 307.21,267.03 349.53,312.00 289.42,297.83 292.94,359.49 256.00,310.00 219.06,359.49 222.58,297.83 162.47,312.00 204.79,267.03 149.64,239.25 210.97,232.00 186.58,175.27 238.21,209.14" fill="url(#pi-brass)" opacity="0.88" />
+
+  <!-- 50% Cerebral Computer/Sight Overlay Optic Lens -->
+  <circle cx="256" cy="258" r="70" fill="#06101f" stroke="#e2e8f0" stroke-width="6" />
+  <!-- Left Half: Warm Amber Human Sight / Right Half: Cyan 50% Computer HUD Overlay -->
+  <path d="M 256,194 A 64,64 0 0,1 256,322 Z" fill="#0891b2" opacity="0.45" />
+  <g stroke="#67e8f9" stroke-width="2">
+    <line x1="256" y1="194" x2="256" y2="322" />
+    <line x1="192" y1="258" x2="320" y2="258" />
+    <circle cx="256" cy="258" r="28" fill="none" />
+  </g>
+  <circle cx="256" cy="258" r="9" fill="#fde047" />
+  <!-- Magnifier Handle -->
+  <line x1="306" y1="308" x2="354" y2="356" stroke="url(#pi-brass)" stroke-width="14" stroke-linecap="round" />
+
+  <!-- Lower License Plate -->
+  <rect x="136" y="376" width="240" height="32" rx="6" fill="#070c18" stroke="#38bdf8" stroke-width="2" />
+  <text x="256" y="397" text-anchor="middle" fill="#7dd3fc" font-family="'Share Tech Mono', 'Consolas', monospace" font-size="12.5" font-weight="700" letter-spacing="2">LICENSED • FOUNDATION</text>
+</svg>

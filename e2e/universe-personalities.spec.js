@@ -38,6 +38,20 @@ test.describe('Universe Personalities & Story Cross-Links (#168–#171)', () => 
     await expect(page.locator('a[href="/images/patches/igal-seal.png"]')).toBeVisible();
   });
 
+  test('displays all 10 occupation, guild, and faction logos on Occupations (#175)', async ({ page }) => {
+    await page.goto('/regulum/characters/occupations/index.html');
+    await expect(
+      page.getByRole('heading', { name: /Occupations, Guilds & Factions Heraldry/i })
+    ).toBeVisible();
+    await expect(page.locator('.psf-patch-card')).toHaveCount(10);
+    await expect(page.locator('img[src="/images/occupations/stevin-guild.svg"]').first()).toBeVisible();
+    await expect(page.locator('img[src="/images/occupations/jjaro-guild.svg"]').first()).toBeVisible();
+    await expect(page.locator('img[src="/images/occupations/chchen-wbow-guild.svg"]').first()).toBeVisible();
+    await expect(page.locator('img[src="/images/occupations/uel-league.svg"]').first()).toBeVisible();
+    await expect(page.locator('img[src="/images/occupations/bounty-hunters.svg"]').first()).toBeVisible();
+    await expect(page.locator('a[href="/images/occupations/stevin-guild.png"]')).toBeVisible();
+  });
+
   test('cross-links Caudex Universum stories directly to Universe character sheets', async ({ page }) => {
     await page.goto('/universum/betweentherocks/index.html');
     await expect(page.getByRole('heading', { name: /Dramatis Personae/i })).toBeVisible();

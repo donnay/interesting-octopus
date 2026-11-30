@@ -1,0 +1,128 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Logo of the Ch'chien Wa Bow Trading Guild">
+  <defs>
+    <radialGradient id="cwb-bg" cx="50%" cy="45%" r="58%">
+      <stop offset="0%" stop-color="#4c0519" />
+      <stop offset="62%" stop-color="#1e1b4b" />
+      <stop offset="100%" stop-color="#070614" />
+    </radialGradient>
+    <linearGradient id="cwb-gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fef08a" />
+      <stop offset="48%" stop-color="#f59e0b" />
+      <stop offset="100%" stop-color="#92400e" />
+    </linearGradient>
+    <linearGradient id="cwb-ship" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="55%" stop-color="#bae6fd" />
+      <stop offset="100%" stop-color="#0284c7" />
+    </linearGradient>
+    
+    <path id="cwb-top-arc" d="M 54,256 A 202,202 0 1,1 458,256" fill="none" />
+    <path id="cwb-bot-arc" d="M 48,256 A 208,208 0 0,0 464,256" fill="none" />
+  
+  </defs>
+
+  <!-- Outer Aristocratic Second Sphere Medallion -->
+  <circle cx="256" cy="256" r="242" fill="url(#cwb-bg)" stroke="url(#cwb-gold)" stroke-width="10" />
+  <circle cx="256" cy="256" r="228" fill="none" stroke="#fb7185" stroke-width="2.2" stroke-opacity="0.7" />
+  <circle cx="256" cy="256" r="176" fill="#090718" stroke="url(#cwb-gold)" stroke-width="4" />
+  <g><line x1="419.0" y1="256.0" x2="431.0" y2="256.0" stroke="#fde047" stroke-width="2.2" stroke-opacity="0.75" />
+    <line x1="423.4" y1="270.6" x2="430.3" y2="271.3" stroke="#fde047" stroke-width="1" stroke-opacity="0.35" />
+    <line x1="421.4" y1="285.2" x2="428.3" y2="286.4" stroke="#fde047" stroke-width="1" stroke-opacity="0.35" />
+    <line x1="418.3" y1="299.5" x2="425.0" y2="301.3" stroke="#fde047" stroke-width="1" stroke-opacity="0.35" />
+    <line x1="413.9" y1="313.5" x2="420.4" y2="315.9" stroke="#fde047" stroke-width="1" stroke-opacity="0.35" />
+    <line x1="408.3" y1="327.0" x2="414.6" y2="330.0" stroke="#fde047" stroke-width="1" stroke-opacity="0.35" />
+    <line x1="397.2" y1="337.5" x2="407.6" y2="343.5" stroke="#fde047" stroke-width="2.2" stroke-opacity="0.75" />
+    <line x1="393.6" y1="352.4" x2="399.4" y2="356.4" stroke="#fde047" stroke-width="1" stroke-opacity="0.35" />
+    <line x1="384.7" y1="364.0" x2="390.1" y2="368.5" stroke="#fde047" stroke-width="1" stroke-opacity="0.35" />
+    <line x1="374.8" y1="374.8" x2="379.7" y2="379.7" stroke="#fde047" stroke-width="1" stroke-opacity="0.35" />
+    <line x1="364.0" y1="384.7" x2="368.5" y2="390.1" stroke="#fde047" stroke-width="1" stroke-opacity="0.35" />
+    <line x1="352.4" y1="393.6" x2="356.4" y2="399.4" stroke="#fde047" stroke-width="1" stroke-opacity="0.35" />
+    <line x1="337.5" y1="397.2" x2="343.5" y2="407.6" stroke="#fde047" stroke-width="2.2" stroke-opacity="0.75" />
+    <line x1="327.0" y1="408.3" x2="330.0" y2="414.6" stroke="#fde047" stroke-width="1" stroke-opacity="0.35" />
+    <line x1="313.5" y1="413.9" x2="315.9" y2="420.4" stroke="#fde047" stroke-width="1" stroke-opacity="0.35" />
+    <line x1="299.5" y1="418.3" x2="301.3" y2="425.0" stroke="#fde047" stroke-width="1" stroke-opacity="0.35" />
+    <line x1="285.2" y1="421.4" x2="286.4" y2="428.3" stroke="#fde047" stroke-width="1" stroke-opacity="0.35" />
+    <line x1="270.6" y1="423.4" x2="271.3" y2="430.3" stroke="#fde047" stroke-width="1" stroke-opacity="0.35" />
+    <line x1="256.0" y1="419.0" x2="256.0" y2="431.0" stroke="#fde047" stroke-width="2.2" stroke-opacity="0.75" />
+    <line x1="241.4" y1="423.4" x2="240.7" y2="430.3" stroke="#fde047" stroke-width="1" stroke-opacity="0.35" />
+    <line x1="226.8" y1="421.4" x2="225.6" y2="428.3" stroke="#fde047" stroke-width="1" stroke-opacity="0.35" />
+    <line x1="212.5" y1="418.3" x2="210.7" y2="425.0" stroke="#fde047" stroke-width="1" stroke-opacity="0.35" />
+    <line x1="198.5" y1="413.9" x2="196.1" y2="420.4" stroke="#fde047" stroke-width="1" stroke-opacity="0.35" />
+    <line x1="185.0" y1="408.3" x2="182.0" y2="414.6" stroke="#fde047" stroke-width="1" stroke-opacity="0.35" />
+    <line x1="174.5" y1="397.2" x2="168.5" y2="407.6" stroke="#fde047" stroke-width="2.2" stroke-opacity="0.75" />
+    <line x1="159.6" y1="393.6" x2="155.6" y2="399.4" stroke="#fde047" stroke-width="1" stroke-opacity="0.35" />
+    <line x1="148.0" y1="384.7" x2="143.5" y2="390.1" stroke="#fde047" stroke-width="1" stroke-opacity="0.35" />
+    <line x1="137.2" y1="374.8" x2="132.3" y2="379.7" stroke="#fde047" stroke-width="1" stroke-opacity="0.35" />
+    <line x1="127.3" y1="364.0" x2="121.9" y2="368.5" stroke="#fde047" stroke-width="1" stroke-opacity="0.35" />
+    <line x1="118.4" y1="352.4" x2="112.6" y2="356.4" stroke="#fde047" stroke-width="1" stroke-opacity="0.35" />
+    <line x1="114.8" y1="337.5" x2="104.4" y2="343.5" stroke="#fde047" stroke-width="2.2" stroke-opacity="0.75" />
+    <line x1="103.7" y1="327.0" x2="97.4" y2="330.0" stroke="#fde047" stroke-width="1" stroke-opacity="0.35" />
+    <line x1="98.1" y1="313.5" x2="91.6" y2="315.9" stroke="#fde047" stroke-width="1" stroke-opacity="0.35" />
+    <line x1="93.7" y1="299.5" x2="87.0" y2="301.3" stroke="#fde047" stroke-width="1" stroke-opacity="0.35" />
+    <line x1="90.6" y1="285.2" x2="83.7" y2="286.4" stroke="#fde047" stroke-width="1" stroke-opacity="0.35" />
+    <line x1="88.6" y1="270.6" x2="81.7" y2="271.3" stroke="#fde047" stroke-width="1" stroke-opacity="0.35" />
+    <line x1="93.0" y1="256.0" x2="81.0" y2="256.0" stroke="#fde047" stroke-width="2.2" stroke-opacity="0.75" />
+    <line x1="88.6" y1="241.4" x2="81.7" y2="240.7" stroke="#fde047" stroke-width="1" stroke-opacity="0.35" />
+    <line x1="90.6" y1="226.8" x2="83.7" y2="225.6" stroke="#fde047" stroke-width="1" stroke-opacity="0.35" />
+    <line x1="93.7" y1="212.5" x2="87.0" y2="210.7" stroke="#fde047" stroke-width="1" stroke-opacity="0.35" />
+    <line x1="98.1" y1="198.5" x2="91.6" y2="196.1" stroke="#fde047" stroke-width="1" stroke-opacity="0.35" />
+    <line x1="103.7" y1="185.0" x2="97.4" y2="182.0" stroke="#fde047" stroke-width="1" stroke-opacity="0.35" />
+    <line x1="114.8" y1="174.5" x2="104.4" y2="168.5" stroke="#fde047" stroke-width="2.2" stroke-opacity="0.75" />
+    <line x1="118.4" y1="159.6" x2="112.6" y2="155.6" stroke="#fde047" stroke-width="1" stroke-opacity="0.35" />
+    <line x1="127.3" y1="148.0" x2="121.9" y2="143.5" stroke="#fde047" stroke-width="1" stroke-opacity="0.35" />
+    <line x1="137.2" y1="137.2" x2="132.3" y2="132.3" stroke="#fde047" stroke-width="1" stroke-opacity="0.35" />
+    <line x1="148.0" y1="127.3" x2="143.5" y2="121.9" stroke="#fde047" stroke-width="1" stroke-opacity="0.35" />
+    <line x1="159.6" y1="118.4" x2="155.6" y2="112.6" stroke="#fde047" stroke-width="1" stroke-opacity="0.35" />
+    <line x1="174.5" y1="114.8" x2="168.5" y2="104.4" stroke="#fde047" stroke-width="2.2" stroke-opacity="0.75" />
+    <line x1="185.0" y1="103.7" x2="182.0" y2="97.4" stroke="#fde047" stroke-width="1" stroke-opacity="0.35" />
+    <line x1="198.5" y1="98.1" x2="196.1" y2="91.6" stroke="#fde047" stroke-width="1" stroke-opacity="0.35" />
+    <line x1="212.5" y1="93.7" x2="210.7" y2="87.0" stroke="#fde047" stroke-width="1" stroke-opacity="0.35" />
+    <line x1="226.8" y1="90.6" x2="225.6" y2="83.7" stroke="#fde047" stroke-width="1" stroke-opacity="0.35" />
+    <line x1="241.4" y1="88.6" x2="240.7" y2="81.7" stroke="#fde047" stroke-width="1" stroke-opacity="0.35" />
+    <line x1="256.0" y1="93.0" x2="256.0" y2="81.0" stroke="#fde047" stroke-width="2.2" stroke-opacity="0.75" />
+    <line x1="270.6" y1="88.6" x2="271.3" y2="81.7" stroke="#fde047" stroke-width="1" stroke-opacity="0.35" />
+    <line x1="285.2" y1="90.6" x2="286.4" y2="83.7" stroke="#fde047" stroke-width="1" stroke-opacity="0.35" />
+    <line x1="299.5" y1="93.7" x2="301.3" y2="87.0" stroke="#fde047" stroke-width="1" stroke-opacity="0.35" />
+    <line x1="313.5" y1="98.1" x2="315.9" y2="91.6" stroke="#fde047" stroke-width="1" stroke-opacity="0.35" />
+    <line x1="327.0" y1="103.7" x2="330.0" y2="97.4" stroke="#fde047" stroke-width="1" stroke-opacity="0.35" />
+    <line x1="337.5" y1="114.8" x2="343.5" y2="104.4" stroke="#fde047" stroke-width="2.2" stroke-opacity="0.75" />
+    <line x1="352.4" y1="118.4" x2="356.4" y2="112.6" stroke="#fde047" stroke-width="1" stroke-opacity="0.35" />
+    <line x1="364.0" y1="127.3" x2="368.5" y2="121.9" stroke="#fde047" stroke-width="1" stroke-opacity="0.35" />
+    <line x1="374.8" y1="137.2" x2="379.7" y2="132.3" stroke="#fde047" stroke-width="1" stroke-opacity="0.35" />
+    <line x1="384.7" y1="148.0" x2="390.1" y2="143.5" stroke="#fde047" stroke-width="1" stroke-opacity="0.35" />
+    <line x1="393.6" y1="159.6" x2="399.4" y2="155.6" stroke="#fde047" stroke-width="1" stroke-opacity="0.35" />
+    <line x1="397.2" y1="174.5" x2="407.6" y2="168.5" stroke="#fde047" stroke-width="2.2" stroke-opacity="0.75" />
+    <line x1="408.3" y1="185.0" x2="414.6" y2="182.0" stroke="#fde047" stroke-width="1" stroke-opacity="0.35" />
+    <line x1="413.9" y1="198.5" x2="420.4" y2="196.1" stroke="#fde047" stroke-width="1" stroke-opacity="0.35" />
+    <line x1="418.3" y1="212.5" x2="425.0" y2="210.7" stroke="#fde047" stroke-width="1" stroke-opacity="0.35" />
+    <line x1="421.4" y1="226.8" x2="428.3" y2="225.6" stroke="#fde047" stroke-width="1" stroke-opacity="0.35" />
+    <line x1="423.4" y1="241.4" x2="430.3" y2="240.7" stroke="#fde047" stroke-width="1" stroke-opacity="0.35" /></g>
+
+  <!-- Rim Inscriptions -->
+  <text fill="#fef3c7" font-family="'Orbitron', 'Arial Black', sans-serif" font-size="18.5" font-weight="800" letter-spacing="3.6">
+    <textPath href="#cwb-top-arc" startOffset="50%" text-anchor="middle">CH'CHIEN WA BOW GUILD</textPath>
+  </text>
+  <text fill="#fda4af" font-family="'Share Tech Mono', 'Consolas', monospace" font-size="14.5" font-weight="700" letter-spacing="2.8">
+    <textPath href="#cwb-bot-arc" startOffset="50%" text-anchor="middle">MARDASHARU • SECOND SPHERE EXPRESS</textPath>
+  </text>
+
+  <!-- Anthrani Precision Astrolabe Navigation Rings -->
+  <g fill="none" stroke-width="2.4">
+    <ellipse cx="256" cy="248" rx="134" ry="44" transform="rotate(-28 256 248)" stroke="#38bdf8" stroke-opacity="0.85" />
+    <ellipse cx="256" cy="248" rx="134" ry="44" transform="rotate(28 256 248)" stroke="url(#cwb-gold)" stroke-opacity="0.9" />
+    <circle cx="256" cy="248" r="96" stroke="#fb7185" stroke-width="1.6" stroke-dasharray="6 5" />
+  </g>
+
+  <!-- Sleek High-Velocity Express Cruiser Dart -->
+  <polygon points="256,112 312,306 256,272 200,306" fill="url(#cwb-ship)" stroke="#f8fafc" stroke-width="2.5" stroke-linejoin="round" />
+  <polygon points="256,128 286,286 256,264" fill="#38bdf8" opacity="0.65" />
+  <!--Swept Forward Canards -->
+  <polygon points="222,232 162,276 210,268" fill="url(#cwb-gold)" />
+  <polygon points="290,232 350,276 302,268" fill="url(#cwb-gold)" />
+  <!-- Delta-Warp Thruster Plume -->
+  <polygon points="244,278 256,338 268,278" fill="#38bdf8" />
+
+  <!-- Guild Honour Plaque -->
+  <rect x="138" y="340" width="236" height="36" rx="7" fill="#16091d" stroke="url(#cwb-gold)" stroke-width="2.8" />
+  <text x="256" y="363" text-anchor="middle" fill="#fef08a" font-family="'Share Tech Mono', 'Consolas', monospace" font-size="12.5" font-weight="700" letter-spacing="1.6">ANTHRANI NAV • D-WARP</text>
+</svg>

@@ -176,6 +176,7 @@ export const RACE_VISUAL_PROFILES = {
 export const OCCUPATION_VISUAL_PROFILES = {
   bounty_hunter: {
     name: 'Bounty Hunter / Assassin',
+    logoUrl: '/images/occupations/bounty-hunters.svg',
     gallery: [
       { url: '/images/WomanAndSphereGun.webp', label: 'Hunter with Target Tracking Weapon' },
       { url: '/images/Full_Pirate.webp', label: 'Armored Outer Rim Bounty Hunter' }
@@ -184,7 +185,9 @@ export const OCCUPATION_VISUAL_PROFILES = {
   },
   chaendler_chchien: {
     name: "Chaendler (Ch'chien Wa Bow)",
+    logoUrl: '/images/occupations/chchen-wbow-guild.svg',
     gallery: [
+      { url: '/images/occupations/chchen-wbow-guild.webp', label: "Ch'chien Wa Bow Guild Crest" },
       { url: '/images/HistoryChaendler.webp', label: "Chaendler Diplomatic Merchant" },
       { url: '/images/Full_Trader.webp', label: "Frontier Mercantile Factor" }
     ],
@@ -192,16 +195,18 @@ export const OCCUPATION_VISUAL_PROFILES = {
   },
   chaendler_jjaro: {
     name: 'Chaendler (JJaro Guildsman)',
+    logoUrl: '/images/occupations/jjaro-guild.svg',
     gallery: [
-      { url: '/images/Jjaro.webp', label: 'JJaro Corporate Guild Factor' },
+      { url: '/images/occupations/jjaro-guild.webp', label: 'JJaro Corporate Guild Factor' },
       { url: '/images/Full_TraderWoman.webp', label: 'Guild Commercial Envoy' }
     ],
     visualDescription: 'High-tech corporate business tunic, holographic inventory pad, biometric merchant seals, diplomatic security sidearm.'
   },
   chaendler_stevin: {
     name: 'Chaendler (Stevin Guildsman)',
+    logoUrl: '/images/occupations/stevin-guild.svg',
     gallery: [
-      { url: '/images/Stevin.webp', label: 'Stevin Guild Logistics Broker' },
+      { url: '/images/occupations/stevin-guild.webp', label: 'Stevin Guild Logistics Broker' },
       { url: '/images/BusinessWoman.webp', label: 'Interstellar Trade Executive' }
     ],
     visualDescription: 'Practical commercial duster, manifest tablet, multi-pocket currency belt, durable starport traveling boots.'
@@ -216,6 +221,7 @@ export const OCCUPATION_VISUAL_PROFILES = {
   },
   explorer_prospector: {
     name: 'Explorer (Prospector)',
+    logoUrl: '/images/occupations/uel-league.svg',
     gallery: [
       { url: '/images/Full_Explorer.webp', label: 'Planetary Prospector Gear' },
       { url: '/images/EebekEncumbered.webp', label: 'Heavy Mineral Assay Rig' }
@@ -224,6 +230,7 @@ export const OCCUPATION_VISUAL_PROFILES = {
   },
   explorer_scout: {
     name: 'Explorer (Scout)',
+    logoUrl: '/images/occupations/uel-league.svg',
     gallery: [
       { url: '/images/Full_Explorer.webp', label: 'Frontier Reconnaissance Scout' },
       { url: '/images/Adventures.webp', label: 'Uncharted World Expedition' }
@@ -232,6 +239,7 @@ export const OCCUPATION_VISUAL_PROFILES = {
   },
   investigator_ccop: {
     name: 'Investigator (CCOP Field Agent)',
+    logoUrl: '/images/patches/ccop-patch.svg',
     gallery: [
       { url: '/images/Full_MilitaryAeroSpaceSecurity.webp', label: 'CCOP Law Enforcement Tactical Agent' }
     ],
@@ -239,6 +247,7 @@ export const OCCUPATION_VISUAL_PROFILES = {
   },
   investigator_corp: {
     name: 'Investigator (Corporate Spy)',
+    logoUrl: '/images/occupations/private-investigators.svg',
     gallery: [
       { url: '/images/BusinessWoman.webp', label: 'Corporate Intelligence Operative' }
     ],
@@ -246,6 +255,7 @@ export const OCCUPATION_VISUAL_PROFILES = {
   },
   investigator_free: {
     name: 'Investigator (Freelancer)',
+    logoUrl: '/images/occupations/private-investigators.svg',
     gallery: [
       { url: '/images/Full_Explorer.webp', label: 'Private Investigator Spacer' }
     ],
@@ -275,6 +285,7 @@ export const OCCUPATION_VISUAL_PROFILES = {
   },
   pirate_chock: {
     name: 'Pirate / Smuggler (Chock)',
+    logoUrl: '/images/occupations/chock-pirates.svg',
     gallery: [
       { url: '/images/Full_Pirate.webp', label: 'Void Corsair Raider' },
       { url: '/images/AracnianPirateBase.webp', label: 'Smuggler Haven Outpost' }
@@ -283,6 +294,7 @@ export const OCCUPATION_VISUAL_PROFILES = {
   },
   pirate_gannal: {
     name: 'Pirate / Smuggler (Gannal)',
+    logoUrl: '/images/occupations/ganall-pirates.svg',
     gallery: [
       { url: '/images/Full_Pirate.webp', label: 'Gannal Syndicate Smuggler' }
     ],
@@ -290,6 +302,7 @@ export const OCCUPATION_VISUAL_PROFILES = {
   },
   pirate_marikann: {
     name: 'Pirate / Smuggler (Marikann)',
+    logoUrl: '/images/occupations/merikann-pirates.svg',
     gallery: [
       { url: '/images/Full_Pirate.webp', label: 'Marikann Freebooter' }
     ],
@@ -312,6 +325,7 @@ export const OCCUPATION_VISUAL_PROFILES = {
   },
   specialist_medic: {
     name: 'Specialist (Medic)',
+    logoUrl: '/images/occupations/specialists-crest.svg',
     gallery: [
       { url: '/images/Wehavethebiotechnology.webp', label: 'Bio-Surgical Field Specialist' }
     ],
@@ -319,6 +333,7 @@ export const OCCUPATION_VISUAL_PROFILES = {
   },
   specialist_tech: {
     name: 'Specialist (Tech)',
+    logoUrl: '/images/occupations/specialists-crest.svg',
     gallery: [
       { url: '/images/Tech-ThermalSuit.webp', label: 'Hazardous Engineering Specialist' },
       { url: '/images/FaborianAnatomical.webp', label: 'Master Cyber-Artisan Tech' }
