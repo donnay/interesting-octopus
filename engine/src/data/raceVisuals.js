@@ -140,11 +140,11 @@ export const RACE_VISUAL_PROFILES = {
   tanaian: {
     name: 'Tanaian',
     image: '/images/Tanaian-grey.webp',
-    anatomicalImage: '/images/TanaianAnatomical-small.webp',
+    anatomicalImage: '/images/TanaianAnatomical.webp',
     bwImage: '/images/Tanaian-core-close-up.webp',
     gallery: [
       { url: '/images/Tanaian-grey.webp', label: 'Tanaian Synthetic Lifeform' },
-      { url: '/images/TanaianAnatomical-small.webp', label: 'Tanaian Biomechanical Chassis' },
+      { url: '/images/TanaianAnatomical.webp', label: 'Tanaian Biomechanical Chassis' },
       { url: '/images/Tanaian-core-close-up.webp', label: 'Tanaian Power Core Enclosure' }
     ],
     visualDescription: 'Artificially engineered biomechanical lifeform. Enormous physical constitution, crystalline or metallic chassis core, stoic and synthetic facial geometry, hyper-dense synthetic musculature, glowing core power housing.'
