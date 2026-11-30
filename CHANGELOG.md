@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+## [1.38.0] - 2026-11-29
+
 ### Added
 - **Photorealistic Translucent d10 Dice Illustration** (`src/assets/images/three-d10-dice.webp`, `src/regulum/index.html`):
   - Generated and embedded a photorealistic translucent blue/red/green d10 dice illustration (with unique `0–9` digits) into the `#dice_rolls` section of *Caudex Regulum*.
