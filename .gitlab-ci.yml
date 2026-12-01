@@ -4,7 +4,7 @@ stages:
   - release
 
 default:
-  image: node:20
+  image: node:22
   cache:
     key: ${CI_COMMIT_REF_SLUG}
     paths:
