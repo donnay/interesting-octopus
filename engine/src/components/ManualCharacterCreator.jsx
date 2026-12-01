@@ -1,5 +1,5 @@
-import React, { useState, useMemo, useRef } from 'react';
-import { useNavigate } from 'react-router-dom';
+import React, { useState, useMemo, useRef, useEffect } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
   ATTRIBUTE_BASES,
   BACKGROUND_SKILLS_TABLE_6,
@@ -27,7 +27,7 @@ import {
   getStoredGeminiApiKey
 } from '../services/geminiService';
 import { optimizeImageForStorage } from '../utils/imageOptimizer';
-import { saveCharacter } from '../services/characterService';
+import { getCharacterById, saveCharacter } from '../services/characterService';
 import { AIPC_DOCTRINES, inferDefaultAiDoctrine } from '../data/aipcDoctrines';
 import { trackEvent } from '../utils/analytics';
 import { useAuth } from '../context/AuthContext';
@@ -53,6 +53,7 @@ import {
 } from 'lucide-react';
 
 const SHOP_DRAFT_CHAR_KEY = 'genesis_shop_draft_character';
+const MANUAL_DRAFT_STORAGE_KEY = 'genesis_manual_character_draft_v1';
 
 const PHYSICAL_ATTR_META = [
   { key: 'ps', label: 'PS', full: 'Physical Strength' },
@@ -110,6 +111,11 @@ function parseNumericInput(value, fallback = 0) {
 export default function ManualCharacterCreator({ onSaveSuccess, onOpenAuth, onOpenShop }) {
   const { user } = useAuth();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const editCharId = searchParams.get('edit') || null;
+  const [loadingEdit, setLoadingEdit] = useState(Boolean(editCharId));
+  const [draftRestored, setDraftRestored] = useState(false);
+  const draftHydratedRef = useRef(false);
 
   // Section 1: Identity & Vitals
   const [name, setName] = useState('');
@@ -182,6 +188,232 @@ export default function ManualCharacterCreator({ onSaveSuccess, onOpenAuth, onOp
   const [calcNotice, setCalcNotice] = useState('');
   const [saving, setSaving] = useState(false);
   const [saveStatus, setSaveStatus] = useState('');
+
+  // Load existing character when opened in edit mode (/machina/manual?edit=<id>)
+  const userUid = user?.uid || null;
+  useEffect(() => {
+    if (!editCharId) {
+      setLoadingEdit(false);
+      return;
+    }
+    if (!userUid) {
+      setLoadingEdit(false);
+      setSaveStatus('auth_required');
+      return;
+    }
+
+    let cancelled = false;
+    setLoadingEdit(true);
+    getCharacterById(userUid, editCharId)
+      .then((char) => {
+        if (cancelled) return;
+        if (!char) {
+          setSaveStatus('Could not find that character in your Vault.');
+          setLoadingEdit(false);
+          return;
+        }
+        setName(char.name || '');
+        setSex(char.sex || 'Female');
+        const rKey = char.raceKey || 'human';
+        setSelectedRaceKey(rKey);
+        const occId = char.vitals?.occupationId || char.occupation || OCCUPATIONS_TABLE_14[0].id;
+        setSelectedOccupation(
+          OCCUPATIONS_TABLE_14.some((o) => o.id === occId) ? occId : OCCUPATIONS_TABLE_14[0].id
+        );
+        const occName = char.vitals?.occupationName || char.occupationName || '';
+        const matchedOcc = OCCUPATIONS_TABLE_14.find((o) => o.id === occId);
+        setCustomOccupationName(matchedOcc && occName === matchedOcc.name ? '' : occName);
+
+        setAge(char.vitals?.age != null ? String(char.vitals.age) : '');
+        setHeight(char.vitals?.height != null ? String(char.vitals.height) : '');
+        setMass(char.vitals?.mass != null ? String(char.vitals.mass) : '');
+        setCredits(char.vitals?.credits != null ? String(char.vitals.credits) : '');
+
+        setControlMode(char.controlMode === 'aiPC' ? 'aiPC' : 'pc');
+        setAiDoctrine(char.aiDoctrine || 'vanguard');
+        setAiPersona(char.aiPersona || '');
+
+        const a = char.attributes || {};
+        setAttrInputs({
+          ps: a.ps != null ? String(a.ps) : '',
+          ag: a.ag != null ? String(a.ag) : '',
+          co: a.co != null ? String(a.co) : '',
+          pr: a.pr != null ? String(a.pr) : '',
+          ws: a.ws != null ? String(a.ws) : '',
+          it: a.it != null ? String(a.it) : '',
+          mc: a.mc != null ? String(a.mc) : '',
+          in: a.in != null ? String(a.in) : '',
+          appearance: (char.appearance ?? a.appearance) != null ? String(char.appearance ?? a.appearance) : ''
+        });
+
+        const sec = char.secondaryStats || {};
+        setSecondaryInputs({
+          aim: sec.aim != null ? String(sec.aim) : '',
+          brawl: sec.brawl != null ? String(sec.brawl) : '',
+          move: sec.move != null ? String(sec.move) : ''
+        });
+
+        if (char.damagePoints && typeof char.damagePoints === 'object') {
+          const baseDmg = buildBlankDamagePoints(rKey);
+          Object.entries(char.damagePoints).forEach(([k, seg]) => {
+            if (baseDmg[k] && seg) {
+              baseDmg[k] = {
+                ...baseDmg[k],
+                current: seg.current != null ? String(seg.current) : '',
+                max: seg.max != null ? String(seg.max) : ''
+              };
+            }
+          });
+          setDamagePoints(baseDmg);
+        } else {
+          setDamagePoints(buildBlankDamagePoints(rKey));
+        }
+
+        if (Array.isArray(char.sheetSkills) && char.sheetSkills.length > 0) {
+          const byId = new Map(char.sheetSkills.map((s) => [s.id, s]));
+          setSheetSkills(
+            buildBlankSheetSkills().map((blank) => {
+              const found = byId.get(blank.id);
+              if (!found) return blank;
+              return {
+                ...blank,
+                ...found,
+                aptitude: found.aptitude != null ? String(found.aptitude) : ''
+              };
+            })
+          );
+        }
+        if (Array.isArray(char.enculturedSkills)) setEnculturedSkills(char.enculturedSkills);
+
+        setEquipmentNotes(char.equipmentNotes || '');
+        setWeaponsNotes(char.weaponsNotes || '');
+        setVehiclesNotes(char.vehiclesNotes || '');
+        setCommentsNotes(char.commentsNotes || '');
+        setNarrative(char.narrative || '');
+        setImageUrl(char.imageUrl || '');
+        setPortraitPrompt(char.portraitPrompt || '');
+        setPortraitSeed(char.portraitSeed ?? null);
+        setLoadingEdit(false);
+      })
+      .catch((err) => {
+        if (!cancelled) {
+          console.error('Failed to load character for manual editing:', err);
+          setSaveStatus(`Could not load character: ${err.message}`);
+          setLoadingEdit(false);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [editCharId, userUid]);
+
+  // Restore localStorage draft on mount when creating a new manual character
+  useEffect(() => {
+    if (editCharId || draftHydratedRef.current) return;
+    draftHydratedRef.current = true;
+    try {
+      const raw = localStorage.getItem(MANUAL_DRAFT_STORAGE_KEY);
+      if (!raw) return;
+      const draft = JSON.parse(raw);
+      if (!draft || typeof draft !== 'object') return;
+      if (draft.name) setName(draft.name);
+      if (draft.sex) setSex(draft.sex);
+      if (draft.selectedRaceKey) setSelectedRaceKey(draft.selectedRaceKey);
+      if (draft.selectedOccupation) setSelectedOccupation(draft.selectedOccupation);
+      if (draft.customOccupationName) setCustomOccupationName(draft.customOccupationName);
+      if (draft.age != null) setAge(String(draft.age));
+      if (draft.height != null) setHeight(String(draft.height));
+      if (draft.mass != null) setMass(String(draft.mass));
+      if (draft.credits != null) setCredits(String(draft.credits));
+      if (draft.controlMode) setControlMode(draft.controlMode);
+      if (draft.aiDoctrine) setAiDoctrine(draft.aiDoctrine);
+      if (draft.aiPersona) setAiPersona(draft.aiPersona);
+      if (draft.attrInputs) setAttrInputs((prev) => ({ ...prev, ...draft.attrInputs }));
+      if (draft.secondaryInputs) setSecondaryInputs((prev) => ({ ...prev, ...draft.secondaryInputs }));
+      if (draft.damagePoints) setDamagePoints(draft.damagePoints);
+      if (Array.isArray(draft.sheetSkills) && draft.sheetSkills.length > 0) setSheetSkills(draft.sheetSkills);
+      if (Array.isArray(draft.enculturedSkills)) setEnculturedSkills(draft.enculturedSkills);
+      if (draft.equipmentNotes) setEquipmentNotes(draft.equipmentNotes);
+      if (draft.weaponsNotes) setWeaponsNotes(draft.weaponsNotes);
+      if (draft.vehiclesNotes) setVehiclesNotes(draft.vehiclesNotes);
+      if (draft.commentsNotes) setCommentsNotes(draft.commentsNotes);
+      if (draft.narrative) setNarrative(draft.narrative);
+      setDraftRestored(true);
+    } catch (err) {
+      console.warn('Could not restore manual character draft:', err);
+    }
+  }, [editCharId]);
+
+  // Autosave draft to localStorage while creating a new character (debounced)
+  useEffect(() => {
+    if (editCharId) return;
+    const hasMeaningfulInput =
+      Boolean(name.trim()) ||
+      Object.values(attrInputs).some((v) => v !== '') ||
+      Boolean(narrative.trim()) ||
+      Boolean(equipmentNotes.trim()) ||
+      Boolean(weaponsNotes.trim());
+    if (!hasMeaningfulInput) return;
+
+    const timer = setTimeout(() => {
+      try {
+        const draft = {
+          name,
+          sex,
+          selectedRaceKey,
+          selectedOccupation,
+          customOccupationName,
+          age,
+          height,
+          mass,
+          credits,
+          controlMode,
+          aiDoctrine,
+          aiPersona,
+          attrInputs,
+          secondaryInputs,
+          damagePoints,
+          sheetSkills,
+          enculturedSkills,
+          equipmentNotes,
+          weaponsNotes,
+          vehiclesNotes,
+          commentsNotes,
+          narrative
+        };
+        localStorage.setItem(MANUAL_DRAFT_STORAGE_KEY, JSON.stringify(draft));
+      } catch (err) {
+        console.warn('Could not autosave manual character draft:', err);
+      }
+    }, 350);
+
+    return () => clearTimeout(timer);
+  }, [
+    editCharId,
+    name,
+    sex,
+    selectedRaceKey,
+    selectedOccupation,
+    customOccupationName,
+    age,
+    height,
+    mass,
+    credits,
+    controlMode,
+    aiDoctrine,
+    aiPersona,
+    attrInputs,
+    secondaryInputs,
+    damagePoints,
+    sheetSkills,
+    enculturedSkills,
+    equipmentNotes,
+    weaponsNotes,
+    vehiclesNotes,
+    commentsNotes,
+    narrative
+  ]);
 
   const raceAvg = RACIAL_AVERAGES[selectedRaceKey] || RACIAL_AVERAGES.human;
   const raceBase = ATTRIBUTE_BASES[selectedRaceKey] || ATTRIBUTE_BASES.human;
@@ -385,6 +617,10 @@ export default function ManualCharacterCreator({ onSaveSuccess, onOpenAuth, onOp
     setGenerationSource('');
     setCalcNotice('');
     setSaveStatus('');
+    setDraftRestored(false);
+    try {
+      localStorage.removeItem(MANUAL_DRAFT_STORAGE_KEY);
+    } catch {}
   };
 
   const toggleOccPicExclusion = (url) => {
@@ -619,16 +855,26 @@ export default function ManualCharacterCreator({ onSaveSuccess, onOpenAuth, onOp
         createdAtClient: new Date().toISOString()
       };
 
-      await saveCharacter(user.uid, charData);
+      await saveCharacter(user.uid, charData, editCharId || null);
+      if (!editCharId) {
+        try {
+          localStorage.removeItem(MANUAL_DRAFT_STORAGE_KEY);
+        } catch {}
+        setDraftRestored(false);
+      }
       trackEvent('character_save', {
-        engine_module: 'manual_creator',
+        engine_module: editCharId ? 'manual_editor' : 'manual_creator',
         species: selectedRaceKey,
         occupation: selectedOccupation,
         control_mode: controlMode,
         ai_doctrine: controlMode === 'aiPC' ? aiDoctrine : undefined,
         is_anonymous: Boolean(user.isAnonymous)
       });
-      setSaveStatus('Character successfully stored in your Cloud Foundation Database!');
+      setSaveStatus(
+        editCharId
+          ? 'Character changes saved to your Cloud Foundation Database!'
+          : 'Character successfully stored in your Cloud Foundation Database!'
+      );
       if (onSaveSuccess) onSaveSuccess();
     } catch (err) {
       console.error(err);
@@ -665,10 +911,14 @@ export default function ManualCharacterCreator({ onSaveSuccess, onOpenAuth, onOp
           <div>
             <div className="flex items-center space-x-2 text-cyan-400 font-mono text-xs uppercase tracking-wider mb-1">
               <FileEdit className="w-4 h-4" />
-              <span>Direct Sheet Entry &amp; Custom Operative Builder</span>
+              <span>
+                {editCharId
+                  ? 'Editing Saved Vault Operative'
+                  : 'Direct Sheet Entry & Custom Operative Builder'}
+              </span>
             </div>
             <h2 className="text-3xl font-black font-['Orbitron'] tracking-wider text-white">
-              MANUAL CHARACTER CREATOR
+              {editCharId ? 'EDIT CHARACTER SHEET' : 'MANUAL CHARACTER CREATOR'}
             </h2>
             <p className="text-sm text-slate-400 mt-1 max-w-2xl">
               Transcribe an existing tabletop Genesis RPG character sheet or author a custom operative from scratch. Leave fields purely manual, or click{' '}
@@ -716,6 +966,25 @@ export default function ManualCharacterCreator({ onSaveSuccess, onOpenAuth, onOp
             </button>
           </div>
         </div>
+
+        {loadingEdit && (
+          <div className="mt-4 p-3 rounded-xl bg-slate-900/80 border border-cyan-500/40 text-xs font-mono text-cyan-300 animate-pulse">
+            Loading operative dossier from your Vault...
+          </div>
+        )}
+
+        {draftRestored && !editCharId && (
+          <div className="mt-4 p-3 rounded-xl bg-amber-950/30 border border-amber-500/40 text-xs font-mono text-amber-200 flex items-center justify-between gap-2">
+            <span>Unsaved draft restored from browser storage (auto-saves as you type).</span>
+            <button
+              type="button"
+              onClick={handleResetForm}
+              className="px-2.5 py-1 rounded-lg bg-slate-900 border border-amber-500/40 text-amber-300 hover:text-white cursor-pointer shrink-0"
+            >
+              Clear Draft
+            </button>
+          </div>
+        )}
 
         {calcNotice && (
           <div className="mt-4 p-3 rounded-xl bg-cyan-950/40 border border-cyan-500/40 text-xs font-mono text-cyan-200 flex items-center space-x-2">

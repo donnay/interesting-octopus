@@ -482,6 +482,7 @@ function AppContent() {
                   onSelectCharacter={handleOpenCharacterModal}
                   onOpenAuth={() => setIsAuthOpen(true)}
                   onOpenManual={() => navigate('/manual')}
+                  onEditCharacter={(char) => navigate(`/manual?edit=${encodeURIComponent(char.id)}`)}
                 />
               }
             />
