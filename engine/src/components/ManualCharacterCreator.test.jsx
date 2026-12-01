@@ -4,6 +4,7 @@ import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 
 const mockSaveCharacter = vi.fn();
+const mockGetCharacterById = vi.fn();
 
 vi.mock('../context/AuthContext', () => ({
   useAuth: () => ({
@@ -17,7 +18,8 @@ vi.mock('../context/AuthContext', () => ({
 }));
 
 vi.mock('../services/characterService', () => ({
-  saveCharacter: (...args) => mockSaveCharacter(...args)
+  saveCharacter: (...args) => mockSaveCharacter(...args),
+  getCharacterById: (...args) => mockGetCharacterById(...args)
 }));
 
 vi.mock('../utils/imageOptimizer', () => ({
@@ -32,8 +34,10 @@ import ManualCharacterCreator from './ManualCharacterCreator';
 
 describe('ManualCharacterCreator', () => {
   beforeEach(() => {
+    localStorage.clear();
     mockSaveCharacter.mockReset();
     mockSaveCharacter.mockResolvedValue('manual-char-123');
+    mockGetCharacterById.mockReset();
   });
 
   it('starts with blank manual fields and does not overwrite derived stats while typing', () => {
@@ -102,5 +106,65 @@ describe('ManualCharacterCreator', () => {
     expect(payload.weaponsNotes).toBe('Mazer Pistol, Flak Vest');
     expect(payload.sheetSkills.length).toBeGreaterThan(50);
     expect(onSaveSuccess).toHaveBeenCalledTimes(1);
+  });
+
+  it('restores an unsaved draft from localStorage and clears it on reset', () => {
+    localStorage.setItem(
+      'genesis_manual_character_draft_v1',
+      JSON.stringify({
+        name: 'Draft Captain',
+        attrInputs: { ps: '66', ag: '', co: '', pr: '', ws: '', it: '', mc: '', in: '', appearance: '' }
+      })
+    );
+
+    render(
+      <MemoryRouter>
+        <ManualCharacterCreator />
+      </MemoryRouter>
+    );
+
+    expect(screen.getByLabelText(/Character Name/i).value).toBe('Draft Captain');
+    expect(screen.getByLabelText('PS').value).toBe('66');
+    expect(screen.getByText(/Unsaved draft restored/i)).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: /Clear Draft/i }));
+    expect(screen.getByLabelText(/Character Name/i).value).toBe('');
+    expect(localStorage.getItem('genesis_manual_character_draft_v1')).toBeNull();
+  });
+
+  it('loads and updates an existing character in-place when ?edit=<id> is provided', async () => {
+    mockGetCharacterById.mockResolvedValue({
+      id: 'char-edit-42',
+      name: 'Commander Nyx',
+      sex: 'Female',
+      raceKey: 'human',
+      attributes: { ps: 58, ag: 72, co: 61, pr: 64, ws: 55, it: 78, mc: 68, in: 60 },
+      secondaryStats: { aim: 73, brawl: 64, move: 64 },
+      vitals: { age: 31, height: 1.72, mass: 68, credits: 3200, occupationName: 'Scout' },
+      weaponsNotes: 'Laser Carbine'
+    });
+
+    render(
+      <MemoryRouter initialEntries={['/manual?edit=char-edit-42']}>
+        <ManualCharacterCreator />
+      </MemoryRouter>
+    );
+
+    await waitFor(() => {
+      expect(screen.getByLabelText(/Character Name/i).value).toBe('Commander Nyx');
+    });
+
+    fireEvent.change(screen.getByLabelText(/Character Name/i), {
+      target: { value: 'Commander Nyx Prime' }
+    });
+    fireEvent.click(screen.getByRole('button', { name: /Save Character to Cloud/i }));
+
+    await waitFor(() => {
+      expect(mockSaveCharacter).toHaveBeenCalledTimes(1);
+    });
+    const [uid, payload, charId] = mockSaveCharacter.mock.calls[0];
+    expect(uid).toBe('test-user-1');
+    expect(charId).toBe('char-edit-42');
+    expect(payload.name).toBe('Commander Nyx Prime');
   });
 });

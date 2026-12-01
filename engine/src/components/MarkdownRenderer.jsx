@@ -71,7 +71,7 @@ export function MarkdownRenderer({ content, className = '' }) {
     }
 
     // Horizontal Rule (--- or ***)
-    if (/^(\-{3,}|\*{3,}|_{3,})$/.test(trimmed)) {
+    if (/^(-{3,}|\*{3,}|_{3,})$/.test(trimmed)) {
       flushAll();
       blocks.push({ type: 'hr' });
       continue;
@@ -102,7 +102,7 @@ export function MarkdownRenderer({ content, className = '' }) {
     }
 
     // Unordered list: - item or * item
-    const ulMatch = rawLine.match(/^[\*\-]\s+(.+)$/);
+    const ulMatch = rawLine.match(/^[*-]\s+(.+)$/);
     if (ulMatch) {
       flushParagraph();
       if (!currentList || currentList.type !== 'ul') {
@@ -138,7 +138,7 @@ export function MarkdownRenderer({ content, className = '' }) {
 
     // Tokenize text into spans: code, bold, italic, strikethrough, links
     // Regex matches inline code `code`, bold **text**, italic *text*, links [label](url), strike ~~text~~
-    const regex = /(`[^`]+`|\*\*[^*]+\*\*|__[^_]+__|~~[^~]+~~|\*[^*]+\*|_[^_]+_|\[[^\]]+\]\([^\)]+\))/g;
+    const regex = /(`[^`]+`|\*\*[^*]+\*\*|__[^_]+__|~~[^~]+~~|\*[^*]+\*|_[^_]+_|\[[^\]]+\]\([^)]+\))/g;
     const parts = text.split(regex);
 
     return parts.map((part, idx) => {

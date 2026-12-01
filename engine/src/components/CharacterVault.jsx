@@ -3,9 +3,9 @@ import { useAuth } from '../context/AuthContext';
 import { getCharacters, deleteCharacter, publishCharacterToPublic, unpublishCharacterFromPublic } from '../services/characterService';
 import { RACE_VISUAL_PROFILES } from '../data/raceVisuals';
 import { updateCharacterShareMeta } from '../utils/seoMeta';
-import { Trash2, User, Eye, Shield, Calendar, Award, BookOpen, X, Sparkles, Wand2, FileText, ExternalLink, Share2, Check, Globe, Lock } from 'lucide-react';
+import { Trash2, User, Eye, Shield, Calendar, Award, BookOpen, X, Sparkles, Wand2, FileText, ExternalLink, Share2, Check, Globe, Lock, Edit3 } from 'lucide-react';
 
-export default function CharacterVault({ onSelectCharacter, onOpenAuth, onOpenManual }) {
+export default function CharacterVault({ onSelectCharacter, onOpenAuth, onOpenManual, onEditCharacter }) {
   const { user } = useAuth();
   const [characters, setCharacters] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -302,6 +302,23 @@ export default function CharacterVault({ onSelectCharacter, onOpenAuth, onOpenMa
                     <Share2 className="w-3.5 h-3.5 text-cyan-400" />
                   )}
                   <span>{copyStatus[char.id] || 'Share Link'}</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    if (onEditCharacter) {
+                      onEditCharacter(char);
+                    } else {
+                      window.location.href = `/machina/manual?edit=${encodeURIComponent(char.id)}`;
+                    }
+                  }}
+                  className="text-slate-300 hover:text-amber-300 font-semibold flex items-center space-x-1 cursor-pointer transition"
+                  title="Edit character attributes, skills, and gear in Manual Creator"
+                >
+                  <Edit3 className="w-3.5 h-3.5 text-amber-400" />
+                  <span>Edit</span>
                 </button>
 
                 <button

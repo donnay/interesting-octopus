@@ -234,7 +234,7 @@ export default function FloatingDiceTray({ suppressed = false }) {
     const step = 15;
     let dx = 0;
     let dy = 0;
-    let directionLabel = '';
+    let directionLabel;
 
     if (event.key === 'ArrowLeft') {
       dx = -step;

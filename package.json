@@ -1,6 +1,6 @@
 {
   "name": "interesting-octopus",
-  "version": "1.38.1",
+  "version": "1.39.0",
   "description": "<img src=\"public/GenesisScreenShot.png\" width=\"600\">",
   "main": "index.js",
   "scripts": {
@@ -10,10 +10,12 @@
     "build:mcp": "cd mcp-combat && npm run build",
     "build:all": "eleventy && cd engine && npm run build && mkdir -p ../public/machina && rm -rf ../public/machina/* && cp -r dist/* ../public/machina/ && cd ../mcp-combat && npm run build",
     "serve": "eleventy --serve",
-    "test": "node scripts/verify-links.js && cd engine && npm test && cd ../mcp-combat && npm test",
+    "lint": "eslint engine/src functions scripts",
+    "test": "node scripts/verify-links.js && cd engine && npm test && cd ../mcp-combat && npm test && cd ../functions && npm test",
     "test:portal": "node scripts/verify-links.js",
     "test:engine": "cd engine && npm test",
     "test:mcp": "cd mcp-combat && npm test",
+    "test:functions": "cd functions && npm test",
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui",
     "test:all": "npm test && npm run test:e2e"
@@ -32,6 +34,10 @@
   "homepage": "https://gitlab.com/theengine-public/interesting-octopus#readme",
   "devDependencies": {
     "@11ty/eleventy": "^3.1.8",
-    "@playwright/test": "^1.65.1"
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.65.1",
+    "eslint": "^10.16.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.14.0"
   }
 }

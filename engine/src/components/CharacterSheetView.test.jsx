@@ -1,0 +1,63 @@
+import React from 'react';
+import { describe, it, expect, vi } from 'vitest';
+import { render, screen } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+
+const MOCK_USER = {
+  uid: 'sheet-owner-1',
+  email: 'owner@genesisrpg.com',
+  displayName: 'Sheet Owner',
+  isAnonymous: false
+};
+
+vi.mock('../context/AuthContext', () => ({
+  useAuth: () => ({ user: MOCK_USER })
+}));
+
+vi.mock('../services/characterService', () => ({
+  publishCharacterToPublic: vi.fn(async () => 'sheet-1'),
+  unpublishCharacterFromPublic: vi.fn(async () => {}),
+  updateCharacterDamage: vi.fn(async () => {}),
+  updateCharacterImage: vi.fn(async () => {}),
+  updateCharacterNarrative: vi.fn(async () => {}),
+  updateCharacterNotes: vi.fn(async () => {}),
+  updateCharacterSkills: vi.fn(async () => {}),
+  updateCharacterAiConfig: vi.fn(async () => {})
+}));
+
+vi.mock('../utils/analytics', () => ({
+  trackEvent: vi.fn()
+}));
+
+import CharacterSheetView from './CharacterSheetView';
+
+describe('CharacterSheetView', () => {
+  it('renders character identity, attributes, and vitals cleanly', () => {
+    const sampleChar = {
+      id: 'sheet-1',
+      authorId: 'sheet-owner-1',
+      name: 'Captain Tarek',
+      sex: 'Male',
+      raceKey: 'human',
+      raceName: 'Human',
+      attributes: { ps: 64, ag: 71, co: 66, pr: 62, ws: 58, it: 74, mc: 63, in: 59 },
+      secondaryStats: { aim: 69, brawl: 66, move: 67 },
+      vitals: { age: 30, height: 1.81, mass: 82, credits: 1950, occupationName: 'Bounty Hunter' },
+      damagePoints: {
+        head: { name: 'Head', base: 10, current: 10, max: 10 },
+        chest: { name: 'Chest', base: 20, current: 20, max: 20 }
+      },
+      sheetSkills: [],
+      narrative: 'Veteran outer-rim tracker.'
+    };
+
+    render(
+      <MemoryRouter>
+        <CharacterSheetView character={sampleChar} onClose={vi.fn()} isStandalone={true} />
+      </MemoryRouter>
+    );
+
+    expect(screen.getAllByText(/Captain Tarek/i).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/Bounty Hunter/i).length).toBeGreaterThan(0);
+  });
+});
