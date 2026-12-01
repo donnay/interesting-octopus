@@ -1,0 +1,282 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+
+const {
+  escapeHtml,
+  isStaffEmail,
+  assertStaffAuth,
+  resolveImageResponse
+} = require("../src/shared");
+const { createSendContactEmail } = require("../src/contact");
+const { createShareHandlers } = require("../src/shareMeta");
+const { createPublicDirectoryFeed } = require("../src/directoryFeed");
+const { createAdminHandlers } = require("../src/adminCleanup");
+
+function createMockFunctions() {
+  class HttpsError extends Error {
+    constructor(code, message) {
+      super(message);
+      this.code = code;
+    }
+  }
+  const chain = {
+    https: {
+      onCall: (fn) => fn,
+      onRequest: (fn) => fn,
+      HttpsError
+    },
+    pubsub: {
+      schedule: () => ({ onRun: (fn) => fn })
+    }
+  };
+  return {
+    https: chain.https,
+    pubsub: chain.pubsub,
+    runWith: () => chain
+  };
+}
+
+function createMockRes() {
+  const headers = {};
+  const res = {
+    statusCode: 200,
+    headers,
+    body: null,
+    redirectUrl: null,
+    set(key, val) {
+      headers[key] = val;
+      return res;
+    },
+    status(code) {
+      res.statusCode = code;
+      return res;
+    },
+    send(payload) {
+      res.body = payload;
+      return res;
+    },
+    json(payload) {
+      res.body = payload;
+      return res;
+    },
+    redirect(code, url) {
+      res.statusCode = code;
+      res.redirectUrl = url;
+      return res;
+    }
+  };
+  return res;
+}
+
+test("shared helpers escape HTML and enforce verified staff auth", () => {
+  assert.equal(escapeHtml(`<script>"a" & 'b'</script>`), "&lt;script&gt;&quot;a&quot; &amp; &#39;b&#39;&lt;/script&gt;");
+  assert.equal(isStaffEmail("admin@theengine.com"), true);
+  assert.equal(isStaffEmail("kevindclarke@gmail.com"), true);
+  assert.equal(isStaffEmail("player@example.com"), false);
+
+  const mockFn = createMockFunctions();
+  assert.throws(
+    () => assertStaffAuth({ auth: null }, mockFn),
+    (err) => err.code === "unauthenticated"
+  );
+  assert.throws(
+    () =>
+      assertStaffAuth(
+        { auth: { token: { email: "admin@theengine.com", email_verified: false } } },
+        mockFn
+      ),
+    (err) => err.code === "permission-denied"
+  );
+  assert.doesNotThrow(() =>
+    assertStaffAuth(
+      { auth: { token: { email: "admin@theengine.com", email_verified: true } } },
+      mockFn
+    )
+  );
+});
+
+test("resolveImageResponse decodes data URLs and redirects relative paths", () => {
+  const res1 = createMockRes();
+  const handled1 = resolveImageResponse("data:image/png;base64,iVBORw0KGgo=", res1);
+  assert.equal(handled1, true);
+  assert.equal(res1.statusCode, 200);
+  assert.equal(res1.headers["Content-Type"], "image/png");
+  assert.ok(Buffer.isBuffer(res1.body));
+
+  const res2 = createMockRes();
+  const handled2 = resolveImageResponse("/images/Human_grey.webp", res2);
+  assert.equal(handled2, true);
+  assert.equal(res2.statusCode, 302);
+  assert.equal(res2.redirectUrl, "https://genesisrpg.com/images/Human_grey.webp");
+});
+
+test("sendContactEmail validates inputs and dispatches via Mailgun", async () => {
+  const mockFn = createMockFunctions();
+  let sentPayload = null;
+  const mockMailgun = {
+    client: () => ({
+      messages: {
+        create: async (domain, payload) => {
+          sentPayload = { domain, payload };
+          return { id: "msg-1" };
+        }
+      }
+    })
+  };
+  const gaEvents = [];
+  const fn = createSendContactEmail({
+    functions: mockFn,
+    mailgun: mockMailgun,
+    sendServerGa4Event: async (_req, name, params) => gaEvents.push({ name, params })
+  });
+
+  await assert.rejects(
+    () => fn._handler({ name: "", email: "", message: "" }, {}),
+    (err) => err.code === "invalid-argument"
+  );
+
+  process.env.MAILGUN_API_KEY = "test-key";
+  process.env.MAILGUN_DOMAIN = "mg.genesisrpg.com";
+  process.env.MAILGUN_REGION = "US";
+
+  const result = await fn._handler(
+    { name: "Nixole", email: "nixole@example.com", message: "Report from Carakuss." },
+    { rawRequest: {} }
+  );
+  assert.deepEqual(result, { success: true });
+  assert.equal(sentPayload.domain, "mg.genesisrpg.com");
+  assert.equal(sentPayload.payload["h:Reply-To"], "nixole@example.com");
+  assert.equal(gaEvents.length, 1);
+  assert.equal(gaEvents[0].name, "contact_form_submit");
+});
+
+test("characterShareMeta renders Open Graph metadata with escaped character name", async () => {
+  const mockFn = createMockFunctions();
+  const mockAdmin = {
+    firestore: () => ({
+      collection: () => ({
+        doc: () => ({
+          get: async () => ({
+            exists: true,
+            id: "char-1",
+            data: () => ({
+              name: "Voss <Captain>",
+              raceName: "Human",
+              vitals: { occupationName: "Scout", age: 29 },
+              attributes: { ps: 60, ag: 70, co: 65, pr: 55, ws: 50 },
+              imageUrl: "/images/Human_grey.webp"
+            })
+          })
+        })
+      })
+    })
+  };
+
+  const { characterShareMeta } = createShareHandlers({
+    functions: mockFn,
+    admin: mockAdmin,
+    findCanonicalPersonality: () => null,
+    mergeSingleCanonicalWithOverride: (c) => c,
+    isRecordSoftDeleted: () => false,
+    classifyClientFamily: () => "browser",
+    sendServerGa4Event: async () => {}
+  });
+
+  const req = {
+    path: "/share/char-1",
+    originalUrl: "/share/char-1",
+    query: {},
+    headers: { "user-agent": "Discordbot" }
+  };
+  const res = createMockRes();
+  await characterShareMeta._handler(req, res);
+
+  assert.equal(res.statusCode, 200);
+  assert.match(res.body, /Voss &lt;Captain&gt;/);
+  assert.match(res.body, /og:image" content="https:\/\/genesisrpg\.com\/images\/Human_grey\.webp"/);
+});
+
+test("publicDirectoryFeed rejects POST and strips inline base64 portraits", async () => {
+  const mockFn = createMockFunctions();
+  const mockAdmin = {
+    firestore: () => ({
+      collection: () => ({
+        orderBy: () => ({
+          limit: () => ({
+            get: async () => ({
+              docs: [
+                {
+                  id: "char-b64",
+                  data: () => ({
+                    name: "B64 Hero",
+                    imageUrl: "data:image/webp;base64,UklGRh4AAABXRUJQ",
+                    updatedAt: { _seconds: 1700000000 }
+                  })
+                }
+              ]
+            })
+          })
+        })
+      })
+    })
+  };
+
+  const feed = createPublicDirectoryFeed({
+    functions: mockFn,
+    admin: mockAdmin,
+    findCanonicalPersonality: () => null,
+    mergeSingleCanonicalWithOverride: (c) => c,
+    mergeCanonicalWithPublicCharacters: (docs) => docs,
+    isRecordSoftDeleted: () => false
+  });
+
+  const postRes = createMockRes();
+  await feed._handler({ method: "POST", query: {} }, postRes);
+  assert.equal(postRes.statusCode, 405);
+
+  const getRes = createMockRes();
+  await feed._handler({ method: "GET", query: { type: "characters" } }, getRes);
+  assert.equal(getRes.statusCode, 200);
+  assert.equal(getRes.body.characters[0].imageUrl, "/machina/share-image/char-b64?v=1700000000");
+});
+
+test("admin handlers enforce staff clearance before running cleanup", async () => {
+  const mockFn = createMockFunctions();
+  const { runAnonymousRecordCleanup } = createAdminHandlers({
+    functions: mockFn,
+    admin: {
+      firestore: () => ({}),
+      auth: () => ({})
+    },
+    cleanupAnonymousRecords: async () => ({ softDeleted: 1, purged: 0 }),
+    mergeCanonicalWithPublicCharacters: (d) => d
+  });
+
+  await assert.rejects(
+    () =>
+      runAnonymousRecordCleanup._handler(
+        {},
+        { auth: { token: { email: "user@example.com", email_verified: true } } }
+      ),
+    (err) => err.code === "permission-denied"
+  );
+});
+
+test("functions/index.js loads cleanly and exports all 10 expected Cloud Functions", () => {
+  const indexExports = require("../index.js");
+  const expected = [
+    "sendContactEmail",
+    "characterShareMeta",
+    "characterShareImage",
+    "teamShareMeta",
+    "teamShareImage",
+    "publicDirectoryFeed",
+    "getAdminOverview",
+    "scheduledAnonymousRecordCleanup",
+    "runAnonymousRecordCleanup",
+    "genesisMcpDemo"
+  ];
+  for (const name of expected) {
+    assert.equal(typeof indexExports[name], "function", `Expected export ${name} to be a function`);
+  }
+});

@@ -15,6 +15,7 @@ test:
   script:
     - npm ci --cache .npm --prefer-offline || npm install --cache .npm --prefer-offline
     - cd engine && (npm ci --cache ../.npm --prefer-offline || npm install --cache ../.npm --prefer-offline) && cd ..
+    - cd functions && (npm ci --cache ../.npm --prefer-offline || npm install --cache ../.npm --prefer-offline) && cd ..
     - cd mcp-combat && (npm ci --cache ../.npm --prefer-offline || npm install --cache ../.npm --prefer-offline) && npm run build && cd ..
     - npm run build
     - cd engine && npm run build && cd ..
