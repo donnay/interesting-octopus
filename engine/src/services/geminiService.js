@@ -93,10 +93,10 @@ export async function generateGeminiNanoBananaPortrait(prompt, customApiKey = nu
       const msg = err.message || '';
       // If billing error, break immediately rather than retry
       if (msg.includes('402') || msg.includes('credits are depleted') || msg.includes('prepayment') || msg.includes('RESOURCE_EXHAUSTED')) {
-        throw new Error('BILLING_DEPLETED: Your Google AI Studio prepayment credits are depleted. Please check billing or top up credits at https://ai.studio/projects to use Gemini Nano Banana.');
+        throw new Error('BILLING_DEPLETED: Your Google AI Studio prepayment credits are depleted. Please check billing or top up credits at https://ai.studio/projects to use Gemini Nano Banana.', { cause: err });
       }
       if (msg.includes('API_KEY_INVALID') || msg.includes('403')) {
-        throw new Error('INVALID_KEY: The provided Google Gemini API Key is invalid or unauthorized.');
+        throw new Error('INVALID_KEY: The provided Google Gemini API Key is invalid or unauthorized.', { cause: err });
       }
     }
   }
