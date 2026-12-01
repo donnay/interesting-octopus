@@ -6,11 +6,30 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+## [1.39.0] - 2026-11-30
+
 ### Added
-- **Manual Character Creator Screen (`/machina/manual`)** (`engine/src/components/ManualCharacterCreator.jsx`, `engine/src/components/ManualCharacterCreator.test.jsx`, `engine/src/App.jsx`, `engine/src/components/SiteHeader.jsx`, `engine/src/components/CharacterGenerator.jsx`, `engine/src/components/CharacterVault.jsx`, `engine/scripts/prerender-routes.js`, `src/_includes/partials/header.njk`):
+- **Manual Character Creator Screen (`/machina/manual`), Autosave Drafts & In-Place Edit Mode** (`engine/src/components/ManualCharacterCreator.jsx`, `engine/src/components/chargen/ManualSkillsSection.jsx`, `engine/src/components/ManualCharacterCreator.test.jsx`, `engine/src/App.jsx`, `engine/src/components/SiteHeader.jsx`, `engine/src/components/CharacterGenerator.jsx`, `engine/src/components/CharacterVault.jsx`, `engine/scripts/prerender-routes.js`, `src/_includes/partials/header.njk`, `src/sitemap.xml.njk`, `src/llms.txt`):
   - Added a dedicated manual character creation screen at `/machina/manual` (aliased at `/machina/create`) for directly transcribing tabletop Genesis RPG sheets or authoring custom PC/`aiPC` operatives with editable identity, vitals, primary/secondary attributes, anatomical Damage Points, searchable 69-skill sheet editor, equipment/weapons/vehicles notes, Outfitter & Shop handoff, and shared narrative/portrait synthesis.
   - Defaults to purely manual entry with an optional **Calculate Derived Stats** button that computes Aim/Brawl/Move, Table `#1-4` Influence modifier, Table `#1-5` Damage Points, Encultured Skills, and all 69 Sheet Skills on demand while keeping every field editable.
-  - Linked **Manual Character** in the *Caudex Machina* menu across both the static portal and `theEngine`, plus quick-switch buttons in **Character Generator** and **Character Vault**.
+  - Added debounced `localStorage` draft autosave/restore (with one-click Clear Draft) and in-place Vault editing via `/machina/manual?edit=<id>` (automatically syncing `public_characters` when published).
+  - Linked **Manual Character** in the *Caudex Machina* menu across both the static portal and `theEngine`, added quick-switch/Edit buttons in **Character Generator** and **Character Vault**, and registered `/machina/*` routes in `sitemap.xml` and `llms.txt`.
+- **Flat ESLint Quality Gate, Cloud Functions Tests & CI Playwright E2E** (`eslint.config.mjs`, `.gitlab-ci.yml`, `functions/test/functions.test.js`, `engine/src/components/CharacterGenerator.test.jsx`, `engine/src/components/CharacterVault.test.jsx`, `engine/src/components/CharacterSheetView.test.jsx`, `engine/src/components/TeamsDirectory.test.jsx`):
+  - Added a bug-focused flat ESLint configuration (`npm run lint`) gated in GitLab CI (`0` errors across `engine/src`, `functions`, and `scripts`).
+  - Added a dedicated Playwright E2E CI job (`mcr.microsoft.com/playwright:v1.65.1-noble`), a `node:test` unit suite for Cloud Functions (`7/7` tests), and 4 new `theEngine` component test suites (`CharacterGenerator`, `CharacterVault`, `CharacterSheetView`, `TeamsDirectory`).
+
+### Changed
+- **Cloud Functions Modularization & Zero-Downtime Runtime Upgrade** (`functions/index.js`, `functions/src/shared.js`, `functions/src/contact.js`, `functions/src/shareMeta.js`, `functions/src/directoryFeed.js`, `functions/src/adminCleanup.js`):
+  - Split `functions/index.js` (`965` → `83` lines) into 5 focused CommonJS modules while preserving all 10 existing Cloud Function exports and v1/v2 triggers for zero-downtime deployment.
+- **`theEngine` Component Modularization (Wave 2)** (`engine/src/components/admin/AdminStarsTab.jsx`, `engine/src/components/admin/AdminReferenceTab.jsx`, `engine/src/components/chargen/ManualSkillsSection.jsx`, `engine/src/components/AdminDashboard.jsx`, `engine/src/components/ManualCharacterCreator.jsx`):
+  - Extracted `AdminStarsTab` and `AdminReferenceTab` from `AdminDashboard.jsx` (`-307` lines) and `ManualSkillsSection` from `ManualCharacterCreator.jsx` (`-94` lines).
+- **Oversized Image Compression** (`src/assets/images/`):
+  - Re-encoded 8 oversized WebP/PNG assets (`BusinessWoman.webp`, `Genesis-Scan-164.webp`, `Krane_bw.webp`, `FROG.webp`, `VjespereUpright.webp`, `Sedna-PSF-Info.webp`, `antigravity_icon.png`, `gemini_icon.png`), reducing payload from `6.19 MB` to `3.43 MB` (`-2.75 MB`).
+
+### Security
+- **Zero Production Vulnerabilities Across All Packages** (`engine/package.json`, `functions/package.json`):
+  - Upgraded `react-router-dom` (`^7.18.7`), `firebase` (`^13.4.0`) with `@grpc/grpc-js` override (`^1.14.7`), `firebase-admin` (`^14.5.1`), `firebase-functions` (`^7.4.0`), and `mailgun.js` (`^14.1.1`), resolving all 33 production `npm audit` vulnerabilities (`27` in `functions/`, `6` in `engine/`).
+  - Enforced `email_verified === true` inside Cloud Functions staff auth checks (`assertStaffAuth`) to match `firestore.rules`.
 
 ## [1.38.1] - 2026-11-29
 
