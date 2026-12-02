@@ -1,6 +1,7 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { ADVENTURE_HANDOFF_STORAGE_KEY } from '../data/adventuresCatalog';
 import { trackEvent } from '../utils/analytics';
+import { formatCombatLogRedditMarkdown } from '../utils/redditMarkdown';
 import { recordDiceRoll } from '../services/rollLogService';
 import {
   Shield,
@@ -3021,34 +3022,75 @@ export default function CombatWizard() {
           </div>
 
           <div className={`rounded-2xl border p-4 flex-1 flex flex-col ${ui.panel}`}>
-            <div className="flex items-center justify-between mb-2">
+            <div className="flex items-center justify-between gap-2 mb-2">
               <span className="font-mono text-xs uppercase tracking-wider font-bold text-cyan-400">
                 Session Combat Log ({combatLog.length})
               </span>
-              <button
-                type="button"
-                onClick={() =>
-                  copyText(
-                    'log',
-                    combatLog
-                      .slice()
-                      .reverse()
-                      .map((l) => `[R${l.round} ${l.tag}] ${l.text}`)
-                      .join('\n')
-                  )
-                }
-                className={`text-xs px-2 py-1 rounded-lg border ${ui.card} hover:border-cyan-400 flex items-center gap-1`}
-              >
-                {copiedId === 'log' ? (
-                  <>
-                    <Check className="w-3.5 h-3.5 text-emerald-400" /> Copied Log
-                  </>
-                ) : (
-                  <>
-                    <Copy className="w-3.5 h-3.5" /> Export Log
-                  </>
-                )}
-              </button>
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    const origin =
+                      typeof window !== 'undefined' && window.location?.origin
+                        ? window.location.origin
+                        : 'https://genesisrpg.com';
+                    const md = formatCombatLogRedditMarkdown({
+                      encounter,
+                      presetKey,
+                      procedure,
+                      round,
+                      combatLog,
+                      weaponsMap: WEAPONS,
+                      segmentLabels: SEGMENT_LABELS,
+                      origin
+                    });
+                    copyText('reddit_log', md);
+                    trackEvent('combat_log_share', {
+                      engine_module: 'combat',
+                      preset: presetKey,
+                      procedure_level: procedure,
+                      rounds_played: round,
+                      share_method: 'reddit_markdown'
+                    });
+                  }}
+                  className={`text-xs px-2 py-1 rounded-lg border ${ui.card} hover:border-orange-400 text-orange-300 flex items-center gap-1`}
+                  title="Copy Reddit Markdown Combat Recap"
+                >
+                  {copiedId === 'reddit_log' ? (
+                    <>
+                      <Check className="w-3.5 h-3.5 text-emerald-400" /> Copied MD
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="w-3.5 h-3.5 text-orange-400" /> Reddit MD
+                    </>
+                  )}
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    copyText(
+                      'log',
+                      combatLog
+                        .slice()
+                        .reverse()
+                        .map((l) => `[R${l.round} ${l.tag}] ${l.text}`)
+                        .join('\n')
+                    )
+                  }
+                  className={`text-xs px-2 py-1 rounded-lg border ${ui.card} hover:border-cyan-400 flex items-center gap-1`}
+                >
+                  {copiedId === 'log' ? (
+                    <>
+                      <Check className="w-3.5 h-3.5 text-emerald-400" /> Copied Log
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="w-3.5 h-3.5" /> Export Log
+                    </>
+                  )}
+                </button>
+              </div>
             </div>
 
             <div className="space-y-1.5 max-h-64 overflow-y-auto pr-1 font-mono text-[11px]">

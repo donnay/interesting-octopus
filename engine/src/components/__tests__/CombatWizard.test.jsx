@@ -1,5 +1,5 @@
 import React from 'react';
-import { describe, expect, it, beforeEach } from 'vitest';
+import { describe, expect, it, beforeEach, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import CombatWizard from '../CombatWizard';
 import { ADVENTURE_HANDOFF_STORAGE_KEY } from '../../data/adventuresCatalog';
@@ -89,5 +89,29 @@ describe('CombatWizard UI (shared mcp-combat engine)', () => {
     expect(screen.getAllByText(/The Andromedian Rose — Scene 3: The Bar/i).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/Commander Kira/).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/Dockside Brawler/).length).toBeGreaterThan(0);
+  });
+
+  it('copies Reddit Markdown combat recap and tracks combat_log_share', () => {
+    window.gtag = vi.fn();
+    const writeText = vi.fn().mockResolvedValue();
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText },
+      configurable: true
+    });
+
+    render(<CombatWizard />);
+    fireEvent.click(screen.getByRole('button', { name: /Reddit MD/i }));
+
+    expect(writeText).toHaveBeenCalledTimes(1);
+    const md = writeText.mock.calls[0][0];
+    expect(md).toContain('Genesis RPG Combat Recap');
+    expect(md).toContain('/machina/combat?preset=carakuss');
+    expect(window.gtag).toHaveBeenCalledWith('event', 'combat_log_share', {
+      engine_module: 'combat',
+      preset: 'carakuss',
+      procedure_level: 2,
+      rounds_played: 1,
+      share_method: 'reddit_markdown'
+    });
   });
 });

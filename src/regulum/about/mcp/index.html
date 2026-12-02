@@ -17,7 +17,7 @@ description: "Connect Google Antigravity, Google Gemini CLI, Claude Desktop, Cla
   </div>
   <h2 id="public-mcp-demo-heading" style="margin: 0;">Try the Free Public MCP Demo: <em>Carakuss Dawn</em></h2>
   <p style="margin: 0;">
-    Point any MCP client at <code>https://genesisrpg.com/mcp</code> to play the canonical <a href="/regulum/combat/combat-example/"><em>Carakuss Dawn</em></a> ambush (<a href="/universum/risingsun/"><em>The Rising Sun</em></a> epilogue) as Low Kaa xenobiologist <strong>Nixole</strong>, Human sniper <strong>Vaughn</strong>, or Aracnian scout <strong>K&rsquo;tchk</strong>. Every dice check, Table <code>#3.1</code>/<code>#3.2</code>/<code>#3.3.1</code> organ-trauma multiplier, and Action Point transition runs in pure deterministic TypeScript on <span class="brand-case">theEngine</span> and returns a tamper-evident HMAC-SHA256 <code>stateToken</code>.
+    Connect any AI client to <code>https://genesisrpg.com/mcp</code> to run deterministic d100 combat from <a href="/regulum/combat/combat-example/"><em>Carakuss Dawn</em></a> (<a href="/universum/risingsun/"><em>The Rising Sun</em></a> epilogue) &mdash; or test a live server turn right here in your browser with zero setup.
   </p>
 
   <div class="mcp-endpoint-pill">
@@ -35,94 +35,167 @@ description: "Connect Google Antigravity, Google Gemini CLI, Claude Desktop, Cla
     </span>
   </div>
 
-  <div class="machina-callout-actions">
-    <a href="/machina/combat?preset=carakuss" class="machina-callout-btn">Launch Visual Combat Wizard &rarr;</a>
-    <a href="/machina/mcp" class="machina-callout-btn machina-callout-btn-secondary">Open in <span class="brand-case">theEngine</span> (/machina/mcp)</a>
+  <div class="mcp-live-sandbox" aria-label="Live in-browser MCP endpoint tester">
+    <div class="mcp-live-controls">
+      <button type="button" id="mcp-live-start-btn" class="mcp-live-btn">
+        Run a Live <code>/mcp</code> Turn Now (Zero Setup)
+      </button>
+      <label class="mcp-live-proc-label" for="mcp-live-proc">
+        <span>Rules Tier:</span>
+        <select id="mcp-live-proc" class="mcp-live-proc-select">
+          <option value="3" selected>Procedure 3 (Full Simulation)</option>
+          <option value="2">Procedure 2 (Standard Tactical)</option>
+          <option value="1">Procedure 1 (Quick Narrative)</option>
+        </select>
+      </label>
+      <button type="button" id="mcp-live-surprise-btn" class="mcp-live-btn mcp-live-btn-secondary" hidden>
+        Roll Step 1 Surprise &amp; Initiative &rarr;
+      </button>
+    </div>
+
+    <div id="mcp-live-output" class="mcp-live-output" aria-live="polite" hidden>
+      <div class="mcp-live-meta">
+        <span id="mcp-live-status" class="mcp-live-status"></span>
+        <span id="mcp-live-token" class="mcp-live-token"></span>
+      </div>
+      <p id="mcp-live-summary" class="mcp-live-summary"></p>
+      <p id="mcp-live-math" class="mcp-live-math"></p>
+      <details class="mcp-live-details">
+        <summary>Inspect Deterministic <code>mathAudit</code> &amp; Raw MCP JSON</summary>
+        <pre><code id="mcp-live-json"></code></pre>
+      </details>
+    </div>
+  </div>
+
+  <div class="mcp-mobile-escape">
+    <span class="mcp-mobile-escape-label">On mobile or no MCP client open?</span>
+    <div class="machina-callout-actions">
+      <a href="/machina/combat?preset=carakuss" class="machina-callout-btn">Play Carakuss Dawn Visually in Browser &rarr;</a>
+      <a href="/machina/mcp" class="machina-callout-btn machina-callout-btn-secondary">Open in <span class="brand-case">theEngine</span> (/machina/mcp)</a>
+    </div>
   </div>
 </section>
 
-<h2 id="one-click-client-setup">One-Click Client Connection Snippets</h2>
+<section class="mcp-transcript-preview" aria-labelledby="mcp-transcript-heading">
+  <h2 id="mcp-transcript-heading" style="margin-top: 0;">See Why AI Game Masters Need Deterministic Math</h2>
+  <div class="mcp-transcript-grid">
+    <div class="mcp-transcript-card">
+      <div class="mcp-transcript-kicker">What Your AI GM Narrates</div>
+      <p>
+        Pre-dawn mist hangs at 8&deg;C over Carakuss as Vaughn sights her Fusion Rifle 5.5m from Nixole&rsquo;s thermal camp. Your AI GM sets the scene &mdash; then hands the dice math to <code>https://genesisrpg.com/mcp</code> instead of guessing percentages.
+      </p>
+    </div>
+    <div class="mcp-transcript-card mcp-transcript-card-code">
+      <div class="mcp-transcript-kicker">Deterministic <code>mathAudit</code> Returned by <span class="brand-case">theEngine</span></div>
+      <ul class="mcp-transcript-list">
+        <li><code>61</code> Marksmanship &rarr; <code>78% - 15% = 63%</code> Net To-Hit (Tables <code>#3.1</code> &amp; <code>#3.2</code>)</li>
+        <li>Roll <code>35</code> Placed Hit &rarr; Right Shoulder: <code>27 DP / 22 DP = 123%</code> (Disabled)</li>
+        <li>Table <code>#3.3.1</code> Organ Trauma: <code>308%</code> circulatory, <code>246%</code> respiratory, <code>185%</code> nervous</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<h2 id="one-click-client-setup">2-Step Client Setup &amp; Starter Prompt</h2>
 <p>
-  Copy the snippet for your preferred AI client, then paste the starter prompt below to begin the ambush at Procedure Level 3 (or step down live to Procedure 1 or 2 mid-fight):
+  Choose your AI client below, copy the config, then paste the Starter Prompt to launch the ambush at Procedure Level 3 (you can step down live to Procedure 1 or 2 mid-fight):
 </p>
 
-<div class="mcp-snippet-grid">
-  <figure class="mcp-snippet-figure">
-    <div class="mcp-snippet-bar">
-      <figcaption id="cap-antigravity">Google Antigravity (<code>~/.gemini/config/mcp_config.json</code>)</figcaption>
-      <span class="copy">
-        <button type="button" class="copy-button" command="--copy" commandfor="snip-antigravity" aria-label="Copy Google Antigravity MCP configuration JSON">
-          <span class="icon icon-copy-idle" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
-          </span>
-          <span class="icon icon-copy-done" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
-          </span>
-        </button>
-        <span class="tip" role="status"></span>
-      </span>
+<div class="mcp-setup-workbench">
+  <div class="mcp-tabs" id="mcp-client-tabs">
+    <div class="mcp-tablist" role="tablist" focusgroup="tablist nomemory" aria-label="Choose your MCP client">
+      <button type="button" role="tab" class="mcp-tab" id="mcp-tab-antigravity" data-client="antigravity" aria-selected="true" focusgroupstart tabindex="0">Antigravity</button>
+      <button type="button" role="tab" class="mcp-tab" id="mcp-tab-gemini" data-client="gemini_cli" aria-selected="false" tabindex="-1">Gemini CLI</button>
+      <button type="button" role="tab" class="mcp-tab" id="mcp-tab-claude-code" data-client="claude_code" aria-selected="false" tabindex="-1">Claude Code</button>
+      <button type="button" role="tab" class="mcp-tab" id="mcp-tab-claude-desktop" data-client="claude_desktop" aria-selected="false" tabindex="-1">Claude Desktop</button>
+      <button type="button" role="tab" class="mcp-tab" id="mcp-tab-cursor" data-client="cursor" aria-selected="false" tabindex="-1">Cursor</button>
+      <button type="button" role="tab" class="mcp-tab" id="mcp-tab-http" data-client="streamable_http" aria-selected="false" tabindex="-1">Streamable HTTP</button>
     </div>
-    <pre role="region" aria-labelledby="cap-antigravity" tabindex="0"><code id="snip-antigravity" class="language-json">{
+
+    <div class="mcp-tabpanels">
+      <div class="mcp-tabpanel" role="tabpanel" id="mcp-panel-antigravity" aria-labelledby="mcp-tab-antigravity" tabindex="0">
+        <figure class="mcp-snippet-figure">
+          <div class="mcp-snippet-bar">
+            <figcaption id="cap-antigravity">1. Copy Google Antigravity Config (<code>~/.gemini/config/mcp_config.json</code>)</figcaption>
+            <span class="copy">
+              <button type="button" class="copy-button" command="--copy" commandfor="snip-antigravity" aria-label="Copy Google Antigravity MCP configuration JSON">
+                <span class="icon icon-copy-idle" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                </span>
+                <span class="icon icon-copy-done" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                </span>
+              </button>
+              <span class="tip" role="status"></span>
+            </span>
+          </div>
+          <pre role="region" aria-labelledby="cap-antigravity" tabindex="0"><code id="snip-antigravity" class="language-json">{
   "mcpServers": {
     "theEngine-carakuss-demo": {
       "url": "https://genesisrpg.com/mcp"
     }
   }
 }</code></pre>
-  </figure>
+        </figure>
+      </div>
 
-  <figure class="mcp-snippet-figure">
-    <div class="mcp-snippet-bar">
-      <figcaption id="cap-gemini-cli">Google Gemini CLI (Terminal One-Liner)</figcaption>
-      <span class="copy">
-        <button type="button" class="copy-button" command="--copy" commandfor="snip-gemini-cli" aria-label="Copy Google Gemini CLI MCP command">
-          <span class="icon icon-copy-idle" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
-          </span>
-          <span class="icon icon-copy-done" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
-          </span>
-        </button>
-        <span class="tip" role="status"></span>
-      </span>
-    </div>
-    <pre role="region" aria-labelledby="cap-gemini-cli" tabindex="0"><code id="snip-gemini-cli" class="language-bash">gemini mcp add --scope user --transport http theEngine-carakuss https://genesisrpg.com/mcp</code></pre>
-  </figure>
+      <div class="mcp-tabpanel" role="tabpanel" id="mcp-panel-gemini" aria-labelledby="mcp-tab-gemini" hidden="until-found">
+        <figure class="mcp-snippet-figure">
+          <div class="mcp-snippet-bar">
+            <figcaption id="cap-gemini-cli">1. Run Google Gemini CLI One-Liner</figcaption>
+            <span class="copy">
+              <button type="button" class="copy-button" command="--copy" commandfor="snip-gemini-cli" aria-label="Copy Google Gemini CLI MCP command">
+                <span class="icon icon-copy-idle" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                </span>
+                <span class="icon icon-copy-done" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                </span>
+              </button>
+              <span class="tip" role="status"></span>
+            </span>
+          </div>
+          <pre role="region" aria-labelledby="cap-gemini-cli" tabindex="0"><code id="snip-gemini-cli" class="language-bash">gemini mcp add --scope user --transport http theEngine-carakuss https://genesisrpg.com/mcp</code></pre>
+        </figure>
+      </div>
 
-  <figure class="mcp-snippet-figure">
-    <div class="mcp-snippet-bar">
-      <figcaption id="cap-claude-code">Claude Code CLI &amp; Claude Web</figcaption>
-      <span class="copy">
-        <button type="button" class="copy-button" command="--copy" commandfor="snip-claude-code" aria-label="Copy Claude Code MCP command">
-          <span class="icon icon-copy-idle" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
-          </span>
-          <span class="icon icon-copy-done" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
-          </span>
-        </button>
-        <span class="tip" role="status"></span>
-      </span>
-    </div>
-    <pre role="region" aria-labelledby="cap-claude-code" tabindex="0"><code id="snip-claude-code" class="language-bash">claude mcp add --transport http theEngine-carakuss https://genesisrpg.com/mcp</code></pre>
-  </figure>
+      <div class="mcp-tabpanel" role="tabpanel" id="mcp-panel-claude-code" aria-labelledby="mcp-tab-claude-code" hidden="until-found">
+        <figure class="mcp-snippet-figure">
+          <div class="mcp-snippet-bar">
+            <figcaption id="cap-claude-code">1. Run Claude Code CLI / Claude Web</figcaption>
+            <span class="copy">
+              <button type="button" class="copy-button" command="--copy" commandfor="snip-claude-code" aria-label="Copy Claude Code MCP command">
+                <span class="icon icon-copy-idle" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                </span>
+                <span class="icon icon-copy-done" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                </span>
+              </button>
+              <span class="tip" role="status"></span>
+            </span>
+          </div>
+          <pre role="region" aria-labelledby="cap-claude-code" tabindex="0"><code id="snip-claude-code" class="language-bash">claude mcp add --transport http theEngine-carakuss https://genesisrpg.com/mcp</code></pre>
+        </figure>
+      </div>
 
-  <figure class="mcp-snippet-figure">
-    <div class="mcp-snippet-bar">
-      <figcaption id="cap-claude-desktop">Claude Desktop (<code>claude_desktop_config.json</code>)</figcaption>
-      <span class="copy">
-        <button type="button" class="copy-button" command="--copy" commandfor="snip-claude-desktop" aria-label="Copy Claude Desktop configuration JSON">
-          <span class="icon icon-copy-idle" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
-          </span>
-          <span class="icon icon-copy-done" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
-          </span>
-        </button>
-        <span class="tip" role="status"></span>
-      </span>
-    </div>
-    <pre role="region" aria-labelledby="cap-claude-desktop" tabindex="0"><code id="snip-claude-desktop" class="language-json">{
+      <div class="mcp-tabpanel" role="tabpanel" id="mcp-panel-claude-desktop" aria-labelledby="mcp-tab-claude-desktop" hidden="until-found">
+        <figure class="mcp-snippet-figure">
+          <div class="mcp-snippet-bar">
+            <figcaption id="cap-claude-desktop">1. Copy Claude Desktop Config (<code>claude_desktop_config.json</code>)</figcaption>
+            <span class="copy">
+              <button type="button" class="copy-button" command="--copy" commandfor="snip-claude-desktop" aria-label="Copy Claude Desktop configuration JSON">
+                <span class="icon icon-copy-idle" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                </span>
+                <span class="icon icon-copy-done" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                </span>
+              </button>
+              <span class="tip" role="status"></span>
+            </span>
+          </div>
+          <pre role="region" aria-labelledby="cap-claude-desktop" tabindex="0"><code id="snip-claude-desktop" class="language-json">{
   "mcpServers": {
     "theEngine-carakuss-demo": {
       "command": "npx",
@@ -130,48 +203,52 @@ description: "Connect Google Antigravity, Google Gemini CLI, Claude Desktop, Cla
     }
   }
 }</code></pre>
-  </figure>
+        </figure>
+      </div>
 
-  <figure class="mcp-snippet-figure">
-    <div class="mcp-snippet-bar">
-      <figcaption id="cap-cursor">Cursor (<code>.cursor/mcp.json</code>)</figcaption>
-      <span class="copy">
-        <button type="button" class="copy-button" command="--copy" commandfor="snip-cursor" aria-label="Copy Cursor MCP configuration JSON">
-          <span class="icon icon-copy-idle" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
-          </span>
-          <span class="icon icon-copy-done" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
-          </span>
-        </button>
-        <span class="tip" role="status"></span>
-      </span>
-    </div>
-    <pre role="region" aria-labelledby="cap-cursor" tabindex="0"><code id="snip-cursor" class="language-json">{
+      <div class="mcp-tabpanel" role="tabpanel" id="mcp-panel-cursor" aria-labelledby="mcp-tab-cursor" hidden="until-found">
+        <figure class="mcp-snippet-figure">
+          <div class="mcp-snippet-bar">
+            <figcaption id="cap-cursor">1. Copy Cursor Config (<code>.cursor/mcp.json</code>)</figcaption>
+            <span class="copy">
+              <button type="button" class="copy-button" command="--copy" commandfor="snip-cursor" aria-label="Copy Cursor MCP configuration JSON">
+                <span class="icon icon-copy-idle" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                </span>
+                <span class="icon icon-copy-done" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                </span>
+              </button>
+              <span class="tip" role="status"></span>
+            </span>
+          </div>
+          <pre role="region" aria-labelledby="cap-cursor" tabindex="0"><code id="snip-cursor" class="language-json">{
   "mcpServers": {
     "theEngine-carakuss-demo": {
       "url": "https://genesisrpg.com/mcp"
     }
   }
 }</code></pre>
-  </figure>
+        </figure>
+      </div>
 
-  <figure class="mcp-snippet-figure">
-    <div class="mcp-snippet-bar">
-      <figcaption id="cap-generic-http">Streamable HTTP (AgentAya, Windsurf, Inspector)</figcaption>
-      <span class="copy">
-        <button type="button" class="copy-button" command="--copy" commandfor="snip-generic-http" aria-label="Copy generic Streamable HTTP MCP configuration JSON">
-          <span class="icon icon-copy-idle" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
-          </span>
-          <span class="icon icon-copy-done" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
-          </span>
-        </button>
-        <span class="tip" role="status"></span>
-      </span>
-    </div>
-    <pre role="region" aria-labelledby="cap-generic-http" tabindex="0"><code id="snip-generic-http" class="language-json">{
+      <div class="mcp-tabpanel" role="tabpanel" id="mcp-panel-http" aria-labelledby="mcp-tab-http" hidden="until-found">
+        <figure class="mcp-snippet-figure">
+          <div class="mcp-snippet-bar">
+            <figcaption id="cap-generic-http">1. Streamable HTTP (AgentAya, Windsurf, Inspector)</figcaption>
+            <span class="copy">
+              <button type="button" class="copy-button" command="--copy" commandfor="snip-generic-http" aria-label="Copy generic Streamable HTTP MCP configuration JSON">
+                <span class="icon icon-copy-idle" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                </span>
+                <span class="icon icon-copy-done" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                </span>
+              </button>
+              <span class="tip" role="status"></span>
+            </span>
+          </div>
+          <pre role="region" aria-labelledby="cap-generic-http" tabindex="0"><code id="snip-generic-http" class="language-json">{
   "mcpServers": {
     "theEngine-carakuss-demo": {
       "type": "streamable-http",
@@ -179,30 +256,33 @@ description: "Connect Google Antigravity, Google Gemini CLI, Claude Desktop, Cla
     }
   }
 }</code></pre>
+        </figure>
+      </div>
+    </div>
+  </div>
+
+  <figure class="mcp-snippet-figure mcp-starter-prompt-card">
+    <div class="mcp-snippet-bar">
+      <figcaption id="cap-starter-prompt">2. Paste This Starter Prompt into Your AI Client</figcaption>
+      <span class="copy">
+        <button type="button" class="copy-button" command="--copy" commandfor="snip-starter-prompt" aria-label="Copy Carakuss Dawn starter prompt">
+          <span class="icon icon-copy-idle" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+          </span>
+          <span class="icon icon-copy-done" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+          </span>
+        </button>
+        <span class="tip" role="status"></span>
+      </span>
+    </div>
+    <pre role="region" aria-labelledby="cap-starter-prompt" tabindex="0"><code id="snip-starter-prompt">Use theEngine-carakuss-demo (prompt: play_carakuss_dawn) to run the Carakuss Dawn ambush with me playing Nixole at Procedure Level 3. Start the encounter, show the tactical situation at 5.5m range, and ask whether I want to roll physical d100 dice or let theEngine roll!</code></pre>
   </figure>
 </div>
 
 <p>
   <strong>Google Antigravity &amp; Gemini Notes:</strong> In Google Antigravity, you can also inspect or add servers via <code>Additional Options (...) &rarr; MCP Servers</code>. If editing <code>~/.gemini/settings.json</code> manually for Gemini CLI, use <code>"httpUrl": "https://genesisrpg.com/mcp"</code> (rather than <code>"url"</code>) and run <code>/mcp</code> to verify. Consumer <code>gemini.google.com</code> web chat does not attach custom MCP URLs directly&mdash;use Google Antigravity, Gemini CLI, or the Google GenAI SDK (<code>@google/genai</code>).
 </p>
-
-<figure class="mcp-snippet-figure" style="margin-bottom: 1.75rem;">
-  <div class="mcp-snippet-bar">
-    <figcaption id="cap-starter-prompt">Starter Prompt (Paste into Google Antigravity, Gemini CLI, Claude, or Cursor)</figcaption>
-    <span class="copy">
-      <button type="button" class="copy-button" command="--copy" commandfor="snip-starter-prompt" aria-label="Copy Carakuss Dawn starter prompt">
-        <span class="icon icon-copy-idle" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
-        </span>
-        <span class="icon icon-copy-done" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
-        </span>
-      </button>
-      <span class="tip" role="status"></span>
-    </span>
-  </div>
-  <pre role="region" aria-labelledby="cap-starter-prompt" tabindex="0"><code id="snip-starter-prompt">Use theEngine-carakuss-demo (prompt: play_carakuss_dawn) to run the Carakuss Dawn ambush with me playing Nixole at Procedure Level 3. Start the encounter, show the tactical situation at 5.5m range, and ask whether I want to roll physical d100 dice or let theEngine roll!</code></pre>
-</figure>
 
 <h3 id="public-demo-surface">Public Demo Surface (<code>theEngine-carakuss-demo</code>)</h3>
 <ul>
@@ -362,3 +442,5 @@ PORT=8787 npm run start:http</code></pre>
   <li><strong>3 Full-Suite GM Prompts:</strong> <code>genesis_living_world_narrator</code>, <code>genesis-gm-conductor</code>, and <code>explain-procedure-tiers</code>.</li>
   <li><strong>Site-Wide Machine-Readable Indexes:</strong> <a href="/llms.txt"><code>https://genesisrpg.com/llms.txt</code></a> (concise LLM index), <a href="/llms-full.txt"><code>https://genesisrpg.com/llms-full.txt</code></a> (full-text rulebook &amp; lore corpus), and <a href="/search-index.json"><code>https://genesisrpg.com/search-index.json</code></a> (structured JSON archive).</li>
 </ul>
+
+<script src="/js/mcp-demo.js" defer></script>
