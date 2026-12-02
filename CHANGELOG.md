@@ -6,6 +6,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+## [1.41.0] - 2026-12-02
+
+### Added
+- **1-Click Copy Reddit Markdown for Character Sheets & Combat Logs** (`engine/src/utils/redditMarkdown.js`, `engine/src/utils/__tests__/redditMarkdown.test.js`, `engine/src/components/CharacterSheetView.jsx`, `engine/src/components/CharacterSheetView.test.jsx`, `engine/src/components/CombatWizard.tsx`, `engine/src/components/__tests__/CombatWizard.test.jsx`, `docs/GA4_ANALYTICS_TAXONOMY.md`):
+  - Added **Copy Reddit MD** on Character Sheets (producing a Reddit-safe Markdown statblock linking back to `/share/<id>`) and **Reddit MD** on Combat Wizard session logs (producing a combatant status table and chronological recap linking back to `/machina/combat` and `/regulum/about/mcp/`), tracked via `character_share` (`share_method: "reddit_markdown"`) and `combat_log_share`.
+
+### Changed
+- **Homepage Hero Conversion CTAs** (`src/index.html`, `src/assets/css/site-chrome.css`):
+  - Updated the homepage hero and bottom CTA buttons to route directly into **Roll a Character** (`/machina/generator`) and **Play via AI / MCP** (`/regulum/about/mcp/`), while preserving a secondary **Read the Introduction** link right below the hero buttons.
+- **Interactive `/mcp` Guide & Live In-Browser Sandbox** (`src/regulum/about/mcp/index.html`, `src/assets/js/mcp-demo.js`, `src/assets/css/site-chrome.css`, `docs/GA4_ANALYTICS_TAXONOMY.md`):
+  - Added a zero-setup **Run a Live `/mcp` Turn Now** sandbox calling `https://genesisrpg.com/mcp` (`carakuss_start_encounter` and `carakuss_resolve_surprise_and_initiative`) with a collapsible deterministic `mathAudit` JSON inspector, a side-by-side AI narration vs. `mathAudit` transcript preview, a mobile Visual Combat Wizard escape hatch, and an accessible tabbed client setup (`hidden="until-found"` + `beforematch`) paired next to the Starter Prompt.
+
 ## [1.40.1] - 2026-12-02
 
 ### Fixed
@@ -1328,7 +1340,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **Firebase Deployment**: Initial setup and deployment to Firebase Hosting.
 - **Multi-Remote Support**: Configured concurrent synchronization with GitHub and GitLab.
 
-[unreleased]: https://gitlab.com/theengine-public/interesting-octopus/-/compare/v1.40.1...HEAD
+[unreleased]: https://gitlab.com/theengine-public/interesting-octopus/-/compare/v1.41.0...HEAD
+[1.41.0]: https://gitlab.com/theengine-public/interesting-octopus/-/compare/v1.40.1...v1.41.0
 [1.40.1]: https://gitlab.com/theengine-public/interesting-octopus/-/compare/v1.40.0...v1.40.1
 [1.40.0]: https://gitlab.com/theengine-public/interesting-octopus/-/compare/v1.39.0...v1.40.0
 [1.39.0]: https://gitlab.com/theengine-public/interesting-octopus/-/compare/v1.38.1...v1.39.0
