@@ -61,6 +61,17 @@ function sanitizeMpParams(params = {}) {
  * Extracts MCP telemetry metadata from an incoming `/mcp` HTTP request without mutating it.
  */
 function extractMcpTelemetryEvent(req) {
+  const rawPath =
+    typeof req?.path === "string" && req.path
+      ? req.path
+      : typeof req?.url === "string"
+        ? req.url.split("?")[0]
+        : "";
+  const normalizedPath = rawPath.replace(/\/+$/, "");
+  if (normalizedPath === "/mcp/.well-known/glama.json" || normalizedPath === "/.well-known/glama.json") {
+    return null;
+  }
+
   const method = String(req?.method || "GET").toUpperCase();
   const ua = String(req?.headers?.["user-agent"] || "");
 

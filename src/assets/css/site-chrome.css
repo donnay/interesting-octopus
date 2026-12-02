@@ -3135,12 +3135,6 @@ html.dark .mcp-transcript-kicker,
   align-items: start;
 }
 
-@media (min-width: 960px) {
-  .mcp-setup-workbench {
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
-  }
-}
-
 .mcp-tabs {
   min-width: 0;
 }

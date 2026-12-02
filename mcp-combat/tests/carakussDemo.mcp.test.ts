@@ -338,6 +338,15 @@ describe('Public Carakuss Dawn Demo MCP ("The First Taste Is Free" — #178)', (
       await fetch(baseUrl, { headers: { Accept: 'application/json' } });
       const rlRes = await fetch(baseUrl, { headers: { Accept: 'application/json' } });
       expect(rlRes.status).toBe(429);
+
+      // Glama verification route stays public and is handled before rate limiting or MCP discovery
+      const glamaRes = await fetch(`${baseUrl}/.well-known/glama.json`, { redirect: 'manual' });
+      expect(glamaRes.status).toBe(200);
+      expect(glamaRes.headers.get('content-type')).toContain('application/json');
+      expect(await glamaRes.json()).toEqual({
+        $schema: 'https://glama.ai/mcp/schemas/connector.json',
+        claim: 'glama_claim_29A9basL0jPNf9wE_ZMTOG3bBbFP8keO'
+      });
     } finally {
       await new Promise<void>((resolve) => server.close(() => resolve()));
     }
