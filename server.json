@@ -1,0 +1,28 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "com.genesisrpg/the-engine",
+  "title": "theEngine — Genesis RPG",
+  "description": "Deterministic d100 sci-fi RPG combat engine for Genesis RPG with zero LLM math and mathAudit.",
+  "version": "1.41.1",
+  "websiteUrl": "https://genesisrpg.com/regulum/about/mcp/",
+  "icons": [
+    {
+      "src": "https://genesisrpg.com/images/favicon/apple-touch-icon.png",
+      "mimeType": "image/png",
+      "sizes": [
+        "180x180"
+      ]
+    }
+  ],
+  "repository": {
+    "url": "https://gitlab.com/theengine-public/interesting-octopus",
+    "source": "gitlab",
+    "subfolder": "mcp-combat"
+  },
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://genesisrpg.com/mcp"
+    }
+  ]
+}
