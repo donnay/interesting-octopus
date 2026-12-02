@@ -6,6 +6,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+## [1.41.1] - 2026-12-02
+
+### Added
+- **Official MCP Registry Manifest & Domain Verification** (`server.json`, `src/.well-known/mcp-registry-auth`, `.eleventy.js`, `firebase.json`):
+  - Added `server.json` (`com.genesisrpg/the-engine`) for publication to the official Model Context Protocol Registry pointing to the public Streamable HTTP endpoint (`https://genesisrpg.com/mcp`) and GitLab source repository (`mcp-combat/`).
+  - Configured Eleventy passthrough copy and Firebase Hosting explicit dotfile rules (`Content-Type: text/plain; charset=utf-8`) to serve `/.well-known/mcp-registry-auth` for Ed25519 HTTP domain verification.
+
+### Fixed
+- **PROD `/mcp` Cloud Function Bundle Artifact** (`.gitlab-ci.yml`):
+  - Added `functions/generated/` to `test.artifacts.paths` so the esbuild-bundled `carakussDemoHandler.cjs` produced by `mcp-combat` is passed into the `deploy` job, resolving HTTP 500 errors on `genesisMcpDemo` (`https://genesisrpg.com/mcp`).
+
 ## [1.41.0] - 2026-12-02
 
 ### Added
@@ -1340,7 +1351,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **Firebase Deployment**: Initial setup and deployment to Firebase Hosting.
 - **Multi-Remote Support**: Configured concurrent synchronization with GitHub and GitLab.
 
-[unreleased]: https://gitlab.com/theengine-public/interesting-octopus/-/compare/v1.41.0...HEAD
+[unreleased]: https://gitlab.com/theengine-public/interesting-octopus/-/compare/v1.41.1...HEAD
+[1.41.1]: https://gitlab.com/theengine-public/interesting-octopus/-/compare/v1.41.0...v1.41.1
 [1.41.0]: https://gitlab.com/theengine-public/interesting-octopus/-/compare/v1.40.1...v1.41.0
 [1.40.1]: https://gitlab.com/theengine-public/interesting-octopus/-/compare/v1.40.0...v1.40.1
 [1.40.0]: https://gitlab.com/theengine-public/interesting-octopus/-/compare/v1.39.0...v1.40.0
