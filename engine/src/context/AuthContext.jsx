@@ -3,6 +3,7 @@ import {
   onAuthStateChanged, 
   signInWithPopup, 
   GoogleAuthProvider, 
+  getAdditionalUserInfo,
   signInWithEmailAndPassword, 
   createUserWithEmailAndPassword, 
   signInAnonymously,
@@ -10,6 +11,7 @@ import {
 } from 'firebase/auth';
 import { doc, setDoc, serverTimestamp } from 'firebase/firestore';
 import { auth, db } from '../firebase';
+import { GA_MEASUREMENT_ID, trackEvent } from '../utils/analytics';
 
 const AuthContext = createContext(null);
 
@@ -59,9 +61,6 @@ async function syncUserProfileToFirestore(currentUser) {
     console.debug('User profile sync skipped:', err?.message || err);
   }
 }
-
-// GA4 Measurement ID
-const GA_MEASUREMENT_ID = 'G-WQ787F9BJ0';
 
 // Dispatch standard GA4 authentication events
 function trackAuthEvent(eventName, method, userUid = null) {
@@ -120,10 +119,14 @@ export function AuthProvider({ children }) {
     try {
       const provider = new GoogleAuthProvider();
       const result = await signInWithPopup(auth, provider);
-      trackAuthEvent('login', 'Google', result.user?.uid);
+      const isNewUser = typeof getAdditionalUserInfo === 'function'
+        ? Boolean(getAdditionalUserInfo(result)?.isNewUser)
+        : false;
+      trackAuthEvent(isNewUser ? 'sign_up' : 'login', 'Google', result.user?.uid);
       return result;
     } catch (err) {
       console.error("Google sign in error:", err);
+      trackEvent('auth_error', { method: 'Google', error_code: err?.code || 'unknown' });
       setAuthError(err.message);
       throw err;
     }
@@ -137,6 +140,7 @@ export function AuthProvider({ children }) {
       return result;
     } catch (err) {
       console.error("Email sign in error:", err);
+      trackEvent('auth_error', { method: 'Email/Password', error_code: err?.code || 'unknown' });
       setAuthError(err.message);
       throw err;
     }
@@ -150,6 +154,7 @@ export function AuthProvider({ children }) {
       return result;
     } catch (err) {
       console.error("Sign up error:", err);
+      trackEvent('auth_error', { method: 'Email/Password', error_code: err?.code || 'unknown' });
       setAuthError(err.message);
       throw err;
     }
@@ -163,6 +168,7 @@ export function AuthProvider({ children }) {
       return result;
     } catch (err) {
       console.error("Guest login error:", err);
+      trackEvent('auth_error', { method: 'Anonymous Guest', error_code: err?.code || 'unknown' });
       setAuthError(err.message);
       throw err;
     }
@@ -172,6 +178,12 @@ export function AuthProvider({ children }) {
     setAuthError(null);
     try {
       await fbSignOut(auth);
+      trackEvent('logout', { surface: 'machina' });
+      if (typeof window !== 'undefined' && typeof window.gtag === 'function') {
+        try {
+          window.gtag('config', GA_MEASUREMENT_ID, { user_id: null });
+        } catch {}
+      }
     } catch (err) {
       console.error("Logout error:", err);
       setAuthError(err.message);

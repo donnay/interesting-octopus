@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { ADVENTURE_HANDOFF_STORAGE_KEY } from '../data/adventuresCatalog';
 import { trackEvent } from '../utils/analytics';
 import { recordDiceRoll } from '../services/rollLogService';
@@ -198,6 +198,7 @@ export default function CombatWizard() {
         )
   );
   const [round, setRound] = useState<number>(1);
+  const encounterCompletedRef = useRef(false);
   const [step, setStep] = useState<CombatStep>(() =>
     adventureHandoff && !urlPresetRequest.preset
       ? adventureHandoff.encounterState.step
@@ -308,6 +309,26 @@ export default function CombatWizard() {
 
   // Derived Active Combatants
   const combatants = encounter.combatants;
+
+  useEffect(() => {
+    if (encounterCompletedRef.current || combatants.length === 0) return;
+    if (step < 2 && round === 1 && !damageOutcome && !hitOutcome) return;
+    const party = combatants.filter((c) => c.faction === 'party');
+    const hostiles = combatants.filter((c) => c.faction !== 'party');
+    if (party.length === 0 || hostiles.length === 0) return;
+    const allPartyDown = party.every((c) => !c.awake);
+    const allHostilesDown = hostiles.every((c) => !c.awake);
+    if (allPartyDown || allHostilesDown) {
+      encounterCompletedRef.current = true;
+      trackEvent('combat_encounter_complete', {
+        engine_module: 'combat',
+        preset: presetKey,
+        procedure_level: procedure,
+        rounds_played: round,
+        outcome: allHostilesDown ? 'party_victory' : 'party_defeat'
+      });
+    }
+  }, [combatants, presetKey, procedure, round, step, damageOutcome, hitOutcome]);
   const attacker = useMemo(
     () => combatants.find((c) => c.id === attackerId) || combatants[0],
     [combatants, attackerId]
@@ -334,6 +355,7 @@ export default function CombatWizard() {
 
   // Load or Reset Encounter
   const loadEncounterPreset = (key: 'carakuss' | 'andromedian' | 'adventure') => {
+    encounterCompletedRef.current = false;
     if (key === 'adventure' && adventureHandoff) {
       const fresh = structuredClone(adventureHandoff.encounterState);
       setPresetKey('adventure');
@@ -651,6 +673,13 @@ export default function CombatWizard() {
   // STEP 2: PRIMARY ATTACK (INITIATIVE & +30 MARGIN RULE)
   // ==========================================================================
   const handleRollPrimaryAttack = (useCanonicalExample = false) => {
+    trackEvent('combat_primary_attack_roll', {
+      engine_module: 'combat',
+      preset: presetKey,
+      procedure_level: procedure,
+      round,
+      roll_mode: useCanonicalExample ? 'canonical' : diceMode
+    });
     const activeList = combatants.filter((c) => c.awake);
     const rolled: InitiativeRollEntry[] = activeList.map((c) => {
       let roll = rollD100();
@@ -757,8 +786,8 @@ export default function CombatWizard() {
     cost: number,
     actionLabel: string,
     updater?: { newRange?: number; patchCombatant?: (c: Combatant) => Combatant }
-  ) => {
-    if (!attacker) return;
+  ): boolean => {
+    if (!attacker) return false;
     const effectiveCost = procedure === 1 ? 0 : cost;
     if (procedure > 1 && attacker.ap < effectiveCost) {
       setNarration({
@@ -767,7 +796,7 @@ export default function CombatWizard() {
         coachTip:
           'Choose a lighter action, fire from current position, or pass turn to the next combatant!'
       });
-      return;
+      return false;
     }
 
     setEncounter((prev) => {
@@ -787,6 +816,7 @@ export default function CombatWizard() {
       'ACTION',
       `${attacker.name}: ${actionLabel}${procedure > 1 ? ` (-${effectiveCost} AP)` : ''}.`
     );
+    return true;
   };
 
   const handleMoveRange = (
@@ -797,19 +827,34 @@ export default function CombatWizard() {
   ) => {
     const cost = procedure === 3 && silentMove ? silentCost : baseCost;
     const newRange = Math.max(1, Number((encounter.rangeM + deltaMeters).toFixed(1)));
-    spendAttackerAP(
+    const ok = spendAttackerAP(
       cost,
       `${silentMove && procedure === 3 ? 'Silent ' : ''}${moveName} (${encounter.rangeM}m → ${newRange}m)`,
       { newRange }
     );
+    if (ok) {
+      trackEvent('combat_action_move', {
+        engine_module: 'combat',
+        preset: presetKey,
+        procedure_level: procedure,
+        silent: Boolean(procedure === 3 && silentMove)
+      });
+    }
   };
 
   const handleReloadWeapon = () => {
     const wep = WEAPONS[attacker.weaponId];
     const cost = procedure === 3 && silentMove ? 17 : 11;
-    spendAttackerAP(cost, `Reloaded ${wep.name} (${wep.maxAmmo} shots)`, {
+    const ok = spendAttackerAP(cost, `Reloaded ${wep.name} (${wep.maxAmmo} shots)`, {
       patchCombatant: (c) => ({ ...c, ammo: wep.maxAmmo })
     });
+    if (ok) {
+      trackEvent('combat_reload', {
+        engine_module: 'combat',
+        preset: presetKey,
+        procedure_level: procedure
+      });
+    }
   };
 
   // ==========================================================================
@@ -1164,6 +1209,12 @@ export default function CombatWizard() {
     setDamageOutcome(null);
     setInitiativeRolls(null);
     setSelectedManeuver('none');
+    trackEvent('combat_round_advance', {
+      engine_module: 'combat',
+      preset: presetKey,
+      procedure_level: procedure,
+      round: nextR
+    });
 
     setEncounter((prev) => ({
       ...prev,

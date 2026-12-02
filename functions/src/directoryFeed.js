@@ -4,8 +4,27 @@ function createPublicDirectoryFeed({
   findCanonicalPersonality,
   mergeSingleCanonicalWithOverride,
   mergeCanonicalWithPublicCharacters,
-  isRecordSoftDeleted
+  isRecordSoftDeleted,
+  classifyClientFamily = () => "unknown",
+  sendServerGa4Event = async () => ({ sent: false })
 }) {
+  const emitFeedTelemetry = async (req, feedType, statusCode) => {
+    if (req.method !== "GET" || typeof sendServerGa4Event !== "function") return;
+    try {
+      await sendServerGa4Event(
+        req,
+        "directory_feed_fetch",
+        {
+          engine_module: "directory_api",
+          feed_type: feedType,
+          http_status: statusCode,
+          mcp_client: classifyClientFamily(req.headers?.["user-agent"])
+        },
+        { timeoutMs: 800 }
+      );
+    } catch {}
+  };
+
   const handler = async (req, res) => {
     res.set("Access-Control-Allow-Origin", "*");
     res.set("Access-Control-Allow-Methods", "GET, HEAD, OPTIONS");
@@ -91,11 +110,13 @@ function createPublicDirectoryFeed({
         if (snap.exists && isRecordSoftDeleted(snap.data())) {
           res.set("Cache-Control", "public, max-age=30, s-maxage=60");
           res.status(404).json({ character: null });
+          await emitFeedTelemetry(req, "character", 404);
           return;
         }
         if (!snap.exists && !canonMatch) {
           res.set("Cache-Control", "public, max-age=30, s-maxage=60");
           res.status(404).json({ character: null });
+          await emitFeedTelemetry(req, "character", 404);
           return;
         }
         const rawSnapData = snap.exists ? { ...snap.data(), id: snap.id } : null;
@@ -104,6 +125,7 @@ function createPublicDirectoryFeed({
           : rawSnapData || {};
         res.set("Cache-Control", "public, max-age=60, s-maxage=300, stale-while-revalidate=600");
         res.status(200).json({ character: slimCharacter(resolved.id || sheetId, resolved) });
+        await emitFeedTelemetry(req, "character", 200);
         return;
       }
 
@@ -119,6 +141,7 @@ function createPublicDirectoryFeed({
           .map((d) => slimTeam(d.id, d.data() || {}));
         res.set("Cache-Control", "public, max-age=60, s-maxage=300, stale-while-revalidate=600");
         res.status(200).json({ teams });
+        await emitFeedTelemetry(req, "teams", 200);
         return;
       }
 
@@ -142,6 +165,7 @@ function createPublicDirectoryFeed({
         .map((c) => slimCharacter(c.id, c));
       res.set("Cache-Control", "public, max-age=60, s-maxage=300, stale-while-revalidate=600");
       res.status(200).json({ characters });
+      await emitFeedTelemetry(req, "characters", 200);
     } catch (err) {
       console.error("Error in publicDirectoryFeed:", err);
       res.status(500).json({ error: "Failed to load public directory feed" });
@@ -149,7 +173,7 @@ function createPublicDirectoryFeed({
   };
 
   const fn = functions
-    .runWith({ maxInstances: 10, memory: "256MB" })
+    .runWith({ maxInstances: 10, memory: "256MB", secrets: ["GA4_MP_API_SECRET"] })
     .https.onRequest(handler);
   fn._handler = handler;
   return fn;

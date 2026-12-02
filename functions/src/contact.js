@@ -54,6 +54,17 @@ function createSendContactEmail({ functions, mailgun, sendServerGa4Event }) {
         domain: mgDomain,
         region: mgRegion
       });
+      try {
+        await sendServerGa4Event(
+          context?.rawRequest,
+          "contact_form_error",
+          {
+            surface: "cloud_function",
+            http_status: Number(error?.status) || 500
+          },
+          { timeoutMs: 800 }
+        );
+      } catch {}
       throw new functions.https.HttpsError(
         "internal",
         `Mailgun error: ${error.message} (${error.status})`

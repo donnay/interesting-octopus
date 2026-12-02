@@ -55,7 +55,9 @@ exports.publicDirectoryFeed = createPublicDirectoryFeed({
   findCanonicalPersonality,
   mergeSingleCanonicalWithOverride,
   mergeCanonicalWithPublicCharacters,
-  isRecordSoftDeleted
+  isRecordSoftDeleted,
+  classifyClientFamily,
+  sendServerGa4Event
 });
 
 const adminHandlers = createAdminHandlers({
@@ -86,9 +88,21 @@ exports.genesisMcpDemo = onRequest(
   async (req, res) => {
     const mcpTelemetry = extractMcpTelemetryEvent(req);
     const { handleCarakussMcpHttpRequest } = require("./generated/carakussDemoHandler.cjs");
+    const startedAt = Date.now();
     await handleCarakussMcpHttpRequest(req, res);
     if (mcpTelemetry) {
-      await sendServerGa4Event(req, mcpTelemetry.eventName, mcpTelemetry.params, { timeoutMs: 800 });
+      const httpStatus = Number(res?.statusCode) || 200;
+      await sendServerGa4Event(
+        req,
+        mcpTelemetry.eventName,
+        {
+          ...mcpTelemetry.params,
+          http_status: httpStatus,
+          is_error: httpStatus >= 400,
+          duration_ms: Math.max(0, Date.now() - startedAt)
+        },
+        { timeoutMs: 800 }
+      );
     }
   }
 );

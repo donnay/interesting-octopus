@@ -6,6 +6,7 @@ import { RACE_VISUAL_PROFILES } from '../data/raceVisuals';
 import { AIPC_DOCTRINE_MAP } from '../data/aipcDoctrines';
 import { resolveCharacterBranchPatch } from '../data/psfBranches';
 import { updateCharacterShareMeta } from '../utils/seoMeta';
+import { trackEvent } from '../utils/analytics';
 import {
   Globe,
   Search,
@@ -63,6 +64,12 @@ export default function UniverseDirectory({ onSelectCharacter }) {
         window.prompt('Shareable URL:', shareUrl);
         setCopyStatus((prev) => ({ ...prev, [char.id]: 'Ready!' }));
       }
+      trackEvent('character_share', {
+        engine_module: 'universe',
+        species: char?.raceKey || 'unknown',
+        share_method: 'cloud_link',
+        is_canonical: Boolean(char?.isCanonical)
+      });
     } catch (err) {
       console.error('Copy share URL failed:', err);
       setCopyStatus((prev) => ({ ...prev, [char.id]: 'Failed' }));
@@ -121,6 +128,20 @@ export default function UniverseDirectory({ onSelectCharacter }) {
 
     return matchQuery && matchRace && matchControl && matchOrigin;
   });
+
+  useEffect(() => {
+    const trimmed = searchQuery.trim().toLowerCase();
+    if (trimmed.length < 2) return undefined;
+    const timer = setTimeout(() => {
+      trackEvent('search', {
+        surface: 'universe',
+        engine_module: 'universe',
+        search_term: trimmed.slice(0, 80),
+        results_count: filteredCharacters.length
+      });
+    }, 700);
+    return () => clearTimeout(timer);
+  }, [searchQuery, filteredCharacters.length]);
 
   const stripMarkdownSnippet = (raw) => {
     if (!raw) return '';
@@ -200,7 +221,15 @@ export default function UniverseDirectory({ onSelectCharacter }) {
               id="universe-origin-filter"
               name="originFilter"
               value={originFilter}
-              onChange={(e) => setOriginFilter(e.target.value)}
+              onChange={(e) => {
+                const nextVal = e.target.value;
+                setOriginFilter(nextVal);
+                trackEvent('universe_filter', {
+                  engine_module: 'universe',
+                  filter_type: 'origin',
+                  filter_value: nextVal
+                });
+              }}
               className="bg-[#070a12] border border-amber-500/40 focus:border-amber-400 rounded-xl px-3 py-2 text-xs font-mono text-amber-300 focus:outline-none"
             >
               <option value="ALL">ALL ARCHIVES</option>
@@ -215,7 +244,15 @@ export default function UniverseDirectory({ onSelectCharacter }) {
               id="universe-control-filter"
               name="controlFilter"
               value={controlFilter}
-              onChange={(e) => setControlFilter(e.target.value)}
+              onChange={(e) => {
+                const nextVal = e.target.value;
+                setControlFilter(nextVal);
+                trackEvent('universe_filter', {
+                  engine_module: 'universe',
+                  filter_type: 'control_mode',
+                  filter_value: nextVal
+                });
+              }}
               className="bg-[#070a12] border border-fuchsia-500/40 focus:border-fuchsia-400 rounded-xl px-3 py-2 text-xs font-mono text-fuchsia-300 focus:outline-none"
             >
               <option value="ALL">ALL OPERATIVES (PC + aiPC)</option>
@@ -230,7 +267,15 @@ export default function UniverseDirectory({ onSelectCharacter }) {
               id="universe-species-filter"
               name="speciesFilter"
               value={selectedRace}
-              onChange={(e) => setSelectedRace(e.target.value)}
+              onChange={(e) => {
+                const nextVal = e.target.value;
+                setSelectedRace(nextVal);
+                trackEvent('universe_filter', {
+                  engine_module: 'universe',
+                  filter_type: 'species',
+                  filter_value: nextVal
+                });
+              }}
               className="bg-[#070a12] border border-slate-800 focus:border-cyan-500/60 rounded-xl px-3 py-2 text-xs font-mono text-cyan-300 focus:outline-none"
             >
               {distinctRaces.map((r) => (
@@ -408,6 +453,14 @@ export default function UniverseDirectory({ onSelectCharacter }) {
                     <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
                       <a
                         href={primaryStory.url}
+                        onClick={() =>
+                          trackEvent('select_content', {
+                            content_type: 'story_appearance',
+                            item_id: primaryStory.url,
+                            engine_module: 'universe',
+                            surface: 'machina'
+                          })
+                        }
                         className="relative z-10 inline-flex items-center gap-1 px-2 py-0.5 rounded bg-slate-900/90 hover:bg-cyan-950/70 border border-slate-700/80 hover:border-cyan-500/50 text-[10px] font-mono text-cyan-300 transition"
                         title={`Read canonical source: ${primaryStory.title}`}
                       >

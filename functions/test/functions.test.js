@@ -11,6 +11,7 @@ const { createSendContactEmail } = require("../src/contact");
 const { createShareHandlers } = require("../src/shareMeta");
 const { createPublicDirectoryFeed } = require("../src/directoryFeed");
 const { createAdminHandlers } = require("../src/adminCleanup");
+const { extractMcpTelemetryEvent } = require("../ga4MeasurementProtocol");
 
 function createMockFunctions() {
   class HttpsError extends Error {
@@ -279,4 +280,122 @@ test("functions/index.js loads cleanly and exports all 10 expected Cloud Functio
   for (const name of expected) {
     assert.equal(typeof indexExports[name], "function", `Expected export ${name} to be a function`);
   }
+});
+
+test("extractMcpTelemetryEvent captures tools/list, resources/list, and prompts/list discovery", () => {
+  for (const rpcMethod of ["tools/list", "resources/list", "prompts/list"]) {
+    const evt = extractMcpTelemetryEvent({
+      method: "POST",
+      headers: { "user-agent": "claude-code/1.0" },
+      body: { jsonrpc: "2.0", id: 1, method: rpcMethod }
+    });
+    assert.equal(evt.eventName, "mcp_discovery");
+    assert.equal(evt.params.mcp_method, rpcMethod);
+    assert.equal(evt.params.mcp_client, "claude");
+  }
+});
+
+test("characterShareMeta records record_found true/false on share_link_unfurl", async () => {
+  const mockFn = createMockFunctions();
+  const gaEvents = [];
+  const createShare = (exists) =>
+    createShareHandlers({
+      functions: mockFn,
+      admin: {
+        firestore: () => ({
+          collection: () => ({
+            doc: () => ({
+              get: async () => ({
+                exists,
+                id: "char-x",
+                data: () => ({ name: "Test Operative", raceName: "Human" })
+              })
+            })
+          })
+        })
+      },
+      findCanonicalPersonality: () => null,
+      mergeSingleCanonicalWithOverride: (c) => c,
+      isRecordSoftDeleted: () => false,
+      classifyClientFamily: () => "social_crawler",
+      sendServerGa4Event: async (_req, name, params) => gaEvents.push({ name, params })
+    });
+
+  await createShare(true).characterShareMeta._handler(
+    { path: "/share/char-x", originalUrl: "/share/char-x", query: {}, headers: { "user-agent": "Discordbot" } },
+    createMockRes()
+  );
+  await createShare(false).characterShareMeta._handler(
+    { path: "/share/missing", originalUrl: "/share/missing", query: {}, headers: { "user-agent": "Discordbot" } },
+    createMockRes()
+  );
+
+  assert.equal(gaEvents.length, 2);
+  assert.equal(gaEvents[0].params.record_found, true);
+  assert.equal(gaEvents[1].params.record_found, false);
+});
+
+test("publicDirectoryFeed emits directory_feed_fetch on GET and skips POST", async () => {
+  const mockFn = createMockFunctions();
+  const gaEvents = [];
+  const mockAdmin = {
+    firestore: () => ({
+      collection: () => ({
+        orderBy: () => ({
+          limit: () => ({
+            get: async () => ({ docs: [] })
+          })
+        })
+      })
+    })
+  };
+  const feed = createPublicDirectoryFeed({
+    functions: mockFn,
+    admin: mockAdmin,
+    findCanonicalPersonality: () => null,
+    mergeSingleCanonicalWithOverride: (c) => c,
+    mergeCanonicalWithPublicCharacters: (docs) => docs,
+    isRecordSoftDeleted: () => false,
+    classifyClientFamily: () => "browser",
+    sendServerGa4Event: async (_req, name, params) => gaEvents.push({ name, params })
+  });
+
+  await feed._handler({ method: "POST", query: {}, headers: {} }, createMockRes());
+  await feed._handler({ method: "GET", query: { type: "characters" }, headers: {} }, createMockRes());
+
+  assert.equal(gaEvents.length, 1);
+  assert.equal(gaEvents[0].name, "directory_feed_fetch");
+  assert.equal(gaEvents[0].params.feed_type, "characters");
+  assert.equal(gaEvents[0].params.http_status, 200);
+});
+
+test("sendContactEmail emits contact_form_error when Mailgun rejects", async () => {
+  const mockFn = createMockFunctions();
+  const gaEvents = [];
+  const fn = createSendContactEmail({
+    functions: mockFn,
+    mailgun: {
+      client: () => ({
+        messages: {
+          create: async () => {
+            const err = new Error("Service Unavailable");
+            err.status = 503;
+            throw err;
+          }
+        }
+      })
+    },
+    sendServerGa4Event: async (_req, name, params) => gaEvents.push({ name, params })
+  });
+
+  process.env.MAILGUN_API_KEY = "test-key";
+  process.env.MAILGUN_DOMAIN = "mg.genesisrpg.com";
+
+  await assert.rejects(
+    () => fn._handler({ name: "Nixole", email: "nixole@example.com", message: "Help" }, { rawRequest: {} }),
+    (err) => err.code === "internal"
+  );
+  assert.equal(gaEvents.length, 1);
+  assert.equal(gaEvents[0].name, "contact_form_error");
+  assert.equal(gaEvents[0].params.http_status, 503);
 });

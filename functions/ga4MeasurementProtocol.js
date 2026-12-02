@@ -132,6 +132,17 @@ function extractMcpTelemetryEvent(req) {
     };
   }
 
+  if (rpcMethod === "tools/list" || rpcMethod === "resources/list" || rpcMethod === "prompts/list") {
+    return {
+      eventName: "mcp_discovery",
+      params: {
+        engine_module: "mcp_server",
+        mcp_method: rpcMethod,
+        mcp_client: mcpClient
+      }
+    };
+  }
+
   return null;
 }
 

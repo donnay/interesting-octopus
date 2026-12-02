@@ -64,10 +64,16 @@ describe('UniverseDirectory Component', () => {
     expect(screen.getByText(/Vaughn Marie Pendleton/i)).toBeInTheDocument();
     expect(screen.queryByText(/Kragor Storm/i)).not.toBeInTheDocument();
 
+    window.gtag = vi.fn();
     fireEvent.change(searchInput, { target: { value: '' } });
     const originSelect = screen.getByLabelText(/Filter by Archive Origin/i);
     fireEvent.change(originSelect, { target: { value: 'CANONICAL' } });
     expect(screen.getByText(/Vaughn Marie Pendleton/i)).toBeInTheDocument();
     expect(screen.queryByText(/Kragor Storm/i)).not.toBeInTheDocument();
+    expect(window.gtag).toHaveBeenCalledWith('event', 'universe_filter', {
+      engine_module: 'universe',
+      filter_type: 'origin',
+      filter_value: 'CANONICAL'
+    });
   });
 });

@@ -628,7 +628,9 @@
           engine_module: 'portal_dice_tray',
           dice_notation: notation,
           dice_count: safeCount,
-          dice_sides: safeSides
+          dice_sides: safeSides,
+          has_target: check.target !== null && check.target !== undefined ? 'true' : 'false',
+          synced_squad: state.activeTeamId ? 'true' : 'false'
         });
       }
       renderAll();
@@ -834,6 +836,15 @@
     });
 
     // Utility Bar Toggle + Alt+D + /machina/dice link interception
+    function trackTrayOpen(trigger) {
+      if (typeof window.gtag === 'function') {
+        window.gtag('event', 'dice_tray_open', {
+          surface: 'portal',
+          trigger: trigger
+        });
+      }
+    }
+
     var utilBtn = document.getElementById('utility-dice-tray-toggle');
     if (utilBtn) {
       utilBtn.addEventListener('click', function () {
@@ -841,9 +852,11 @@
         if (!st.isOpen) {
           saveUiState({ isOpen: true, isMinimized: false }, true);
           announce('Dice Roll tray opened');
+          trackTrayOpen('utility_btn');
         } else if (st.isMinimized) {
           saveUiState({ isMinimized: false }, true);
           announce('Dice Roll tray expanded');
+          trackTrayOpen('utility_btn');
         } else {
           saveUiState({ isOpen: false, isMinimized: false }, true);
           announce('Dice Roll tray closed');
@@ -863,6 +876,7 @@
       saveUiState({ isOpen: true, isMinimized: false }, true);
       renderAll();
       announce('Dice Roll tray opened');
+      trackTrayOpen('link_intercept');
     });
 
     window.addEventListener('keydown', function (e) {
@@ -873,6 +887,7 @@
         saveUiState({ isOpen: nextOpen, isMinimized: false }, true);
         renderAll();
         announce(nextOpen ? 'Dice Roll tray opened' : 'Dice Roll tray closed');
+        if (nextOpen) trackTrayOpen('hotkey');
       }
     });
 

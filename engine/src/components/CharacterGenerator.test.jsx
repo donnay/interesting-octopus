@@ -23,7 +23,8 @@ vi.mock('../utils/imageOptimizer', () => ({
 }));
 
 vi.mock('../utils/analytics', () => ({
-  trackEvent: vi.fn()
+  trackEvent: vi.fn(),
+  classifyPortraitError: vi.fn(() => 'api_error')
 }));
 
 import CharacterGenerator from './CharacterGenerator';

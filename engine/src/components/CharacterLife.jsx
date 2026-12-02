@@ -637,6 +637,11 @@ export default function CharacterLife({ onSelectCharacter, onOpenAuth }) {
     utterance.onerror = () => setIsSpeaking(false);
     setIsSpeaking(true);
     window.speechSynthesis.speak(utterance);
+    trackEvent('life_tts_play', {
+      engine_module: 'life',
+      life_event_id: currentEventMeta?.id,
+      has_ai_narration: Boolean(aiNarration)
+    });
   };
 
   const reportCopyOutcome = (ok) => {
@@ -663,6 +668,11 @@ export default function CharacterLife({ onSelectCharacter, onOpenAuth }) {
     try {
       await navigator.clipboard.writeText(fullText);
       reportCopyOutcome(true);
+      trackEvent('life_readout_copy', {
+        engine_module: 'life',
+        life_event_id: currentEventMeta?.id,
+        has_ai_narration: Boolean(aiNarration)
+      });
     } catch {
       reportCopyOutcome(false);
     }
@@ -681,8 +691,18 @@ export default function CharacterLife({ onSelectCharacter, onOpenAuth }) {
         results: currentResults
       });
       setAiNarration(narration);
+      trackEvent('life_ai_narration_generate', {
+        engine_module: 'life',
+        life_event_id: currentEventMeta?.id,
+        status: 'success'
+      });
     } catch (err) {
       setAiError(err.message || 'Could not generate AI narration.');
+      trackEvent('life_ai_narration_generate', {
+        engine_module: 'life',
+        life_event_id: currentEventMeta?.id,
+        status: 'error'
+      });
     } finally {
       setAiLoading(false);
     }
@@ -690,6 +710,7 @@ export default function CharacterLife({ onSelectCharacter, onOpenAuth }) {
 
   const handleLaunchCombatFromLife = () => {
     if (!currentAdventure || !currentScene || effectiveCharacters.length === 0) return;
+    const recProc = currentScenario?.recommendedProcedure ?? currentScene.recommendedProcedure ?? 2;
     const payload = buildAdventureEncounterPayload({
       team: selectedTeam,
       characters: effectiveCharacters,
@@ -697,13 +718,20 @@ export default function CharacterLife({ onSelectCharacter, onOpenAuth }) {
       adventure: currentAdventure,
       scenario: currentScenario,
       scene: currentScene,
-      procedure: currentScenario?.recommendedProcedure ?? currentScene.recommendedProcedure ?? 2
+      procedure: recProc
     });
     try {
       sessionStorage.setItem(ADVENTURE_HANDOFF_STORAGE_KEY, JSON.stringify(payload));
     } catch (err) {
       console.warn('Could not persist combat handoff from Character Life:', err);
     }
+    trackEvent('life_escalate_to_combat', {
+      engine_module: 'life',
+      adventure_id: currentAdventure.id,
+      scene_id: currentScene.id,
+      procedure_level: recProc,
+      party_size: effectiveCharacters.length
+    });
     navigate('/combat?from=adventure');
   };
 

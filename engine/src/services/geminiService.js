@@ -104,6 +104,24 @@ export async function generateGeminiNanoBananaPortrait(prompt, customApiKey = nu
   throw lastError || new Error('No image returned from Gemini Nano Banana model.');
 }
 
+export const CHARACTER_LIFE_NARRATION_MODELS = [
+  'gemini-3.5-flash-lite',
+  'gemini-2.5-flash-lite',
+  'gemini-2.5-flash'
+];
+
+function extractReadableGeminiErrorMessage(err) {
+  const raw = String(err?.message || err || '').trim();
+  if (!raw) return 'Unable to generate narration from Gemini.';
+  try {
+    const parsed = JSON.parse(raw);
+    if (parsed?.error?.message) return String(parsed.error.message);
+  } catch {
+    // Not raw JSON
+  }
+  return raw;
+}
+
 /**
  * Optional Gemini storytelling enhancement for Character Life roll readouts.
  * Formats a concise, evocative tabletop GM read-aloud weaving in canonical character
@@ -143,18 +161,48 @@ export async function generateCharacterLifeNarration({
     'Write a vivid 1-paragraph (3-5 sentence) read-aloud description naming each character and grounding how their species biology, age/life stage, attributes, and gear shape how they physically experience this result in the scene. For any operative marked [aiPC Companion], voice their in-character reaction or squad banter naturally as the AI Game Master without dictating choices for [Human PC] characters. Do not alter any numeric roll or rule outcome.'
   ].join('\n\n');
 
-  const response = await ai.models.generateContent({
-    model: 'gemini-2.5-flash',
-    contents: prompt
-  });
+  let lastError = null;
 
-  const text =
-    response?.text ||
-    response?.candidates?.[0]?.content?.parts?.map((p) => p.text || '').join('') ||
-    '';
+  for (const model of CHARACTER_LIFE_NARRATION_MODELS) {
+    try {
+      const response = await ai.models.generateContent({
+        model,
+        contents: prompt
+      });
 
-  if (!text.trim()) {
-    throw new Error('Gemini did not return narration text.');
+      const text =
+        response?.text ||
+        response?.candidates?.[0]?.content?.parts?.map((p) => p.text || '').join('') ||
+        '';
+
+      if (text.trim()) {
+        return text.trim();
+      }
+    } catch (err) {
+      lastError = err;
+      const msg = String(err?.message || '');
+      if (
+        msg.includes('402') ||
+        msg.includes('credits are depleted') ||
+        msg.includes('prepayment') ||
+        msg.includes('RESOURCE_EXHAUSTED')
+      ) {
+        throw new Error(
+          'BILLING_DEPLETED: Your Google AI Studio prepayment credits are depleted or quota was exhausted. Please check billing at https://ai.studio/projects.',
+          { cause: err }
+        );
+      }
+      if (msg.includes('API_KEY_INVALID') || msg.includes('401') || msg.includes('403')) {
+        throw new Error(
+          'INVALID_KEY: The provided Google Gemini API Key is invalid or unauthorized.',
+          { cause: err }
+        );
+      }
+    }
   }
-  return text.trim();
+
+  if (lastError) {
+    throw new Error(extractReadableGeminiErrorMessage(lastError), { cause: lastError });
+  }
+  throw new Error('Gemini did not return narration text.');
 }

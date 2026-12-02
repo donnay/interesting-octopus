@@ -5,7 +5,11 @@ import {
   resolveEngineRouteMeta,
   sanitizeGa4Params,
   trackEvent,
-  trackEnginePageView
+  trackEnginePageView,
+  classifyPortraitError,
+  trackException,
+  initRuntimeTelemetry,
+  _resetRuntimeTelemetryForTest
 } from '../analytics';
 
 describe('GA4 Analytics Client Helper (engine/src/utils/analytics.js)', () => {
@@ -75,5 +79,41 @@ describe('GA4 Analytics Client Helper (engine/src/utils/analytics.js)', () => {
 
     delete window.gtag;
     expect(trackEvent('character_generate', { species: 'human' })).toBe(false);
+  });
+
+  it('classifies portrait generation errors into bounded categories', () => {
+    expect(classifyPortraitError(new Error('HTTP 402 Prepayment Required'))).toBe('payment_required_402');
+    expect(classifyPortraitError(new Error('429 Resource exhausted quota'))).toBe('rate_limit');
+    expect(classifyPortraitError(new Error('401 Invalid API key'))).toBe('missing_key');
+    expect(classifyPortraitError(new Error('Unexpected upstream failure'))).toBe('api_error');
+  });
+
+  it('sanitizes exception descriptions to strip PII and API keys', () => {
+    expect(
+      trackException('Failed for user@example.com with AIzaSyAbCdEfGhIjKlMnOpQr', false)
+    ).toBe(true);
+    expect(window.gtag).toHaveBeenCalledWith(
+      'event',
+      'exception',
+      expect.objectContaining({
+        description: 'Failed for [email] with [key]',
+        fatal: 'false',
+        surface: 'machina'
+      })
+    );
+  });
+
+  it('initializes runtime telemetry once and caps session exception events', () => {
+    _resetRuntimeTelemetryForTest();
+    expect(initRuntimeTelemetry('machina')).toBe(true);
+    expect(initRuntimeTelemetry('machina')).toBe(false);
+
+    for (let i = 0; i < 8; i += 1) {
+      window.dispatchEvent(new ErrorEvent('error', { message: `Boom ${i}` }));
+    }
+    const exceptionCalls = window.gtag.mock.calls.filter(
+      ([cmd, name]) => cmd === 'event' && name === 'exception'
+    );
+    expect(exceptionCalls.length).toBe(5);
   });
 });
