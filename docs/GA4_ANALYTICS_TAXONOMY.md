@@ -57,6 +57,8 @@ In **Admin &rarr; Data display &rarr; Key events**, mark these 5 high-value mile
 - `search` (`search_term`, `results_count`, `surface: "portal"`) — Searched the 66-page archive index.
 - `select_content` (`content_type: "search_result"`, `item_id`, `surface: "portal"`) — Clicked an archive search result.
 - `mcp_snippet_copy` (`engine_module: "mcp"`, `snippet_id`, `surface: "portal"`) — Copied an MCP connection snippet on `/regulum/about/mcp/`.
+- `mcp_client_tab_select` (`engine_module: "mcp"`, `mcp_client`, `surface: "portal"`) — Switched AI client setup tab on `/regulum/about/mcp/`.
+- `mcp_live_demo_run` (`engine_module: "mcp"`, `mcp_tool`, `status: "success"|"error"`, `surface: "portal"`) — Executed a live in-browser `/mcp` turn from `/regulum/about/mcp/`.
 - `dice_roll` (`engine_module: "portal_dice_tray"`, `dice_notation`, `dice_count`, `dice_sides`, `has_target`, `synced_squad`) — Rolled dice in the floating portal dice tray.
 - `dice_tray_open` (`surface: "portal"`, `trigger: "utility_btn"|"link_intercept"|"hotkey"`) — Opened the portal dice tray.
 - `theme_toggle` (`surface`, `theme_mode`) — Switched Light/Dark theme.
@@ -81,7 +83,7 @@ In **Admin &rarr; Data display &rarr; Key events**, mark these 5 high-value mile
 - `character_save` (`engine_module: "generator"|"manual_creator"|"manual_editor"`, `species`, `occupation`, `control_mode`, `ai_doctrine`, `is_anonymous`)
 - `character_sheet_view` (`engine_module: "sheet"`, `species`, `control_mode`)
 - `character_sheet_edit` (`engine_module: "sheet"`, `edit_section: "narrative"|"notes"|"skills"|"damage"|"ai_config"`, `species`, `control_mode?`, `ai_doctrine?`)
-- `character_share` (`engine_module: "sheet"|"vault"|"universe"`, `species`, `share_method`, `is_canonical?`)
+- `character_share` (`engine_module: "sheet"|"vault"|"universe"`, `species`, `share_method: "cloud_link"|"local_link"|"print"|"reddit_markdown"`, `is_canonical?`)
 - `character_publish_toggle` (`engine_module: "vault"|"sheet"`, `species`, `control_mode`, `is_public`)
 - `character_delete` (`engine_module: "vault"`, `species`, `control_mode`)
 - `shop_draft_launch` (`engine_module: "generator"|"manual_creator"`, `species`, `control_mode`)
@@ -114,6 +116,7 @@ In **Admin &rarr; Data display &rarr; Key events**, mark these 5 high-value mile
 - `combat_triage_apply` (`engine_module: "combat"`, `triage_mode`, `applied`)
 - `combat_round_advance` (`engine_module: "combat"`, `preset`, `procedure_level`, `round`)
 - `combat_encounter_complete` (`engine_module: "combat"`, `preset`, `procedure_level`, `rounds_played`, `outcome: "party_victory"|"party_defeat"`)
+- `combat_log_share` (`engine_module: "combat"`, `preset`, `procedure_level`, `rounds_played`, `share_method: "reddit_markdown"`)
 - `aipc_turn_execute` (`engine_module: "combat"`, `ai_doctrine`, `procedure_level`)
 - `flight_route_select` (`engine_module: "flight"`, `origin_system`, `dest_system`, `ship_preset`)
 - `flight_ship_preset_select` (`engine_module: "flight"`, `ship_preset`)

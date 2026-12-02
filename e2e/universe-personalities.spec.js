@@ -67,10 +67,19 @@ test.describe('Universe Personalities & Story Cross-Links (#168–#171)', () => 
     await expect(page.locator('#masthead')).not.toBeVisible();
     await expect(page.locator('h1.post-title')).toBeVisible();
 
-    // Non-canon MCP page omits the canon print bar
+    // Non-canon MCP page omits the canon print bar and exposes live sandbox + client tabs
     await page.emulateMedia({ media: 'screen' });
     await page.goto('/regulum/about/mcp/index.html');
     await expect(page.locator('.canon-print-bar')).toHaveCount(0);
+    await expect(page.locator('#mcp-live-start-btn')).toBeVisible();
+    await expect(page.locator('#snip-starter-prompt')).toBeVisible();
+
+    const mcpTablist = page.locator('#mcp-client-tabs [role="tablist"]');
+    await expect(mcpTablist).toBeVisible();
+    const claudeTab = page.locator('#mcp-tab-claude-code');
+    await claudeTab.click();
+    await expect(claudeTab).toHaveAttribute('aria-selected', 'true');
+    await expect(page.locator('#snip-claude-code')).toBeVisible();
 
     // Downloadable PDF is served cleanly
     const pdfRes = await request.head('/downloads/Genesis-RPG-Original-Rulebook.pdf');

@@ -11,6 +11,7 @@ import { generateGeminiNanoBananaPortrait, getStoredGeminiApiKey, setStoredGemin
 import { optimizeImageForStorage } from '../utils/imageOptimizer';
 import { updateCharacterShareMeta } from '../utils/seoMeta';
 import { classifyPortraitError, trackEvent } from '../utils/analytics';
+import { formatCharacterRedditMarkdown } from '../utils/redditMarkdown';
 import { recordDiceRoll } from '../services/rollLogService';
 import { MarkdownRenderer } from './MarkdownRenderer';
 import GeminiKeyModal from './GeminiKeyModal';
@@ -159,6 +160,7 @@ export default function CharacterSheetView({ character: initialChar, onClose, on
   // Share URL state
   const [isSharing, setIsSharing] = useState(false);
   const [shareStatus, setShareStatus] = useState('');
+  const [redditCopyStatus, setRedditCopyStatus] = useState('');
   const [isTogglingPublic, setIsTogglingPublic] = useState(false);
   const [publicStatusMsg, setPublicStatusMsg] = useState('');
 
@@ -411,6 +413,47 @@ export default function CharacterSheetView({ character: initialChar, onClose, on
     } finally {
       setIsSharing(false);
       setTimeout(() => setShareStatus(''), 4000);
+    }
+  };
+
+  const handleCopyRedditMarkdown = async () => {
+    setRedditCopyStatus('Formatting...');
+    const origin =
+      typeof window !== 'undefined' && window.location?.origin
+        ? window.location.origin
+        : 'https://genesisrpg.com';
+    let sheetId = character?.id;
+    let shareUrl = sheetId ? `${origin}/share/${sheetId}` : `${origin}/machina/generator`;
+
+    if (user && sheetId) {
+      try {
+        sheetId = await publishCharacterToPublic(user.uid, hydrateCharacter(character), sheetId);
+        shareUrl = `${origin}/share/${sheetId}`;
+      } catch (err) {
+        console.warn('Could not sync public share record before Reddit MD copy:', err);
+      }
+    }
+
+    const markdown = formatCharacterRedditMarkdown(character, shareUrl);
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(markdown);
+        setRedditCopyStatus('Copied Reddit MD!');
+      } else {
+        window.prompt('Copy this Reddit Markdown statblock:', markdown);
+        setRedditCopyStatus('Reddit MD ready!');
+      }
+      trackEvent('character_share', {
+        engine_module: 'sheet',
+        species: character?.raceKey || 'unknown',
+        share_method: 'reddit_markdown'
+      });
+    } catch (err) {
+      console.error('Failed to copy Reddit Markdown:', err);
+      window.prompt('Copy this Reddit Markdown statblock:', markdown);
+      setRedditCopyStatus('Reddit MD ready!');
+    } finally {
+      setTimeout(() => setRedditCopyStatus(''), 3000);
     }
   };
 
@@ -1065,7 +1108,7 @@ export default function CharacterSheetView({ character: initialChar, onClose, on
             </p>
           </div>
 
-          <div className="flex items-center space-x-2 shrink-0">
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
             {user && character.id && (
               <button
                 type="button"
@@ -1100,6 +1143,20 @@ export default function CharacterSheetView({ character: initialChar, onClose, on
                 <Share2 className="w-4 h-4 text-cyan-400" />
               )}
               <span>{shareStatus || (isSharing ? 'Sharing...' : 'Share Record')}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={handleCopyRedditMarkdown}
+              className="px-3.5 py-2 bg-[#121828] hover:bg-orange-950/40 border border-orange-500/40 hover:border-orange-400 text-orange-300 rounded-xl text-xs font-mono flex items-center space-x-1.5 transition cursor-pointer"
+              title="Copy Reddit Markdown statblock with /share/ link"
+            >
+              {redditCopyStatus.includes('Copied') ? (
+                <Check className="w-4 h-4 text-emerald-400" />
+              ) : (
+                <Copy className="w-4 h-4 text-orange-400" />
+              )}
+              <span>{redditCopyStatus || 'Copy Reddit MD'}</span>
             </button>
 
             <button
@@ -1709,7 +1766,7 @@ export default function CharacterSheetView({ character: initialChar, onClose, on
                         </div>
                       </div>
 
-                      <div className="flex items-center space-x-2 shrink-0">
+                      <div className="flex flex-wrap items-center gap-2 shrink-0">
                         <a
                           href={`/?teamId=${team.id}#teams`}
                           className="px-2.5 py-1 bg-cyan-950/60 hover:bg-cyan-900/60 border border-cyan-500/40 text-cyan-300 rounded-md text-[11px] font-bold transition flex items-center space-x-1"

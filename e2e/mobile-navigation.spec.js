@@ -322,13 +322,16 @@ test.describe('Mobile Navigation Drawer & Submenus', () => {
     await expect(buttons).toHaveCount(2);
 
     const primaryBtn = buttons.nth(0);
-    await expect(primaryBtn).toHaveText('Read the Introduction');
-    await expect(primaryBtn).toHaveAttribute('href', '/regulum/index.html');
+    await expect(primaryBtn).toHaveText('Roll a Character');
+    await expect(primaryBtn).toHaveAttribute('href', '/machina/generator');
 
     const secondaryBtn = buttons.nth(1);
-    await expect(secondaryBtn).toHaveText('Create a Character');
-    await expect(secondaryBtn).toHaveAttribute('href', '/regulum/characters/index.html');
+    await expect(secondaryBtn).toHaveText('Play via AI / MCP');
+    await expect(secondaryBtn).toHaveAttribute('href', '/regulum/about/mcp/');
     await expect(secondaryBtn).toHaveClass(/button-secondary/);
+
+    const introLink = heroSection.locator('.hero-secondary-link a');
+    await expect(introLink).toHaveAttribute('href', '/regulum/index.html');
   });
 
   test('discreet Admin Menu link in sub-footer is present and navigates to /machina/admin', async ({ page }) => {
