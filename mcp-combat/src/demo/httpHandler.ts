@@ -135,6 +135,11 @@ async function readBoundedJsonBody(
   return JSON.parse(raw);
 }
 
+export const GLAMA_CONNECTOR_VERIFICATION = {
+  $schema: 'https://glama.ai/mcp/schemas/connector.json',
+  claim: 'glama_claim_29A9basL0jPNf9wE_ZMTOG3bBbFP8keO'
+} as const;
+
 export function buildDiscoveryCardPayload() {
   return {
     service: CARAKUSS_DEMO_SERVICE_NAME,
@@ -185,7 +190,7 @@ export interface HandleCarakussMcpOptions {
 }
 
 export async function handleCarakussMcpHttpRequest(
-  req: IncomingMessage & { rawBody?: Buffer; body?: unknown; ip?: string },
+  req: IncomingMessage & { rawBody?: Buffer; body?: unknown; ip?: string; path?: string },
   res: ServerResponse,
   options: HandleCarakussMcpOptions = {}
 ): Promise<void> {
@@ -194,6 +199,30 @@ export async function handleCarakussMcpHttpRequest(
   if (req.method === 'OPTIONS') {
     res.statusCode = 204;
     res.end();
+    return;
+  }
+
+  const rawPath =
+    typeof req.path === 'string' && req.path
+      ? req.path
+      : typeof req.url === 'string'
+        ? req.url.split('?')[0]
+        : '';
+  const normalizedPath = rawPath.replace(/\/+$/, '');
+  if (
+    (req.method === 'GET' || req.method === 'HEAD') &&
+    (normalizedPath === '/mcp/.well-known/glama.json' || normalizedPath === '/.well-known/glama.json')
+  ) {
+    res.setHeader('Cache-Control', 'public, max-age=300');
+    if (req.method === 'HEAD') {
+      const serialized = JSON.stringify(GLAMA_CONNECTOR_VERIFICATION, null, 2);
+      res.statusCode = 200;
+      res.setHeader('Content-Type', 'application/json; charset=utf-8');
+      res.setHeader('Content-Length', Buffer.byteLength(serialized));
+      res.end();
+      return;
+    }
+    sendJsonResponse(res, 200, GLAMA_CONNECTOR_VERIFICATION);
     return;
   }
 
