@@ -6,6 +6,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+## [1.41.2] - 2026-12-02
+
+### Added
+- **Glama Connector Domain Verification Route** (`mcp-combat/src/demo/httpHandler.ts`, `mcp-combat/tests/carakussDemo.mcp.test.ts`, `functions/ga4MeasurementProtocol.js`):
+  - Added a public, non-redirecting `GET /mcp/.well-known/glama.json` handler returning Glama's connector claim JSON (`https://glama.ai/mcp/schemas/connector.json`) before rate limiting and Streamable HTTP dispatch, and excluded it from GA4 `mcp_discovery` telemetry.
+
+### Changed
+- **Stacked `/mcp` Client Setup & Starter Prompt Layout** (`src/assets/css/site-chrome.css`):
+  - Stacked the Step 1 client configuration tabs and Step 2 Starter Prompt card vertically one after the other across all viewport widths on `/regulum/about/mcp/`.
+
 ## [1.41.1] - 2026-12-02
 
 ### Added
@@ -1351,7 +1361,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **Firebase Deployment**: Initial setup and deployment to Firebase Hosting.
 - **Multi-Remote Support**: Configured concurrent synchronization with GitHub and GitLab.
 
-[unreleased]: https://gitlab.com/theengine-public/interesting-octopus/-/compare/v1.41.1...HEAD
+[unreleased]: https://gitlab.com/theengine-public/interesting-octopus/-/compare/v1.41.2...HEAD
+[1.41.2]: https://gitlab.com/theengine-public/interesting-octopus/-/compare/v1.41.1...v1.41.2
 [1.41.1]: https://gitlab.com/theengine-public/interesting-octopus/-/compare/v1.41.0...v1.41.1
 [1.41.0]: https://gitlab.com/theengine-public/interesting-octopus/-/compare/v1.40.1...v1.41.0
 [1.40.1]: https://gitlab.com/theengine-public/interesting-octopus/-/compare/v1.40.0...v1.40.1
