@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+## [1.40.1] - 2026-12-02
+
+### Fixed
+- **GA4 Environment Guard for Localhost, Dev, Preview & WebDriver Sessions** (`src/_includes/layouts/base.njk`, `engine/index.html`, `engine/src/utils/analytics.js`, `engine/src/utils/__tests__/analytics.test.js`, `docs/GA4_ANALYTICS_TAXONOMY.md`):
+  - Suppressed `gtag.js` script loading and `window.gtag` initialization on `localhost`, loopback addresses (`127.0.0.1`, `::1`, `*.local`), `dev.*` / `devengine.*` / `staging.*` subdomains, `*.web.app` / `*.firebaseapp.com` preview hosts, and `navigator.webdriver` automation runs so local previews and Playwright E2E tests do not inflate production GA4 metrics.
+
 ## [1.40.0] - 2026-12-01
 
 ### Added
@@ -1322,7 +1328,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **Firebase Deployment**: Initial setup and deployment to Firebase Hosting.
 - **Multi-Remote Support**: Configured concurrent synchronization with GitHub and GitLab.
 
-[unreleased]: https://gitlab.com/theengine-public/interesting-octopus/-/compare/v1.40.0...HEAD
+[unreleased]: https://gitlab.com/theengine-public/interesting-octopus/-/compare/v1.40.1...HEAD
+[1.40.1]: https://gitlab.com/theengine-public/interesting-octopus/-/compare/v1.40.0...v1.40.1
 [1.40.0]: https://gitlab.com/theengine-public/interesting-octopus/-/compare/v1.39.0...v1.40.0
 [1.39.0]: https://gitlab.com/theengine-public/interesting-octopus/-/compare/v1.38.1...v1.39.0
 [1.38.1]: https://gitlab.com/theengine-public/interesting-octopus/-/compare/v1.38.0...v1.38.1
