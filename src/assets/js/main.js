@@ -674,8 +674,10 @@ document.addEventListener('DOMContentLoaded', function() {
     }
   }
 
-  // Track rulebook/lore -> theEngine (.machina-callout-btn) CTA clicks and theme toggles in GA4
+  // Track rulebook/lore -> theEngine (.machina-callout-btn) CTA clicks, homepage CTAs, reading progress, theme toggles, and runtime telemetry in GA4
   function initPortalGa4Events() {
+    var normalizedPath = (window.location.pathname || '/').replace(/\/index\.html$/i, '/');
+
     document.addEventListener('click', function(event) {
       if (typeof window.gtag !== 'function') return;
       const calloutLink = event.target.closest('a.machina-callout-btn');
@@ -686,7 +688,22 @@ document.addEventListener('DOMContentLoaded', function() {
         window.gtag('event', 'callout_click', {
           engine_module: targetModule,
           link_url: href.slice(0, 100),
-          source_page: (window.location.pathname || '/').replace(/\/index\.html$/i, '/')
+          source_page: normalizedPath
+        });
+        return;
+      }
+      const ctaLink = event.target.closest('.block-hero a.button, .grid-item-buttons a, .block-text a.button, .block-cta a.button');
+      if (ctaLink) {
+        const href = ctaLink.getAttribute('href') || '';
+        const sectionEl = ctaLink.closest('section[id]');
+        const ctaSection = sectionEl ? sectionEl.id : 'page';
+        const ctaLabel = (ctaLink.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 60);
+        window.gtag('event', 'cta_click', {
+          cta_section: ctaSection,
+          cta_label: ctaLabel,
+          link_url: href.slice(0, 100),
+          source_page: normalizedPath,
+          surface: 'portal'
         });
         return;
       }
@@ -696,6 +713,136 @@ document.addEventListener('DOMContentLoaded', function() {
         window.gtag('event', 'theme_toggle', { surface: 'portal', theme_mode: nextTheme });
       }
     });
+
+    // Reading progress milestones (25/50/75/100%) on long-form lore and rulebook pages
+    var sectionMatch = normalizedPath.match(/^\/(universum|regulum|centia)(?:\/|$)/i);
+    if (sectionMatch) {
+      var contentSection = sectionMatch[1].toLowerCase();
+      var firedMilestones = {};
+      var scrollTicking = false;
+      var checkScrollMilestones = function() {
+        scrollTicking = false;
+        if (typeof window.gtag !== 'function') return;
+        var docEl = document.documentElement;
+        var scrollHeight = docEl.scrollHeight - window.innerHeight;
+        if (scrollHeight <= 200) return;
+        var pct = Math.min(100, Math.max(0, Math.round((window.scrollY / scrollHeight) * 100)));
+        var milestones = [25, 50, 75, 100];
+        for (var i = 0; i < milestones.length; i++) {
+          var m = milestones[i];
+          if (pct >= m && !firedMilestones[m]) {
+            firedMilestones[m] = true;
+            window.gtag('event', 'reading_progress', {
+              percent_scrolled: m,
+              content_section: contentSection,
+              page_path: normalizedPath.slice(0, 100),
+              surface: 'portal'
+            });
+          }
+        }
+      };
+      window.addEventListener('scroll', function() {
+        if (!scrollTicking) {
+          scrollTicking = true;
+          window.requestAnimationFrame(checkScrollMilestones);
+        }
+      }, { passive: true });
+    }
+
+    // Lightweight global error & Web Vitals telemetry (capped, zero-PII)
+    var portalExceptionCount = 0;
+    var sendPortalException = function(rawMsg) {
+      if (typeof window.gtag !== 'function' || portalExceptionCount >= 5) return;
+      portalExceptionCount += 1;
+      var clean = String(rawMsg || 'Unknown portal error')
+        .replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, '[email]')
+        .replace(/AIza[0-9A-Za-z_-]{10,}/g, '[key]')
+        .replace(/\s+/g, ' ')
+        .trim()
+        .slice(0, 100);
+      window.gtag('event', 'exception', {
+        description: clean,
+        fatal: false,
+        surface: 'portal'
+      });
+    };
+    window.addEventListener('error', function(e) {
+      sendPortalException(e && (e.message || (e.error && e.error.message)));
+    });
+    window.addEventListener('unhandledrejection', function(e) {
+      var r = e && e.reason;
+      sendPortalException((r && r.message) || (typeof r === 'string' ? r : 'Unhandled promise rejection'));
+    });
+
+    if (typeof PerformanceObserver === 'function') {
+      var portalVitals = { lcp: null, cls: 0, inp: 0 };
+      var portalSentMetrics = {};
+      var ratePortalVital = function(name, val) {
+        if (name === 'LCP') return val <= 2500 ? 'good' : val <= 4000 ? 'needs_improvement' : 'poor';
+        if (name === 'INP') return val <= 200 ? 'good' : val <= 500 ? 'needs_improvement' : 'poor';
+        return val <= 0.1 ? 'good' : val <= 0.25 ? 'needs_improvement' : 'poor';
+      };
+      var flushPortalVitals = function() {
+        if (typeof window.gtag !== 'function') return;
+        if (portalVitals.lcp !== null && !portalSentMetrics.LCP) {
+          portalSentMetrics.LCP = true;
+          var lcpVal = Math.round(portalVitals.lcp);
+          window.gtag('event', 'web_vitals', {
+            metric_name: 'LCP',
+            metric_value: lcpVal,
+            metric_rating: ratePortalVital('LCP', lcpVal),
+            surface: 'portal'
+          });
+        }
+        if (portalVitals.cls > 0 && !portalSentMetrics.CLS) {
+          portalSentMetrics.CLS = true;
+          var clsVal = Math.round(portalVitals.cls * 1000) / 1000;
+          window.gtag('event', 'web_vitals', {
+            metric_name: 'CLS',
+            metric_value: clsVal,
+            metric_rating: ratePortalVital('CLS', clsVal),
+            surface: 'portal'
+          });
+        }
+        if (portalVitals.inp > 0 && !portalSentMetrics.INP) {
+          portalSentMetrics.INP = true;
+          var inpVal = Math.round(portalVitals.inp);
+          window.gtag('event', 'web_vitals', {
+            metric_name: 'INP',
+            metric_value: inpVal,
+            metric_rating: ratePortalVital('INP', inpVal),
+            surface: 'portal'
+          });
+        }
+      };
+      try {
+        new PerformanceObserver(function(list) {
+          var entries = list.getEntries();
+          var last = entries[entries.length - 1];
+          if (last) portalVitals.lcp = last.startTime;
+        }).observe({ type: 'largest-contentful-paint', buffered: true });
+      } catch (err) {}
+      try {
+        new PerformanceObserver(function(list) {
+          var entries = list.getEntries();
+          for (var i = 0; i < entries.length; i++) {
+            if (!entries[i].hadRecentInput) portalVitals.cls += entries[i].value || 0;
+          }
+        }).observe({ type: 'layout-shift', buffered: true });
+      } catch (err) {}
+      try {
+        new PerformanceObserver(function(list) {
+          var entries = list.getEntries();
+          for (var i = 0; i < entries.length; i++) {
+            if ((entries[i].duration || 0) > portalVitals.inp) portalVitals.inp = entries[i].duration;
+          }
+        }).observe({ type: 'event', durationThreshold: 40, buffered: true });
+      } catch (err) {}
+      document.addEventListener('visibilitychange', function() {
+        if (document.visibilityState === 'hidden') flushPortalVitals();
+      });
+      window.addEventListener('pagehide', flushPortalVitals);
+    }
   }
 
   // Also actually call them on load!

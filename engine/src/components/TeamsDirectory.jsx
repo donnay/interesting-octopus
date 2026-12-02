@@ -20,7 +20,7 @@ import {
 import { getCharacters, getUniverseCharacters, resolveFullCharacterById } from '../services/characterService';
 import { hydrateCharacter } from '../data/chargenRules';
 import { AIPC_DOCTRINES, AIPC_DOCTRINE_MAP } from '../data/aipcDoctrines';
-import { trackEvent } from '../utils/analytics';
+import { classifyPortraitError, trackEvent } from '../utils/analytics';
 import { generateGeminiNanoBananaPortrait, getStoredGeminiApiKey } from '../services/geminiService';
 import { optimizeImageForStorage } from '../utils/imageOptimizer';
 import { MarkdownRenderer } from './MarkdownRenderer';
@@ -289,6 +289,10 @@ export default function TeamsDirectory({ onSelectCharacter, initialTeamId, initi
       const updated = { ...selectedTeam, isPublic: nextPublic };
       setSelectedTeam(updated);
       setTeams(prev => prev.map(t => t.id === updated.id ? updated : t));
+      trackEvent('squad_publish_toggle', {
+        engine_module: 'teams',
+        is_public: nextPublic
+      });
     } catch (err) {
       console.error('Failed to toggle team visibility:', err);
       alert(`Could not update team visibility: ${err.message}`);
@@ -445,6 +449,10 @@ export default function TeamsDirectory({ onSelectCharacter, initialTeamId, initi
       };
       setSelectedTeam(updated);
       setTeams(prev => prev.map(t => t.id === updated.id ? updated : t));
+      trackEvent('squad_member_remove', {
+        engine_module: 'teams',
+        is_self: isSelf
+      });
     } catch (err) {
       console.error('Failed to remove character from team:', err);
       alert(`Could not remove member: ${err.message}`);
@@ -465,6 +473,7 @@ export default function TeamsDirectory({ onSelectCharacter, initialTeamId, initi
       };
       setSelectedTeam(updated);
       setTeams(prev => prev.map(t => t.id === updated.id ? updated : t));
+      trackEvent('squad_invite_send', { engine_module: 'teams' });
       setInviteStatus(`Invitation successfully transmitted to ${inviteEmail.trim()}!`);
       setInviteEmail('');
       setTimeout(() => {
@@ -488,6 +497,7 @@ export default function TeamsDirectory({ onSelectCharacter, initialTeamId, initi
       };
       setSelectedTeam(updated);
       setTeams(prev => prev.map(t => t.id === updated.id ? updated : t));
+      trackEvent('squad_invite_cancel', { engine_module: 'teams' });
     } catch (err) {
       console.error('Failed to cancel invite:', err);
     }
@@ -513,6 +523,7 @@ export default function TeamsDirectory({ onSelectCharacter, initialTeamId, initi
       };
       setSelectedTeam(updated);
       setTeams(prev => prev.map(t => t.id === updated.id ? updated : t));
+      trackEvent('squad_ownership_transfer', { engine_module: 'teams' });
       setIsTransferOpen(false);
       alert('Ownership successfully transferred.');
     } catch (err) {
@@ -528,8 +539,13 @@ export default function TeamsDirectory({ onSelectCharacter, initialTeamId, initi
       return;
     }
 
+    const memberCount = (selectedTeam.members || []).length;
     try {
       await deleteTeam(selectedTeam.id);
+      trackEvent('squad_delete', {
+        engine_module: 'teams',
+        member_count: memberCount
+      });
       setTeams(prev => prev.filter(t => t.id !== selectedTeam.id));
       setSelectedTeam(null);
     } catch (err) {
@@ -544,6 +560,10 @@ export default function TeamsDirectory({ onSelectCharacter, initialTeamId, initi
     const storedKey = getStoredGeminiApiKey();
     if (!storedKey) {
       setIsKeyModalOpen(true);
+      trackEvent('portrait_generate_error', {
+        engine_module: 'teams',
+        error_category: 'missing_key'
+      });
       return;
     }
 
@@ -569,9 +589,17 @@ export default function TeamsDirectory({ onSelectCharacter, initialTeamId, initi
       const updated = { ...selectedTeam, imageUrl: optimized };
       setSelectedTeam(updated);
       setTeams(prev => prev.map(t => t.id === updated.id ? updated : t));
+      trackEvent('squad_portrait_generate', {
+        engine_module: 'teams',
+        member_count: members.length
+      });
       setPhotoStatus('🍌 Group photo successfully synthesized and stored!');
     } catch (err) {
       console.error('Group photo regen failed:', err);
+      trackEvent('portrait_generate_error', {
+        engine_module: 'teams',
+        error_category: classifyPortraitError(err)
+      });
       if (err.message && (err.message.includes('402') || err.message.includes('Prepayment') || err.message.includes('credits') || err.message.includes('API key'))) {
         setPhotoStatus(`API Notice: ${err.message}`);
         setIsKeyModalOpen(true);
@@ -601,6 +629,7 @@ export default function TeamsDirectory({ onSelectCharacter, initialTeamId, initi
           const updated = { ...selectedTeam, imageUrl: optimized };
           setSelectedTeam(updated);
           setTeams(prev => prev.map(t => t.id === updated.id ? updated : t));
+          trackEvent('squad_portrait_upload', { engine_module: 'teams' });
           setPhotoStatus('Team image updated successfully!');
         } catch (err) {
           console.error('Failed to save uploaded image:', err);

@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import { useAuth, isAdminUser } from '../context/AuthContext';
 import { openFloatingDiceTray, toggleFloatingDiceTray } from '../services/rollLogService';
+import { trackEvent } from '../utils/analytics';
 
 const ADMIN_MENU_LINKS = [
   { tab: 'users', label: 'Overview & Users', icon: Users },
@@ -50,6 +51,7 @@ export default function SiteHeader({
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [showSearchHint, setShowSearchHint] = useState(false);
   const searchHintTimerRef = useRef(null);
+  const searchAnalyticsTimerRef = useRef(null);
   const [searchIndex, setSearchIndex] = useState([]);
   const searchWrapperRef = useRef(null);
   const searchInputRef = useRef(null);
@@ -118,6 +120,7 @@ export default function SiteHeader({
     dismissSearchHint();
     const trimmed = q.toLowerCase().trim();
     if (trimmed.length < 2) {
+      if (searchAnalyticsTimerRef.current) clearTimeout(searchAnalyticsTimerRef.current);
       setSearchResults([]);
       setIsSearchOpen(false);
       return;
@@ -132,7 +135,20 @@ export default function SiteHeader({
       .slice(0, 8);
     setSearchResults(filtered);
     setIsSearchOpen(true);
+
+    if (searchAnalyticsTimerRef.current) clearTimeout(searchAnalyticsTimerRef.current);
+    searchAnalyticsTimerRef.current = setTimeout(() => {
+      trackEvent('search', {
+        search_term: trimmed.slice(0, 80),
+        results_count: filtered.length,
+        surface: 'machina'
+      });
+    }, 700);
   };
+
+  useEffect(() => () => {
+    if (searchAnalyticsTimerRef.current) clearTimeout(searchAnalyticsTimerRef.current);
+  }, []);
 
   // Close search dropdown on click outside & support global keyboard shortcut
   useEffect(() => {
@@ -753,6 +769,13 @@ export default function SiteHeader({
                       className="search-result-item"
                       target="_blank"
                       rel="noreferrer"
+                      onClick={() =>
+                        trackEvent('select_content', {
+                          content_type: 'search_result',
+                          item_id: item.url,
+                          surface: 'machina'
+                        })
+                      }
                     >
                       <div className="search-result-title">
                         {item.title}

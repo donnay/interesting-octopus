@@ -3,6 +3,9 @@ import ReactDOM from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
 import App from './App.jsx'
 import './index.css'
+import { initRuntimeTelemetry } from './utils/analytics'
+
+initRuntimeTelemetry('machina');
 
 // Normalize root-level /share/* URLs into /machina/* when served without Cloud Functions SSR redirects
 if (typeof window !== 'undefined') {

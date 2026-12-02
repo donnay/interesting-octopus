@@ -3,6 +3,7 @@ import { useAuth } from '../context/AuthContext';
 import { getCharacters, deleteCharacter, publishCharacterToPublic, unpublishCharacterFromPublic } from '../services/characterService';
 import { RACE_VISUAL_PROFILES } from '../data/raceVisuals';
 import { updateCharacterShareMeta } from '../utils/seoMeta';
+import { trackEvent } from '../utils/analytics';
 import { Trash2, User, Eye, Shield, Calendar, Award, BookOpen, X, Sparkles, Wand2, FileText, ExternalLink, Share2, Check, Globe, Lock, Edit3 } from 'lucide-react';
 
 export default function CharacterVault({ onSelectCharacter, onOpenAuth, onOpenManual, onEditCharacter }) {
@@ -45,6 +46,12 @@ export default function CharacterVault({ onSelectCharacter, onOpenAuth, onOpenMa
         await unpublishCharacterFromPublic(user.uid, char.id);
         setCharacters(prev => prev.map(c => c.id === char.id ? { ...c, isPublic: false } : c));
       }
+      trackEvent('character_publish_toggle', {
+        engine_module: 'vault',
+        species: char?.raceKey || 'unknown',
+        control_mode: char?.controlMode === 'aiPC' ? 'aiPC' : 'pc',
+        is_public: willBePublic
+      });
     } catch (err) {
       console.error('Failed to toggle public status:', err);
       alert(`Could not change Universe visibility: ${err.message}`);
@@ -70,6 +77,11 @@ export default function CharacterVault({ onSelectCharacter, onOpenAuth, onOpenMa
         shareUrl = `${window.location.origin}${window.location.pathname}?storageKey=${charKey}#sheet`;
       }
       updateCharacterShareMeta(char, shareUrl);
+      trackEvent('character_share', {
+        engine_module: 'vault',
+        species: char?.raceKey || 'unknown',
+        share_method: user || sheetId ? 'cloud_link' : 'local_link'
+      });
       if (navigator.clipboard && navigator.clipboard.writeText) {
         await navigator.clipboard.writeText(shareUrl);
         setCopyStatus((prev) => ({ ...prev, [char.id]: 'Copied!' }));
@@ -127,8 +139,14 @@ export default function CharacterVault({ onSelectCharacter, onOpenAuth, onOpenMa
   const handleDelete = async (charId, e) => {
     e.stopPropagation();
     if (!confirm('Are you sure you want to retire this character sheet?')) return;
+    const targetChar = characters.find(c => c.id === charId);
     try {
       await deleteCharacter(user.uid, charId);
+      trackEvent('character_delete', {
+        engine_module: 'vault',
+        species: targetChar?.raceKey || 'unknown',
+        control_mode: targetChar?.controlMode === 'aiPC' ? 'aiPC' : 'pc'
+      });
       setCharacters(prev => prev.filter(c => c.id !== charId));
     } catch (err) {
       alert(`Error deleting character: ${err.message}`);

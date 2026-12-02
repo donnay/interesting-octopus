@@ -31,7 +31,10 @@ In **Admin &rarr; Data display &rarr; Custom definitions &rarr; Create custom di
 | **MCP Tool** | `mcp_tool` | Which `/mcp` tools (`carakuss_start_encounter`, `carakuss_execute_action`, etc.) AI agents call most |
 | **MCP Client** | `mcp_client` | AI client breakdown (`antigravity`, `gemini_cli`, `claude`, `cursor`, `mcp_remote`, `browser`, `social_crawler`) |
 | **Scenario Preset** | `preset` | `carakuss` vs. `andromedian` encounter launches |
-| **Surface** | `surface` | `portal`, `machina`, or `cloud_function` |
+| **Surface** | `surface` | `portal`, `machina`, `universe`, or `cloud_function` |
+| **Error Category** | `error_category` | Portrait error breakdown (`missing_key`, `payment_required_402`, `rate_limit`, `api_error`) |
+| **Edit Section** | `edit_section` | Sheet edits (`narrative`, `notes`, `skills`, `damage`, `ai_config`) |
+| **Metric Name** | `metric_name` | Core Web Vitals (`LCP`, `INP`, `CLS`) |
 
 ### Step C — Recommended Key Events (Conversions)
 In **Admin &rarr; Data display &rarr; Key events**, mark these 5 high-value milestones as Key Events:
@@ -48,42 +51,85 @@ In **Admin &rarr; Data display &rarr; Key events**, mark these 5 high-value mile
 ### Portal & Documentation (`src/`)
 - `page_view` — Normalized `page_path` (`/index.html` merged into `/`, `/foo/index.html` merged into `/foo/`).
 - `callout_click` (`engine_module`, `link_url`, `source_page`) — Clicked a `.machina-callout-btn` banner on rulebook/story pages.
+- `cta_click` (`cta_section`, `cta_label`, `link_url`, `source_page`, `surface: "portal"`) — Clicked homepage hero, feature grid, text, or banner CTA links.
+- `reading_progress` (`percent_scrolled: 25|50|75|100`, `content_section: "universum"|"regulum"|"centia"`, `page_path`, `surface: "portal"`) — Scrolled through long-form lore and rules pages.
 - `search` (`search_term`, `results_count`, `surface: "portal"`) — Searched the 66-page archive index.
 - `select_content` (`content_type: "search_result"`, `item_id`, `surface: "portal"`) — Clicked an archive search result.
 - `mcp_snippet_copy` (`engine_module: "mcp"`, `snippet_id`, `surface: "portal"`) — Copied an MCP connection snippet on `/regulum/about/mcp/`.
+- `dice_roll` (`engine_module: "portal_dice_tray"`, `dice_notation`, `dice_count`, `dice_sides`, `has_target`, `synced_squad`) — Rolled dice in the floating portal dice tray.
+- `dice_tray_open` (`surface: "portal"`, `trigger: "utility_btn"|"link_intercept"|"hotkey"`) — Opened the portal dice tray.
 - `theme_toggle` (`surface`, `theme_mode`) — Switched Light/Dark theme.
 - `contact_form_submit` (`surface: "portal"`) — Submitted Contact Us form.
+- `contact_form_error` (`surface: "portal"`, `error_code`) — Contact form submission failed client-side.
+- `exception` (`description`, `fatal`, `surface: "portal"`) — Uncaught client errors/rejections (zero-PII sanitized, capped at 5/session).
+- `web_vitals` (`metric_name: "LCP"|"INP"|"CLS"`, `metric_value`, `metric_rating`, `surface: "portal"`) — Core Web Vitals on page hide.
 
 ### `theEngine` SPA (`/machina/*`)
 - `page_view` (`page_path`, `page_title`, `engine_module`) — Fired on every React Router route transition with per-module `document.title`.
+- `login` / `sign_up` (`method: "Google"|"Email/Password"|"Anonymous Guest"`) — Sign-in and sign-up (including new Google user detection).
+- `logout` (`surface: "machina"`) — User signed out (resets GA4 `user_id` to `null`).
+- `auth_error` (`method`, `error_code`) — Firebase authentication failure (error code only).
+- `search` (`search_term`, `results_count`, `surface: "machina"|"universe"`, `engine_module?`) — Header archive search inside `/machina/*` and Universe Directory search.
+- `select_content` (`content_type: "search_result"|"story_appearance"`, `item_id`, `surface: "machina"`, `engine_module?`) — Clicked a header search result or Universe story appearance link.
+- `universe_filter` (`engine_module: "universe"`, `filter_type: "origin"|"control_mode"|"species"`, `filter_value`) — Filtered the Genesis Universe directory.
 - `character_generate` (`engine_module: "generator"`, `species`, `occupation`, `control_mode`)
-- `portrait_generate` (`engine_module: "generator"`, `species`, `occupation`)
-- `character_save` (`engine_module: "generator"`, `species`, `occupation`, `control_mode`, `ai_doctrine`, `is_anonymous`)
+- `portrait_generate` (`engine_module: "generator"|"manual_creator"|"sheet"`, `species`, `occupation`)
+- `portrait_upload` (`engine_module: "generator"|"manual_creator"|"sheet"`, `species`)
+- `portrait_generate_error` (`engine_module: "generator"|"manual_creator"|"sheet"|"teams"`, `error_category`, `species?`)
+- `ai_key_configure` (`engine_module: "ai_key"`, `action: "save"|"clear"`, `surface: "page"|"modal"`) — Configured or cleared local Gemini API key (key value never sent).
+- `character_save` (`engine_module: "generator"|"manual_creator"|"manual_editor"`, `species`, `occupation`, `control_mode`, `ai_doctrine`, `is_anonymous`)
 - `character_sheet_view` (`engine_module: "sheet"`, `species`, `control_mode`)
-- `character_share` (`engine_module: "sheet"`, `species`, `share_method`)
+- `character_sheet_edit` (`engine_module: "sheet"`, `edit_section: "narrative"|"notes"|"skills"|"damage"|"ai_config"`, `species`, `control_mode?`, `ai_doctrine?`)
+- `character_share` (`engine_module: "sheet"|"vault"|"universe"`, `species`, `share_method`, `is_canonical?`)
+- `character_publish_toggle` (`engine_module: "vault"|"sheet"`, `species`, `control_mode`, `is_public`)
+- `character_delete` (`engine_module: "vault"`, `species`, `control_mode`)
+- `shop_draft_launch` (`engine_module: "generator"|"manual_creator"`, `species`, `control_mode`)
 - `shop_checkout` (`engine_module: "shop"`, `items_count`, `dits_spent`, `species`)
+- `shop_item_equip` (`engine_module: "shop"`, `item_category: "weapon"|"armor"|"gear"`, `species`)
+- `shop_item_sell` (`engine_module: "shop"`, `dits_refunded`, `species`)
+- `shop_dits_adjust` (`engine_module: "shop"`, `direction: "credit"|"debit"`, `amount_dits`)
 - `aipc_auto_outfit` (`engine_module: "shop"`, `ai_doctrine`, `items_count`, `dits_spent`)
 - `squad_create` (`engine_module: "teams"`, `has_initial_character`)
-- `squad_assign_member` (`engine_module: "teams"`, `control_mode`, `ai_doctrine`, `is_recruited_aipc`)
+- `squad_assign_member` (`engine_module: "teams"|"sheet"`, `control_mode`, `ai_doctrine`, `is_recruited_aipc`)
 - `squad_member_control_update` (`engine_module: "teams"`, `control_mode`, `ai_doctrine`)
+- `squad_member_remove` (`engine_module: "teams"|"sheet"`, `is_self`)
+- `squad_publish_toggle` (`engine_module: "teams"`, `is_public`)
+- `squad_invite_send` / `squad_invite_cancel` (`engine_module: "teams"`)
+- `squad_ownership_transfer` (`engine_module: "teams"`)
+- `squad_delete` (`engine_module: "teams"`, `member_count`)
+- `squad_portrait_generate` (`engine_module: "teams"`, `member_count`) / `squad_portrait_upload` (`engine_module: "teams"`)
 - `squad_share` (`engine_module: "teams"`)
 - `adventure_launch` (`engine_module: "adventure"`, `adventure_id`, `scene_id`, `procedure_level`, `destination`, `party_size`)
 - `life_check_resolve` (`engine_module: "life"`, `life_event_id`, `adventure_id`, `roll_mode`, `party_size`)
+- `life_ai_narration_generate` (`engine_module: "life"`, `life_event_id`, `status: "success"|"error"`)
+- `life_tts_play` / `life_readout_copy` (`engine_module: "life"`, `life_event_id`, `has_ai_narration`)
+- `life_escalate_to_combat` (`engine_module: "life"`, `adventure_id`, `scene_id`, `procedure_level`, `party_size`)
 - `combat_preset_load` (`engine_module: "combat"`, `preset`, `procedure_level`)
 - `combat_surprise_resolve` (`engine_module: "combat"`, `preset`, `procedure_level`, `roll_mode`)
+- `combat_primary_attack_roll` (`engine_module: "combat"`, `preset`, `procedure_level`, `round`, `roll_mode`)
+- `combat_action_move` (`engine_module: "combat"`, `preset`, `procedure_level`, `silent`)
+- `combat_reload` (`engine_module: "combat"`, `preset`, `procedure_level`)
 - `combat_attack_resolve` (`engine_module: "combat"`, `preset`, `procedure_level`, `weapon_type`)
 - `combat_triage_apply` (`engine_module: "combat"`, `triage_mode`, `applied`)
+- `combat_round_advance` (`engine_module: "combat"`, `preset`, `procedure_level`, `round`)
+- `combat_encounter_complete` (`engine_module: "combat"`, `preset`, `procedure_level`, `rounds_played`, `outcome: "party_victory"|"party_defeat"`)
 - `aipc_turn_execute` (`engine_module: "combat"`, `ai_doctrine`, `procedure_level`)
 - `flight_route_select` (`engine_module: "flight"`, `origin_system`, `dest_system`, `ship_preset`)
+- `flight_ship_preset_select` (`engine_module: "flight"`, `ship_preset`)
+- `flight_hazard_toggle` (`engine_module: "flight"`, `hazard_id`, `enabled`)
 - `astrogation_check_roll` (`engine_module: "flight"`, `procedure`, `route_tier`, `roll`)
-- `dice_roll` (`engine_module: "dice" | "dice_tray" | "dice_popup" | "portal_dice_tray"`, `dice_notation`, `dice_count`, `dice_sides`, `has_target`, `synced_squad`)
+- `dice_roll` (`engine_module: "dice" | "dice_tray" | "dice_popup" | "portal_dice_tray" | "sheet"`, `dice_notation`, `dice_count`, `dice_sides`, `has_target`, `synced_squad`)
 - `dice_tray_popout` (`surface: "machina"`)
 - `mcp_snippet_copy` (`engine_module: "mcp"`, `snippet_id`, `surface: "machina"`)
+- `exception` (`description`, `fatal`, `surface: "machina"`) — Uncaught SPA errors/rejections (zero-PII sanitized, capped at 5/session).
+- `web_vitals` (`metric_name: "LCP"|"INP"|"CLS"`, `metric_value`, `metric_rating`, `surface: "machina"`)
 
 ### Server-Side Cloud Functions (`functions/` via GA4 Measurement Protocol)
-- `mcp_discovery` (`engine_module: "mcp_server"`, `mcp_method: "GET /mcp"`, `mcp_client`)
-- `mcp_session_init` (`engine_module: "mcp_server"`, `mcp_method: "initialize"`, `mcp_client`)
-- `mcp_tool_call` (`engine_module: "mcp_server"`, `mcp_tool`, `mcp_client`, `procedure_level`, `roll_mode`, `combat_action`)
-- `mcp_resource_read` (`engine_module: "mcp_server"`, `mcp_method`, `mcp_tool`, `mcp_client`)
-- `share_link_unfurl` (`engine_module: "share"`, `share_type: "character" | "team"`, `mcp_client`)
+- `mcp_discovery` (`engine_module: "mcp_server"`, `mcp_method: "GET /mcp"|"tools/list"|"resources/list"|"prompts/list"`, `mcp_client`, `http_status`, `is_error`, `duration_ms`)
+- `mcp_session_init` (`engine_module: "mcp_server"`, `mcp_method: "initialize"`, `mcp_client`, `http_status`, `is_error`, `duration_ms`)
+- `mcp_tool_call` (`engine_module: "mcp_server"`, `mcp_tool`, `mcp_client`, `procedure_level`, `roll_mode`, `combat_action`, `http_status`, `is_error`, `duration_ms`)
+- `mcp_resource_read` (`engine_module: "mcp_server"`, `mcp_method`, `mcp_tool`, `mcp_client`, `http_status`, `is_error`, `duration_ms`)
+- `share_link_unfurl` (`engine_module: "share"`, `share_type: "character" | "team"`, `record_found: "true"|"false"`, `mcp_client`)
+- `directory_feed_fetch` (`engine_module: "directory_api"`, `feed_type: "characters"|"character"|"teams"`, `http_status`, `mcp_client`)
 - `contact_form_submit` (`surface: "cloud_function"`)
+- `contact_form_error` (`surface: "cloud_function"`, `http_status`)

@@ -10,7 +10,7 @@ import { updateCharacterNotes, updateCharacterSkills, updateCharacterImage, upda
 import { generateGeminiNanoBananaPortrait, getStoredGeminiApiKey, setStoredGeminiApiKey } from '../services/geminiService';
 import { optimizeImageForStorage } from '../utils/imageOptimizer';
 import { updateCharacterShareMeta } from '../utils/seoMeta';
-import { trackEvent } from '../utils/analytics';
+import { classifyPortraitError, trackEvent } from '../utils/analytics';
 import { recordDiceRoll } from '../services/rollLogService';
 import { MarkdownRenderer } from './MarkdownRenderer';
 import GeminiKeyModal from './GeminiKeyModal';
@@ -208,6 +208,12 @@ export default function CharacterSheetView({ character: initialChar, onClose, on
       setAffiliatedTeams(updated);
       setSelectedTeamToJoin('');
       setTeamActionStatus('Assigned to squad!');
+      trackEvent('squad_assign_member', {
+        engine_module: 'sheet',
+        control_mode: character?.controlMode === 'aiPC' ? 'aiPC' : 'pc',
+        ai_doctrine: character?.controlMode === 'aiPC' ? (character?.aiDoctrine || 'balanced') : undefined,
+        is_recruited_aipc: false
+      });
       setTimeout(() => setTeamActionStatus(''), 3000);
     } catch (err) {
       console.error('Failed to join team:', err);
@@ -225,6 +231,10 @@ export default function CharacterSheetView({ character: initialChar, onClose, on
       const updated = await getTeamsForCharacter(character.id);
       setAffiliatedTeams(updated);
       setTeamActionStatus('Detached from squad.');
+      trackEvent('squad_member_remove', {
+        engine_module: 'sheet',
+        is_self: true
+      });
       setTimeout(() => setTeamActionStatus(''), 3000);
     } catch (err) {
       console.error('Failed to leave team:', err);
@@ -326,6 +336,12 @@ export default function CharacterSheetView({ character: initialChar, onClose, on
         setCharacter(prev => ({ ...prev, isPublic: false }));
         setPublicStatusMsg('Character is now Private.');
       }
+      trackEvent('character_publish_toggle', {
+        engine_module: 'sheet',
+        species: character?.raceKey || 'unknown',
+        control_mode: character?.controlMode === 'aiPC' ? 'aiPC' : 'pc',
+        is_public: willBePublic
+      });
     } catch (err) {
       console.error('Failed to toggle public status on sheet:', err);
       setPublicStatusMsg(`Error: ${err.message}`);
@@ -422,6 +438,11 @@ export default function CharacterSheetView({ character: initialChar, onClose, on
         await updateCharacterNarrative(user.uid, character.id, trimmed);
         setNarrativeSaveStatus('Backstory dossier saved!');
         setIsEditingNarrative(false);
+        trackEvent('character_sheet_edit', {
+          engine_module: 'sheet',
+          edit_section: 'narrative',
+          species: character?.raceKey || 'unknown'
+        });
       } catch (err) {
         console.error('Failed to save narrative to Firestore:', err);
         setNarrativeSaveStatus(`Saved locally (Cloud: ${err.message})`);
@@ -429,6 +450,11 @@ export default function CharacterSheetView({ character: initialChar, onClose, on
     } else {
       setNarrativeSaveStatus('Saved to local session (sign in to sync to Cloud).');
       setIsEditingNarrative(false);
+      trackEvent('character_sheet_edit', {
+        engine_module: 'sheet',
+        edit_section: 'narrative',
+        species: character?.raceKey || 'unknown'
+      });
     }
 
     setIsSavingNarrative(false);
@@ -476,12 +502,22 @@ export default function CharacterSheetView({ character: initialChar, onClose, on
           setIsSkillsDirty(false);
         }
         setNotesSaveStatus('Saved to Foundation Database cloud!');
+        trackEvent('character_sheet_edit', {
+          engine_module: 'sheet',
+          edit_section: 'notes',
+          species: character?.raceKey || 'unknown'
+        });
       } catch (err) {
         console.error('Failed to save notes to Firestore:', err);
         setNotesSaveStatus(`Saved locally (Cloud sync: ${err.message})`);
       }
     } else {
       setNotesSaveStatus('Saved to local session (sign in to persist to Cloud Foundation Database).');
+      trackEvent('character_sheet_edit', {
+        engine_module: 'sheet',
+        edit_section: 'notes',
+        species: character?.raceKey || 'unknown'
+      });
     }
 
     setIsSavingNotes(false);
@@ -542,6 +578,11 @@ export default function CharacterSheetView({ character: initialChar, onClose, on
         await updateCharacterSkills(user.uid, character.id, sheetSkills);
         setIsSkillsDirty(false);
         setSkillsSaveStatus('Skills saved to Foundation Database cloud!');
+        trackEvent('character_sheet_edit', {
+          engine_module: 'sheet',
+          edit_section: 'skills',
+          species: character?.raceKey || 'unknown'
+        });
       } catch (err) {
         console.error('Failed to save skills to Firestore:', err);
         setSkillsSaveStatus(`Saved locally (Cloud sync: ${err.message})`);
@@ -549,6 +590,11 @@ export default function CharacterSheetView({ character: initialChar, onClose, on
     } else {
       setIsSkillsDirty(false);
       setSkillsSaveStatus('Saved to local session (sign in to persist to Cloud Foundation Database).');
+      trackEvent('character_sheet_edit', {
+        engine_module: 'sheet',
+        edit_section: 'skills',
+        species: character?.raceKey || 'unknown'
+      });
     }
 
     setIsSavingSkills(false);
@@ -594,12 +640,26 @@ export default function CharacterSheetView({ character: initialChar, onClose, on
             ? 'Designated as aiPC Companion & synced to Cloud!'
             : 'Set to Player Character (PC) & synced to Cloud!'
         );
+        trackEvent('character_sheet_edit', {
+          engine_module: 'sheet',
+          edit_section: 'ai_config',
+          species: character?.raceKey || 'unknown',
+          control_mode: cleanMode,
+          ai_doctrine: cleanMode === 'aiPC' ? cleanDoctrine : undefined
+        });
       } catch (err) {
         console.error('Failed to save aiPC config:', err);
         setAiConfigSaveStatus(`Saved locally (Cloud sync: ${err.message})`);
       }
     } else {
       setAiConfigSaveStatus('Saved to active session.');
+      trackEvent('character_sheet_edit', {
+        engine_module: 'sheet',
+        edit_section: 'ai_config',
+        species: character?.raceKey || 'unknown',
+        control_mode: cleanMode,
+        ai_doctrine: cleanMode === 'aiPC' ? cleanDoctrine : undefined
+      });
     }
 
     setIsSavingAiConfig(false);
@@ -639,6 +699,10 @@ export default function CharacterSheetView({ character: initialChar, onClose, on
         aiPortrait: optimizedImageUrl
       };
       setCharacter(updatedChar);
+      trackEvent('portrait_upload', {
+        engine_module: 'sheet',
+        species: character?.raceKey || 'unknown'
+      });
 
       // Cache locally
       const charKey = `genesis_sheet_${character.id}`;
@@ -734,8 +798,18 @@ export default function CharacterSheetView({ character: initialChar, onClose, on
       } else {
         setPortraitRegenStatus('🍌 Nano Banana portrait updated!');
       }
+      trackEvent('portrait_generate', {
+        engine_module: 'sheet',
+        species: character?.raceKey || 'unknown',
+        occupation: character?.vitals?.occupationId || 'unknown'
+      });
     } catch (err) {
       console.error('Portrait regeneration failed:', err);
+      trackEvent('portrait_generate_error', {
+        engine_module: 'sheet',
+        error_category: classifyPortraitError(err),
+        species: character?.raceKey || 'unknown'
+      });
       if (err.message && (err.message.includes('402') || err.message.includes('Prepayment') || err.message.includes('credits') || err.message.includes('API key'))) {
         setPortraitRegenStatus(`API Key notice: ${err.message}`);
         setIsKeyModalOpen(true);
@@ -817,6 +891,11 @@ export default function CharacterSheetView({ character: initialChar, onClose, on
         await updateCharacterDamage(user.uid, character.id, damagePoints);
         setIsDamageDirty(false);
         setDamageSaveStatus('Health record saved to Foundation Database cloud!');
+        trackEvent('character_sheet_edit', {
+          engine_module: 'sheet',
+          edit_section: 'damage',
+          species: character?.raceKey || 'unknown'
+        });
       } catch (err) {
         console.error('Failed to save damage to Firestore:', err);
         setDamageSaveStatus(`Saved locally (Cloud: ${err.message})`);
@@ -824,6 +903,11 @@ export default function CharacterSheetView({ character: initialChar, onClose, on
     } else {
       setIsDamageDirty(false);
       setDamageSaveStatus('Health record saved locally.');
+      trackEvent('character_sheet_edit', {
+        engine_module: 'sheet',
+        edit_section: 'damage',
+        species: character?.raceKey || 'unknown'
+      });
     }
 
     setIsSavingDamage(false);
@@ -907,6 +991,14 @@ export default function CharacterSheetView({ character: initialChar, onClose, on
       passed: isSuccess,
       margin: isSuccess !== null ? margin : null,
       critical: isCritical || null
+    });
+    trackEvent('dice_roll', {
+      engine_module: 'sheet',
+      dice_notation: diceType,
+      dice_count: diceCount,
+      dice_sides: diceSides,
+      has_target: Boolean(target && target.value !== undefined && diceType === '1:100sd'),
+      synced_squad: false
     });
 
     setDiceRollResult(result);

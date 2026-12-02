@@ -64,4 +64,48 @@ describe('CharacterVault', () => {
     fireEvent.click(screen.getByRole('button', { name: /^Edit$/i }));
     expect(onEditCharacter).toHaveBeenCalledWith(expect.objectContaining({ id: 'char-v1' }));
   });
+
+  it('tracks GA4 publish toggle and delete events from the Vault', async () => {
+    window.gtag = vi.fn();
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
+    mockDeleteCharacter.mockResolvedValue();
+    mockGetCharacters.mockResolvedValue([
+      {
+        id: 'char-v2',
+        name: 'Talia Reed',
+        raceKey: 'lowkaa',
+        sex: 'Female',
+        controlMode: 'aiPC',
+        vitals: { occupationName: 'Medic' },
+        attributes: { ps: 52, ag: 64, co: 61 },
+        secondaryStats: { aim: 60 },
+        isPublic: false
+      }
+    ]);
+
+    render(<CharacterVault />);
+
+    await waitFor(() => {
+      expect(screen.getByText('Talia Reed')).toBeTruthy();
+    });
+
+    fireEvent.click(screen.getByTitle(/publish to Genesis Universe/i));
+    await waitFor(() => {
+      expect(window.gtag).toHaveBeenCalledWith('event', 'character_publish_toggle', {
+        engine_module: 'vault',
+        species: 'lowkaa',
+        control_mode: 'aiPC',
+        is_public: 'true'
+      });
+    });
+
+    fireEvent.click(screen.getByTitle('Delete Character'));
+    await waitFor(() => {
+      expect(window.gtag).toHaveBeenCalledWith('event', 'character_delete', {
+        engine_module: 'vault',
+        species: 'lowkaa',
+        control_mode: 'aiPC'
+      });
+    });
+  });
 });

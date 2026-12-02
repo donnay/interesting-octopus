@@ -39,7 +39,8 @@ vi.mock('../services/characterService', () => ({
 }));
 
 vi.mock('../utils/analytics', () => ({
-  trackEvent: vi.fn()
+  trackEvent: vi.fn(),
+  classifyPortraitError: vi.fn(() => 'api_error')
 }));
 
 import TeamsDirectory from './TeamsDirectory';

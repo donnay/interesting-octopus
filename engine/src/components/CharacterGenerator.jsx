@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { trackEvent } from '../utils/analytics';
+import { classifyPortraitError, trackEvent } from '../utils/analytics';
 import { 
   rollDie, 
   rollDice, 
@@ -119,6 +119,10 @@ export default function CharacterGenerator({ onSaveSuccess, onOpenAuth, onOpenSh
       setImageUrl(optimized);
       setGenerationSource('User Upload');
       setCustomImageUploadStatus('Custom image attached successfully!');
+      trackEvent('portrait_upload', {
+        engine_module: 'generator',
+        species: selectedRaceKey
+      });
     } catch (err) {
       console.error('Custom image upload error:', err);
       setCustomImageUploadStatus(`Upload failed: ${err.message}`);
@@ -209,6 +213,11 @@ export default function CharacterGenerator({ onSaveSuccess, onOpenAuth, onOpenSh
     } catch (err) {
       console.warn('Could not cache draft character for shop:', err);
     }
+    trackEvent('shop_draft_launch', {
+      engine_module: 'generator',
+      species: selectedRaceKey,
+      control_mode: controlMode
+    });
     if (onOpenShop) {
       onOpenShop(draftPayload);
     } else {
@@ -370,6 +379,11 @@ export default function CharacterGenerator({ onSaveSuccess, onOpenAuth, onOpenSh
     if (!activeKey) {
       setGeminiError('A Google AI Studio API Key is required to generate character portraits. Please configure your API key below.');
       setShowKeyModal(true);
+      trackEvent('portrait_generate_error', {
+        engine_module: 'generator',
+        error_category: 'missing_key',
+        species: selectedRaceKey
+      });
       return;
     }
 
@@ -416,6 +430,11 @@ export default function CharacterGenerator({ onSaveSuccess, onOpenAuth, onOpenSh
     } catch (err) {
       console.error('Failed to generate portrait:', err);
       setGeminiError(err.message || 'Error generating portrait with Google Gemini');
+      trackEvent('portrait_generate_error', {
+        engine_module: 'generator',
+        error_category: classifyPortraitError(err),
+        species: selectedRaceKey
+      });
     } finally {
       setGeneratingImage(false);
     }

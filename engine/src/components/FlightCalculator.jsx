@@ -180,6 +180,10 @@ export default function FlightCalculator() {
   // Handle Ship Preset Change
   const handleShipPresetChange = (presetName) => {
     setShipPreset(presetName);
+    trackEvent('flight_ship_preset_select', {
+      engine_module: 'flight',
+      ship_preset: presetName
+    });
     const found = PRESET_SHIPS.find((s) => s.name === presetName);
     if (found && presetName !== 'Custom Ship Profile') {
       setVMax(found.vMax);
@@ -272,9 +276,15 @@ export default function FlightCalculator() {
   );
 
   const handleToggleHazard = (hazardId) => {
+    const willEnable = !selectedHazards.includes(hazardId);
     setSelectedHazards((prev) =>
       prev.includes(hazardId) ? prev.filter((id) => id !== hazardId) : [...prev, hazardId]
     );
+    trackEvent('flight_hazard_toggle', {
+      engine_module: 'flight',
+      hazard_id: hazardId,
+      enabled: willEnable
+    });
   };
 
   const handleRollAstrogation = () => {

@@ -21,6 +21,7 @@ describe('GeminiKeyPage Component', () => {
   });
 
   it('saves an API key to localStorage when submitted', () => {
+    window.gtag = vi.fn();
     render(<GeminiKeyPage />);
     const input = screen.getByPlaceholderText(/AIzaSy\.\.\./i);
     const saveButton = screen.getByRole('button', { name: /Save & Apply Key/i });
@@ -30,9 +31,15 @@ describe('GeminiKeyPage Component', () => {
 
     expect(localStorage.getItem('genesis_gemini_api_key')).toBe('AIzaSyFakeKeyTest123456789');
     expect(screen.getByText(/KEY ACTIVE/i)).toBeInTheDocument();
+    expect(window.gtag).toHaveBeenCalledWith('event', 'ai_key_configure', {
+      engine_module: 'ai_key',
+      action: 'save',
+      surface: 'page'
+    });
   });
 
   it('clears stored API key when Clear Stored Key button is clicked', () => {
+    window.gtag = vi.fn();
     localStorage.setItem('genesis_gemini_api_key', 'AIzaSyFakeKeyTest123456789');
     render(<GeminiKeyPage />);
     
@@ -42,5 +49,10 @@ describe('GeminiKeyPage Component', () => {
 
     expect(localStorage.getItem('genesis_gemini_api_key')).toBeNull();
     expect(screen.getByText(/NO KEY STORED/i)).toBeInTheDocument();
+    expect(window.gtag).toHaveBeenCalledWith('event', 'ai_key_configure', {
+      engine_module: 'ai_key',
+      action: 'clear',
+      surface: 'page'
+    });
   });
 });

@@ -78,6 +78,12 @@ description: "We are happy to hear what you think. Please let us know."
                           })
                           .catch((error) => {
                             console.error("Error calling function: ", error);
+                            if (typeof window.gtag === "function") {
+                              window.gtag("event", "contact_form_error", {
+                                surface: "portal",
+                                error_code: String(error && error.code ? error.code : "unknown").slice(0, 60),
+                              });
+                            }
                             alert(
                               "Sorry, there was an error sending your message: " +
                                 error.message,

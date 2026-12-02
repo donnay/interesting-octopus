@@ -29,7 +29,7 @@ import {
 import { optimizeImageForStorage } from '../utils/imageOptimizer';
 import { getCharacterById, saveCharacter } from '../services/characterService';
 import { AIPC_DOCTRINES, inferDefaultAiDoctrine } from '../data/aipcDoctrines';
-import { trackEvent } from '../utils/analytics';
+import { classifyPortraitError, trackEvent } from '../utils/analytics';
 import { useAuth } from '../context/AuthContext';
 import GeminiKeyModal from './GeminiKeyModal';
 import CharacterPortraitPanel from './chargen/CharacterPortraitPanel';
@@ -651,6 +651,10 @@ export default function ManualCharacterCreator({ onSaveSuccess, onOpenAuth, onOp
       setImageUrl(optimized);
       setGenerationSource('User Upload');
       setCustomImageUploadStatus('Custom image attached successfully!');
+      trackEvent('portrait_upload', {
+        engine_module: 'manual_creator',
+        species: selectedRaceKey
+      });
     } catch (err) {
       console.error('Custom image upload error:', err);
       setCustomImageUploadStatus(`Upload failed: ${err.message}`);
@@ -677,6 +681,11 @@ export default function ManualCharacterCreator({ onSaveSuccess, onOpenAuth, onOp
     const currentKey = geminiApiKey || getStoredGeminiApiKey();
     if (!currentKey) {
       setShowKeyModal(true);
+      trackEvent('portrait_generate_error', {
+        engine_module: 'manual_creator',
+        error_category: 'missing_key',
+        species: selectedRaceKey
+      });
       return;
     }
 
@@ -721,6 +730,11 @@ export default function ManualCharacterCreator({ onSaveSuccess, onOpenAuth, onOp
     } catch (err) {
       console.error('Failed to generate portrait:', err);
       setGeminiError(err.message || 'Error generating portrait with Google Gemini');
+      trackEvent('portrait_generate_error', {
+        engine_module: 'manual_creator',
+        error_category: classifyPortraitError(err),
+        species: selectedRaceKey
+      });
     } finally {
       setGeneratingImage(false);
     }
@@ -816,6 +830,11 @@ export default function ManualCharacterCreator({ onSaveSuccess, onOpenAuth, onOp
     } catch (err) {
       console.warn('Could not cache draft character for shop:', err);
     }
+    trackEvent('shop_draft_launch', {
+      engine_module: 'manual_creator',
+      species: selectedRaceKey,
+      control_mode: controlMode
+    });
     if (onOpenShop) {
       onOpenShop(draftPayload);
     } else {

@@ -39,12 +39,14 @@ function createShareHandlers({
     let membersSummary = "";
     let previewPhoto = DEFAULT_OG_IMAGE;
     let imageType = "image/jpeg";
+    let recordFound = false;
     const canonicalUrl = `https://genesisrpg.com/machina${req.originalUrl || req.url}`;
 
     if (teamId && typeof teamId === "string" && teamId.length < 128) {
       try {
         const snap = await admin.firestore().collection("teams").doc(teamId).get();
         if (snap.exists && !isRecordSoftDeleted(snap.data())) {
+          recordFound = true;
           const team = snap.data();
           teamName = team.name || teamName;
           purpose = team.purpose || purpose;
@@ -150,6 +152,7 @@ function createShareHandlers({
       {
         engine_module: "share",
         share_type: "team",
+        record_found: recordFound,
         mcp_client: classifyClientFamily(req.headers["user-agent"])
       },
       { timeoutMs: 800 }
@@ -179,6 +182,7 @@ function createShareHandlers({
       "Explore detailed attributes, tactical combat trauma boxes, skills, and gear on the official Genesis RPG Engine.";
     let previewPhoto = DEFAULT_OG_IMAGE;
     let imageType = "image/jpeg";
+    let recordFound = false;
     const rawPath = req.originalUrl || req.url || "";
     const cleanPath = rawPath.startsWith("/machina") ? rawPath : `/machina${rawPath}`;
     const canonicalUrl = `https://genesisrpg.com${cleanPath}`;
@@ -197,6 +201,7 @@ function createShareHandlers({
             : rawSnapData;
 
         if (resolvedChar) {
+          recordFound = true;
           const char = resolvedChar;
           charName = char.name || charName;
           raceName = char.raceName || char.raceKey || raceName;
@@ -325,6 +330,7 @@ function createShareHandlers({
       {
         engine_module: "share",
         share_type: "character",
+        record_found: recordFound,
         mcp_client: classifyClientFamily(req.headers["user-agent"])
       },
       { timeoutMs: 800 }

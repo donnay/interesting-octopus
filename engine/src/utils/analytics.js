@@ -191,3 +191,158 @@ export function trackEnginePageView(rawPathname = '/') {
     return { pagePath, engineModule, pageTitle, sent: false };
   }
 }
+
+/**
+ * Classifies Gemini / portrait generation errors into a bounded low-cardinality category.
+ */
+export function classifyPortraitError(err) {
+  const msg = String(err?.message || err || '').toLowerCase();
+  if (!msg) return 'api_error';
+  if (msg.includes('402') || msg.includes('prepayment') || msg.includes('credit')) {
+    return 'payment_required_402';
+  }
+  if (msg.includes('429') || msg.includes('rate') || msg.includes('quota') || msg.includes('resource_exhausted')) {
+    return 'rate_limit';
+  }
+  if (msg.includes('api key') || msg.includes('401') || msg.includes('403') || msg.includes('unauthorized')) {
+    return 'missing_key';
+  }
+  return 'api_error';
+}
+
+function sanitizeExceptionDescription(raw) {
+  return String(raw || 'Unknown client error')
+    .replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, '[email]')
+    .replace(/AIza[0-9A-Za-z_-]{10,}/g, '[key]')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 100);
+}
+
+/**
+ * Dispatches GA4's recommended `exception` event without leaking PII or API keys.
+ */
+export function trackException(description, fatal = false, extra = {}) {
+  return trackEvent('exception', {
+    description: sanitizeExceptionDescription(description),
+    fatal: Boolean(fatal),
+    surface: extra.surface || 'machina',
+    ...extra
+  });
+}
+
+let runtimeTelemetryInitialized = false;
+
+/**
+ * Registers global runtime error/rejection tracking and native Web Vitals reporting once per page load.
+ */
+export function initRuntimeTelemetry(surface = 'machina') {
+  if (runtimeTelemetryInitialized || typeof window === 'undefined') {
+    return false;
+  }
+  runtimeTelemetryInitialized = true;
+
+  let exceptionCount = 0;
+  const MAX_EXCEPTIONS_PER_SESSION = 5;
+
+  const emitException = (msg, fatal = false) => {
+    if (exceptionCount >= MAX_EXCEPTIONS_PER_SESSION) return;
+    exceptionCount += 1;
+    trackException(msg, fatal, { surface });
+  };
+
+  window.addEventListener('error', (event) => {
+    const msg = event?.message || event?.error?.message || 'Uncaught window error';
+    emitException(msg, false);
+  });
+
+  window.addEventListener('unhandledrejection', (event) => {
+    const reason = event?.reason;
+    const msg = reason?.message || (typeof reason === 'string' ? reason : 'Unhandled promise rejection');
+    emitException(msg, false);
+  });
+
+  if (typeof PerformanceObserver === 'function') {
+    const vitals = { lcp: null, cls: 0, inp: 0 };
+    const sentMetrics = new Set();
+
+    const rateMetric = (name, val) => {
+      if (name === 'LCP') return val <= 2500 ? 'good' : val <= 4000 ? 'needs_improvement' : 'poor';
+      if (name === 'INP') return val <= 200 ? 'good' : val <= 500 ? 'needs_improvement' : 'poor';
+      return val <= 0.1 ? 'good' : val <= 0.25 ? 'needs_improvement' : 'poor';
+    };
+
+    const flushVitals = () => {
+      if (vitals.lcp !== null && !sentMetrics.has('LCP')) {
+        sentMetrics.add('LCP');
+        const val = Math.round(vitals.lcp);
+        trackEvent('web_vitals', {
+          metric_name: 'LCP',
+          metric_value: val,
+          metric_rating: rateMetric('LCP', val),
+          surface
+        });
+      }
+      if (vitals.cls > 0 && !sentMetrics.has('CLS')) {
+        sentMetrics.add('CLS');
+        const val = Math.round(vitals.cls * 1000) / 1000;
+        trackEvent('web_vitals', {
+          metric_name: 'CLS',
+          metric_value: val,
+          metric_rating: rateMetric('CLS', val),
+          surface
+        });
+      }
+      if (vitals.inp > 0 && !sentMetrics.has('INP')) {
+        sentMetrics.add('INP');
+        const val = Math.round(vitals.inp);
+        trackEvent('web_vitals', {
+          metric_name: 'INP',
+          metric_value: val,
+          metric_rating: rateMetric('INP', val),
+          surface
+        });
+      }
+    };
+
+    try {
+      const lcpObs = new PerformanceObserver((list) => {
+        const entries = list.getEntries();
+        const last = entries[entries.length - 1];
+        if (last) vitals.lcp = last.startTime;
+      });
+      lcpObs.observe({ type: 'largest-contentful-paint', buffered: true });
+    } catch {}
+
+    try {
+      const clsObs = new PerformanceObserver((list) => {
+        for (const entry of list.getEntries()) {
+          if (!entry.hadRecentInput) vitals.cls += entry.value || 0;
+        }
+      });
+      clsObs.observe({ type: 'layout-shift', buffered: true });
+    } catch {}
+
+    try {
+      const inpObs = new PerformanceObserver((list) => {
+        for (const entry of list.getEntries()) {
+          if ((entry.duration || 0) > vitals.inp) vitals.inp = entry.duration;
+        }
+      });
+      inpObs.observe({ type: 'event', durationThreshold: 40, buffered: true });
+    } catch {}
+
+    if (typeof document !== 'undefined') {
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'hidden') flushVitals();
+      });
+    }
+    window.addEventListener('pagehide', flushVitals);
+  }
+
+  return true;
+}
+
+export function _resetRuntimeTelemetryForTest() {
+  runtimeTelemetryInitialized = false;
+}

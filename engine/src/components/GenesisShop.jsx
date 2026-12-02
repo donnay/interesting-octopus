@@ -680,6 +680,11 @@ export default function GenesisShop({ onSelectCharacter, onOpenAuth }) {
         updatedChar,
         `${delta > 0 ? 'Credited' : 'Debited'} ${formatDits(Math.abs(delta))} on ${activeChar.name}'s dit-disk.`
       );
+      trackEvent('shop_dits_adjust', {
+        engine_module: 'shop',
+        direction: delta > 0 ? 'credit' : 'debit',
+        amount_dits: Math.abs(delta)
+      });
     } catch (err) {
       setCheckoutFeedback({ type: 'error', text: `Balance update failed: ${err.message}` });
     }
@@ -885,6 +890,11 @@ export default function GenesisShop({ onSelectCharacter, onOpenAuth }) {
     const updatedChar = hydrateCharacter({ ...activeChar, vitals: nextVitals });
     try {
       await persistCharacterUpdate(updatedChar, `Updated combat loadout for ${activeChar.name}.`);
+      trackEvent('shop_item_equip', {
+        engine_module: 'shop',
+        item_category: invItem.combatWeaponId ? 'weapon' : invItem.combatArmorId ? 'armor' : 'gear',
+        species: activeChar?.raceKey || 'unknown'
+      });
     } catch (err) {
       setCheckoutFeedback({ type: 'error', text: `Equip update failed: ${err.message}` });
     }
@@ -937,6 +947,11 @@ export default function GenesisShop({ onSelectCharacter, onOpenAuth }) {
         updatedChar,
         `Returned/sold 1× ${invItem.name} (+${formatDits(refund)}).`
       );
+      trackEvent('shop_item_sell', {
+        engine_module: 'shop',
+        dits_refunded: refund,
+        species: activeChar?.raceKey || 'unknown'
+      });
     } catch (err) {
       setCheckoutFeedback({ type: 'error', text: `Return failed: ${err.message}` });
     }
