@@ -2,6 +2,7 @@
 
 - **GA4 Property**: `Genesis` (`properties/264032881`, Account `accounts/36536937` — `TheEngine.com`)
 - **Standardized Measurement ID**: `G-WQ787F9BJ0`
+- **Environment Filtering**: `gtag.js` is suppressed on `localhost`, loopback (`127.0.0.1`, `::1`, `*.local`), `dev.*` / `devengine.*` / `staging.*`, Firebase preview channels (`*.web.app`, `*.firebaseapp.com`), and `navigator.webdriver` automation sessions so dev/E2E traffic never pollutes production GA4 reports.
 - **Privacy Guarantee**: Zero PII is collected or transmitted. Character names, player emails, free-text notes, and raw IP addresses are never sent to Google Analytics. Server-side Measurement Protocol events derive a daily-salted one-way SHA-256 numeric `client_id` (`<uint32>.<uint32>`).
 
 ---

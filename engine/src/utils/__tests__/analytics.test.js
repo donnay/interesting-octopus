@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import {
   GA_MEASUREMENT_ID,
+  isAnalyticsAllowedHost,
   normalizeEnginePagePath,
   resolveEngineRouteMeta,
   sanitizeGa4Params,
@@ -115,5 +116,23 @@ describe('GA4 Analytics Client Helper (engine/src/utils/analytics.js)', () => {
       ([cmd, name]) => cmd === 'event' && name === 'exception'
     );
     expect(exceptionCalls.length).toBe(5);
+  });
+
+  it('excludes localhost, dev subdomains, Firebase preview hosts, and WebDriver from GA4', () => {
+    expect(isAnalyticsAllowedHost('localhost')).toBe(false);
+    expect(isAnalyticsAllowedHost('127.0.0.1')).toBe(false);
+    expect(isAnalyticsAllowedHost('[::1]')).toBe(false);
+    expect(isAnalyticsAllowedHost('foo.local')).toBe(false);
+    expect(isAnalyticsAllowedHost('dev.genesisrpg.com')).toBe(false);
+    expect(isAnalyticsAllowedHost('devengine.genesisrpg.com')).toBe(false);
+    expect(isAnalyticsAllowedHost('genesisrpg-site.web.app')).toBe(false);
+    expect(isAnalyticsAllowedHost('genesisrpg-engine.firebaseapp.com')).toBe(false);
+    expect(isAnalyticsAllowedHost('')).toBe(false);
+    expect(isAnalyticsAllowedHost('genesisrpg.com', true)).toBe(false);
+
+    expect(isAnalyticsAllowedHost('genesisrpg.com')).toBe(true);
+    expect(isAnalyticsAllowedHost('www.genesisrpg.com')).toBe(true);
+    expect(isAnalyticsAllowedHost('engine.genesisrpg.com')).toBe(true);
+    expect(isAnalyticsAllowedHost('genesis.theengine.com')).toBe(true);
   });
 });
