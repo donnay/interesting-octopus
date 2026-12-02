@@ -4,6 +4,31 @@
 
 export const GA_MEASUREMENT_ID = 'G-WQ787F9BJ0';
 
+/**
+ * Returns true only for production hostnames when not running under WebDriver automation.
+ * Keeps localhost, loopback, dev/staging subdomains, and Firebase preview channels out of PROD GA4.
+ */
+export function isAnalyticsAllowedHost(hostname = '', isWebdriver = false) {
+  if (isWebdriver) return false;
+  const h = String(hostname || '').trim().toLowerCase();
+  if (!h) return false;
+  if (
+    h === 'localhost' ||
+    h === '127.0.0.1' ||
+    h === '0.0.0.0' ||
+    h === '::1' ||
+    h === '[::1]' ||
+    h.endsWith('.localhost') ||
+    h.endsWith('.local') ||
+    /^(dev|devengine|staging)\./i.test(h) ||
+    h.endsWith('.web.app') ||
+    h.endsWith('.firebaseapp.com')
+  ) {
+    return false;
+  }
+  return true;
+}
+
 const MODULE_TITLES = {
   generator: {
     module: 'generator',

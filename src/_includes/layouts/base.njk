@@ -213,19 +213,40 @@
     })();
   </script>
 
-  <!-- Global site tag (gtag.js) - Google Analytics -->
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-WQ787F9BJ0"></script>
+  <!-- Global site tag (gtag.js) - Google Analytics (suppressed on localhost, dev/preview hosts, and WebDriver) -->
   <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag() { dataLayer.push(arguments); }
-    gtag("js", new Date());
     (function() {
+      var h = (window.location && window.location.hostname || "").toLowerCase();
+      var isWebdriver = Boolean(window.navigator && window.navigator.webdriver);
+      var isExcluded =
+        !h ||
+        h === "localhost" ||
+        h === "127.0.0.1" ||
+        h === "0.0.0.0" ||
+        h === "::1" ||
+        h === "[::1]" ||
+        h.endsWith(".localhost") ||
+        h.endsWith(".local") ||
+        /^(dev|devengine|staging)\./i.test(h) ||
+        h.endsWith(".web.app") ||
+        h.endsWith(".firebaseapp.com") ||
+        isWebdriver;
+      if (isExcluded) return;
+
+      var s = document.createElement("script");
+      s.async = true;
+      s.src = "https://www.googletagmanager.com/gtag/js?id=G-WQ787F9BJ0";
+      document.head.appendChild(s);
+
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = function() { window.dataLayer.push(arguments); };
+      window.gtag("js", new Date());
       var p = (window.location && window.location.pathname) || "/";
       p = p.replace(/\/index\.html$/i, "/");
       if (p.length > 1 && !/\.[a-z0-9]+$/i.test(p) && p.charAt(p.length - 1) !== "/") {
         p += "/";
       }
-      gtag("config", "G-WQ787F9BJ0", { page_path: p });
+      window.gtag("config", "G-WQ787F9BJ0", { page_path: p });
     })();
   </script>
 </head>
