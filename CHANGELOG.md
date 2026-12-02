@@ -6,6 +6,30 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+## [1.40.0] - 2026-12-01
+
+### Added
+- **Comprehensive GA4 Analytics Coverage Across Portal, `theEngine`, and Cloud Functions** (`engine/src/utils/analytics.js`, `engine/src/context/AuthContext.jsx`, `engine/src/components/`, `src/assets/js/`, `functions/`, `docs/GA4_ANALYTICS_TAXONOMY.md`):
+  - Closed SPA parity gaps across Auth (`sign_up` for new Google users, `logout` with `user_id` reset, `auth_error` codes), Character Vault (`character_publish_toggle`, `character_share`, `character_delete`), Universe Directory (`universe_filter`, debounced `search`, `character_share`, story-link `select_content`), `theEngine` header search (`search`, `select_content`), and Character Sheet (`dice_roll`, `character_sheet_edit`, `character_publish_toggle`, squad join/leave).
+  - Instrumented end-to-end gameplay and creation funnels across Combat Wizard (`combat_primary_attack_roll`, `combat_action_move`, `combat_reload`, `combat_round_advance`, `combat_encounter_complete`), Character Life (`life_ai_narration_generate`, `life_tts_play`, `life_readout_copy`, `life_escalate_to_combat`), Outfitter & Shop (`shop_draft_launch`, `shop_item_equip`, `shop_item_sell`, `shop_dits_adjust`), Squads (`squad_invite_send`, `squad_invite_cancel`, `squad_publish_toggle`, `squad_member_remove`, `squad_ownership_transfer`, `squad_delete`, `squad_portrait_generate`, `squad_portrait_upload`), Flight Calculator (`flight_ship_preset_select`, `flight_hazard_toggle`), and AI portrait/key flows (`ai_key_configure`, `portrait_upload`, `portrait_generate_error`).
+  - Added portal homepage/section `cta_click` tracking, `reading_progress` milestones (`25/50/75/100%`) on lore and rulebook pages, portal dice tray parity (`dice_tray_open`, `has_target`, `synced_squad`), `contact_form_error`, zero-PII `exception` capture, and Core Web Vitals (`web_vitals`).
+  - Enriched server-side Measurement Protocol events with `/mcp` `tools/list` / `resources/list` / `prompts/list` discovery and `http_status` / `is_error` / `duration_ms` latency, `share_link_unfurl` `record_found` status, `directory_feed_fetch` on `publicDirectoryFeed`, and `contact_form_error` in `sendContactEmail`.
+
+### Fixed
+- **Character Life AI Storyteller Readout Model (`404 NOT_FOUND`)** (`engine/src/services/geminiService.js`, `engine/src/services/geminiService.test.js`):
+  - Updated `generateCharacterLifeNarration` from deprecated `gemini-2.5-flash` to `gemini-3.5-flash-lite` (with ordered fallback through `CHARACTER_LIFE_NARRATION_MODELS`), fail-fast billing/auth error classification, and clean unwrapping of raw JSON API error messages.
+
+### Added
+- **Comprehensive GA4 Analytics Coverage Across Portal, `theEngine`, and Cloud Functions** (`engine/src/utils/analytics.js`, `engine/src/context/AuthContext.jsx`, `engine/src/components/`, `src/assets/js/`, `functions/`, `docs/GA4_ANALYTICS_TAXONOMY.md`):
+  - Closed SPA parity gaps across Auth (`sign_up` for new Google users, `logout` with `user_id` reset, `auth_error` codes), Character Vault (`character_publish_toggle`, `character_share`, `character_delete`), Universe Directory (`universe_filter`, debounced `search`, `character_share`, story-link `select_content`), `theEngine` header search (`search`, `select_content`), and Character Sheet (`dice_roll`, `character_sheet_edit`, `character_publish_toggle`, squad join/leave).
+  - Instrumented end-to-end gameplay and creation funnels across Combat Wizard (`combat_primary_attack_roll`, `combat_action_move`, `combat_reload`, `combat_round_advance`, `combat_encounter_complete`), Character Life (`life_ai_narration_generate`, `life_tts_play`, `life_readout_copy`, `life_escalate_to_combat`), Outfitter & Shop (`shop_draft_launch`, `shop_item_equip`, `shop_item_sell`, `shop_dits_adjust`), Squads (`squad_invite_send`, `squad_invite_cancel`, `squad_publish_toggle`, `squad_member_remove`, `squad_ownership_transfer`, `squad_delete`, `squad_portrait_generate`, `squad_portrait_upload`), Flight Calculator (`flight_ship_preset_select`, `flight_hazard_toggle`), and AI portrait/key flows (`ai_key_configure`, `portrait_upload`, `portrait_generate_error`).
+  - Added portal homepage/section `cta_click` tracking, `reading_progress` milestones (`25/50/75/100%`) on lore and rulebook pages, portal dice tray parity (`dice_tray_open`, `has_target`, `synced_squad`), `contact_form_error`, zero-PII `exception` capture, and Core Web Vitals (`web_vitals`).
+  - Enriched server-side Measurement Protocol events with `/mcp` `tools/list` / `resources/list` / `prompts/list` discovery and `http_status` / `is_error` / `duration_ms` latency, `share_link_unfurl` `record_found` status, `directory_feed_fetch` on `publicDirectoryFeed`, and `contact_form_error` in `sendContactEmail`.
+
+### Fixed
+- **Character Life AI Storyteller Readout Model (`404 NOT_FOUND`)** (`engine/src/services/geminiService.js`, `engine/src/services/geminiService.test.js`):
+  - Updated `generateCharacterLifeNarration` from deprecated `gemini-2.5-flash` to `gemini-3.5-flash-lite` (with ordered fallback through `CHARACTER_LIFE_NARRATION_MODELS`), fail-fast billing/auth error classification, and clean unwrapping of raw JSON API error messages.
+
 ## [1.39.0] - 2026-11-30
 
 ### Added
@@ -1298,7 +1322,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **Firebase Deployment**: Initial setup and deployment to Firebase Hosting.
 - **Multi-Remote Support**: Configured concurrent synchronization with GitHub and GitLab.
 
-[unreleased]: https://gitlab.com/theengine-public/interesting-octopus/-/compare/v1.36.0...HEAD
+[unreleased]: https://gitlab.com/theengine-public/interesting-octopus/-/compare/v1.40.0...HEAD
+[1.40.0]: https://gitlab.com/theengine-public/interesting-octopus/-/compare/v1.39.0...v1.40.0
+[1.39.0]: https://gitlab.com/theengine-public/interesting-octopus/-/compare/v1.38.1...v1.39.0
+[1.38.1]: https://gitlab.com/theengine-public/interesting-octopus/-/compare/v1.38.0...v1.38.1
+[1.38.0]: https://gitlab.com/theengine-public/interesting-octopus/-/compare/v1.37.0...v1.38.0
+[1.37.0]: https://gitlab.com/theengine-public/interesting-octopus/-/compare/v1.36.0...v1.37.0
 [1.36.0]: https://gitlab.com/theengine-public/interesting-octopus/-/compare/v1.35.0...v1.36.0
 [1.35.0]: https://gitlab.com/theengine-public/interesting-octopus/-/compare/v1.34.0...v1.35.0
 [1.34.0]: https://gitlab.com/theengine-public/interesting-octopus/-/compare/v1.33.0...v1.34.0
