@@ -4,6 +4,7 @@
 [![Firebase Hosting](https://img.shields.io/badge/Firebase-Hosting-FFCA28?logo=firebase&logoColor=black)](https://genesisrpg.com)
 [![theEngine](https://img.shields.io/badge/Caudex_Machina-theEngine-00E5FF?logo=react&logoColor=black)](https://genesisrpg.com/machina/)
 [![MCP Server](https://img.shields.io/badge/MCP_&_OpenAPI_3.1-23_Tools-10B981)](https://genesisrpg.com/regulum/about/mcp/)
+[![theEngine — Genesis RPG MCP connector – tool definition quality and endpoint health on Glama](https://glama.ai/mcp/connectors/com.genesisrpg/the-engine/badges/score.svg)](https://glama.ai/mcp/connectors/com.genesisrpg/the-engine)
 [![Eleventy Jamstack](https://img.shields.io/badge/11ty-Jamstack-222222?logo=eleventy&logoColor=white)](https://www.11ty.dev/)
 [![React](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=black)](https://react.dev/)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3.4-38B2AC?logo=tailwind-css&logoColor=white)](https://tailwindcss.com/)
