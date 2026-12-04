@@ -27,6 +27,13 @@
   <meta name="twitter:image" content="{{ socialImage or 'https://genesisrpg.com/images/og-image.jpg' }}">
   <meta name="twitter:image:alt" content="{{ title or 'Genesis Role Playing Game' }}">
   <link rel="canonical" href="{{ canonical or ('https://genesisrpg.com' + page.url) }}">
+  {% set headBinderNav = page.url | binderNav %}
+  {% if headBinderNav and headBinderNav.prev %}
+  <link rel="prev" href="{{ headBinderNav.prev.url }}">
+  {% endif %}
+  {% if headBinderNav and headBinderNav.next %}
+  <link rel="next" href="{{ headBinderNav.next.url }}">
+  {% endif %}
   {% if preloadImage %}
   <link rel="preload" href="{{ preloadImage }}" as="image" fetchpriority="high">
   {% endif %}
@@ -256,6 +263,14 @@
     {% include "partials/header.njk" %}
     <main id="content" class="site-content">
       {{ content | safe }}
+      {% if not binderPagerInLayout %}
+        {% set standaloneBinderNav = page.url | binderNav %}
+        {% if standaloneBinderNav %}
+        <div class="inner outer binder-pager-outer">
+          {% include "partials/binder-pager.njk" %}
+        </div>
+        {% endif %}
+      {% endif %}
     </main>
     {% include "partials/footer.njk" %}
   </div>

@@ -1,6 +1,7 @@
 const crypto = require("crypto");
 const fs = require("fs");
 const path = require("path");
+const { getBinderNav } = require("./src/_data/binderPages");
 
 module.exports = function(eleventyConfig) {
   const assetHashCache = new Map();
@@ -25,6 +26,8 @@ module.exports = function(eleventyConfig) {
 
     return hash ? `${cleanPath}?v=${hash}` : assetPath;
   });
+
+  eleventyConfig.addFilter("binderNav", getBinderNav);
 
   eleventyConfig.addPassthroughCopy({ "src/assets/images": "images" });
   eleventyConfig.addPassthroughCopy({ "src/assets/downloads": "downloads" });

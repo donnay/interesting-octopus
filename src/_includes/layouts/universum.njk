@@ -1,5 +1,6 @@
 ---
 layout: layouts/base.njk
+binderPagerInLayout: true
 ---
 <header class="page-header has-gradient outer">
   <div class="bg-img" style="background-image: url('/images/cyber-punk.webp');"></div>
@@ -27,6 +28,7 @@ layout: layouts/base.njk
         <div class="post-content">
           {{ content | safe }}
         </div>
+        {% include "partials/binder-pager.njk" %}
       </div>
     </article>
     <nav id="page-nav" class="page-nav universum-nav">

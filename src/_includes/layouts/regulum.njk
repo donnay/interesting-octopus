@@ -1,5 +1,6 @@
 ---
 layout: layouts/base.njk
+binderPagerInLayout: true
 ---
 <div class="inner outer">
   <div class="docs-content">
@@ -24,6 +25,7 @@ layout: layouts/base.njk
         <div class="post-content">
           {{ content | safe }}
         </div>
+        {% include "partials/binder-pager.njk" %}
       </div>
     </article>
     <nav id="page-nav" class="page-nav">

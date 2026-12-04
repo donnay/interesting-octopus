@@ -6,6 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+## [1.42.0] - 2026-12-04
+
+### Added
+- **3-Ring Binder Sequential Previous / Next Page Navigation Across All 67 Caudex Pages** (`src/_data/binderPages.js`, `src/_includes/partials/binder-pager.njk`, `.eleventy.js`, `src/_includes/layouts/base.njk`, `src/_includes/layouts/regulum.njk`, `src/_includes/layouts/centia.njk`, `src/_includes/layouts/universum.njk`, `src/assets/css/site-chrome.css`, `e2e/mobile-navigation.spec.js`):
+  - Added a bottom-of-page **Previous Page** / **Next Page** binder pager (`<nav class="binder-pager" aria-label="Binder pages">`) with page counters (`Page X of 67`), book labels, cross-book transition callouts, and semantic `<link rel="prev">` / `<link rel="next">` metadata across every chapter in *Caudex Regulum* (pages 1–25), *Caudex Centia* (pages 26–59), and *Caudex Universum* (pages 60–67).
+  - Styled `.binder-pager` with accessible light/dark contrast, responsive mobile stacking, `:focus-visible` outlines, forced-colors support, and `@media print` suppression so printouts remain uncluttered.
+
 ## [1.41.6] - 2026-12-04
 
 ### Security
