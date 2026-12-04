@@ -80,6 +80,81 @@ describe('Server-Side GA4 Measurement Protocol Helper (functions/ga4MeasurementP
     });
   });
 
+  it('filters automated MCP directory probes and unrecognized handshake polling while preserving real tool calls', () => {
+    // Directory synthetic tool probes (__mcp_index_nonexistent__, __verifymcp_auth_probe_*)
+    expect(
+      extractMcpTelemetryEvent({
+        method: 'POST',
+        headers: { 'user-agent': 'GlamaBot/1.0' },
+        body: { jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: '__mcp_index_nonexistent__' } }
+      })
+    ).toBeNull();
+    expect(
+      extractMcpTelemetryEvent({
+        method: 'POST',
+        headers: {},
+        body: { jsonrpc: '2.0', id: 2, method: 'tools/call', params: { name: '__verifymcp_auth_probe_5098fdedbb631bd2__' } }
+      })
+    ).toBeNull();
+
+    // Unrecognized / generic scraper handshake polling (GET /mcp, initialize, tools/list)
+    expect(extractMcpTelemetryEvent({ method: 'GET', headers: { 'user-agent': 'Go-http-client/2.0' } })).toBeNull();
+    expect(
+      extractMcpTelemetryEvent({
+        method: 'POST',
+        headers: { 'user-agent': 'python-httpx/0.27.0' },
+        body: { jsonrpc: '2.0', id: 3, method: 'initialize', params: { clientInfo: { name: 'glama-indexer' } } }
+      })
+    ).toBeNull();
+    expect(
+      extractMcpTelemetryEvent({
+        method: 'POST',
+        headers: { 'user-agent': '' },
+        body: { jsonrpc: '2.0', id: 4, method: 'tools/list' }
+      })
+    ).toBeNull();
+
+    // Genuine gameplay tools/call from an unlisted client is still recorded
+    const realExternalCall = extractMcpTelemetryEvent({
+      method: 'POST',
+      headers: { 'user-agent': 'CustomAgent/1.0' },
+      body: {
+        jsonrpc: '2.0',
+        id: 5,
+        method: 'tools/call',
+        params: { name: 'carakuss_execute_action', arguments: { actionType: 'aimed_shot' } }
+      }
+    });
+    expect(realExternalCall).toEqual({
+      eventName: 'mcp_tool_call',
+      params: {
+        engine_module: 'mcp_server',
+        mcp_method: 'tools/call',
+        mcp_tool: 'carakuss_execute_action',
+        mcp_client: 'other',
+        procedure_level: undefined,
+        roll_mode: undefined,
+        combat_action: 'aimed_shot'
+      }
+    });
+
+    // Recognized client initialize still tracked
+    expect(
+      extractMcpTelemetryEvent({
+        method: 'POST',
+        headers: { 'user-agent': 'Google-Antigravity/2.0' },
+        body: { jsonrpc: '2.0', id: 6, method: 'initialize' }
+      })
+    ).toEqual({
+      eventName: 'mcp_session_init',
+      params: {
+        engine_module: 'mcp_server',
+        mcp_method: 'initialize',
+        mcp_client: 'antigravity'
+      }
+    });
+  });
+
   it('skips cleanly when GA4_MP_API_SECRET is UNCONFIGURED and posts valid payload when configured', async () => {
     const mockFetch = vi.fn().mockResolvedValue({ ok: true, status: 204 });
     const req = { headers: { 'user-agent': 'Cursor/1.0' }, ip: '198.51.100.7' };

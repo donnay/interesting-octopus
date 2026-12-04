@@ -137,3 +137,7 @@ In **Admin &rarr; Data display &rarr; Key events**, mark these 5 high-value mile
 - `directory_feed_fetch` (`engine_module: "directory_api"`, `feed_type: "characters"|"character"|"teams"`, `http_status`, `mcp_client`)
 - `contact_form_submit` (`surface: "cloud_function"`)
 - `contact_form_error` (`surface: "cloud_function"`, `http_status`)
+
+### Automated Noise Filtering & CWV Reporting Alignment
+- **Server-side MCP probe filtering (`functions/ga4MeasurementProtocol.js`)**: Synthetic directory verification probes (`__mcp_index_*`, `__verifymcp_*`), known indexers/scrapers (`glama`, `verifymcp`, `smithery`, `Go-http-client`, `python-httpx`), `/.well-known/glama.json` checks, and unrecognized handshake-only polling (`GET /mcp`, `initialize`, `*/list` from `other`/`unknown`/`social_crawler`) are excluded before sending Measurement Protocol events, while genuine `tools/call` and `resources/read` events remain tracked.
+- **Core Web Vitals (`web_vitals`)**: Both portal (`src/assets/js/main.js`) and engine (`engine/src/utils/analytics.js`) observers measure CLS using the standard session-window maximum (1s gap / 5s cap) and filter INP to entries with a nonzero `interactionId`.

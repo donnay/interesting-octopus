@@ -28,19 +28,21 @@ document.addEventListener('DOMContentLoaded', function() {
     e.preventDefault();
     const parent = this.parentNode;
     parent.classList.toggle('active');
-    
-    // Save expanded states for docs navigation in sessionStorage
-    try {
-      const activeItems = [];
-      document.querySelectorAll('#docs-menu .docs-menu-item.has-children').forEach(function(item, idx) {
-        if (item.classList.contains('active')) {
-          const link = item.querySelector(':scope > a');
-          const href = link ? link.getAttribute('href') : String(idx);
-          activeItems.push(href);
-        }
-      });
-      sessionStorage.setItem('expandedDocsMenus', JSON.stringify(activeItems));
-    } catch (err) {}
+
+    // Defer sidebar DOM scan + storage persistence so toggle paints without blocking INP
+    setTimeout(function() {
+      try {
+        const activeItems = [];
+        document.querySelectorAll('#docs-menu .docs-menu-item.has-children').forEach(function(item, idx) {
+          if (item.classList.contains('active')) {
+            const link = item.querySelector(':scope > a');
+            const href = link ? link.getAttribute('href') : String(idx);
+            activeItems.push(href);
+          }
+        });
+        sessionStorage.setItem('expandedDocsMenus', JSON.stringify(activeItems));
+      } catch (err) {}
+    }, 0);
   }
 
   window.addMainNavigationHandlers = function() {
@@ -596,19 +598,17 @@ document.addEventListener('DOMContentLoaded', function() {
     function report(button, ok) {
       const tip = button.nextElementSibling;
       clearTimeout(timers.get(button));
-      button.removeAttribute('data-copied');
-      button.removeAttribute('data-failed');
       let message = ok ? 'Copied' : 'Copy failed';
       if (message === lastMessage) message += '\u00A0';
       lastMessage = message;
-      if (tip) tip.textContent = '';
-      void button.offsetWidth;
-      button.setAttribute(ok ? 'data-copied' : 'data-failed', '');
-      if (tip) {
-        requestAnimationFrame(function() {
+      requestAnimationFrame(function() {
+        button.removeAttribute('data-copied');
+        button.removeAttribute('data-failed');
+        button.setAttribute(ok ? 'data-copied' : 'data-failed', '');
+        if (tip) {
           tip.textContent = message;
-        });
-      }
+        }
+      });
       timers.set(
         button,
         setTimeout(function() {
@@ -823,10 +823,29 @@ document.addEventListener('DOMContentLoaded', function() {
         }).observe({ type: 'largest-contentful-paint', buffered: true });
       } catch (err) {}
       try {
+        var clsWindowValue = 0;
+        var clsWindowStart = 0;
+        var clsLastShift = 0;
         new PerformanceObserver(function(list) {
           var entries = list.getEntries();
           for (var i = 0; i < entries.length; i++) {
-            if (!entries[i].hadRecentInput) portalVitals.cls += entries[i].value || 0;
+            var entry = entries[i];
+            if (entry.hadRecentInput) continue;
+            var start = entry.startTime || 0;
+            if (
+              clsWindowValue === 0 ||
+              start - clsLastShift > 1000 ||
+              start - clsWindowStart > 5000
+            ) {
+              clsWindowStart = start;
+              clsWindowValue = entry.value || 0;
+            } else {
+              clsWindowValue += entry.value || 0;
+            }
+            clsLastShift = start;
+            if (clsWindowValue > portalVitals.cls) {
+              portalVitals.cls = clsWindowValue;
+            }
           }
         }).observe({ type: 'layout-shift', buffered: true });
       } catch (err) {}
@@ -834,6 +853,7 @@ document.addEventListener('DOMContentLoaded', function() {
         new PerformanceObserver(function(list) {
           var entries = list.getEntries();
           for (var i = 0; i < entries.length; i++) {
+            if (!entries[i].interactionId) continue;
             if ((entries[i].duration || 0) > portalVitals.inp) portalVitals.inp = entries[i].duration;
           }
         }).observe({ type: 'event', durationThreshold: 40, buffered: true });
