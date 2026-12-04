@@ -1327,7 +1327,7 @@ export default function ManualCharacterCreator({ onSaveSuccess, onOpenAuth, onOp
                     placeholder={String(raceAvg[attr.key] || 50)}
                     className="w-full px-2.5 py-1.5 bg-slate-950 border border-slate-700 focus:border-cyan-400 rounded-lg text-base font-mono font-bold text-white text-center focus:outline-none"
                   />
-                  <div className="text-[10px] font-mono text-slate-500 truncate">{attr.full}</div>
+                  <div className="text-[10px] font-mono text-slate-500 break-words leading-tight">{attr.full}</div>
                 </div>
               ))}
             </div>
@@ -1358,7 +1358,7 @@ export default function ManualCharacterCreator({ onSaveSuccess, onOpenAuth, onOp
                     placeholder="55"
                     className="w-full px-2.5 py-1.5 bg-slate-950 border border-slate-700 focus:border-emerald-400 rounded-lg text-base font-mono font-bold text-white text-center focus:outline-none"
                   />
-                  <div className="text-[10px] font-mono text-slate-500 truncate">{attr.full}</div>
+                  <div className="text-[10px] font-mono text-slate-500 break-words leading-tight">{attr.full}</div>
                 </div>
               ))}
             </div>
@@ -1456,7 +1456,7 @@ export default function ManualCharacterCreator({ onSaveSuccess, onOpenAuth, onOp
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
           {activeSegments.map(([segKey, seg]) => (
             <div key={segKey} className="bg-[#0a0d14] border border-slate-800 rounded-xl p-3 space-y-2">
-              <div className="text-xs font-mono font-bold text-slate-200 truncate" title={seg.name}>
+              <div className="text-xs font-mono font-bold text-slate-200 break-words leading-tight" title={seg.name}>
                 {seg.name}
               </div>
               <div className="grid grid-cols-2 gap-1.5">

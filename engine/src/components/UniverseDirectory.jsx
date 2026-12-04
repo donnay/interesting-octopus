@@ -343,7 +343,7 @@ export default function UniverseDirectory({ onSelectCharacter }) {
                         }}
                       />
                       <div className="min-w-0">
-                        <h3 className="font-['Orbitron'] font-bold text-lg text-white group-hover:text-cyan-400 transition truncate">
+                        <h3 className="font-['Orbitron'] font-bold text-lg text-white group-hover:text-cyan-400 transition break-words leading-snug">
                           {sheetHref && inRouter ? (
                             <Link
                               to={sheetHref}
@@ -366,12 +366,12 @@ export default function UniverseDirectory({ onSelectCharacter }) {
                             </a>
                           )}
                         </h3>
-                        <p className="text-xs font-mono text-slate-400 truncate">
+                        <p className="text-xs font-mono text-slate-400 break-words leading-snug">
                           {char.raceKey?.toUpperCase()} • {char.sex} •{' '}
                           {char.vitals?.occupationName || char.occupation || 'Spacer'}
                         </p>
                         {char.vitals?.affiliation && (
-                          <p className="text-[10px] font-mono text-amber-300/90 truncate mt-0.5">
+                          <p className="text-[10px] font-mono text-amber-300/90 break-words leading-snug mt-0.5">
                             {char.vitals.affiliation}
                           </p>
                         )}
@@ -436,7 +436,7 @@ export default function UniverseDirectory({ onSelectCharacter }) {
                     </div>
                     <div className="p-1.5 bg-[#0a0d14] rounded-lg">
                       <span className="text-[10px] text-slate-500 block">WEALTH</span>
-                      <span className="font-bold text-amber-400 truncate block">
+                      <span className="font-bold text-amber-400 break-words block">
                         {char.vitals?.wealth ? `${char.vitals.wealth}Đ` : '0Đ'}
                       </span>
                     </div>
@@ -465,7 +465,7 @@ export default function UniverseDirectory({ onSelectCharacter }) {
                         title={`Read canonical source: ${primaryStory.title}`}
                       >
                         <BookOpen className="w-2.5 h-2.5 shrink-0" aria-hidden="true" />
-                        <span className="truncate max-w-[210px]">{primaryStory.title}</span>
+                        <span className="break-words whitespace-normal leading-tight">{primaryStory.title}</span>
                       </a>
                       {char.storyAppearances.length > 1 && (
                         <span className="text-[10px] font-mono text-slate-500">

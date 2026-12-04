@@ -1077,7 +1077,7 @@ export default function GenesisShop({ onSelectCharacter, onOpenAuth }) {
               <div className="p-2.5 bg-[#0a0d14] border border-amber-500/30 rounded-xl">
                 <span className="text-slate-400 block text-[10px] uppercase">Dit-Disk Balance</span>
                 <span className="text-lg font-black text-amber-400">{formatDits(activeBalanceDits)}</span>
-                <span className="text-[10px] text-slate-400 block truncate">
+                <span className="text-[10px] text-slate-400 block break-words leading-tight">
                   ≈ {formatInCurrency(activeBalanceDits, 'BOLB')} • {formatInCurrency(activeBalanceDits, 'RUPEE')}
                 </span>
               </div>
@@ -1094,10 +1094,10 @@ export default function GenesisShop({ onSelectCharacter, onOpenAuth }) {
 
               <div className="col-span-2 sm:col-span-1 p-2.5 bg-[#0a0d14] border border-slate-800 rounded-xl">
                 <span className="text-slate-400 block text-[10px] uppercase">Active Combat Loadout</span>
-                <span className="text-[11px] text-emerald-300 font-bold block truncate">
+                <span className="text-[11px] text-emerald-300 font-bold block break-words leading-tight">
                   {WEAPONS[activeChar.vitals?.equippedWeaponId]?.name || 'Default Sidearm'}
                 </span>
-                <span className="text-[11px] text-cyan-300 block truncate">
+                <span className="text-[11px] text-cyan-300 block break-words leading-tight">
                   {ARMORS[activeChar.vitals?.equippedArmorId]?.name || 'Standard Attire'}
                 </span>
               </div>

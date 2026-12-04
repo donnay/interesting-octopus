@@ -265,7 +265,7 @@ export default function McpConnectionPage() {
         </p>
 
         <div className="flex items-center justify-between gap-3 px-4 py-3 rounded-xl bg-[#090d16] border border-slate-700 font-mono text-sm">
-          <code id="machina-mcp-url" className="text-cyan-300 overflow-x-auto whitespace-nowrap">
+          <code id="machina-mcp-url" className="text-cyan-300 min-w-0 break-all sm:whitespace-nowrap sm:overflow-x-auto">
             {PUBLIC_MCP_URL}
           </code>
           <CopyControl commandFor="machina-mcp-url" ariaLabel="Copy public MCP endpoint URL" />
@@ -284,7 +284,7 @@ export default function McpConnectionPage() {
               className="bg-[#0d1322] border border-slate-800 rounded-xl overflow-hidden flex flex-col m-0"
             >
               <div className="flex items-center justify-between gap-3 px-3.5 py-2 bg-slate-900/90 border-b border-slate-800">
-                <figcaption id={snip.captionId} className="text-xs font-mono font-bold text-slate-200">
+                <figcaption id={snip.captionId} className="text-xs font-mono font-bold text-slate-200 min-w-0 [overflow-wrap:anywhere]">
                   {snip.title}
                 </figcaption>
                 <CopyControl commandFor={snip.id} ariaLabel={snip.ariaLabel} />

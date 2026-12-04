@@ -578,7 +578,7 @@ export default function AdventureSetup({ onSelectCharacter, onOpenAuth }) {
                       >
                         {ps.title}
                       </div>
-                      <div className="text-sm font-semibold text-white truncate mt-0.5">
+                      <div className="text-sm font-semibold text-white break-words leading-snug mt-0.5">
                         {ps.detail}
                       </div>
                     </div>

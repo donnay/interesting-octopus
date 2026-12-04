@@ -9,6 +9,10 @@
     background-color: #070a12;
     color: #e2e8f0;
   }
+
+  :not(pre) > code {
+    overflow-wrap: anywhere;
+  }
 }
 
 /* Light Theme Variables and Overrides for Genesis Engine */

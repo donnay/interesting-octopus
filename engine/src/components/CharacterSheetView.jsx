@@ -1239,8 +1239,8 @@ export default function CharacterSheetView({ character: initialChar, onClose, on
               </div>
 
               {/* Badge */}
-              <div className="absolute bottom-0 inset-x-0 p-2.5 bg-gradient-to-t from-black/90 via-black/60 to-transparent flex items-center justify-between font-mono text-[10px]">
-                <span className="text-cyan-300 font-bold uppercase truncate">
+              <div className="absolute bottom-0 inset-x-0 p-2.5 bg-gradient-to-t from-black/90 via-black/60 to-transparent flex flex-wrap items-center justify-between gap-2 font-mono text-[10px]">
+                <span className="text-cyan-300 font-bold uppercase break-words leading-tight">
                   {character.isCanonical
                     ? '📜 Canonical Caudex Portrait'
                     : character.imageUrl || character.aiPortrait
@@ -1454,8 +1454,8 @@ export default function CharacterSheetView({ character: initialChar, onClose, on
 
             {/* Canonical Story & Caudex Appearances Cross-Links */}
             {branchPatch && (
-              <div className="bg-[#111726]/80 border border-cyan-500/35 rounded-xl p-3.5 flex items-center justify-between gap-3 font-mono text-xs">
-                <div className="flex items-center gap-3 min-w-0">
+              <div className="bg-[#111726]/80 border border-cyan-500/35 rounded-xl p-3.5 flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 font-mono text-xs">
+                <div className="flex items-center gap-3 min-w-0 flex-1 basis-48">
                   <img
                     src={branchPatch.svgUrl}
                     alt={`${branchPatch.name} official emblem`}
@@ -1468,10 +1468,10 @@ export default function CharacterSheetView({ character: initialChar, onClose, on
                     <div className="text-[10px] text-amber-300 uppercase tracking-wider">
                       Official PSF Branch Insignia • {branchPatch.founded}
                     </div>
-                    <div className="font-bold text-white truncate">
+                    <div className="font-bold text-white break-words leading-snug">
                       {branchPatch.code} — {branchPatch.name}
                     </div>
-                    <div className="text-[11px] text-slate-400 font-sans truncate">
+                    <div className="text-[11px] text-slate-400 font-sans break-words leading-snug">
                       {branchPatch.subtitle}
                     </div>
                   </div>
@@ -1486,8 +1486,8 @@ export default function CharacterSheetView({ character: initialChar, onClose, on
               </div>
             )}
             {occupationLogo && (
-              <div className="bg-[#111726]/80 border border-amber-500/35 rounded-xl p-3.5 flex items-center justify-between gap-3 font-mono text-xs">
-                <div className="flex items-center gap-3 min-w-0">
+              <div className="bg-[#111726]/80 border border-amber-500/35 rounded-xl p-3.5 flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 font-mono text-xs">
+                <div className="flex items-center gap-3 min-w-0 flex-1 basis-48">
                   <img
                     src={occupationLogo.svgUrl}
                     alt={`${occupationLogo.name} official emblem`}
@@ -1500,10 +1500,10 @@ export default function CharacterSheetView({ character: initialChar, onClose, on
                     <div className="text-[10px] text-amber-300 uppercase tracking-wider">
                       Occupation / Guild Heraldry
                     </div>
-                    <div className="font-bold text-white truncate">
+                    <div className="font-bold text-white break-words leading-snug">
                       {occupationLogo.name}
                     </div>
-                    <div className="text-[11px] text-slate-400 font-sans truncate">
+                    <div className="text-[11px] text-slate-400 font-sans break-words leading-snug">
                       {occupationLogo.subtitle}
                     </div>
                   </div>
@@ -1536,7 +1536,7 @@ export default function CharacterSheetView({ character: initialChar, onClose, on
                       className="p-2.5 rounded-lg bg-slate-900/90 hover:bg-cyan-950/50 border border-slate-800 hover:border-cyan-500/50 transition flex items-start justify-between gap-2 group"
                     >
                       <div className="min-w-0">
-                        <div className="font-bold text-cyan-300 group-hover:text-cyan-200 truncate">
+                        <div className="font-bold text-cyan-300 group-hover:text-cyan-200 break-words leading-snug">
                           {st.title}
                         </div>
                         {st.section && (
