@@ -3,6 +3,24 @@ const crypto = require("node:crypto");
 const GA4_MEASUREMENT_ID = "G-WQ787F9BJ0";
 const GA4_MP_ENDPOINT = "https://www.google-analytics.com/mp/collect";
 
+const AUTOMATED_MCP_PROBE_PATTERN =
+  /(glama|verifymcp|mcp-index|mcp-registry|smithery|pulsemcp|mcpso|mcp\.so|bot\b|crawler|spider|scanner|probe|uptime|healthcheck|pingdom|datadog|synthetic|headless|go-http-client|python-requests|python-httpx|aiohttp)/i;
+
+const IGNORED_HANDSHAKE_CLIENTS = new Set(["other", "unknown", "social_crawler"]);
+
+/**
+ * Returns true when an incoming `/mcp` request comes from an automated directory
+ * indexer, uptime probe, or scanner rather than a genuine interactive MCP client.
+ */
+function isAutomatedMcpProbe(userAgent = "", clientName = "", toolName = "") {
+  if (String(toolName || "").trim().startsWith("__")) {
+    return true;
+  }
+  const combined = `${clientName || ""} ${userAgent || ""}`.trim();
+  if (!combined) return false;
+  return AUTOMATED_MCP_PROBE_PATTERN.test(combined);
+}
+
 /**
  * Classifies an HTTP User-Agent or MCP clientInfo string into a clean, low-cardinality
  * client family for GA4 Custom Dimension `mcp_client`.
@@ -76,12 +94,16 @@ function extractMcpTelemetryEvent(req) {
   const ua = String(req?.headers?.["user-agent"] || "");
 
   if (method === "GET") {
+    const mcpClient = classifyClientFamily(ua);
+    if (isAutomatedMcpProbe(ua) || IGNORED_HANDSHAKE_CLIENTS.has(mcpClient)) {
+      return null;
+    }
     return {
       eventName: "mcp_discovery",
       params: {
         engine_module: "mcp_server",
         mcp_method: "GET /mcp",
-        mcp_client: classifyClientFamily(ua)
+        mcp_client: mcpClient
       }
     };
   }
@@ -103,19 +125,11 @@ function extractMcpTelemetryEvent(req) {
   const clientInfoName = rpcParams?.clientInfo?.name || "";
   const mcpClient = classifyClientFamily(ua, clientInfoName);
 
-  if (rpcMethod === "initialize") {
-    return {
-      eventName: "mcp_session_init",
-      params: {
-        engine_module: "mcp_server",
-        mcp_method: "initialize",
-        mcp_client: mcpClient
-      }
-    };
-  }
-
   if (rpcMethod === "tools/call") {
     const toolName = String(rpcParams.name || "unknown");
+    if (isAutomatedMcpProbe(ua, clientInfoName, toolName)) {
+      return null;
+    }
     const toolArgs = rpcParams.arguments && typeof rpcParams.arguments === "object" ? rpcParams.arguments : {};
     return {
       eventName: "mcp_tool_call",
@@ -132,12 +146,30 @@ function extractMcpTelemetryEvent(req) {
   }
 
   if (rpcMethod === "resources/read" || rpcMethod === "prompts/get") {
+    if (isAutomatedMcpProbe(ua, clientInfoName)) {
+      return null;
+    }
     return {
       eventName: "mcp_resource_read",
       params: {
         engine_module: "mcp_server",
         mcp_method: rpcMethod,
         mcp_tool: String(rpcParams.uri || rpcParams.name || rpcMethod),
+        mcp_client: mcpClient
+      }
+    };
+  }
+
+  if (isAutomatedMcpProbe(ua, clientInfoName) || IGNORED_HANDSHAKE_CLIENTS.has(mcpClient)) {
+    return null;
+  }
+
+  if (rpcMethod === "initialize") {
+    return {
+      eventName: "mcp_session_init",
+      params: {
+        engine_module: "mcp_server",
+        mcp_method: "initialize",
         mcp_client: mcpClient
       }
     };
@@ -205,6 +237,7 @@ async function sendServerGa4Event(req, eventName, params = {}, options = {}) {
 module.exports = {
   GA4_MEASUREMENT_ID,
   classifyClientFamily,
+  isAutomatedMcpProbe,
   deriveAnonymousClientId,
   sanitizeMpParams,
   extractMcpTelemetryEvent,

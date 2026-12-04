@@ -295,6 +295,32 @@ test("extractMcpTelemetryEvent captures tools/list, resources/list, and prompts/
   }
 });
 
+test("extractMcpTelemetryEvent filters automated directory probes while keeping real tool calls", () => {
+  assert.equal(
+    extractMcpTelemetryEvent({
+      method: "POST",
+      headers: { "user-agent": "Go-http-client/2.0" },
+      body: { jsonrpc: "2.0", id: 1, method: "initialize" }
+    }),
+    null
+  );
+  assert.equal(
+    extractMcpTelemetryEvent({
+      method: "POST",
+      headers: {},
+      body: { jsonrpc: "2.0", id: 2, method: "tools/call", params: { name: "__verifymcp_auth_probe_123__" } }
+    }),
+    null
+  );
+  const genuineCall = extractMcpTelemetryEvent({
+    method: "POST",
+    headers: { "user-agent": "CustomClient/1.0" },
+    body: { jsonrpc: "2.0", id: 3, method: "tools/call", params: { name: "carakuss_execute_action" } }
+  });
+  assert.equal(genuineCall.eventName, "mcp_tool_call");
+  assert.equal(genuineCall.params.mcp_tool, "carakuss_execute_action");
+});
+
 test("characterShareMeta records record_found true/false on share_link_unfurl", async () => {
   const mockFn = createMockFunctions();
   const gaEvents = [];

@@ -2895,6 +2895,7 @@ article.psf-patch-card footer a:hover {
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
+  contain: layout style;
 }
 
 .mcp-live-controls {
@@ -2985,6 +2986,7 @@ html.dark .mcp-live-proc-select {
   border: 1px solid #334155;
   color: #e2e8f0;
   font-size: 0.9rem;
+  contain: layout style;
 }
 
 .mcp-live-meta {
@@ -3065,6 +3067,7 @@ html.dark .mcp-mobile-escape-label {
 
 .mcp-transcript-preview {
   margin: 0 0 2rem;
+  contain: layout style;
 }
 
 .mcp-transcript-grid {
@@ -3133,6 +3136,7 @@ html.dark .mcp-transcript-kicker,
   gap: 1rem;
   margin: 1rem 0 1.75rem;
   align-items: start;
+  contain: layout style;
 }
 
 .mcp-tabs {

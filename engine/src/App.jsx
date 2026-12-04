@@ -26,7 +26,7 @@ const McpConnectionPage = lazy(() => import('./components/McpConnectionPage'));
 
 function RouteLoadingFallback() {
   return (
-    <div className="flex-1 flex items-center justify-center py-20">
+    <div className="flex-1 flex items-center justify-center py-20 min-h-[80vh]">
       <div className="text-center space-y-3">
         <div className="w-10 h-10 border-2 border-cyan-500 border-t-transparent rounded-full animate-spin mx-auto"></div>
         <p className="font-mono text-sm text-cyan-300">Loading Caudex Machina Module...</p>
@@ -75,18 +75,50 @@ function StandaloneCharacterRoute({ onSelectCharacter, onOpenShop }) {
       }
 
       if (sheetId) {
-        if (authLoading) {
-          setLoading(true);
-          return;
-        }
-        setLoading(true);
-        setError(null);
         try {
-          const [{ resolveFullCharacterById }, { hydrateCharacter }, { updateCharacterShareMeta }] = await Promise.all([
-            import('./services/characterService'),
+          const [
+            { getCanonicalPersonalityById },
+            { hydrateCharacter },
+            { updateCharacterShareMeta }
+          ] = await Promise.all([
+            import('./data/universePersonalities'),
             import('./data/chargenRules'),
             import('./utils/seoMeta')
           ]);
+          const canonical = getCanonicalPersonalityById(sheetId);
+          if (canonical) {
+            const hydratedCanonical = hydrateCharacter(canonical);
+            if (!isCancelled) {
+              setError(null);
+              setCharacter(hydratedCanonical);
+              updateCharacterShareMeta(hydratedCanonical, window.location.href);
+              setLoading(false);
+            }
+            if (!authLoading) {
+              try {
+                const { resolveFullCharacterById } = await import('./services/characterService');
+                const resolved = await resolveFullCharacterById(sheetId, { userUid: user?.uid });
+                if (!isCancelled && resolved) {
+                  const hydratedOverride = hydrateCharacter(resolved);
+                  setCharacter(hydratedOverride);
+                  updateCharacterShareMeta(hydratedOverride, window.location.href);
+                }
+              } catch (overrideErr) {
+                console.debug('Canonical override check skipped:', overrideErr?.message || overrideErr);
+              }
+            }
+            return;
+          }
+
+          if (authLoading) {
+            if (!isCancelled) setLoading(true);
+            return;
+          }
+          if (!isCancelled) {
+            setLoading(true);
+            setError(null);
+          }
+          const { resolveFullCharacterById } = await import('./services/characterService');
           const resolved = await resolveFullCharacterById(sheetId, { userUid: user?.uid });
           if (isCancelled) return;
           if (resolved) {
@@ -126,7 +158,7 @@ function StandaloneCharacterRoute({ onSelectCharacter, onOpenShop }) {
 
   if (loading) {
     return (
-      <div className="flex-1 flex items-center justify-center py-20">
+      <div className="flex-1 flex items-center justify-center py-20 min-h-[85vh]">
         <div className="text-center space-y-3">
           <div className="w-10 h-10 border-2 border-cyan-500 border-t-transparent rounded-full animate-spin mx-auto"></div>
           <p className="font-mono text-sm text-cyan-300">Retrieving Genesis Character Sheet...</p>
@@ -137,7 +169,7 @@ function StandaloneCharacterRoute({ onSelectCharacter, onOpenShop }) {
 
   if (error || !character) {
     return (
-      <div className="flex-1 flex items-center justify-center py-20">
+      <div className="flex-1 flex items-center justify-center py-20 min-h-[85vh]">
         <div className="text-center space-y-4 max-w-md px-4">
           <p className="font-mono text-sm text-rose-400">{error || 'Character record could not be found.'}</p>
           <button

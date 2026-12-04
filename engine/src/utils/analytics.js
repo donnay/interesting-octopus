@@ -340,9 +340,27 @@ export function initRuntimeTelemetry(surface = 'machina') {
     } catch {}
 
     try {
+      let clsWindowValue = 0;
+      let clsWindowStart = 0;
+      let clsLastShift = 0;
       const clsObs = new PerformanceObserver((list) => {
         for (const entry of list.getEntries()) {
-          if (!entry.hadRecentInput) vitals.cls += entry.value || 0;
+          if (entry.hadRecentInput) continue;
+          const start = entry.startTime || 0;
+          if (
+            clsWindowValue === 0 ||
+            start - clsLastShift > 1000 ||
+            start - clsWindowStart > 5000
+          ) {
+            clsWindowStart = start;
+            clsWindowValue = entry.value || 0;
+          } else {
+            clsWindowValue += entry.value || 0;
+          }
+          clsLastShift = start;
+          if (clsWindowValue > vitals.cls) {
+            vitals.cls = clsWindowValue;
+          }
         }
       });
       clsObs.observe({ type: 'layout-shift', buffered: true });
@@ -351,7 +369,10 @@ export function initRuntimeTelemetry(surface = 'machina') {
     try {
       const inpObs = new PerformanceObserver((list) => {
         for (const entry of list.getEntries()) {
-          if ((entry.duration || 0) > vitals.inp) vitals.inp = entry.duration;
+          if (!entry.interactionId) continue;
+          if ((entry.duration || 0) > vitals.inp) {
+            vitals.inp = entry.duration;
+          }
         }
       });
       inpObs.observe({ type: 'event', durationThreshold: 40, buffered: true });

@@ -1224,6 +1224,9 @@ export default function CharacterSheetView({ character: initialChar, onClose, on
               <img
                 src={characterImageUrl}
                 alt={`${character.name} Portrait`}
+                width="320"
+                height="320"
+                decoding="async"
                 fetchPriority={isStandalone ? 'high' : undefined}
                 className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                 onError={(e) => { e.currentTarget.src = '/images/Genesislogo1.webp'; }}
@@ -1744,6 +1747,10 @@ export default function CharacterSheetView({ character: initialChar, onClose, on
                           <img
                             src={team.imageUrl}
                             alt={team.name}
+                            loading="lazy"
+                            width="40"
+                            height="40"
+                            decoding="async"
                             className="w-10 h-10 rounded-lg object-cover border border-cyan-500/40 shrink-0"
                             onError={(e) => { e.currentTarget.style.display = 'none'; }}
                           />
@@ -2115,6 +2122,10 @@ export default function CharacterSheetView({ character: initialChar, onClose, on
                 <img
                   src={raceProfile?.anatomicalImage || '/images/Genesislogo1.webp'}
                   alt={`${character.raceKey} Anatomical Diagram`}
+                  loading="lazy"
+                  width="280"
+                  height="350"
+                  decoding="async"
                   className="w-full h-full object-contain filter contrast-110 group-hover:scale-105 transition-transform duration-500"
                   onError={(e) => { e.currentTarget.src = characterImageUrl; }}
                 />

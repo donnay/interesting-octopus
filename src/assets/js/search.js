@@ -1,16 +1,35 @@
 (function() {
   let searchIndex = null;
+  let searchIndexPromise = null;
   const searchInputId = 'search-input';
   const searchResultsId = 'search-results';
 
-  async function initSearch() {
-    try {
-      const response = await fetch('/search-index.json');
-      searchIndex = await response.json();
-    } catch (e) {
-      console.error('Failed to load search index:', e);
+  async function yieldToMain() {
+    if (window.scheduler && typeof window.scheduler.yield === 'function') {
+      return await window.scheduler.yield();
     }
+    return new Promise((resolve) => setTimeout(resolve, 0));
+  }
 
+  function ensureSearchIndex() {
+    if (searchIndex) return Promise.resolve(searchIndex);
+    if (!searchIndexPromise) {
+      searchIndexPromise = fetch('/search-index.json')
+        .then((response) => response.json())
+        .then((data) => {
+          searchIndex = Array.isArray(data) ? data : [];
+          return searchIndex;
+        })
+        .catch((e) => {
+          console.error('Failed to load search index:', e);
+          searchIndexPromise = null;
+          return [];
+        });
+    }
+    return searchIndexPromise;
+  }
+
+  function initSearch() {
     const input = document.getElementById(searchInputId);
     const resultsContainer = document.getElementById(searchResultsId);
 
@@ -50,37 +69,59 @@
       clearTimeout(hintTimer);
     }
 
+    let searchDebounceTimer = null;
     let searchAnalyticsTimer = null;
+    let latestQuery = '';
 
     input.addEventListener('input', (e) => {
       const query = e.target.value.toLowerCase().trim();
+      latestQuery = query;
+      clearTimeout(searchDebounceTimer);
+      clearTimeout(searchAnalyticsTimer);
+
       if (query.length < 2) {
         resultsContainer.innerHTML = '';
         resultsContainer.style.display = 'none';
-        clearTimeout(searchAnalyticsTimer);
         return;
       }
 
       hideHint();
 
-      const results = (searchIndex || []).filter(page => {
-        return page.title.toLowerCase().includes(query) || 
-               page.description.toLowerCase().includes(query) ||
-               page.content.toLowerCase().includes(query);
-      }).slice(0, 8); // Limit to top 8 results
+      searchDebounceTimer = setTimeout(async () => {
+        const items = await ensureSearchIndex();
+        if (latestQuery !== query) return;
 
-      renderResults(results, resultsContainer);
-
-      clearTimeout(searchAnalyticsTimer);
-      searchAnalyticsTimer = setTimeout(() => {
-        if (typeof window.gtag === 'function' && query.length >= 2) {
-          window.gtag('event', 'search', {
-            search_term: query.slice(0, 80),
-            results_count: results.length,
-            surface: 'portal'
-          });
+        const results = [];
+        let deadline = performance.now() + 50;
+        for (let i = 0; i < items.length; i++) {
+          const page = items[i];
+          const titleMatch = page.title && page.title.toLowerCase().includes(query);
+          const descMatch = page.description && page.description.toLowerCase().includes(query);
+          const contentMatch = page.content && page.content.toLowerCase().includes(query);
+          if (titleMatch || descMatch || contentMatch) {
+            results.push(page);
+            if (results.length >= 8) break;
+          }
+          if (performance.now() >= deadline) {
+            await yieldToMain();
+            if (latestQuery !== query) return;
+            deadline = performance.now() + 50;
+          }
         }
-      }, 700);
+
+        if (latestQuery !== query) return;
+        renderResults(results, resultsContainer);
+
+        searchAnalyticsTimer = setTimeout(() => {
+          if (typeof window.gtag === 'function' && query.length >= 2) {
+            window.gtag('event', 'search', {
+              search_term: query.slice(0, 80),
+              results_count: results.length,
+              surface: 'portal'
+            });
+          }
+        }, 700);
+      }, 120);
     });
 
     resultsContainer.addEventListener('click', (e) => {
@@ -103,6 +144,7 @@
     });
 
     input.addEventListener('focus', () => {
+      ensureSearchIndex();
       if (resultsContainer.children.length > 0) {
         resultsContainer.style.display = 'block';
       } else {
