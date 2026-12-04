@@ -93,7 +93,7 @@ export default function CharacterPortraitPanel({
                 <div><span className="text-slate-500">Height:</span> <span className="text-white font-bold">{vitals?.height || '1.75'}m</span></div>
                 <div><span className="text-slate-500">Weight:</span> <span className="text-white font-bold">{vitals?.mass || '75'}kg</span></div>
                 <div><span className="text-slate-500">Age:</span> <span className="text-white font-bold">{vitals?.age || '25'} yrs</span></div>
-                <div><span className="text-slate-500">Role:</span> <span className="text-cyan-300 font-bold truncate block">{vitals?.occupationName || 'Spacer'}</span></div>
+                <div><span className="text-slate-500">Role:</span> <span className="text-cyan-300 font-bold break-words leading-tight block">{vitals?.occupationName || 'Spacer'}</span></div>
               </div>
               <p className="text-[10px] text-slate-400 pt-1">
                 Scene: Standing full-body character in a full-colour alien spaceport world with bustling background races, modular buildings, and starship landing pads.
@@ -120,7 +120,7 @@ export default function CharacterPortraitPanel({
                     {allRacePics.map((p, idx) => (
                       <div key={`race-${idx}`} className="group relative rounded-lg overflow-hidden border-2 border-cyan-500/60 bg-slate-950 aspect-square shadow-sm shadow-cyan-950">
                         <img src={p.url} alt={p.label} className="w-full h-full object-cover group-hover:scale-110 transition" onError={(e) => { e.currentTarget.style.display = 'none'; }} />
-                        <div className="absolute inset-x-0 bottom-0 bg-black/85 p-1 text-[8px] font-mono text-cyan-300 truncate" title={p.label}>
+                        <div className="absolute inset-x-0 bottom-0 bg-black/85 p-1 text-[8px] font-mono text-cyan-300 leading-tight break-words whitespace-normal" title={p.label}>
                           {p.label}
                         </div>
                       </div>
@@ -149,7 +149,7 @@ export default function CharacterPortraitPanel({
                             title={isExcluded ? `Excluded from prompt. Click to include: ${p.label}` : `Included for clothing only. Click to remove: ${p.label}`}
                           >
                             <img src={p.url} alt={p.label} className="w-full h-full object-cover group-hover:scale-110 transition" onError={(e) => { e.currentTarget.style.display = 'none'; }} />
-                            <div className={`absolute inset-x-0 bottom-0 p-1 text-[8px] font-mono truncate ${isExcluded ? 'bg-red-950/90 text-red-300 line-through' : 'bg-black/85 text-amber-300'}`} title={p.label}>
+                            <div className={`absolute inset-x-0 bottom-0 p-1 text-[8px] font-mono leading-tight break-words whitespace-normal ${isExcluded ? 'bg-red-950/90 text-red-300 line-through' : 'bg-black/85 text-amber-300'}`} title={p.label}>
                               {p.label}
                             </div>
                             {isExcluded && (

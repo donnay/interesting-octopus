@@ -1613,6 +1613,14 @@ html.dark .mcp-demo-badge {
   white-space: nowrap;
 }
 
+@media (max-width: 600px) {
+  .mcp-endpoint-pill code {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    min-width: 0;
+  }
+}
+
 .mcp-snippet-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
@@ -1647,6 +1655,9 @@ html.dark .mcp-snippet-figure {
 
 .mcp-snippet-bar figcaption {
   margin: 0;
+  min-width: 0;
+  flex: 1 1 auto;
+  overflow-wrap: anywhere;
   font-size: 0.78rem;
   font-weight: 700;
   color: #e2e8f0;
@@ -1767,6 +1778,7 @@ html.dark .mcp-snippet-figure {
    ========================================================================= */
 .post-header-row {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-start;
   justify-content: space-between;
   gap: 0.75rem;
@@ -1774,6 +1786,9 @@ html.dark .mcp-snippet-figure {
 
 .post-header-row .post-title {
   margin-bottom: 0;
+  min-width: 0;
+  flex: 1 1 11rem;
+  overflow-wrap: break-word;
 }
 
 .canon-print-bar {
@@ -3434,4 +3449,16 @@ html.dark .binder-pager-dir {
     outline: 2px solid Highlight;
     border-color: Highlight;
   }
+}
+
+/* Mobile-safe wrapping for long identifiers, tokens, and headings */
+:not(pre) > code {
+  overflow-wrap: anywhere;
+}
+
+.post-content p,
+.post-content li,
+.post-content a,
+.post-title {
+  overflow-wrap: break-word;
 }

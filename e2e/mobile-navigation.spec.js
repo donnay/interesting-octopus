@@ -492,4 +492,55 @@ test.describe('Mobile Navigation Drawer & Submenus', () => {
     await page.goto('/index.html');
     await expect(page.locator('nav.binder-pager')).toHaveCount(0);
   });
+
+  test('mobile viewports (320px) wrap long headers, code tokens, and cards without extending off-screen', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 667 });
+    const routes = [
+      '/centia/technology/communications/',
+      '/regulum/about/mcp/',
+      '/machina/mcp',
+      '/machina/combat',
+      '/machina/universe',
+      '/machina/character/vaughn-marie-pendleton'
+    ];
+
+    for (const route of routes) {
+      await page.goto(route);
+      if (route.startsWith('/machina')) {
+        await page.waitForTimeout(400);
+      }
+
+      const overflowing = await page.evaluate(() => {
+        const vw = window.innerWidth;
+        const hits = [];
+        for (const el of document.querySelectorAll('body *')) {
+          const cs = getComputedStyle(el);
+          if (cs.display === 'none' || cs.visibility === 'hidden' || cs.opacity === '0') continue;
+          if (el.closest('#main-navigation') || el.classList.contains('screen-reader-text') || el.classList.contains('sr-only')) continue;
+          if (cs.position === 'absolute' && cs.pointerEvents === 'none') continue;
+          const rect = el.getBoundingClientRect();
+          if (rect.width === 0 || rect.height === 0) continue;
+
+          let insideScroll = false;
+          let p = el.parentElement;
+          while (p && p !== document.documentElement) {
+            const pcs = getComputedStyle(p);
+            if ((pcs.overflowX === 'auto' || pcs.overflowX === 'scroll') && p.getBoundingClientRect().right <= vw + 2) {
+              insideScroll = true;
+              break;
+            }
+            p = p.parentElement;
+          }
+          if (insideScroll) continue;
+
+          if (rect.right > vw + 2 || rect.left < -2) {
+            hits.push(`${el.tagName.toLowerCase()}${el.id ? '#' + el.id : ''}(R:${Math.round(rect.right)}>${vw})`);
+          }
+        }
+        return hits;
+      });
+
+      expect(overflowing, `Route ${route} overflowed 320px viewport`).toEqual([]);
+    }
+  });
 });

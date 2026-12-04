@@ -6,6 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+## [1.42.1] - 2026-12-04
+
+### Fixed
+- **Mobile Viewport Wrapping & Off-Screen Overflow Prevention Across Portal and `theEngine`** (`src/assets/css/site-chrome.css`, `engine/src/index.css`, `engine/src/components/McpConnectionPage.jsx`, `engine/src/components/CombatWizard.tsx`, `engine/src/components/UniverseDirectory.jsx`, `engine/src/components/CharacterSheetView.jsx`, `engine/src/components/chargen/CharacterPortraitPanel.jsx`, `engine/src/components/ManualCharacterCreator.jsx`, `engine/src/components/AdventureSetup.jsx`, `engine/src/components/GenesisShop.jsx`, `e2e/mobile-navigation.spec.js`):
+  - Added `overflow-wrap: anywhere` to inline `:not(pre) > code` tokens, wrapped `.post-header-row` (so long titles like *Communications* no longer push `.canon-print-bar` off-screen on 320px viewports), wrapped `.mcp-snippet-bar figcaption` and `.mcp-endpoint-pill code`, and enabled break-word wrapping in `.post-content`.
+  - Replaced cramped mobile `grid-cols-5` / `truncate` / `whitespace-nowrap` layouts in `CombatWizard.tsx` (responsive `grid-cols-2 sm:grid-cols-3 md:grid-cols-5` combat stepper), `UniverseDirectory.jsx`, `CharacterSheetView.jsx`, `CharacterPortraitPanel.jsx`, `ManualCharacterCreator.jsx`, `AdventureSetup.jsx`, `GenesisShop.jsx`, and `McpConnectionPage.jsx` so every heading, badge, URL, and action wraps cleanly on narrow mobile viewports.
+
 ## [1.42.0] - 2026-12-04
 
 ### Added

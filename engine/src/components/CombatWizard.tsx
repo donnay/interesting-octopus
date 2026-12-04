@@ -2159,7 +2159,7 @@ export default function CombatWizard() {
         {/* CENTER STAGE: 5-STEP GUIDED COMBAT WIZARD */}
         <section className="lg:col-span-8 xl:col-span-5 flex flex-col gap-4">
           <div className={`rounded-2xl border p-3 ${ui.panel}`}>
-            <div className="grid grid-cols-5 gap-1.5">
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-1.5">
               {STEPS.map((s) => {
                 const active = step === s.num;
                 const disabledSurprise = s.num === 1 && round > 1;
@@ -2177,7 +2177,7 @@ export default function CombatWizard() {
                         : `${ui.card} hover:border-cyan-500/40`
                     }`}
                   >
-                    <div className="text-xs font-bold truncate">{s.label}</div>
+                    <div className="text-xs font-bold leading-tight break-words">{s.label}</div>
                     <div className={`text-[10px] truncate hidden sm:block ${ui.subtle}`}>
                       {s.sub}
                     </div>
