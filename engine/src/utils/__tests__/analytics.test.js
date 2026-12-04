@@ -6,6 +6,8 @@ import {
   resolveEngineRouteMeta,
   sanitizeGa4Params,
   trackEvent,
+  setUserProperties,
+  syncStoredUserProperties,
   trackEnginePageView,
   classifyPortraitError,
   trackException,
@@ -134,5 +136,34 @@ describe('GA4 Analytics Client Helper (engine/src/utils/analytics.js)', () => {
     expect(isAnalyticsAllowedHost('www.genesisrpg.com')).toBe(true);
     expect(isAnalyticsAllowedHost('engine.genesisrpg.com')).toBe(true);
     expect(isAnalyticsAllowedHost('genesis.theengine.com')).toBe(true);
+  });
+
+  it('sets sanitized GA4 user_properties and syncs zero-PII auth/preference state', () => {
+    window.localStorage.clear();
+    expect(setUserProperties({ auth_state: 'guest', has_gemini_key: false })).toBe(true);
+    expect(window.gtag).toHaveBeenCalledWith('set', 'user_properties', {
+      auth_state: 'guest',
+      has_gemini_key: 'false'
+    });
+
+    window.localStorage.setItem('genesis_theme', 'theme-dark');
+    window.localStorage.setItem('genesis_gemini_api_key', 'AIzaSySecretKeyNeverLeak');
+    window.localStorage.setItem('genesis_has_saved_char', '1');
+
+    expect(syncStoredUserProperties({ uid: 'u-1', isAnonymous: false })).toBe(true);
+    expect(window.gtag).toHaveBeenLastCalledWith('set', 'user_properties', {
+      auth_state: 'signed_in',
+      preferred_theme: 'dark',
+      has_gemini_key: 'true',
+      has_saved_character: 'true'
+    });
+
+    expect(syncStoredUserProperties({ uid: 'g-1', isAnonymous: true })).toBe(true);
+    expect(window.gtag).toHaveBeenLastCalledWith('set', 'user_properties', {
+      auth_state: 'anonymous',
+      preferred_theme: 'dark',
+      has_gemini_key: 'true',
+      has_saved_character: 'true'
+    });
   });
 });

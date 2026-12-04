@@ -29,7 +29,7 @@ import {
 import { optimizeImageForStorage } from '../utils/imageOptimizer';
 import { getCharacterById, saveCharacter } from '../services/characterService';
 import { AIPC_DOCTRINES, inferDefaultAiDoctrine } from '../data/aipcDoctrines';
-import { classifyPortraitError, trackEvent } from '../utils/analytics';
+import { classifyPortraitError, setUserProperties, trackEvent } from '../utils/analytics';
 import { useAuth } from '../context/AuthContext';
 import GeminiKeyModal from './GeminiKeyModal';
 import CharacterPortraitPanel from './chargen/CharacterPortraitPanel';
@@ -882,6 +882,10 @@ export default function ManualCharacterCreator({ onSaveSuccess, onOpenAuth, onOp
         } catch {}
         setDraftRestored(false);
       }
+      try {
+        localStorage.setItem('genesis_has_saved_char', '1');
+      } catch {}
+      setUserProperties({ has_saved_character: true });
       trackEvent('character_save', {
         engine_module: editCharId ? 'manual_editor' : 'manual_creator',
         species: selectedRaceKey,

@@ -4,7 +4,7 @@ import { AuthProvider, useAuth } from './context/AuthContext';
 import SiteHeader from './components/SiteHeader';
 import SiteFooter from './components/SiteFooter';
 import FloatingDiceTray from './components/FloatingDiceTray';
-import { trackEnginePageView, trackEvent } from './utils/analytics';
+import { setUserProperties, trackEnginePageView, trackEvent } from './utils/analytics';
 
 const AuthModal = lazy(() => import('./components/AuthModal'));
 const GeminiKeyModal = lazy(() => import('./components/GeminiKeyModal'));
@@ -281,7 +281,9 @@ function AppContent() {
   const toggleTheme = () => {
     setTheme((prev) => {
       const next = prev === 'theme-dark' ? 'theme-light' : 'theme-dark';
-      trackEvent('theme_toggle', { surface: 'machina', theme_mode: next === 'theme-dark' ? 'dark' : 'light' });
+      const themeMode = next === 'theme-dark' ? 'dark' : 'light';
+      trackEvent('theme_toggle', { surface: 'machina', theme_mode: themeMode });
+      setUserProperties({ preferred_theme: themeMode });
       return next;
     });
   };

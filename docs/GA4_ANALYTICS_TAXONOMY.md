@@ -35,7 +35,20 @@ In **Admin &rarr; Data display &rarr; Custom definitions &rarr; Create custom di
 | **Surface** | `surface` | `portal`, `machina`, `universe`, or `cloud_function` |
 | **Error Category** | `error_category` | Portrait error breakdown (`missing_key`, `payment_required_402`, `rate_limit`, `api_error`) |
 | **Edit Section** | `edit_section` | Sheet edits (`narrative`, `notes`, `skills`, `damage`, `ai_config`) |
+| **Share Method** | `share_method` | Compare `reddit_markdown` vs. `cloud_link`, `local_link`, and `print` shares |
+| **Is Anonymous** | `is_anonymous` | Distinguish Anonymous Guest vs. registered `character_save` conversions |
+| **Direction** | `direction` | Track `prev` vs. `next` turns on the 3-ring binder page navigation |
 | **Metric Name** | `metric_name` | Core Web Vitals (`LCP`, `INP`, `CLS`) |
+
+### Step B2 — Register User-Scoped Custom Dimensions (`gtag('set', 'user_properties', ...)`)
+In **Admin &rarr; Data display &rarr; Custom definitions &rarr; Create custom dimension** with Scope set to **User**, register:
+
+| Dimension Name | User Property | What It Unlocks Across All Reports |
+| :--- | :--- | :--- |
+| **Auth State** | `auth_state` | Compare `guest` vs. `anonymous` vs. `signed_in` users across the entire site |
+| **Has Saved Character** | `has_saved_character` | Segment returning character creators (`true` / `false`) |
+| **Preferred Theme** | `preferred_theme` | Split `dark` vs. `light` reading & engine preference |
+| **Has Gemini Key** | `has_gemini_key` | Track BYOK Gemini API adoption (`true` / `false`, key string never sent) |
 
 ### Step C — Recommended Key Events (Conversions)
 In **Admin &rarr; Data display &rarr; Key events**, mark these 5 high-value milestones as Key Events:
@@ -53,6 +66,7 @@ In **Admin &rarr; Data display &rarr; Key events**, mark these 5 high-value mile
 - `page_view` — Normalized `page_path` (`/index.html` merged into `/`, `/foo/index.html` merged into `/foo/`).
 - `callout_click` (`engine_module`, `link_url`, `source_page`) — Clicked a `.machina-callout-btn` banner on rulebook/story pages.
 - `cta_click` (`cta_section`, `cta_label`, `link_url`, `source_page`, `surface: "portal"`) — Clicked homepage hero, feature grid, text, or banner CTA links.
+- `binder_page_turn` (`direction: "prev"|"next"`, `book`, `link_url`, `source_page`, `surface: "portal"`) — Navigated between sequential Caudex binder pages using the bottom Previous / Next Page links.
 - `reading_progress` (`percent_scrolled: 25|50|75|100`, `content_section: "universum"|"regulum"|"centia"`, `page_path`, `surface: "portal"`) — Scrolled through long-form lore and rules pages.
 - `search` (`search_term`, `results_count`, `surface: "portal"`) — Searched the 66-page archive index.
 - `select_content` (`content_type: "search_result"`, `item_id`, `surface: "portal"`) — Clicked an archive search result.

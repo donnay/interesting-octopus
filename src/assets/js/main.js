@@ -680,8 +680,52 @@ document.addEventListener('DOMContentLoaded', function() {
   function initPortalGa4Events() {
     var normalizedPath = (window.location.pathname || '/').replace(/\/index\.html$/i, '/');
 
+    function syncPortalUserProperties() {
+      if (typeof window.gtag !== 'function') return;
+      var authState = 'guest';
+      var preferredTheme = document.documentElement.classList.contains('theme-dark') ? 'dark' : 'light';
+      var hasGeminiKey = false;
+      var hasSavedCharacter = false;
+      try {
+        var rawUser = localStorage.getItem('genesis_auth_user');
+        if (rawUser) {
+          var parsedUser = JSON.parse(rawUser);
+          if (parsedUser && parsedUser.uid) {
+            authState = parsedUser.isAnonymous ? 'anonymous' : 'signed_in';
+          }
+        }
+        var storedTheme = localStorage.getItem('genesis_theme');
+        if (storedTheme === 'theme-dark') preferredTheme = 'dark';
+        else if (storedTheme === 'theme-light') preferredTheme = 'light';
+        hasGeminiKey = Boolean(localStorage.getItem('genesis_gemini_api_key'));
+        hasSavedCharacter = localStorage.getItem('genesis_has_saved_char') === '1';
+      } catch (e) {}
+
+      window.gtag('set', 'user_properties', {
+        auth_state: authState,
+        preferred_theme: preferredTheme,
+        has_gemini_key: hasGeminiKey ? 'true' : 'false',
+        has_saved_character: hasSavedCharacter ? 'true' : 'false'
+      });
+    }
+
+    syncPortalUserProperties();
+
     document.addEventListener('click', function(event) {
       if (typeof window.gtag !== 'function') return;
+      const binderLink = event.target.closest('a.binder-pager-link');
+      if (binderLink) {
+        const pager = binderLink.closest('.binder-pager');
+        const bookEl = pager ? pager.querySelector('.binder-pager-book') : null;
+        window.gtag('event', 'binder_page_turn', {
+          direction: binderLink.getAttribute('rel') === 'prev' ? 'prev' : 'next',
+          book: bookEl ? bookEl.textContent.trim().slice(0, 60) : 'Caudex',
+          link_url: (binderLink.getAttribute('href') || '').slice(0, 100),
+          source_page: normalizedPath.slice(0, 100),
+          surface: 'portal'
+        });
+        return;
+      }
       const calloutLink = event.target.closest('a.machina-callout-btn');
       if (calloutLink) {
         const href = calloutLink.getAttribute('href') || '';
@@ -713,6 +757,7 @@ document.addEventListener('DOMContentLoaded', function() {
       if (themeBtn) {
         const nextTheme = document.documentElement.classList.contains('theme-dark') ? 'light' : 'dark';
         window.gtag('event', 'theme_toggle', { surface: 'portal', theme_mode: nextTheme });
+        window.gtag('set', 'user_properties', { preferred_theme: nextTheme });
       }
     });
 

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Key, AlertCircle, ExternalLink } from 'lucide-react';
 import { getStoredGeminiApiKey, setStoredGeminiApiKey } from '../services/geminiService';
-import { trackEvent } from '../utils/analytics';
+import { setUserProperties, trackEvent } from '../utils/analytics';
 
 export default function GeminiKeyModal({ isOpen, onClose, onKeyChange }) {
   const [apiKey, setApiKey] = useState(getStoredGeminiApiKey());
@@ -83,6 +83,7 @@ export default function GeminiKeyModal({ isOpen, onClose, onKeyChange }) {
                 action: 'clear',
                 surface: 'modal'
               });
+              setUserProperties({ has_gemini_key: false });
               onClose();
             }}
             className="px-3 py-1.5 bg-slate-900 hover:bg-slate-800 border border-slate-700 rounded-xl text-xs font-mono text-slate-400 hover:text-white cursor-pointer"
@@ -99,6 +100,7 @@ export default function GeminiKeyModal({ isOpen, onClose, onKeyChange }) {
                 action: 'save',
                 surface: 'modal'
               });
+              setUserProperties({ has_gemini_key: Boolean(apiKey && apiKey.trim()) });
               onClose();
             }}
             className="px-4 py-1.5 bg-gradient-to-r from-amber-400 to-yellow-500 hover:from-amber-300 hover:to-yellow-400 text-black font-mono font-bold text-xs uppercase rounded-xl transition shadow-lg shadow-amber-500/20 cursor-pointer"

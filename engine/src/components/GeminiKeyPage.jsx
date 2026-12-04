@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Key, AlertCircle, ExternalLink, CheckCircle2, ShieldCheck, RefreshCw, Trash2, Save } from 'lucide-react';
 import { getStoredGeminiApiKey, setStoredGeminiApiKey } from '../services/geminiService';
-import { trackEvent } from '../utils/analytics';
+import { setUserProperties, trackEvent } from '../utils/analytics';
 
 export default function GeminiKeyPage({ onKeyChange }) {
   const [apiKey, setApiKey] = useState(getStoredGeminiApiKey());
@@ -21,6 +21,7 @@ export default function GeminiKeyPage({ onKeyChange }) {
       action: 'save',
       surface: 'page'
     });
+    setUserProperties({ has_gemini_key: cleanKey.length > 0 });
     setSavedStatus('Key saved successfully! Engine modules will use this API key.');
     setTimeout(() => setSavedStatus(''), 4000);
   };
@@ -35,6 +36,7 @@ export default function GeminiKeyPage({ onKeyChange }) {
         action: 'clear',
         surface: 'page'
       });
+      setUserProperties({ has_gemini_key: false });
       setSavedStatus('API key cleared from local storage.');
       setTimeout(() => setSavedStatus(''), 4000);
     }

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { classifyPortraitError, trackEvent } from '../utils/analytics';
+import { classifyPortraitError, setUserProperties, trackEvent } from '../utils/analytics';
 import { 
   rollDie, 
   rollDice, 
@@ -494,6 +494,10 @@ export default function CharacterGenerator({ onSaveSuccess, onOpenAuth, onOpenSh
       };
 
       await saveCharacter(user.uid, charData);
+      try {
+        localStorage.setItem('genesis_has_saved_char', '1');
+      } catch {}
+      setUserProperties({ has_saved_character: true });
       trackEvent('character_save', {
         engine_module: 'generator',
         species: selectedRaceKey,
