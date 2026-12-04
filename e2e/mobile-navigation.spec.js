@@ -381,11 +381,21 @@ test.describe('Mobile Navigation Drawer & Submenus', () => {
     });
     await expect(page.locator('#portal-admin-menu-wrapper')).toBeHidden();
 
-    // 3. Administrator user -> Upper-right Admin Menu appears to the left of Dice / Theme / Login
+    // 2b. Unverified staff email in localStorage -> Admin Menu stays hidden
     await page.evaluate(() => {
       localStorage.setItem(
         'genesis_auth_user',
-        JSON.stringify({ uid: 'admin-1', email: 'kevindclarke@gmail.com', displayName: 'Kevin Clarke' })
+        JSON.stringify({ uid: 'unverified-1', email: 'spoof@theengine.com', displayName: 'Spoof', emailVerified: false })
+      );
+      window.dispatchEvent(new StorageEvent('storage', { key: 'genesis_auth_user' }));
+    });
+    await expect(page.locator('#portal-admin-menu-wrapper')).toBeHidden();
+
+    // 3. Verified Administrator user -> Upper-right Admin Menu appears to the left of Dice / Theme / Login
+    await page.evaluate(() => {
+      localStorage.setItem(
+        'genesis_auth_user',
+        JSON.stringify({ uid: 'admin-1', email: 'kevindclarke@gmail.com', displayName: 'Kevin Clarke', emailVerified: true })
       );
       window.dispatchEvent(new StorageEvent('storage', { key: 'genesis_auth_user' }));
     });

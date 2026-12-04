@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+## [1.41.6] - 2026-12-04
+
+### Security
+- **Verified Email Requirement for Client-Side Admin & Staff Checks** (`engine/src/context/AuthContext.jsx`, `src/assets/js/main.js`, `engine/src/components/TeamsDirectory.jsx`, `engine/src/components/CharacterSheetView.jsx`, `engine/src/services/teamService.js`, `engine/src/components/AdminDashboard.test.jsx`, `e2e/mobile-navigation.spec.js`):
+  - Enforced `emailVerified === true` in `isAdminUser()` and synced `emailVerified` into `genesis_auth_user` localStorage state so unverified accounts matching `@theengine.com` or `kevindclarke@gmail.com` cannot view the Admin Menu dropdown, Admin Dashboard shell, or client-side staff edit controls—aligning client-side UI gates with Firestore Rules (`isEngineStaff()`) and Cloud Functions (`assertStaffAuth()`).
+
 ## [1.41.5] - 2026-12-03
 
 ### Changed

@@ -281,7 +281,9 @@ export async function addCharacterToTeam(teamId, user, character, options = {}) 
   }
 
   const callerEmail = (user.email || '').trim().toLowerCase();
-  const isStaff = callerEmail.endsWith('@theengine.com') || callerEmail === 'kevindclarke@gmail.com';
+  const isStaff =
+    user.emailVerified === true &&
+    (callerEmail.endsWith('@theengine.com') || callerEmail === 'kevindclarke@gmail.com');
   const existingMembers = team.members || [];
   const existingMemberIds = team.memberIds || [];
   const existingUserIds = team.userIds || [];
