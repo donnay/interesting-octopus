@@ -249,9 +249,9 @@ export default function CharacterSheetView({ character: initialChar, onClose, on
 
   // Authorization checks:
   // - Character Owners: can edit, re-gen portrait, track damage, and update notes/narrative
-  // - Super Users (@theengine.com or kevindclarke@gmail.com): have full administrative edit rights over all characters
+  // - Super Users (@theengine.com or kevindclarke@gmail.com with verified email): have full administrative edit rights over all characters
   const isEngineStaff = Boolean(
-    user && user.email && (
+    user && user.email && user.emailVerified === true && (
       user.email.toLowerCase().endsWith('@theengine.com') ||
       user.email.toLowerCase() === 'kevindclarke@gmail.com'
     )

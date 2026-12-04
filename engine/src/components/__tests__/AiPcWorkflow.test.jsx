@@ -11,7 +11,7 @@ import CombatWizard from '../CombatWizard';
 import * as characterService from '../../services/characterService';
 import * as teamService from '../../services/teamService';
 
-const MOCK_AUTH_USER = { uid: 'owner-uid-1', email: 'kevin@theengine.com', displayName: 'Kevin' };
+const MOCK_AUTH_USER = { uid: 'owner-uid-1', email: 'kevin@theengine.com', displayName: 'Kevin', emailVerified: true };
 
 vi.mock('../../context/AuthContext', () => ({
   useAuth: () => ({

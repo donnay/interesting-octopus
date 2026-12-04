@@ -478,9 +478,11 @@ document.addEventListener('DOMContentLoaded', function() {
 
     if (!wrapper || !btn || !dropdown) return;
 
-    function isPortalAdminEmail(email) {
-      if (!email || typeof email !== 'string') return false;
-      const lower = email.trim().toLowerCase();
+    function isPortalAdminUser(parsed) {
+      if (!parsed || parsed.emailVerified !== true || !parsed.email || typeof parsed.email !== 'string') {
+        return false;
+      }
+      const lower = parsed.email.trim().toLowerCase();
       return lower.endsWith('@theengine.com') || lower === 'kevindclarke@gmail.com';
     }
 
@@ -507,7 +509,7 @@ document.addEventListener('DOMContentLoaded', function() {
             if (signInLink) signInLink.style.display = 'none';
             if (logoutWrap) logoutWrap.style.display = 'block';
             if (adminWrapper) {
-              adminWrapper.style.display = isPortalAdminEmail(parsed.email) ? 'block' : 'none';
+              adminWrapper.style.display = isPortalAdminUser(parsed) ? 'block' : 'none';
             }
             return;
           }

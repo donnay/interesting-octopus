@@ -170,7 +170,7 @@ describe('AdminDashboard Component', () => {
 
   it('renders users, user info, and created character & team records for authorized admin', async () => {
     vi.spyOn(AuthContextModule, 'useAuth').mockReturnValue({
-      user: { uid: 'admin-uid-1', email: 'kevindclarke@gmail.com', displayName: 'Kevin Clarke' },
+      user: { uid: 'admin-uid-1', email: 'kevindclarke@gmail.com', displayName: 'Kevin Clarke', emailVerified: true },
       loading: false
     });
     adminService.getAdminSiteOverview.mockResolvedValue(mockUsersData);
@@ -202,7 +202,7 @@ describe('AdminDashboard Component', () => {
 
   it('triggers on-demand anonymous record cleanup and displays DELETED status badges', async () => {
     vi.spyOn(AuthContextModule, 'useAuth').mockReturnValue({
-      user: { uid: 'admin-uid-1', email: 'kevindclarke@gmail.com', displayName: 'Kevin Clarke' },
+      user: { uid: 'admin-uid-1', email: 'kevindclarke@gmail.com', displayName: 'Kevin Clarke', emailVerified: true },
       loading: false
     });
     const dataWithSoftDeleted = {
@@ -255,7 +255,7 @@ describe('AdminDashboard Component', () => {
   it('supports Equipment, Stars, and Adventures CRUD modal editing plus ?tab=io JSON Export/Import dry-run (#149)', async () => {
     window.localStorage.clear();
     vi.spyOn(AuthContextModule, 'useAuth').mockReturnValue({
-      user: { uid: 'admin-uid-1', email: 'kevindclarke@gmail.com', displayName: 'Kevin Clarke' },
+      user: { uid: 'admin-uid-1', email: 'kevindclarke@gmail.com', displayName: 'Kevin Clarke', emailVerified: true },
       loading: false
     });
     adminService.getAdminSiteOverview.mockResolvedValue(mockUsersData);
@@ -306,5 +306,25 @@ describe('AdminDashboard Component', () => {
     });
     const execBtn = screen.getByRole('button', { name: /EXECUTE JSON IMPORT/i });
     expect(execBtn).toBeDisabled();
+  });
+
+  it('denies ACCESS RESTRICTED to unverified admin email accounts and rejects missing/false emailVerified', () => {
+    expect(AuthContextModule.isAdminUser({ uid: 'u1', email: 'spoof@theengine.com', emailVerified: false })).toBe(false);
+    expect(AuthContextModule.isAdminUser({ uid: 'u2', email: 'kevindclarke@gmail.com' })).toBe(false);
+    expect(AuthContextModule.isAdminUser({ uid: 'u3', email: 'kevin@theengine.com', emailVerified: true })).toBe(true);
+
+    vi.spyOn(AuthContextModule, 'useAuth').mockReturnValue({
+      user: { uid: 'unverified-1', email: 'spoof@theengine.com', displayName: 'Unverified Spoof', emailVerified: false },
+      loading: false
+    });
+
+    render(
+      <MemoryRouter>
+        <AdminDashboard onSelectCharacter={vi.fn()} onOpenAuth={vi.fn()} />
+      </MemoryRouter>
+    );
+
+    expect(screen.getByText(/ACCESS RESTRICTED/i)).toBeInTheDocument();
+    expect(screen.getByText(/spoof@theengine.com/i)).toBeInTheDocument();
   });
 });

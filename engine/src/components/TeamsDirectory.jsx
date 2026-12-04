@@ -139,9 +139,9 @@ export default function TeamsDirectory({ onSelectCharacter, initialTeamId, initi
   const [copyStatus, setCopyStatus] = useState('');
   const [loadingOperativeId, setLoadingOperativeId] = useState(null);
 
-  // Superuser / Admin Check (@theengine.com or kevindclarke@gmail.com)
+  // Superuser / Admin Check (@theengine.com or kevindclarke@gmail.com with verified email)
   const isEngineAdmin = Boolean(
-    user && user.email && (
+    user && user.email && user.emailVerified === true && (
       user.email.toLowerCase().endsWith('@theengine.com') ||
       user.email.toLowerCase() === 'kevindclarke@gmail.com'
     )

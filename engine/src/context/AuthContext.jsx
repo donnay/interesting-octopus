@@ -18,7 +18,7 @@ const AuthContext = createContext(null);
 const ADMIN_EMAILS = ['kevindclarke@gmail.com'];
 
 export function isAdminUser(user) {
-  if (!user || !user.email) return false;
+  if (!user || !user.email || user.emailVerified !== true) return false;
   const email = user.email.trim().toLowerCase();
   return email.endsWith('@theengine.com') || ADMIN_EMAILS.includes(email);
 }
@@ -95,6 +95,7 @@ export function AuthProvider({ children }) {
               uid: currentUser.uid,
               displayName: currentUser.displayName || null,
               email: currentUser.email || null,
+              emailVerified: Boolean(currentUser.emailVerified),
               isAnonymous: Boolean(currentUser.isAnonymous)
             })
           );
