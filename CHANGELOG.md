@@ -6,6 +6,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+## [1.41.3] - 2026-12-03
+
+### Fixed
+- **GA4 Automated MCP Probe Filtering** (`functions/ga4MeasurementProtocol.js`, `functions/test/functions.test.js`, `mcp-combat/tests/ga4MeasurementProtocol.test.ts`, `docs/GA4_ANALYTICS_TAXONOMY.md`):
+  - Filtered synthetic MCP directory verification probes (`__mcp_index_*`, `__verifymcp_*`), known indexers/scrapers, and unrecognized handshake-only polling (`GET /mcp`, `initialize`, `*/list` from `other`/`unknown`/`social_crawler`) out of GA4 Measurement Protocol telemetry while keeping genuine `tools/call` and `resources/read` events tracked.
+- **Core Web Vitals — CLS, LCP & INP** (`engine/src/App.jsx`, `engine/src/components/CharacterSheetView.jsx`, `engine/src/utils/analytics.js`, `src/assets/js/search.js`, `src/assets/js/main.js`, `src/assets/css/site-chrome.css`):
+  - Eliminated `/machina/character/:id` CLS and LCP blocking by reserving `min-h-[80vh]`/`min-h-[85vh]` fallback space, hydrating canonical Universe personalities immediately without waiting on Firebase Auth, and setting explicit dimensions and `loading="lazy"`/`decoding="async"` on non-hero sheet images.
+  - Lazy-loaded `/search-index.json` on search interaction with `120ms` debounce and `scheduler.yield()` task yielding, removed synchronous `offsetWidth` forced reflow in copy buttons, deferred sidebar `sessionStorage` serialization, and added CSS `contain: layout style` on `/regulum/about/mcp/` sandbox/workbench blocks.
+  - Aligned both portal and engine Web Vitals observers to standard session-window max CLS (1s gap / 5s cap) and interaction-only INP (`interactionId` > 0).
+
 ## [1.41.2] - 2026-12-02
 
 ### Added
@@ -1361,7 +1371,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **Firebase Deployment**: Initial setup and deployment to Firebase Hosting.
 - **Multi-Remote Support**: Configured concurrent synchronization with GitHub and GitLab.
 
-[unreleased]: https://gitlab.com/theengine-public/interesting-octopus/-/compare/v1.41.2...HEAD
+[unreleased]: https://gitlab.com/theengine-public/interesting-octopus/-/compare/v1.41.3...HEAD
+[1.41.3]: https://gitlab.com/theengine-public/interesting-octopus/-/compare/v1.41.2...v1.41.3
 [1.41.2]: https://gitlab.com/theengine-public/interesting-octopus/-/compare/v1.41.1...v1.41.2
 [1.41.1]: https://gitlab.com/theengine-public/interesting-octopus/-/compare/v1.41.0...v1.41.1
 [1.41.0]: https://gitlab.com/theengine-public/interesting-octopus/-/compare/v1.40.1...v1.41.0
