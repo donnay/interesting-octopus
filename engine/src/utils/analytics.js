@@ -188,6 +188,56 @@ export function trackEvent(eventName, params = {}) {
 }
 
 /**
+ * Sets GA4 user-scoped properties safely (strictly zero-PII).
+ */
+export function setUserProperties(props = {}) {
+  if (typeof window === 'undefined' || typeof window.gtag !== 'function') {
+    return false;
+  }
+  try {
+    const cleanProps = sanitizeGa4Params(props);
+    if (Object.keys(cleanProps).length === 0) return false;
+    window.gtag('set', 'user_properties', cleanProps);
+    return true;
+  } catch (err) {
+    console.debug('GA4 user_properties skipped:', err?.message || err);
+    return false;
+  }
+}
+
+/**
+ * Syncs non-PII user-scoped GA4 properties from current auth + browser preferences.
+ */
+export function syncStoredUserProperties(user = null) {
+  if (typeof window === 'undefined') return false;
+  let storedTheme = '';
+  let hasGeminiKey = false;
+  let hasSavedCharacter = false;
+  try {
+    storedTheme = window.localStorage?.getItem('genesis_theme') || '';
+    hasGeminiKey = Boolean(window.localStorage?.getItem('genesis_gemini_api_key'));
+    hasSavedCharacter = window.localStorage?.getItem('genesis_has_saved_char') === '1';
+  } catch {}
+
+  const preferredTheme =
+    storedTheme === 'theme-dark' ||
+    (!storedTheme &&
+      typeof document !== 'undefined' &&
+      document.documentElement?.classList?.contains('theme-dark'))
+      ? 'dark'
+      : 'light';
+
+  const authState = user ? (user.isAnonymous ? 'anonymous' : 'signed_in') : 'guest';
+
+  return setUserProperties({
+    auth_state: authState,
+    preferred_theme: preferredTheme,
+    has_gemini_key: hasGeminiKey,
+    has_saved_character: hasSavedCharacter
+  });
+}
+
+/**
  * Updates document.title and dispatches a normalized SPA page_view to GA4.
  */
 export function trackEnginePageView(rawPathname = '/') {

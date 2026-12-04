@@ -28,6 +28,7 @@ vi.mock('../utils/imageOptimizer', () => ({
 
 vi.mock('../utils/analytics', () => ({
   trackEvent: vi.fn(),
+  setUserProperties: vi.fn(),
   classifyPortraitError: vi.fn(() => 'api_error')
 }));
 

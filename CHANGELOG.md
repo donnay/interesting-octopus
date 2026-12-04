@@ -6,6 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+## [1.43.0] - 2026-12-04
+
+### Added
+- **GA4 User-Scoped Properties & Binder Page-Turn Telemetry** (`engine/src/utils/analytics.js`, `engine/src/utils/__tests__/analytics.test.js`, `engine/src/context/AuthContext.jsx`, `engine/src/components/CharacterGenerator.jsx`, `engine/src/components/ManualCharacterCreator.jsx`, `engine/src/components/GeminiKeyPage.jsx`, `engine/src/components/GeminiKeyModal.jsx`, `engine/src/App.jsx`, `src/assets/js/main.js`, `docs/GA4_ANALYTICS_TAXONOMY.md`):
+  - Added zero-PII user-scoped `gtag('set', 'user_properties', ...)` syncing (`auth_state`, `has_saved_character`, `preferred_theme`, `has_gemini_key`) across both `theEngine` and the static Eleventy portal so reports can segment guests, anonymous players, registered users, character creators, and BYOK Gemini adopters.
+  - Added `binder_page_turn` (`direction: "prev"|"next"`, `book`, `link_url`, `source_page`) telemetry for sequential 3-ring binder page clicks across *Caudex Regulum*, *Caudex Centia*, and *Caudex Universum*.
+
 ## [1.42.1] - 2026-12-04
 
 ### Fixed

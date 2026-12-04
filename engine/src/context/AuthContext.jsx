@@ -11,7 +11,7 @@ import {
 } from 'firebase/auth';
 import { doc, setDoc, serverTimestamp } from 'firebase/firestore';
 import { auth, db } from '../firebase';
-import { GA_MEASUREMENT_ID, trackEvent } from '../utils/analytics';
+import { GA_MEASUREMENT_ID, syncStoredUserProperties, trackEvent } from '../utils/analytics';
 
 const AuthContext = createContext(null);
 
@@ -111,6 +111,7 @@ export function AuthProvider({ children }) {
           } catch (e) {}
         }
       }
+      syncStoredUserProperties(currentUser);
     });
     return () => unsubscribe();
   }, []);
