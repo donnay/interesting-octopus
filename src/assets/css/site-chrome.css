@@ -3065,6 +3065,26 @@ html.dark .mcp-mobile-escape-label {
   color: #67e8f9;
 }
 
+.mcp-mobile-only {
+  display: none;
+}
+
+@media (max-width: 800px) {
+  .mcp-live-sandbox,
+  .mcp-desktop-only {
+    display: none !important;
+  }
+
+  .mcp-mobile-only {
+    display: inline;
+  }
+
+  .mcp-mobile-escape {
+    border-top: 0;
+    padding-top: 0;
+  }
+}
+
 .mcp-transcript-preview {
   margin: 0 0 2rem;
   contain: layout style;

@@ -3,6 +3,8 @@
 
   var MCP_ENDPOINT = 'https://genesisrpg.com/mcp';
   var liveStateToken = null;
+  var nextStep = null;
+  var lastActor = null;
 
   function initClientTabs() {
     var root = document.getElementById('mcp-client-tabs');
@@ -123,6 +125,143 @@
     return result;
   }
 
+  function getShortActorName(actor) {
+    if (actor === 'vaughn') return 'Vaughn';
+    if (actor === 'nixole') return 'Nixole';
+    if (actor === 'aracnian_ally') return "K'tchk";
+    return actor || 'Combatant';
+  }
+
+  function computeNextStep(toolName, payload) {
+    if (!liveStateToken || !payload || typeof payload !== 'object') return null;
+
+    if (toolName === 'carakuss_start_encounter') {
+      return {
+        tool: 'carakuss_resolve_surprise_and_initiative',
+        args: { stateToken: liveStateToken },
+        label: 'Step 1\u20132: Roll Surprise & Initiative \u2192'
+      };
+    }
+
+    var legal = Array.isArray(payload.legalNextActions) ? payload.legalNextActions : [];
+    var combatants = Array.isArray(payload.combatants) ? payload.combatants : [];
+    var roundNum = payload.round || 1;
+
+    for (var i = 0; i < legal.length; i++) {
+      if (legal[i].indexOf('stabilize_with_grim_reaper') !== -1) {
+        return {
+          tool: 'carakuss_execute_action',
+          args: {
+            stateToken: liveStateToken,
+            actor: 'aracnian_ally',
+            actionType: 'stabilize_with_grim_reaper',
+            endTurn: true
+          },
+          label: "Step 5 Triage: Attach Grim Reaper (K'tchk) \u2192"
+        };
+      }
+    }
+
+    var eligibleActors = [];
+    for (var j = 0; j < legal.length; j++) {
+      var m = legal[j].match(/actor:\s*"(vaughn|nixole|aracnian_ally)"/);
+      if (m && eligibleActors.indexOf(m[1]) === -1) {
+        eligibleActors.push(m[1]);
+      }
+    }
+
+    if (eligibleActors.length === 0) {
+      for (var cIdx = 0; cIdx < combatants.length; cIdx++) {
+        var c = combatants[cIdx];
+        if (c && c.awake && !c.lockedOutThisRound && c.apRemaining > 0 && c.actor) {
+          eligibleActors.push(c.actor);
+        }
+      }
+    }
+
+    if (eligibleActors.length > 0) {
+      var chosenActor = null;
+      var activeOrder =
+        payload.step2PrimaryAttack && Array.isArray(payload.step2PrimaryAttack.activeTurnOrder)
+          ? payload.step2PrimaryAttack.activeTurnOrder
+          : [];
+      for (var k = 0; k < activeOrder.length; k++) {
+        if (eligibleActors.indexOf(activeOrder[k]) !== -1) {
+          chosenActor = activeOrder[k];
+          break;
+        }
+      }
+
+      if (!chosenActor) {
+        for (var a = 0; a < eligibleActors.length; a++) {
+          if (eligibleActors[a] !== lastActor) {
+            chosenActor = eligibleActors[a];
+            break;
+          }
+        }
+      }
+      if (!chosenActor) chosenActor = eligibleActors[0];
+
+      var actorInfo = null;
+      for (var d = 0; d < combatants.length; d++) {
+        if (combatants[d] && combatants[d].actor === chosenActor) {
+          actorInfo = combatants[d];
+          break;
+        }
+      }
+
+      var shortName = getShortActorName(chosenActor);
+      var weaponName =
+        actorInfo && actorInfo.weapon && actorInfo.weapon.name
+          ? actorInfo.weapon.name
+          : 'Weapon';
+
+      if (actorInfo && actorInfo.weapon && actorInfo.weapon.ammoRemaining <= 0) {
+        return {
+          tool: 'carakuss_execute_action',
+          args: {
+            stateToken: liveStateToken,
+            actor: chosenActor,
+            actionType: 'draw_or_reload',
+            endTurn: true
+          },
+          label: 'Round ' + roundNum + ': Reload ' + shortName + "'s " + weaponName + ' \u2192'
+        };
+      }
+
+      return {
+        tool: 'carakuss_execute_action',
+        args: {
+          stateToken: liveStateToken,
+          actor: chosenActor,
+          actionType: 'aimed_shot',
+          shots: 1,
+          endTurn: true
+        },
+        label:
+          'Round ' +
+          roundNum +
+          ' (Steps 3\u20135): Fire ' +
+          shortName +
+          "'s " +
+          weaponName +
+          ' \u2192'
+      };
+    }
+
+    for (var r = 0; r < legal.length; r++) {
+      if (legal[r].indexOf('carakuss_resolve_surprise_and_initiative') !== -1) {
+        return {
+          tool: 'carakuss_resolve_surprise_and_initiative',
+          args: { stateToken: liveStateToken },
+          label: 'Next Round: Roll Step 2 Initiative \u2192'
+        };
+      }
+    }
+
+    return null;
+  }
+
   function initLiveSandbox() {
     var startBtn = document.getElementById('mcp-live-start-btn');
     var surpriseBtn = document.getElementById('mcp-live-surprise-btn');
@@ -184,7 +323,7 @@
             liveStateToken = payload.stateToken;
             tokenEl.textContent =
               'HMAC stateToken: ' + String(payload.stateToken).slice(0, 18) + '…';
-            if (surpriseBtn) surpriseBtn.hidden = false;
+            startBtn.textContent = 'Restart Encounter';
           }
 
           if (payload.sensoryBriefing && payload.sensoryBriefing.sight) {
@@ -192,6 +331,12 @@
               payload.sensoryBriefing.sight +
               ' ' +
               (payload.sensoryBriefing.narrationCue || '');
+          } else if (payload.sensoryNarrationCue) {
+            summaryEl.textContent = payload.sensoryNarrationCue;
+          } else if (payload.sensoryCues && payload.sensoryCues.readAloud) {
+            summaryEl.textContent = payload.sensoryCues.readAloud;
+          } else if (payload.actionSummary) {
+            summaryEl.textContent = payload.actionSummary;
           } else if (payload.narrativeSummary || payload.summary) {
             summaryEl.textContent = payload.narrativeSummary || payload.summary;
           } else {
@@ -218,23 +363,58 @@
               '% -> Net To-Hit ' +
               p.netToHitPct +
               '%.';
+          } else if (payload.actionSummary) {
+            mathEl.textContent =
+              payload.actionSummary +
+              (payload.turnTransition ? ' · ' + payload.turnTransition : '');
+          } else if (payload.step1Surprise || payload.step2PrimaryAttack) {
+            var parts = [];
+            if (payload.step1Surprise && payload.step1Surprise.summary) {
+              parts.push(payload.step1Surprise.summary);
+            }
+            if (payload.step2PrimaryAttack && payload.step2PrimaryAttack.round2Note) {
+              parts.push(payload.step2PrimaryAttack.round2Note);
+            }
+            mathEl.textContent = parts.join(' · ');
           } else if (Array.isArray(payload.legalNextActions) && payload.legalNextActions.length) {
             mathEl.textContent = 'Next Legal Action: ' + payload.legalNextActions[0];
           } else {
             mathEl.textContent = '';
           }
 
-          jsonEl.textContent = JSON.stringify(
-            {
-              tool: toolName,
-              mathAudit: payload.mathAudit || null,
-              toHitPreview: payload.toHitPreview || null,
-              initiativeOrder: payload.initiativeOrder || null,
-              surpriseResults: payload.surpriseResults || null
-            },
-            null,
-            2
-          );
+          var jsonPreview = {
+            tool: toolName,
+            round: payload.round !== undefined ? payload.round : null,
+            procedureLevel: payload.procedureLevel !== undefined ? payload.procedureLevel : null,
+            mathAudit: payload.mathAudit || null
+          };
+          var optionalFields = [
+            'toHitPreview',
+            'step1Surprise',
+            'step2PrimaryAttack',
+            'actionSummary',
+            'shots',
+            'turnTransition',
+            'combatants',
+            'legalNextActions'
+          ];
+          for (var f = 0; f < optionalFields.length; f++) {
+            var key = optionalFields[f];
+            if (payload[key] !== undefined) {
+              jsonPreview[key] = payload[key];
+            }
+          }
+          jsonEl.textContent = JSON.stringify(jsonPreview, null, 2);
+
+          nextStep = computeNextStep(toolName, payload);
+          if (surpriseBtn) {
+            if (nextStep) {
+              surpriseBtn.textContent = nextStep.label;
+              surpriseBtn.hidden = false;
+            } else {
+              surpriseBtn.hidden = true;
+            }
+          }
 
           if (typeof window.gtag === 'function') {
             window.gtag('event', 'mcp_live_demo_run', {
@@ -271,6 +451,9 @@
 
     startBtn.addEventListener('click', function () {
       var proc = procSelect ? Number(procSelect.value) || 3 : 3;
+      liveStateToken = null;
+      lastActor = null;
+      nextStep = null;
       callMcpTool('carakuss_start_encounter', {
         playerRole: 'nixole',
         procedureLevel: proc,
@@ -280,10 +463,12 @@
 
     if (surpriseBtn) {
       surpriseBtn.addEventListener('click', function () {
-        if (!liveStateToken) return;
-        callMcpTool('carakuss_resolve_surprise_and_initiative', {
-          stateToken: liveStateToken
-        });
+        if (!liveStateToken || !nextStep) return;
+        var args = Object.assign({}, nextStep.args, { stateToken: liveStateToken });
+        if (args.actor) {
+          lastActor = args.actor;
+        }
+        callMcpTool(nextStep.tool, args);
       });
     }
   }

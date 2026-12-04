@@ -52,7 +52,7 @@ test.describe('Universe Personalities & Story Cross-Links (#168–#171)', () => 
     await expect(page.locator('a[href="/images/occupations/stevin-guild.png"]')).toBeVisible();
   });
 
-  test('provides print-ready paper mode without /machina/ and downloadable Original Canon PDF (#182)', async ({ page, request }) => {
+  test('provides print-ready paper mode without /machina/ and downloadable Original Canon PDF (#182)', async ({ page, request, isMobile }) => {
     await page.goto('/regulum/combat/combat/index.html');
     await expect(page.locator('.canon-print-bar')).toBeVisible();
     await expect(page.locator('.canon-pdf-link')).toHaveAttribute(
@@ -67,11 +67,20 @@ test.describe('Universe Personalities & Story Cross-Links (#168–#171)', () => 
     await expect(page.locator('#masthead')).not.toBeVisible();
     await expect(page.locator('h1.post-title')).toBeVisible();
 
-    // Non-canon MCP page omits the canon print bar and exposes live sandbox + client tabs
+    // Non-canon MCP page omits the canon print bar; mobile hides live sandbox and refers to desktop/visual wizard
     await page.emulateMedia({ media: 'screen' });
     await page.goto('/regulum/about/mcp/index.html');
     await expect(page.locator('.canon-print-bar')).toHaveCount(0);
-    await expect(page.locator('#mcp-live-start-btn')).toBeVisible();
+    if (isMobile) {
+      await expect(page.locator('.mcp-live-sandbox')).not.toBeVisible();
+      await expect(page.locator('#mcp-live-start-btn')).not.toBeVisible();
+      await expect(page.locator('.mcp-mobile-only')).toBeVisible();
+      await expect(page.locator('a[href="/machina/combat?preset=carakuss"]')).toBeVisible();
+    } else {
+      await expect(page.locator('.mcp-live-sandbox')).toBeVisible();
+      await expect(page.locator('#mcp-live-start-btn')).toBeVisible();
+      await expect(page.locator('.mcp-mobile-only')).not.toBeVisible();
+    }
     await expect(page.locator('#snip-starter-prompt')).toBeVisible();
 
     const mcpTablist = page.locator('#mcp-client-tabs [role="tablist"]');
@@ -109,5 +118,160 @@ test.describe('Universe Personalities & Story Cross-Links (#168–#171)', () => 
     await expect(
       page.getByRole('heading', { name: 'The First Tech (Delta-Warp Specialist)' })
     ).toBeVisible();
+  });
+
+  test('desktop /mcp live demo advances past Step 1 Surprise & Initiative into Step 3-5 actions', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'Live /mcp gameplay sandbox is intentionally hidden on mobile viewports.');
+
+    await page.route('https://genesisrpg.com/mcp', async (route) => {
+      const body = route.request().postDataJSON();
+      const toolName = body?.params?.name;
+
+      if (toolName === 'carakuss_start_encounter') {
+        await route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({
+            jsonrpc: '2.0',
+            id: body.id,
+            result: {
+              structuredContent: {
+                round: 1,
+                procedureLevel: 3,
+                stateToken: 'tok_start_1234567890',
+                sensoryBriefing: {
+                  sight: 'Pre-dawn mist hangs at 8C over Carakuss.',
+                  narrationCue: 'Vaughn sights her Fusion Rifle 5.5m away.'
+                },
+                toHitPreview: {
+                  vaughnVsNixole: {
+                    weapon: 'Fusion Rifle',
+                    aimedTarget: 'Right Shoulder',
+                    marksmanship: 61,
+                    baseToHitPct: 78,
+                    percentAgainst: 15,
+                    netToHitPct: 63
+                  }
+                },
+                mathAudit: { zeroLlmMath: true },
+                legalNextActions: [
+                  'Call `carakuss_resolve_surprise_and_initiative` to roll Step 1 (Surprise) and Step 2 (Primary Attack) for Round 1.'
+                ]
+              }
+            }
+          })
+        });
+        return;
+      }
+
+      if (toolName === 'carakuss_resolve_surprise_and_initiative') {
+        await route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({
+            jsonrpc: '2.0',
+            id: body.id,
+            result: {
+              structuredContent: {
+                round: 1,
+                procedureLevel: 3,
+                stateToken: 'tok_step1_1234567890',
+                step1Surprise: {
+                  resolved: true,
+                  winnerActor: 'vaughn',
+                  summary: 'Vaughn wins Surprise in Round 1.'
+                },
+                step2PrimaryAttack: {
+                  activeTurnOrder: ['vaughn'],
+                  lockedOutActors: ['nixole', 'aracnian_ally'],
+                  round2Note: 'Vaughn claims the sole attack of Round 1 via Surprise.'
+                },
+                sensoryNarrationCue: 'Vaughn shoulders her Fusion Rifle before Nixole can draw.',
+                combatants: [
+                  {
+                    actor: 'vaughn',
+                    awake: true,
+                    lockedOutThisRound: false,
+                    apRemaining: 7,
+                    weapon: { name: 'Fusion Rifle', ammoRemaining: 8 }
+                  }
+                ],
+                legalNextActions: [
+                  'Call `carakuss_execute_action` for `actor: "vaughn"` (7 AP, 8 ammo): "aimed_shot", "fire_weapon", "take_cover", "move", or "draw_or_reload" (set `endTurn: true` when finished acting).'
+                ],
+                mathAudit: { zeroLlmMath: true }
+              }
+            }
+          })
+        });
+        return;
+      }
+
+      if (toolName === 'carakuss_execute_action') {
+        await route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({
+            jsonrpc: '2.0',
+            id: body.id,
+            result: {
+              structuredContent: {
+                round: 2,
+                procedureLevel: 3,
+                stateToken: 'tok_step3_1234567890',
+                actionSummary: 'Shot 1: roll 35 vs 63% (HIT)',
+                turnTransition: 'Round 1 ends; Round 2 begins.',
+                shots: [{ shotNumber: 1, d100Roll: 35, netToHitPct: 63, isHit: true }],
+                sensoryCues: {
+                  readAloud: 'A violet-white fusion bolt tears into Nixole’s right shoulder!'
+                },
+                combatants: [
+                  {
+                    actor: 'nixole',
+                    awake: false,
+                    lockedOutThisRound: true,
+                    apRemaining: 0,
+                    weapon: { name: 'Auto Pistol', ammoRemaining: 12 }
+                  },
+                  {
+                    actor: 'aracnian_ally',
+                    awake: true,
+                    lockedOutThisRound: false,
+                    apRemaining: 8,
+                    weapon: { name: 'Unarmed / Medical Kit', ammoRemaining: 0 }
+                  }
+                ],
+                legalNextActions: [
+                  'URGENT (4-hour clinical death window): Call `carakuss_execute_action` with `actor: "aracnian_ally"` (once awake in Round 2) and `actionType: "stabilize_with_grim_reaper"` to attach the camp ship\'s Low Kaa-compatible Grim Reaper bio-stabilizer!'
+                ],
+                mathAudit: { zeroLlmMath: true }
+              }
+            }
+          })
+        });
+        return;
+      }
+
+      await route.abort();
+    });
+
+    await page.goto('/regulum/about/mcp/index.html');
+    const startBtn = page.locator('#mcp-live-start-btn');
+    const nextBtn = page.locator('#mcp-live-surprise-btn');
+
+    await startBtn.click();
+    await expect(nextBtn).toBeVisible();
+    await expect(nextBtn).toHaveText('Step 1–2: Roll Surprise & Initiative →');
+
+    await nextBtn.click();
+    await expect(page.locator('#mcp-live-summary')).toContainText('Vaughn shoulders her Fusion Rifle');
+    await expect(page.locator('#mcp-live-json')).toContainText('step1Surprise');
+    await expect(page.locator('#mcp-live-json')).toContainText('step2PrimaryAttack');
+    await expect(nextBtn).toHaveText("Round 1 (Steps 3–5): Fire Vaughn's Fusion Rifle →");
+
+    await nextBtn.click();
+    await expect(page.locator('#mcp-live-summary')).toContainText('violet-white fusion bolt');
+    await expect(page.locator('#mcp-live-json')).toContainText('"shots"');
+    await expect(nextBtn).toHaveText("Step 5 Triage: Attach Grim Reaper (K'tchk) →");
   });
 });

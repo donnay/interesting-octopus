@@ -6,6 +6,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+## [1.41.5] - 2026-12-03
+
+### Changed
+- **Mobile View on `/regulum/about/mcp/`** (`src/regulum/about/mcp/index.html`, `src/assets/css/site-chrome.css`, `e2e/universe-personalities.spec.js`):
+  - Hid the `.mcp-live-sandbox` interactive turn runner on viewports `<= 800px` (`max-width: 800px`) and replaced its mobile prompt with a referral to open the page in a desktop browser or launch Carakuss Dawn visually (`/machina/combat?preset=carakuss`).
+
+### Fixed
+- **Desktop `/mcp` Live Demo Stuck on Step 1 Surprise & Initiative** (`src/assets/js/mcp-demo.js`, `src/regulum/about/mcp/index.html`, `e2e/universe-personalities.spec.js`):
+  - Replaced the static `#mcp-live-surprise-btn` handler with a state-driven `computeNextStep()` progression so clicking advances sequentially from Step 1–2 (`carakuss_resolve_surprise_and_initiative`) into Step 3–5 combat actions (`carakuss_execute_action` for firing, reloading, Grim Reaper triage) and subsequent rounds.
+  - Updated live output rendering to display `step1Surprise`, `step2PrimaryAttack`, `sensoryNarrationCue`, `sensoryCues.readAloud`, `actionSummary`, `shots`, and `turnTransition` cleanly in the summary and `mathAudit` JSON viewer.
+
 ## [1.41.4] - 2026-12-03
 
 ### Fixed
