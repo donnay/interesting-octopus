@@ -405,4 +405,37 @@ test.describe('Mobile Navigation Drawer & Submenus', () => {
     await expect(portalAdminDropdown.locator('a[href="/machina/admin?tab=equipment"]')).toBeVisible();
     await expect(portalAdminDropdown.locator('a[href="/machina/admin?tab=io"]')).toBeVisible();
   });
+
+  test('Regulum portal loads versioned site-chrome.css before main.css without @import and sizes callout SVGs', async ({ page }) => {
+    await page.goto('/regulum/');
+
+    const stylesheetHrefs = await page.locator('link[rel="stylesheet"]').evaluateAll((links) =>
+      links.map((el) => el.getAttribute('href') || '')
+    );
+    const chromeIdx = stylesheetHrefs.findIndex((href) => /^\/css\/site-chrome\.css\?v=[0-9a-f]{8}$/.test(href));
+    const mainIdx = stylesheetHrefs.findIndex((href) => /^\/css\/main\.css\?v=[0-9a-f]{8}$/.test(href));
+    expect(chromeIdx).toBeGreaterThanOrEqual(0);
+    expect(mainIdx).toBeGreaterThan(chromeIdx);
+
+    const icon = page.locator('.machina-callout-icon').first();
+    await expect(icon).toHaveAttribute('width', '18');
+    await expect(icon).toHaveAttribute('height', '18');
+    const iconBox = await icon.boundingBox();
+    expect(iconBox).not.toBeNull();
+    expect(iconBox.width).toBeGreaterThanOrEqual(16);
+    expect(iconBox.width).toBeLessThanOrEqual(24);
+    expect(iconBox.height).toBeGreaterThanOrEqual(16);
+    expect(iconBox.height).toBeLessThanOrEqual(24);
+
+    const calloutBg = await page.locator('.machina-callout').first().evaluate((el) => window.getComputedStyle(el).backgroundColor);
+    expect(calloutBg).not.toBe('rgba(0, 0, 0, 0)');
+    expect(calloutBg).not.toBe('rgb(255, 255, 255)');
+
+    const calloutBtnBg = await page.locator('.machina-callout-btn').first().evaluate((el) => window.getComputedStyle(el).backgroundColor);
+    expect(calloutBtnBg).not.toBe('rgba(0, 0, 0, 0)');
+    expect(calloutBtnBg).not.toBe('rgb(255, 255, 255)');
+
+    const printBarDisplay = await page.locator('.canon-print-bar').first().evaluate((el) => window.getComputedStyle(el).display);
+    expect(['inline-flex', 'flex']).toContain(printBarDisplay);
+  });
 });

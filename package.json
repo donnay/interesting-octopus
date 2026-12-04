@@ -1,6 +1,6 @@
 {
   "name": "interesting-octopus",
-  "version": "1.41.3",
+  "version": "1.41.4",
   "description": "<img src=\"public/GenesisScreenShot.png\" width=\"600\">",
   "main": "index.js",
   "scripts": {

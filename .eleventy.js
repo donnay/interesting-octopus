@@ -1,4 +1,31 @@
+const crypto = require("crypto");
+const fs = require("fs");
+const path = require("path");
+
 module.exports = function(eleventyConfig) {
+  const assetHashCache = new Map();
+
+  eleventyConfig.addFilter("assetUrl", function(assetPath) {
+    if (!assetPath || typeof assetPath !== "string") return assetPath;
+    const cleanPath = assetPath.split("?")[0];
+    if (!cleanPath.startsWith("/")) return assetPath;
+
+    let hash = assetHashCache.get(cleanPath);
+    if (!hash) {
+      const diskPath = path.join(__dirname, "src", "assets", cleanPath.slice(1));
+      if (fs.existsSync(diskPath)) {
+        hash = crypto
+          .createHash("sha256")
+          .update(fs.readFileSync(diskPath))
+          .digest("hex")
+          .slice(0, 8);
+        assetHashCache.set(cleanPath, hash);
+      }
+    }
+
+    return hash ? `${cleanPath}?v=${hash}` : assetPath;
+  });
+
   eleventyConfig.addPassthroughCopy({ "src/assets/images": "images" });
   eleventyConfig.addPassthroughCopy({ "src/assets/downloads": "downloads" });
   eleventyConfig.addPassthroughCopy({ "src/assets/css": "css" });

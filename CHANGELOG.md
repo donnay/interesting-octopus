@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+## [1.41.4] - 2026-12-03
+
+### Fixed
+- **Safari Stale CSS `@import` Cache & Unsized Callout SVG Rendering** (`.eleventy.js`, `src/_includes/layouts/base.njk`, `src/assets/css/main.css`, `src/regulum/about/mcp/index.html`, `src/**/*.html`, `e2e/mobile-navigation.spec.js`):
+  - Eliminated the unversioned `@import "./site-chrome.css";` waterfall from `src/assets/css/main.css` so Safari no longer pairs fresh HTML (`max-age=0`) with a stale cached `site-chrome.css` (`max-age=3600, stale-while-revalidate=86400`), which caused `.machina-callout` and `.canon-print-bar` styling to disappear on returning visits.
+  - Added a deterministic SHA-256 `assetUrl` Nunjucks filter in `.eleventy.js` appending `?v=<hash>` to `/css/site-chrome.css`, `/css/main.css` (linked directly in cascade order), and portal JS bundles (`/js/plugins.js`, `/js/main.js`, `/js/search.js`, `/js/dice-tray.js`, `/js/mcp-demo.js`).
+  - Added explicit `width="18" height="18"` intrinsic HTML dimensions to all 34 `.machina-callout-icon` inline `<svg>` elements across 33 portal HTML pages and added a Playwright regression test verifying ordered versioned stylesheets and styled callout/print-bar rendering.
+
 ## [1.41.3] - 2026-12-03
 
 ### Fixed
