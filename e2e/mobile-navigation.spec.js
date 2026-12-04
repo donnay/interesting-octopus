@@ -448,4 +448,48 @@ test.describe('Mobile Navigation Drawer & Submenus', () => {
     const printBarDisplay = await page.locator('.canon-print-bar').first().evaluate((el) => window.getComputedStyle(el).display);
     expect(['inline-flex', 'flex']).toContain(printBarDisplay);
   });
+
+  test('3-ring binder Previous / Next Page navigation walks across Caudex books and hides on homepage & print', async ({ page }) => {
+    // 1. First binder page (/regulum/): Page 1 of 67, Next only
+    await page.goto('/regulum/');
+    const pager = page.locator('nav.binder-pager');
+    await expect(pager).toHaveCount(1);
+    await expect(pager).toContainText('Page 1 of 67');
+    await expect(pager.locator('.binder-pager-prev')).toHaveCount(0);
+    await expect(pager.locator('.binder-pager-next')).toHaveAttribute('href', '/regulum/about/index.html');
+
+    // Navigate sequentially without touching the menu
+    await pager.locator('.binder-pager-next').click();
+    await expect(page).toHaveURL(/\/regulum\/about/);
+    await expect(pager).toContainText('Page 2 of 67');
+    await expect(pager.locator('.binder-pager-prev')).toHaveAttribute('href', '/regulum/index.html');
+    await expect(pager.locator('.binder-pager-next')).toHaveAttribute('href', '/regulum/about/forward/index.html');
+
+    // Print media hides binder pager
+    await page.emulateMedia({ media: 'print' });
+    await expect(pager).not.toBeVisible();
+    await page.emulateMedia({ media: 'screen' });
+
+    // 2. Cross-book transition from Caudex Regulum end -> Caudex Centia start
+    await page.goto('/regulum/adventures/sednarendezvous/index.html');
+    await expect(pager).toHaveCount(1);
+    await expect(pager.locator('.binder-pager-next')).toContainText('Caudex Centia');
+    await expect(pager.locator('.binder-pager-next')).toHaveAttribute('href', '/centia/index.html');
+
+    // 3. Standalone base.njk binder pages render exactly 1 pager
+    await page.goto('/centia/player-races/index.html');
+    await expect(pager).toHaveCount(1);
+    await expect(pager.locator('.binder-pager-prev')).toHaveAttribute('href', '/centia/races/index.html');
+    await expect(pager.locator('.binder-pager-next')).toHaveAttribute('href', '/centia/non-player-races/index.html');
+
+    await page.goto('/universum/risingsun/index.html');
+    await expect(pager).toHaveCount(1);
+    await expect(pager).toContainText('Page 67 of 67');
+    await expect(pager.locator('.binder-pager-prev')).toHaveAttribute('href', '/universum/betweentherocks/index.html');
+    await expect(pager.locator('.binder-pager-next')).toHaveCount(0);
+
+    // 4. Homepage omits binder pager
+    await page.goto('/index.html');
+    await expect(page.locator('nav.binder-pager')).toHaveCount(0);
+  });
 });

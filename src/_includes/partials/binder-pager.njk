@@ -1,0 +1,34 @@
+{% set nav = page.url | binderNav %}
+{% if nav %}
+<nav class="binder-pager" aria-label="Binder pages">
+  <div class="binder-pager-meta">
+    <span class="binder-pager-book">{{ nav.book }}</span>
+    <span class="binder-pager-count">Page {{ nav.index }} of {{ nav.total }}</span>
+  </div>
+  <div class="binder-pager-links">
+    {% if nav.prev %}
+    <a class="binder-pager-link binder-pager-prev" href="{{ nav.prev.url }}" rel="prev">
+      <span class="binder-pager-dir">
+        <svg class="binder-pager-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+        Previous Page{% if nav.prevCrossBook %} &middot; {{ nav.prev.book }}{% endif %}
+      </span>
+      <span class="binder-pager-title">{{ nav.prev.title }}</span>
+    </a>
+    {% else %}
+    <span class="binder-pager-spacer" aria-hidden="true"></span>
+    {% endif %}
+
+    {% if nav.next %}
+    <a class="binder-pager-link binder-pager-next" href="{{ nav.next.url }}" rel="next">
+      <span class="binder-pager-dir">
+        Next Page{% if nav.nextCrossBook %} &middot; {{ nav.next.book }}{% endif %}
+        <svg class="binder-pager-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+      </span>
+      <span class="binder-pager-title">{{ nav.next.title }}</span>
+    </a>
+    {% else %}
+    <span class="binder-pager-spacer" aria-hidden="true"></span>
+    {% endif %}
+  </div>
+</nav>
+{% endif %}
