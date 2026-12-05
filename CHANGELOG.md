@@ -6,6 +6,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+## [1.44.0] - 2026-12-04
+
+### Added
+- **GA4 Save-Wall Drop-Off, Print/PDF Engagement & Staff Session Filtering** (`engine/src/utils/analytics.js`, `engine/src/utils/__tests__/analytics.test.js`, `engine/src/context/AuthContext.jsx`, `engine/src/components/CharacterGenerator.jsx`, `engine/src/components/CharacterGenerator.test.jsx`, `engine/src/components/ManualCharacterCreator.jsx`, `engine/src/components/ManualCharacterCreator.test.jsx`, `src/assets/js/main.js`, `docs/GA4_ANALYTICS_TAXONOMY.md`):
+  - Added `character_save_auth_prompt` (`engine_module`, `species`, `occupation`, `control_mode`) when an unauthenticated visitor clicks Save to Cloud in `CharacterGenerator` or `ManualCharacterCreator` so conversion funnels can measure login-wall drop-off against `character_save`.
+  - Added portal capture-phase `binder_page_print` tracking on `.canon-print-btn` clicks and `canon_pdf_download` tracking on `.pdf` rulebook/character-sheet download links.
+  - Added zero-PII `is_staff` (`'true'` / `'false'`) GA4 user property syncing verified staff sessions across both `theEngine` and the Eleventy portal so admin traffic can be excluded from reports across devices and changing IPs.
+- **Microsoft Clarity Heatmaps & Session Replays (`zo23rnn2be`)** (`src/_includes/layouts/base.njk`, `engine/index.html`, `engine/src/utils/analytics.js`, `engine/src/utils/__tests__/analytics.test.js`, `src/assets/js/main.js`, `engine/src/components/GeminiKeyPage.jsx`, `engine/src/components/GeminiKeyModal.jsx`, `engine/src/components/AuthModal.jsx`, `engine/src/components/AdminDashboard.jsx`, `src/_includes/partials/header.njk`, `docs/GA4_ANALYTICS_TAXONOMY.md`):
+  - Installed Microsoft Clarity (`zo23rnn2be`) across both the Eleventy portal and `theEngine` SPA inside the production-only `isExcluded` host/WebDriver guard.
+  - Mirrored zero-PII session tags (`is_staff`, `auth_state`, `preferred_theme`, `has_gemini_key`, `has_saved_character`, `engine_module`, `surface`) to Clarity and masked API key fields, auth identity headers, and `AdminDashboard` with `data-clarity-mask="true"`.
+
 ## [1.43.0] - 2026-12-04
 
 ### Added

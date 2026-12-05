@@ -44,6 +44,7 @@ export default function GeminiKeyModal({ isOpen, onClose, onKeyChange }) {
             </label>
             <input
               type="password"
+              data-clarity-mask="true"
               value={apiKey}
               onChange={(e) => setApiKey(e.target.value)}
               placeholder="AIzaSy... or AQ.Ab8RN..."

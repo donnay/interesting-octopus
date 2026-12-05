@@ -1,11 +1,13 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import {
   GA_MEASUREMENT_ID,
+  CLARITY_PROJECT_ID,
   isAnalyticsAllowedHost,
   normalizeEnginePagePath,
   resolveEngineRouteMeta,
   sanitizeGa4Params,
   trackEvent,
+  setClarityTags,
   setUserProperties,
   syncStoredUserProperties,
   trackEnginePageView,
@@ -18,6 +20,7 @@ import {
 describe('GA4 Analytics Client Helper (engine/src/utils/analytics.js)', () => {
   beforeEach(() => {
     window.gtag = vi.fn();
+    delete window.clarity;
   });
 
   it('normalizes root, index.html, and trailing-slash routes into canonical /machina/* paths', () => {
@@ -155,7 +158,8 @@ describe('GA4 Analytics Client Helper (engine/src/utils/analytics.js)', () => {
       auth_state: 'signed_in',
       preferred_theme: 'dark',
       has_gemini_key: 'true',
-      has_saved_character: 'true'
+      has_saved_character: 'true',
+      is_staff: 'false'
     });
 
     expect(syncStoredUserProperties({ uid: 'g-1', isAnonymous: true })).toBe(true);
@@ -163,7 +167,37 @@ describe('GA4 Analytics Client Helper (engine/src/utils/analytics.js)', () => {
       auth_state: 'anonymous',
       preferred_theme: 'dark',
       has_gemini_key: 'true',
-      has_saved_character: 'true'
+      has_saved_character: 'true',
+      is_staff: 'false'
     });
+
+    expect(syncStoredUserProperties({ uid: 'a-1', isAnonymous: false }, true)).toBe(true);
+    expect(window.gtag).toHaveBeenLastCalledWith('set', 'user_properties', {
+      auth_state: 'signed_in',
+      preferred_theme: 'dark',
+      has_gemini_key: 'true',
+      has_saved_character: 'true',
+      is_staff: 'true'
+    });
+  });
+
+  it('mirrors zero-PII custom tags and SPA module transitions to Microsoft Clarity when loaded', () => {
+    expect(CLARITY_PROJECT_ID).toBe('zo23rnn2be');
+    expect(setClarityTags({ engine_module: 'generator' })).toBe(false);
+
+    window.clarity = vi.fn();
+    expect(setClarityTags({ engine_module: 'generator', is_staff: false, ignored: null })).toBe(true);
+    expect(window.clarity).toHaveBeenCalledWith('set', 'engine_module', 'generator');
+    expect(window.clarity).toHaveBeenCalledWith('set', 'is_staff', 'false');
+
+    window.clarity.mockClear();
+    syncStoredUserProperties({ uid: 'staff-1', isAnonymous: false }, true);
+    expect(window.clarity).toHaveBeenCalledWith('set', 'auth_state', 'signed_in');
+    expect(window.clarity).toHaveBeenCalledWith('set', 'is_staff', 'true');
+
+    window.clarity.mockClear();
+    trackEnginePageView('/combat');
+    expect(window.clarity).toHaveBeenCalledWith('set', 'engine_module', 'combat');
+    expect(window.clarity).toHaveBeenCalledWith('set', 'surface', 'machina');
   });
 });

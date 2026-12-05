@@ -5,16 +5,17 @@ import { MemoryRouter } from 'react-router-dom';
 
 const mockSaveCharacter = vi.fn();
 const mockGetCharacterById = vi.fn();
+const mockTrackEvent = vi.fn();
+const MOCK_USER = {
+  uid: 'test-user-1',
+  email: 'pilot@genesisrpg.com',
+  displayName: 'Test Pilot',
+  isAnonymous: false
+};
+let mockCurrentUser = MOCK_USER;
 
 vi.mock('../context/AuthContext', () => ({
-  useAuth: () => ({
-    user: {
-      uid: 'test-user-1',
-      email: 'pilot@genesisrpg.com',
-      displayName: 'Test Pilot',
-      isAnonymous: false
-    }
-  })
+  useAuth: () => ({ user: mockCurrentUser })
 }));
 
 vi.mock('../services/characterService', () => ({
@@ -27,7 +28,7 @@ vi.mock('../utils/imageOptimizer', () => ({
 }));
 
 vi.mock('../utils/analytics', () => ({
-  trackEvent: vi.fn(),
+  trackEvent: (...args) => mockTrackEvent(...args),
   setUserProperties: vi.fn(),
   classifyPortraitError: vi.fn(() => 'api_error')
 }));
@@ -37,6 +38,8 @@ import ManualCharacterCreator from './ManualCharacterCreator';
 describe('ManualCharacterCreator', () => {
   beforeEach(() => {
     localStorage.clear();
+    mockCurrentUser = MOCK_USER;
+    mockTrackEvent.mockReset();
     mockSaveCharacter.mockReset();
     mockSaveCharacter.mockResolvedValue('manual-char-123');
     mockGetCharacterById.mockReset();
@@ -168,5 +171,26 @@ describe('ManualCharacterCreator', () => {
     expect(uid).toBe('test-user-1');
     expect(charId).toBe('char-edit-42');
     expect(payload.name).toBe('Commander Nyx Prime');
+  });
+
+  it('tracks character_save_auth_prompt and prompts Sign In when an unauthenticated visitor tries to save', () => {
+    mockCurrentUser = null;
+    const onOpenAuth = vi.fn();
+
+    render(
+      <MemoryRouter>
+        <ManualCharacterCreator onOpenAuth={onOpenAuth} />
+      </MemoryRouter>
+    );
+
+    fireEvent.change(screen.getByLabelText(/Character Name/i), { target: { value: 'Drifter Nine' } });
+    fireEvent.click(screen.getByRole('button', { name: /Save Character to Cloud/i }));
+
+    expect(mockSaveCharacter).not.toHaveBeenCalled();
+    expect(mockTrackEvent).toHaveBeenCalledWith(
+      'character_save_auth_prompt',
+      expect.objectContaining({ engine_module: 'manual_creator' })
+    );
+    expect(screen.getByRole('button', { name: /Sign In/i })).toBeTruthy();
   });
 });

@@ -667,7 +667,7 @@ export default function AdminDashboard({ onSelectCharacter, onOpenAuth }) {
   });
 
   return (
-    <div className="space-y-6 animate-fadeIn pb-12" data-testid="admin-dashboard">
+    <div className="space-y-6 animate-fadeIn pb-12" data-testid="admin-dashboard" data-clarity-mask="true">
       {/* Header Banner */}
       <div className="bg-[#0b0f19] border border-cyan-500/40 rounded-2xl p-6 sm:p-8 shadow-2xl relative overflow-hidden">
         <div className="absolute top-0 right-0 w-80 h-80 bg-cyan-500/5 rounded-full blur-3xl pointer-events-none -mr-20 -mt-20"></div>
