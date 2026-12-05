@@ -756,7 +756,7 @@ export const ADVENTURES_CATALOG: AdventureCatalogEntry[] = [
         title: "Scene 2: Boarding the Cruiser Chk'o'o'ka",
         purpose: "Little Accomplishment #2: Capture Chk'o'o'ka bridge logs revealing S.S. Racine’s landing coordinates.",
         location: "Spiaer-Class Scout Cruiser Chk'o'o'ka — Bridge & Command Deck",
-        schematicImage: '/images/Chk_O_O_Ka.jpg',
+        schematicImage: '/images/Chk_O_O_Ka.webp',
         schematicCaption: "Floorplan of the Aracnian Light Cruiser Chk'o'o'ka (Locations 1–10)",
         rangeM: 7,
         terrainClass: 1,

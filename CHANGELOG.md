@@ -10,6 +10,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **Cloud Functions crashing on `firebase-admin` v14** (`functions/index.js`): v14 removed the namespaced `admin.firestore()` / `admin.auth()` API, so `publicDirectoryFeed`, the character/team share meta & image functions, and the admin cleanup functions threw `TypeError: admin.firestore is not a function` (HTTP 500). Added a modular-SDK facade (`getFirestore`, `getAuth`, `FieldValue`, `Timestamp`) injected into all handlers.
 
 ### Changed
+- **WebP Portrait Compression Pipeline & Existing Asset Migration** (`engine/src/utils/imageOptimizer.js`, `engine/src/services/portraitStorageService.js`, `engine/src/services/portraitStorageService.test.js`, `scripts/compress-cloud-portraits.mjs`, `src/assets/images/`, `shared/genesis-rules/adventures.ts`):
+  - All AI-generated portraits (`data:image/*`) and uploaded PNG/JPEG/oversized portrait files are now resized (max 1024 px) and compressed to WebP (with automatic JPEG fallback) before uploading to Firebase Cloud Storage; already-compact WebP files (≤ 350 KB) pass through directly.
+  - Added `scripts/compress-cloud-portraits.mjs` and migrated 37 existing Cloud Storage PNGs and inline base64 portraits across 49 Firestore documents (`public_characters`, `users/*/characters`, `teams`) to immutable WebP objects (38.89 MB → 5.84 MB, -85.0%).
+  - Converted the 3 remaining referenced static site JPEGs (`Chk_O_O_Ka`, `noel-kevin-57-birthday`, `spacer-cabin-sketch`) to WebP.
 - **International Edge Caching & Latency Tuning** (`firebase.json`, `functions/src/shareMeta.js`, `functions/src/shared.js`, `engine/index.html`):
   - Versioned (`?v=` hashed) site JS/CSS now served `public, max-age=31536000, immutable`; `images/**` raised to `max-age=604800, stale-while-revalidate=2592000`.
   - Character/team share meta pages now CDN-cached for 1 hour (`s-maxage=3600, stale-while-revalidate=86400`); share-image 302 redirects to Cloud Storage are now cacheable (`s-maxage=86400`).

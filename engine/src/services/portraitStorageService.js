@@ -2,8 +2,7 @@ import { getDownloadURL, ref, uploadBytes } from 'firebase/storage';
 import { storage } from '../firebase';
 import { optimizeImageForStorage } from '../utils/imageOptimizer';
 
-const ALLOWED_IMAGE_MIME_RE = /^image\/(jpeg|png|webp|gif|avif)$/i;
-const DIRECT_UPLOAD_MAX_BYTES = 5 * 1024 * 1024;
+const DIRECT_WEBP_MAX_BYTES = 350 * 1024;
 
 function extFromMime(mimeType = '') {
   const lower = String(mimeType).toLowerCase();
@@ -57,10 +56,10 @@ export function buildPortraitStoragePath({
   teamId,
   isCanonical = false,
   isStaff = false,
-  ext = 'jpg'
+  ext = 'webp'
 } = {}) {
   const stamp = Date.now();
-  const safeExt = sanitizeSegment(ext, 'jpg');
+  const safeExt = sanitizeSegment(ext, 'webp');
   if (isCanonical && isStaff && characterId) {
     return `portraits/canonical/${sanitizeSegment(characterId)}/${stamp}.${safeExt}`;
   }
@@ -72,23 +71,33 @@ export function buildPortraitStoragePath({
 
 export async function preparePortraitBlob(
   fileOrDataUrl,
-  { maxDimension = 1600, quality = 0.88 } = {}
+  { maxDimension = 1024, quality = 0.84 } = {}
 ) {
   if (typeof fileOrDataUrl === 'string' && fileOrDataUrl.startsWith('data:image/')) {
-    return dataUrlToBlob(fileOrDataUrl);
+    const optimized = await optimizeImageForStorage(fileOrDataUrl, maxDimension, quality, {
+      forceConvert: true
+    });
+    return dataUrlToBlob(optimized);
   }
 
   if (typeof Blob !== 'undefined' && fileOrDataUrl instanceof Blob) {
     const mimeType = String(fileOrDataUrl.type || '').toLowerCase();
-    if (fileOrDataUrl.size > 0 && fileOrDataUrl.size <= DIRECT_UPLOAD_MAX_BYTES && ALLOWED_IMAGE_MIME_RE.test(mimeType)) {
+    // Keep already-compact WebP files as-is; compress & convert PNG/JPEG/oversized uploads to WebP
+    if (
+      mimeType === 'image/webp' &&
+      fileOrDataUrl.size > 0 &&
+      fileOrDataUrl.size <= DIRECT_WEBP_MAX_BYTES
+    ) {
       return {
         blob: fileOrDataUrl,
         contentType: mimeType,
-        ext: extFromMime(mimeType)
+        ext: 'webp'
       };
     }
     const rawDataUrl = await fileToDataUrl(fileOrDataUrl);
-    const optimized = await optimizeImageForStorage(rawDataUrl, maxDimension, quality);
+    const optimized = await optimizeImageForStorage(rawDataUrl, maxDimension, quality, {
+      forceConvert: true
+    });
     return dataUrlToBlob(optimized);
   }
 
