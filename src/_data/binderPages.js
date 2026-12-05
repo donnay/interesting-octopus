@@ -6,6 +6,7 @@ const BINDER_PAGES = [
   { path: "/regulum/about/copyright/", url: "/regulum/about/copyright/index.html", title: "Copyright", book: "Caudex Regulum" },
   { path: "/regulum/about/methods/", url: "/regulum/about/methods/index.html", title: "Methods", book: "Caudex Regulum" },
   { path: "/regulum/about/mcp/", url: "/regulum/about/mcp/index.html", title: "MCP & Agent API", book: "Caudex Regulum" },
+  { path: "/regulum/about/donate/", url: "/regulum/about/donate/index.html", title: "Donate", book: "Caudex Regulum" },
   { path: "/regulum/characters/", url: "/regulum/characters/index.html", title: "Character", book: "Caudex Regulum" },
   { path: "/regulum/characters/characters/", url: "/regulum/characters/characters/index.html", title: "Description", book: "Caudex Regulum" },
   { path: "/regulum/characters/occupations/", url: "/regulum/characters/occupations/index.html", title: "Occupations", book: "Caudex Regulum" },

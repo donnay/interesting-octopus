@@ -6,6 +6,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+### Added
+- **Donate Page under About** (`src/regulum/about/donate/index.html`, `src/regulum/about/index.html`, `src/_includes/partials/regulum-sidebar.njk`, `src/_data/binderPages.js`): Added a discrete `Donate` page under `Caudex Regulum → About` with a PayPal link to `kevin@theengine.com`.
+
 ## [1.46.0] - 2026-12-05
 
 ### Added
