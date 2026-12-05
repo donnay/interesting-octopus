@@ -3,6 +3,7 @@
 // Strictly zero-PII: never pass user emails, character names, free-text notes, or API keys.
 
 export const GA_MEASUREMENT_ID = 'G-WQ787F9BJ0';
+export const CLARITY_PROJECT_ID = 'zo23rnn2be';
 
 /**
  * Returns true only for production hostnames when not running under WebDriver automation.
@@ -188,27 +189,52 @@ export function trackEvent(eventName, params = {}) {
 }
 
 /**
- * Sets GA4 user-scoped properties safely (strictly zero-PII).
+ * Sets zero-PII custom session tags on Microsoft Clarity when loaded.
  */
-export function setUserProperties(props = {}) {
-  if (typeof window === 'undefined' || typeof window.gtag !== 'function') {
+export function setClarityTags(tags = {}) {
+  if (typeof window === 'undefined' || typeof window.clarity !== 'function') {
     return false;
   }
   try {
-    const cleanProps = sanitizeGa4Params(props);
-    if (Object.keys(cleanProps).length === 0) return false;
-    window.gtag('set', 'user_properties', cleanProps);
+    const cleanTags = sanitizeGa4Params(tags);
+    const entries = Object.entries(cleanTags);
+    if (entries.length === 0) return false;
+    for (const [key, val] of entries) {
+      window.clarity('set', key, String(val));
+    }
     return true;
   } catch (err) {
-    console.debug('GA4 user_properties skipped:', err?.message || err);
+    console.debug('Clarity tags skipped:', err?.message || err);
     return false;
   }
 }
 
 /**
+ * Sets GA4 user-scoped properties safely (strictly zero-PII) and mirrors them to Clarity.
+ */
+export function setUserProperties(props = {}) {
+  if (typeof window === 'undefined') return false;
+  const cleanProps = sanitizeGa4Params(props);
+  if (Object.keys(cleanProps).length === 0) return false;
+
+  let sentGtag = false;
+  if (typeof window.gtag === 'function') {
+    try {
+      window.gtag('set', 'user_properties', cleanProps);
+      sentGtag = true;
+    } catch (err) {
+      console.debug('GA4 user_properties skipped:', err?.message || err);
+    }
+  }
+
+  const sentClarity = setClarityTags(cleanProps);
+  return sentGtag || sentClarity;
+}
+
+/**
  * Syncs non-PII user-scoped GA4 properties from current auth + browser preferences.
  */
-export function syncStoredUserProperties(user = null) {
+export function syncStoredUserProperties(user = null, isStaff = false) {
   if (typeof window === 'undefined') return false;
   let storedTheme = '';
   let hasGeminiKey = false;
@@ -233,7 +259,8 @@ export function syncStoredUserProperties(user = null) {
     auth_state: authState,
     preferred_theme: preferredTheme,
     has_gemini_key: hasGeminiKey,
-    has_saved_character: hasSavedCharacter
+    has_saved_character: hasSavedCharacter,
+    is_staff: Boolean(isStaff)
   });
 }
 
@@ -247,6 +274,8 @@ export function trackEnginePageView(rawPathname = '/') {
   if (typeof document !== 'undefined' && pageTitle) {
     document.title = pageTitle;
   }
+
+  setClarityTags({ engine_module: engineModule, surface: 'machina' });
 
   if (typeof window === 'undefined' || typeof window.gtag !== 'function') {
     return { pagePath, engineModule, pageTitle, sent: false };

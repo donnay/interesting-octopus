@@ -442,6 +442,12 @@ export default function CharacterGenerator({ onSaveSuccess, onOpenAuth, onOpenSh
 
   const handleSaveToCloud = async () => {
     if (!user) {
+      trackEvent('character_save_auth_prompt', {
+        engine_module: 'generator',
+        species: selectedRaceKey,
+        occupation: selectedOccupation,
+        control_mode: controlMode
+      });
       setSaveStatus('auth_required');
       return;
     }

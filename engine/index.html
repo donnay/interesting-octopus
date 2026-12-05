@@ -102,7 +102,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,400;0,700;1,400;1,700&display=swap">
     <link href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,400;0,700;1,400;1,700&family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
-    <!-- Google tag (gtag.js) - Google Analytics (SPA route page_views managed by React Router; suppressed on localhost, dev/preview hosts, and WebDriver) -->
+    <!-- Google Analytics (gtag.js) + Microsoft Clarity (SPA route page_views managed by React Router; suppressed on localhost, dev/preview hosts, and WebDriver) -->
     <script>
       (function() {
         var h = (window.location && window.location.hostname || "").toLowerCase();
@@ -131,6 +131,12 @@
         window.gtag = function() { window.dataLayer.push(arguments); };
         window.gtag("js", new Date());
         window.gtag("config", "G-WQ787F9BJ0", { send_page_view: false });
+
+        (function(c, l, a, r, i, t, y) {
+          c[a] = c[a] || function() { (c[a].q = c[a].q || []).push(arguments); };
+          t = l.createElement(r); t.async = 1; t.src = "https://www.clarity.ms/tag/" + i;
+          y = l.getElementsByTagName(r)[0]; y.parentNode.insertBefore(t, y);
+        })(window, document, "clarity", "script", "zo23rnn2be");
       })();
     </script>
   </head>

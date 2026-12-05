@@ -111,7 +111,7 @@ export function AuthProvider({ children }) {
           } catch (e) {}
         }
       }
-      syncStoredUserProperties(currentUser);
+      syncStoredUserProperties(currentUser, isAdminUser(currentUser));
     });
     return () => unsubscribe();
   }, []);

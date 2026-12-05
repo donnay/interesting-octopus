@@ -49,6 +49,7 @@ In **Admin &rarr; Data display &rarr; Custom definitions &rarr; Create custom di
 | **Has Saved Character** | `has_saved_character` | Segment returning character creators (`true` / `false`) |
 | **Preferred Theme** | `preferred_theme` | Split `dark` vs. `light` reading & engine preference |
 | **Has Gemini Key** | `has_gemini_key` | Track BYOK Gemini API adoption (`true` / `false`, key string never sent) |
+| **Is Staff** | `is_staff` | Exclude verified `@theengine.com` / admin staff sessions across reports (`true` / `false`), even from mobile or changing IPs |
 
 ### Step C — Recommended Key Events (Conversions)
 In **Admin &rarr; Data display &rarr; Key events**, mark these 5 high-value milestones as Key Events:
@@ -67,6 +68,8 @@ In **Admin &rarr; Data display &rarr; Key events**, mark these 5 high-value mile
 - `callout_click` (`engine_module`, `link_url`, `source_page`) — Clicked a `.machina-callout-btn` banner on rulebook/story pages.
 - `cta_click` (`cta_section`, `cta_label`, `link_url`, `source_page`, `surface: "portal"`) — Clicked homepage hero, feature grid, text, or banner CTA links.
 - `binder_page_turn` (`direction: "prev"|"next"`, `book`, `link_url`, `source_page`, `surface: "portal"`) — Navigated between sequential Caudex binder pages using the bottom Previous / Next Page links.
+- `binder_page_print` (`content_section`, `page_path`, `surface: "portal"`) — Clicked a Caudex **Print** button (`.canon-print-btn`) to print a binder page.
+- `canon_pdf_download` (`file_name`, `link_url`, `source_page`, `surface: "portal"`) — Clicked a direct download link to the rulebook or blank character sheet PDF (`*.pdf`).
 - `reading_progress` (`percent_scrolled: 25|50|75|100`, `content_section: "universum"|"regulum"|"centia"`, `page_path`, `surface: "portal"`) — Scrolled through long-form lore and rules pages.
 - `search` (`search_term`, `results_count`, `surface: "portal"`) — Searched the 66-page archive index.
 - `select_content` (`content_type: "search_result"`, `item_id`, `surface: "portal"`) — Clicked an archive search result.
@@ -95,6 +98,7 @@ In **Admin &rarr; Data display &rarr; Key events**, mark these 5 high-value mile
 - `portrait_generate_error` (`engine_module: "generator"|"manual_creator"|"sheet"|"teams"`, `error_category`, `species?`)
 - `ai_key_configure` (`engine_module: "ai_key"`, `action: "save"|"clear"`, `surface: "page"|"modal"`) — Configured or cleared local Gemini API key (key value never sent).
 - `character_save` (`engine_module: "generator"|"manual_creator"|"manual_editor"`, `species`, `occupation`, `control_mode`, `ai_doctrine`, `is_anonymous`)
+- `character_save_auth_prompt` (`engine_module: "generator"|"manual_creator"|"manual_editor"`, `species`, `occupation`, `control_mode`) — Unauthenticated visitor clicked Save to Cloud and hit the Sign In gate (measures login-wall drop-off against `character_save`).
 - `character_sheet_view` (`engine_module: "sheet"`, `species`, `control_mode`)
 - `character_sheet_edit` (`engine_module: "sheet"`, `edit_section: "narrative"|"notes"|"skills"|"damage"|"ai_config"`, `species`, `control_mode?`, `ai_doctrine?`)
 - `character_share` (`engine_module: "sheet"|"vault"|"universe"`, `species`, `share_method: "cloud_link"|"local_link"|"print"|"reddit_markdown"`, `is_canonical?`)
@@ -155,3 +159,10 @@ In **Admin &rarr; Data display &rarr; Key events**, mark these 5 high-value mile
 ### Automated Noise Filtering & CWV Reporting Alignment
 - **Server-side MCP probe filtering (`functions/ga4MeasurementProtocol.js`)**: Synthetic directory verification probes (`__mcp_index_*`, `__verifymcp_*`), known indexers/scrapers (`glama`, `verifymcp`, `smithery`, `Go-http-client`, `python-httpx`), `/.well-known/glama.json` checks, and unrecognized handshake-only polling (`GET /mcp`, `initialize`, `*/list` from `other`/`unknown`/`social_crawler`) are excluded before sending Measurement Protocol events, while genuine `tools/call` and `resources/read` events remain tracked.
 - **Core Web Vitals (`web_vitals`)**: Both portal (`src/assets/js/main.js`) and engine (`engine/src/utils/analytics.js`) observers measure CLS using the standard session-window maximum (1s gap / 5s cap) and filter INP to entries with a nonzero `interactionId`.
+
+---
+
+## 3. Microsoft Clarity Heatmaps & Session Replay (`zo23rnn2be`)
+- **Production-Only Guard**: Clarity loads via `src/_includes/layouts/base.njk` and `engine/index.html` inside the exact same `isExcluded` check as GA4 (`localhost`, `127.0.0.1`, `::1`, `*.local`, `dev.*` / `devengine.*` / `staging.*`, `*.web.app`, `*.firebaseapp.com`, and `navigator.webdriver`).
+- **Mirrored Zero-PII Custom Tags**: `window.clarity('set', key, value)` receives `auth_state`, `preferred_theme`, `has_gemini_key`, `has_saved_character`, `is_staff`, `engine_module`, and `surface` so replays and heatmaps can be segmented or filtered to exclude staff sessions without sending PII.
+- **Privacy Masking (`data-clarity-mask="true"`)**: Applied to Gemini API key inputs (`GeminiKeyPage.jsx`, `GeminiKeyModal.jsx`), email inputs and signed-in user headers (`AuthModal.jsx`, `header.njk`), and the `AdminDashboard.jsx` root container so secrets and user emails are never recorded in replays.

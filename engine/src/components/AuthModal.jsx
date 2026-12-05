@@ -84,7 +84,7 @@ export default function AuthModal({ isOpen, onClose }) {
               <div className="w-10 h-10 rounded-full bg-cyan-500/20 flex items-center justify-center text-cyan-400">
                 <User className="w-5 h-5" />
               </div>
-              <div className="overflow-hidden">
+              <div className="overflow-hidden" data-clarity-mask="true">
                 <p className="text-sm font-semibold text-white truncate">
                   {user.displayName || user.email || (user.isAnonymous ? 'Guest Agent' : 'Authenticated User')}
                 </p>
@@ -135,6 +135,7 @@ export default function AuthModal({ isOpen, onClose }) {
                 <label className="block text-xs font-mono uppercase text-slate-400 mb-1">Email</label>
                 <input
                   type="email"
+                  data-clarity-mask="true"
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}

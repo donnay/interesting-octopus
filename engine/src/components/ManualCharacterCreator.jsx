@@ -844,6 +844,12 @@ export default function ManualCharacterCreator({ onSaveSuccess, onOpenAuth, onOp
 
   const handleSaveToCloud = async () => {
     if (!user) {
+      trackEvent('character_save_auth_prompt', {
+        engine_module: editCharId ? 'manual_editor' : 'manual_creator',
+        species: selectedRaceKey,
+        occupation: selectedOccupation,
+        control_mode: controlMode
+      });
       setSaveStatus('auth_required');
       return;
     }

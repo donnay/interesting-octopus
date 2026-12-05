@@ -114,6 +114,7 @@ export default function GeminiKeyPage({ onKeyChange }) {
               <input
                 id="gemini-key-input"
                 type={showKey ? 'text' : 'password'}
+                data-clarity-mask="true"
                 value={apiKey}
                 onChange={(e) => setApiKey(e.target.value)}
                 placeholder="AIzaSy... or AQ.Ab8RN..."

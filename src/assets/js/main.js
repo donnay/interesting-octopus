@@ -462,6 +462,14 @@ document.addEventListener('DOMContentLoaded', function() {
     });
   }
 
+  function isPortalAdminUser(parsed) {
+    if (!parsed || parsed.emailVerified !== true || !parsed.email || typeof parsed.email !== 'string') {
+      return false;
+    }
+    const lower = parsed.email.trim().toLowerCase();
+    return lower.endsWith('@theengine.com') || lower === 'kevindclarke@gmail.com';
+  }
+
   function initPortalUserMenu() {
     const wrapper = document.getElementById('portal-user-menu-wrapper');
     const btn = document.getElementById('portal-user-menu-btn');
@@ -477,14 +485,6 @@ document.addEventListener('DOMContentLoaded', function() {
     const adminDropdown = document.getElementById('portal-admin-menu-dropdown');
 
     if (!wrapper || !btn || !dropdown) return;
-
-    function isPortalAdminUser(parsed) {
-      if (!parsed || parsed.emailVerified !== true || !parsed.email || typeof parsed.email !== 'string') {
-        return false;
-      }
-      const lower = parsed.email.trim().toLowerCase();
-      return lower.endsWith('@theengine.com') || lower === 'kevindclarke@gmail.com';
-    }
 
     function syncAuthUserFromStorage() {
       try {
@@ -679,10 +679,14 @@ document.addEventListener('DOMContentLoaded', function() {
   // Track rulebook/lore -> theEngine (.machina-callout-btn) CTA clicks, homepage CTAs, reading progress, theme toggles, and runtime telemetry in GA4
   function initPortalGa4Events() {
     var normalizedPath = (window.location.pathname || '/').replace(/\/index\.html$/i, '/');
+    var sectionMatch = normalizedPath.match(/^\/(universum|regulum|centia)(?:\/|$)/i);
 
     function syncPortalUserProperties() {
-      if (typeof window.gtag !== 'function') return;
+      var hasGtag = typeof window.gtag === 'function';
+      var hasClarity = typeof window.clarity === 'function';
+      if (!hasGtag && !hasClarity) return;
       var authState = 'guest';
+      var isStaff = false;
       var preferredTheme = document.documentElement.classList.contains('theme-dark') ? 'dark' : 'light';
       var hasGeminiKey = false;
       var hasSavedCharacter = false;
@@ -692,6 +696,7 @@ document.addEventListener('DOMContentLoaded', function() {
           var parsedUser = JSON.parse(rawUser);
           if (parsedUser && parsedUser.uid) {
             authState = parsedUser.isAnonymous ? 'anonymous' : 'signed_in';
+            isStaff = isPortalAdminUser(parsedUser);
           }
         }
         var storedTheme = localStorage.getItem('genesis_theme');
@@ -701,15 +706,40 @@ document.addEventListener('DOMContentLoaded', function() {
         hasSavedCharacter = localStorage.getItem('genesis_has_saved_char') === '1';
       } catch (e) {}
 
-      window.gtag('set', 'user_properties', {
+      var userProps = {
         auth_state: authState,
         preferred_theme: preferredTheme,
         has_gemini_key: hasGeminiKey ? 'true' : 'false',
-        has_saved_character: hasSavedCharacter ? 'true' : 'false'
-      });
+        has_saved_character: hasSavedCharacter ? 'true' : 'false',
+        is_staff: isStaff ? 'true' : 'false'
+      };
+
+      if (hasGtag) {
+        window.gtag('set', 'user_properties', userProps);
+      }
+      if (hasClarity) {
+        window.clarity('set', 'surface', 'portal');
+        Object.keys(userProps).forEach(function(k) {
+          window.clarity('set', k, userProps[k]);
+        });
+      }
     }
 
     syncPortalUserProperties();
+    window.addEventListener('storage', syncPortalUserProperties);
+
+    // Fire binder_page_turn/print before inline onclick="window.print()" blocks the browser
+    document.addEventListener('click', function(event) {
+      if (typeof window.gtag !== 'function') return;
+      const printBtn = event.target.closest('.canon-print-btn');
+      if (printBtn) {
+        window.gtag('event', 'binder_page_print', {
+          content_section: sectionMatch ? sectionMatch[1].toLowerCase() : 'portal',
+          page_path: normalizedPath.slice(0, 100),
+          surface: 'portal'
+        });
+      }
+    }, true);
 
     document.addEventListener('click', function(event) {
       if (typeof window.gtag !== 'function') return;
@@ -721,6 +751,18 @@ document.addEventListener('DOMContentLoaded', function() {
           direction: binderLink.getAttribute('rel') === 'prev' ? 'prev' : 'next',
           book: bookEl ? bookEl.textContent.trim().slice(0, 60) : 'Caudex',
           link_url: (binderLink.getAttribute('href') || '').slice(0, 100),
+          source_page: normalizedPath.slice(0, 100),
+          surface: 'portal'
+        });
+        return;
+      }
+      const pdfLink = event.target.closest('a[href]');
+      if (pdfLink && /\.pdf(?:$|[?#])/i.test(pdfLink.getAttribute('href') || '')) {
+        const href = pdfLink.getAttribute('href') || '';
+        const fileName = href.split(/[?#]/)[0].split('/').pop() || 'document.pdf';
+        window.gtag('event', 'canon_pdf_download', {
+          file_name: fileName.slice(0, 100),
+          link_url: href.slice(0, 100),
           source_page: normalizedPath.slice(0, 100),
           surface: 'portal'
         });
@@ -758,11 +800,21 @@ document.addEventListener('DOMContentLoaded', function() {
         const nextTheme = document.documentElement.classList.contains('theme-dark') ? 'light' : 'dark';
         window.gtag('event', 'theme_toggle', { surface: 'portal', theme_mode: nextTheme });
         window.gtag('set', 'user_properties', { preferred_theme: nextTheme });
+        if (typeof window.clarity === 'function') {
+          window.clarity('set', 'preferred_theme', nextTheme);
+        }
+      }
+    });
+
+    document.addEventListener('click', function(event) {
+      if (typeof window.clarity !== 'function' || typeof window.gtag === 'function') return;
+      if (event.target.closest('#theme-toggle')) {
+        const nextTheme = document.documentElement.classList.contains('theme-dark') ? 'light' : 'dark';
+        window.clarity('set', 'preferred_theme', nextTheme);
       }
     });
 
     // Reading progress milestones (25/50/75/100%) on long-form lore and rulebook pages
-    var sectionMatch = normalizedPath.match(/^\/(universum|regulum|centia)(?:\/|$)/i);
     if (sectionMatch) {
       var contentSection = sectionMatch[1].toLowerCase();
       var firedMilestones = {};
