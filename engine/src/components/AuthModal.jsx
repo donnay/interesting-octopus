@@ -3,7 +3,8 @@ import { useAuth } from '../context/AuthContext';
 import { LogIn, UserPlus, LogOut, User, Shield, AlertCircle } from 'lucide-react';
 
 export default function AuthModal({ isOpen, onClose }) {
-  const { user, loginWithGoogle, loginWithEmail, signupWithEmail, loginAsGuest, logout, authError } = useAuth();
+  const { user, loginWithGoogle, loginWithEmail, signupWithEmail, logout, authError } = useAuth();
+  const isRegistered = Boolean(user && !user.isAnonymous);
   const [isSignUp, setIsSignUp] = useState(false);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -43,19 +44,6 @@ export default function AuthModal({ isOpen, onClose }) {
     }
   };
 
-  const handleGuest = async () => {
-    setSubmitting(true);
-    setLocalError('');
-    try {
-      await loginAsGuest();
-      onClose();
-    } catch (err) {
-      setLocalError(err.message);
-    } finally {
-      setSubmitting(false);
-    }
-  };
-
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fadeIn">
       <div className="relative w-full max-w-md bg-[#0f1422] border border-cyan-500/30 rounded-2xl p-6 shadow-2xl shadow-cyan-950/50">
@@ -71,14 +59,14 @@ export default function AuthModal({ isOpen, onClose }) {
             <Shield className="w-8 h-8" />
           </div>
           <h2 className="text-2xl font-bold font-['Orbitron'] tracking-wide text-white">
-            {user ? 'AGENT IDENTITY' : isSignUp ? 'CREATE ACCESS ID' : 'TERMINAL LOGIN'}
+            {isRegistered ? 'AGENT IDENTITY' : isSignUp ? 'CREATE ACCESS ID' : 'TERMINAL LOGIN'}
           </h2>
           <p className="text-xs text-slate-400 mt-1 uppercase tracking-wider font-mono">
-            {user ? 'Connected to Genesis Foundation Database' : 'Authenticate to store & retrieve characters'}
+            {isRegistered ? 'Connected to Genesis Foundation Database' : 'Sign in or create an account to save characters, create squads & configure AI keys'}
           </p>
         </div>
 
-        {user ? (
+        {isRegistered ? (
           <div className="space-y-4">
             <div className="p-4 bg-[#141b2d] border border-slate-700/60 rounded-xl flex items-center space-x-3">
               <div className="w-10 h-10 rounded-full bg-cyan-500/20 flex items-center justify-center text-cyan-400">
@@ -165,23 +153,20 @@ export default function AuthModal({ isOpen, onClose }) {
               </button>
             </form>
 
-            <div className="pt-2 flex items-center justify-between text-xs text-slate-400">
+            <div className="pt-2 flex items-center justify-center text-xs text-slate-400">
               <button
                 type="button"
                 onClick={() => setIsSignUp(!isSignUp)}
                 className="hover:text-cyan-400 transition"
               >
-                {isSignUp ? 'Already have an ID? Sign in' : "Need an ID? Create one"}
-              </button>
-              <button
-                type="button"
-                onClick={handleGuest}
-                disabled={submitting}
-                className="hover:text-amber-400 transition font-mono"
-              >
-                Continue as Guest →
+                {isSignUp ? 'Already have an ID? Sign in' : "Need an account? Create one"}
               </button>
             </div>
+            {user?.isAnonymous && (
+              <div className="p-2.5 rounded-lg bg-amber-950/40 border border-amber-700/50 text-[11px] text-amber-200 font-mono text-center">
+                Guest sessions cannot save characters, create squads, or store API keys. Please sign in or create an account above.
+              </div>
+            )}
           </div>
         )}
       </div>

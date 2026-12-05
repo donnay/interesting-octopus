@@ -7,6 +7,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 ## [Unreleased]
 
 ### Changed
+- **Require Registered Account (Non-Anonymous) for Saving Characters, Creating Squads & Configuring Gemini API Keys** (`engine/src/context/AuthContext.jsx`, `engine/src/components/AuthModal.jsx`, `engine/src/components/CharacterGenerator.jsx`, `engine/src/components/ManualCharacterCreator.jsx`, `engine/src/components/TeamsDirectory.jsx`, `engine/src/components/GeminiKeyPage.jsx`, `engine/src/components/GeminiKeyModal.jsx`, `engine/src/App.jsx`, `engine/src/services/teamService.js`, `firestore.rules`, `storage.rules`):
+  - Removed the anonymous **Continue as Guest** sign-in option from `AuthModal` and added `isRegisteredUser(user)` gating across character saves, squad creation, and Gemini API key configuration (page & modal).
+  - Hardened `firestore.rules` (`isNonAnonymousAuth()`) and `storage.rules` (`sign_in_provider != 'anonymous'`) so anonymous Firebase sessions are also rejected server-side for character/team writes and portrait uploads.
 - **Updated Favicon Bundle & Web App Manifest** (`src/assets/images/favicon/`, `engine/public/favicon.ico`, `.eleventy.js`, `src/_includes/layouts/base.njk`, `engine/index.html`): Installed the new Genesis RPG favicon set (`favicon.ico` also served at site root, `16x16`, `32x32`, `48x48`, `120x120`, `apple-touch-icon.png`, `android-chrome-192x192.png`, `android-chrome-512x512.png`, and updated `site.webmanifest` with `#0b132b` theme color).
 - **Same-Origin Firebase Auth Domain (`genesisrpg.com`)** (`engine/src/firebase.js`): Switched Firebase `authDomain` from `genesisrpg-site.firebaseapp.com` to `genesisrpg.com` so Google Sign-In displays `genesisrpg.com` and runs same-origin via `https://genesisrpg.com/__/auth/handler` on mobile Safari.
 

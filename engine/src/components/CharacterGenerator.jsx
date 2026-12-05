@@ -442,7 +442,7 @@ export default function CharacterGenerator({ onSaveSuccess, onOpenAuth, onOpenSh
   };
 
   const handleSaveToCloud = async () => {
-    if (!user) {
+    if (!user || user.isAnonymous) {
       trackEvent('character_save_auth_prompt', {
         engine_module: 'generator',
         species: selectedRaceKey,
@@ -1348,6 +1348,7 @@ export default function CharacterGenerator({ onSaveSuccess, onOpenAuth, onOpenSh
       <GeminiKeyModal 
         isOpen={showKeyModal} 
         onClose={() => setShowKeyModal(false)} 
+        onOpenAuth={onOpenAuth}
         onKeyChange={(k) => setGeminiApiKey(k)}
       />
     </div>

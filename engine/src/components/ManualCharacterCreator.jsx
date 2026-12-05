@@ -844,7 +844,7 @@ export default function ManualCharacterCreator({ onSaveSuccess, onOpenAuth, onOp
   };
 
   const handleSaveToCloud = async () => {
-    if (!user) {
+    if (!user || user.isAnonymous) {
       trackEvent('character_save_auth_prompt', {
         engine_module: editCharId ? 'manual_editor' : 'manual_creator',
         species: selectedRaceKey,
@@ -1663,6 +1663,7 @@ export default function ManualCharacterCreator({ onSaveSuccess, onOpenAuth, onOp
 
       <GeminiKeyModal
         isOpen={showKeyModal}
+        onOpenAuth={onOpenAuth}
         onClose={() => {
           setShowKeyModal(false);
           setGeminiApiKey(getStoredGeminiApiKey());

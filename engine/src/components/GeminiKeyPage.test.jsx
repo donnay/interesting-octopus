@@ -1,17 +1,40 @@
 import React from 'react';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+
+const mockUseAuth = vi.fn();
+vi.mock('../context/AuthContext', () => ({
+  useAuth: () => mockUseAuth(),
+  isRegisteredUser: (u) => Boolean(u && !u.isAnonymous)
+}));
+
 import GeminiKeyPage from './GeminiKeyPage';
 
 describe('GeminiKeyPage Component', () => {
   beforeEach(() => {
     localStorage.clear();
+    mockUseAuth.mockReturnValue({
+      user: { uid: 'user-1', email: 'agent@genesisrpg.com', isAnonymous: false }
+    });
     vi.spyOn(window, 'confirm').mockImplementation(() => true);
   });
 
   afterEach(() => {
     localStorage.clear();
     vi.restoreAllMocks();
+  });
+
+  it('blocks unauthenticated and anonymous users from saving a Gemini API key', () => {
+    const onOpenAuth = vi.fn();
+    mockUseAuth.mockReturnValue({ user: { uid: 'anon-1', isAnonymous: true } });
+    render(<GeminiKeyPage onOpenAuth={onOpenAuth} />);
+
+    expect(screen.getByText(/non-anonymous/i)).toBeInTheDocument();
+    expect(screen.getByPlaceholderText(/AIzaSy\.\.\./i)).toBeDisabled();
+    expect(screen.getByRole('button', { name: /Save & Apply Key/i })).toBeDisabled();
+
+    fireEvent.click(screen.getByRole('button', { name: /Sign In \/ Create Account/i }));
+    expect(onOpenAuth).toHaveBeenCalledTimes(1);
   });
 
   it('renders unconfigured state when no API key is in localStorage', () => {

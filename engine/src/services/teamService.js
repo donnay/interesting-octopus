@@ -66,7 +66,9 @@ function canUseCdnTeamsFeed() {
  */
 
 export async function createTeam(user, { name, purpose, notes, formationDate, initialCharacter }) {
-  if (!user) throw new Error('Authentication required to form a character team.');
+  if (!user || user.isAnonymous) {
+    throw new Error('A registered account (non-anonymous) is required to form a squad.');
+  }
   if (!name || !name.trim()) throw new Error('Team Name is required.');
 
   const teamsRef = collection(db, 'teams');

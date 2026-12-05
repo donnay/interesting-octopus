@@ -55,8 +55,9 @@ import {
   Maximize2
 } from 'lucide-react';
 
-export default function TeamsDirectory({ onSelectCharacter, initialTeamId, initialView }) {
+export default function TeamsDirectory({ onSelectCharacter, onOpenAuth, initialTeamId, initialView }) {
   const { user } = useAuth();
+  const isRegistered = Boolean(user && !user.isAnonymous);
   const [activeSubTab, setActiveSubTab] = useState(initialView === 'my' ? 'my' : 'all'); // 'all' (Universe) or 'my' (User's teams)
   const [teams, setTeams] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -203,7 +204,10 @@ export default function TeamsDirectory({ onSelectCharacter, initialTeamId, initi
   // Handle Form New Team
   const handleCreateTeam = async (e) => {
     e.preventDefault();
-    if (!user) return;
+    if (!isRegistered) {
+      if (onOpenAuth) onOpenAuth();
+      return;
+    }
     if (!newName.trim()) {
       alert('Please provide a team name.');
       return;
@@ -686,7 +690,7 @@ export default function TeamsDirectory({ onSelectCharacter, initialTeamId, initi
           </div>
 
           <div className="flex items-center space-x-3">
-            {user ? (
+            {isRegistered ? (
               <button
                 type="button"
                 onClick={() => setIsCreateOpen(true)}
@@ -1363,7 +1367,7 @@ export default function TeamsDirectory({ onSelectCharacter, initialTeamId, initi
                   ? 'You have not formed or joined any character teams yet. Click "Form New Team" above to begin.'
                   : 'Be the first crew to publish a squad into the Genesis Universe directory!'}
               </p>
-              {user && (
+              {isRegistered && (
                 <button
                   type="button"
                   onClick={() => setIsCreateOpen(true)}

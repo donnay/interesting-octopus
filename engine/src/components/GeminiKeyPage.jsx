@@ -1,9 +1,12 @@
 import React, { useState } from 'react';
-import { Key, AlertCircle, ExternalLink, CheckCircle2, ShieldCheck, RefreshCw, Trash2, Save } from 'lucide-react';
+import { Key, AlertCircle, ExternalLink, CheckCircle2, ShieldCheck, Trash2, Save, LogIn } from 'lucide-react';
 import { getStoredGeminiApiKey, setStoredGeminiApiKey } from '../services/geminiService';
 import { setUserProperties, trackEvent } from '../utils/analytics';
+import { useAuth } from '../context/AuthContext';
 
-export default function GeminiKeyPage({ onKeyChange }) {
+export default function GeminiKeyPage({ onKeyChange, onOpenAuth }) {
+  const { user } = useAuth() || {};
+  const canConfigureKey = Boolean(user && !user.isAnonymous);
   const [apiKey, setApiKey] = useState(getStoredGeminiApiKey());
   const [savedStatus, setSavedStatus] = useState('');
   const [showKey, setShowKey] = useState(false);
@@ -12,6 +15,10 @@ export default function GeminiKeyPage({ onKeyChange }) {
 
   const handleSave = (e) => {
     if (e) e.preventDefault();
+    if (!canConfigureKey) {
+      if (onOpenAuth) onOpenAuth();
+      return;
+    }
     const cleanKey = apiKey.trim();
     setStoredGeminiApiKey(cleanKey);
     setApiKey(cleanKey);
@@ -95,6 +102,27 @@ export default function GeminiKeyPage({ onKeyChange }) {
           </p>
         </div>
 
+        {!canConfigureKey && (
+          <div className="p-4 rounded-xl bg-amber-500/10 border border-amber-500/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex items-start space-x-2.5 text-xs font-mono text-amber-200">
+              <AlertCircle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+              <span>
+                You must sign in or create an account (non-anonymous) to add or save a Gemini API key.
+              </span>
+            </div>
+            {onOpenAuth && (
+              <button
+                type="button"
+                onClick={onOpenAuth}
+                className="px-4 py-2 bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-mono font-bold text-xs uppercase rounded-xl flex items-center space-x-1.5 shrink-0 transition cursor-pointer"
+              >
+                <LogIn className="w-3.5 h-3.5" />
+                <span>Sign In / Create Account</span>
+              </button>
+            )}
+          </div>
+        )}
+
         <form onSubmit={handleSave} className="space-y-4">
           <div className="space-y-2">
             <div className="flex items-center justify-between">
@@ -118,7 +146,8 @@ export default function GeminiKeyPage({ onKeyChange }) {
                 value={apiKey}
                 onChange={(e) => setApiKey(e.target.value)}
                 placeholder="AIzaSy... or AQ.Ab8RN..."
-                className="w-full bg-[#090d16] border border-slate-700 focus:border-amber-400 rounded-xl px-4 py-3 text-sm font-mono text-white placeholder-slate-600 focus:outline-none transition shadow-inner"
+                disabled={!canConfigureKey}
+                className="w-full bg-[#090d16] border border-slate-700 focus:border-amber-400 rounded-xl px-4 py-3 text-sm font-mono text-white placeholder-slate-600 focus:outline-none transition shadow-inner disabled:opacity-50 disabled:cursor-not-allowed"
               />
             </div>
             <p className="text-[11px] text-slate-400 font-mono">
@@ -149,7 +178,8 @@ export default function GeminiKeyPage({ onKeyChange }) {
 
             <button
               type="submit"
-              className="px-5 py-2 bg-gradient-to-r from-amber-400 to-yellow-500 hover:from-amber-300 hover:to-yellow-400 text-black font-mono font-bold text-xs uppercase tracking-wider rounded-xl transition shadow-lg shadow-amber-500/20 flex items-center space-x-1.5 cursor-pointer"
+              disabled={!canConfigureKey}
+              className="px-5 py-2 bg-gradient-to-r from-amber-400 to-yellow-500 hover:from-amber-300 hover:to-yellow-400 text-black font-mono font-bold text-xs uppercase tracking-wider rounded-xl transition shadow-lg shadow-amber-500/20 flex items-center space-x-1.5 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
             >
               <Save className="w-3.5 h-3.5" />
               <span>Save &amp; Apply Key</span>

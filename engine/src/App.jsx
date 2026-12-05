@@ -216,7 +216,7 @@ function StandaloneCharacterRoute({ onSelectCharacter, onOpenShop }) {
 }
 
 // Teams Route wrapper to support /teams and /teams/:teamId
-function TeamsRouteWrapper({ onSelectCharacter }) {
+function TeamsRouteWrapper({ onSelectCharacter, onOpenAuth }) {
   const { teamId: paramTeamId } = useParams();
   const [searchParams] = useSearchParams();
   const initialTeamId = paramTeamId || searchParams.get('teamId') || null;
@@ -225,6 +225,7 @@ function TeamsRouteWrapper({ onSelectCharacter }) {
   return (
     <TeamsDirectory
       onSelectCharacter={onSelectCharacter}
+      onOpenAuth={onOpenAuth}
       initialTeamId={initialTeamId}
       initialView={initialView}
     />
@@ -524,15 +525,15 @@ function AppContent() {
             />
             <Route
               path="/teams"
-              element={<TeamsRouteWrapper onSelectCharacter={handleOpenCharacterModal} />}
+              element={<TeamsRouteWrapper onSelectCharacter={handleOpenCharacterModal} onOpenAuth={() => setIsAuthOpen(true)} />}
             />
             <Route
               path="/squads"
-              element={<TeamsRouteWrapper onSelectCharacter={handleOpenCharacterModal} />}
+              element={<TeamsRouteWrapper onSelectCharacter={handleOpenCharacterModal} onOpenAuth={() => setIsAuthOpen(true)} />}
             />
             <Route
               path="/teams/:teamId"
-              element={<TeamsRouteWrapper onSelectCharacter={handleOpenCharacterModal} />}
+              element={<TeamsRouteWrapper onSelectCharacter={handleOpenCharacterModal} onOpenAuth={() => setIsAuthOpen(true)} />}
             />
             <Route
               path="/adventure"
@@ -597,7 +598,7 @@ function AppContent() {
             />
             <Route
               path="/ai-key"
-              element={<GeminiKeyPage />}
+              element={<GeminiKeyPage onOpenAuth={() => setIsAuthOpen(true)} />}
             />
             <Route
               path="/mcp"
@@ -622,7 +623,7 @@ function AppContent() {
             />
             <Route
               path="/share/team/:teamId"
-              element={<TeamsRouteWrapper onSelectCharacter={handleOpenCharacterModal} />}
+              element={<TeamsRouteWrapper onSelectCharacter={handleOpenCharacterModal} onOpenAuth={() => setIsAuthOpen(true)} />}
             />
             <Route
               path="/share/:sheetId"
@@ -678,7 +679,11 @@ function AppContent() {
       {/* Gemini API Key Configuration Modal */}
       {isGeminiKeyOpen && (
         <Suspense fallback={null}>
-          <GeminiKeyModal isOpen={isGeminiKeyOpen} onClose={() => setIsGeminiKeyOpen(false)} />
+          <GeminiKeyModal
+            isOpen={isGeminiKeyOpen}
+            onClose={() => setIsGeminiKeyOpen(false)}
+            onOpenAuth={() => setIsAuthOpen(true)}
+          />
         </Suspense>
       )}
     </div>

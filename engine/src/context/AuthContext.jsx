@@ -17,6 +17,10 @@ const AuthContext = createContext(null);
 
 const ADMIN_EMAILS = ['kevindclarke@gmail.com'];
 
+export function isRegisteredUser(user) {
+  return Boolean(user && !user.isAnonymous);
+}
+
 export function isAdminUser(user) {
   if (!user || !user.email || user.emailVerified !== true) return false;
   const email = user.email.trim().toLowerCase();
@@ -195,6 +199,7 @@ export function AuthProvider({ children }) {
   return (
     <AuthContext.Provider value={{
       user,
+      isRegistered: isRegisteredUser(user),
       isAdmin: isAdminUser(user),
       loading,
       authError,

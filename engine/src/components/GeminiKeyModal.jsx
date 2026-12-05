@@ -1,9 +1,12 @@
 import React, { useState } from 'react';
-import { Key, AlertCircle, ExternalLink } from 'lucide-react';
+import { Key, AlertCircle, ExternalLink, LogIn } from 'lucide-react';
 import { getStoredGeminiApiKey, setStoredGeminiApiKey } from '../services/geminiService';
 import { setUserProperties, trackEvent } from '../utils/analytics';
+import { useAuth } from '../context/AuthContext';
 
-export default function GeminiKeyModal({ isOpen, onClose, onKeyChange }) {
+export default function GeminiKeyModal({ isOpen, onClose, onKeyChange, onOpenAuth }) {
+  const { user } = useAuth() || {};
+  const canConfigureKey = Boolean(user && !user.isAnonymous);
   const [apiKey, setApiKey] = useState(getStoredGeminiApiKey());
 
   if (!isOpen) return null;
@@ -38,6 +41,28 @@ export default function GeminiKeyModal({ isOpen, onClose, onKeyChange }) {
             Configure your personal Google AI Studio API Key to generate character portraits natively using Google&apos;s <span className="text-amber-400 font-bold">gemini-nano-banana-2.1</span> / Gemini image models.
           </p>
 
+          {!canConfigureKey && (
+            <div className="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/40 space-y-2 text-[11px] text-amber-200">
+              <div className="flex items-start space-x-1.5">
+                <AlertCircle className="w-3.5 h-3.5 text-amber-400 shrink-0 mt-0.5" />
+                <span>Sign in or create an account (non-anonymous) to configure a Gemini API key.</span>
+              </div>
+              {onOpenAuth && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    onClose();
+                    onOpenAuth();
+                  }}
+                  className="w-full py-1.5 px-3 bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-[11px] uppercase rounded-lg flex items-center justify-center space-x-1.5 transition cursor-pointer"
+                >
+                  <LogIn className="w-3.5 h-3.5" />
+                  <span>Sign In / Create Account</span>
+                </button>
+              )}
+            </div>
+          )}
+
           <div className="space-y-1">
             <label className="text-[10px] uppercase text-slate-400 font-bold block">
               Google Gemini API Key
@@ -46,9 +71,10 @@ export default function GeminiKeyModal({ isOpen, onClose, onKeyChange }) {
               type="password"
               data-clarity-mask="true"
               value={apiKey}
+              disabled={!canConfigureKey}
               onChange={(e) => setApiKey(e.target.value)}
               placeholder="AIzaSy... or AQ.Ab8RN..."
-              className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs font-mono text-white focus:outline-none focus:border-amber-400"
+              className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs font-mono text-white focus:outline-none focus:border-amber-400 disabled:opacity-50 disabled:cursor-not-allowed"
             />
           </div>
 
@@ -93,7 +119,15 @@ export default function GeminiKeyModal({ isOpen, onClose, onKeyChange }) {
           </button>
           <button
             type="button"
+            disabled={!canConfigureKey}
             onClick={() => {
+              if (!canConfigureKey) {
+                if (onOpenAuth) {
+                  onClose();
+                  onOpenAuth();
+                }
+                return;
+              }
               setStoredGeminiApiKey(apiKey);
               if (onKeyChange) onKeyChange(apiKey.trim());
               trackEvent('ai_key_configure', {
@@ -104,7 +138,7 @@ export default function GeminiKeyModal({ isOpen, onClose, onKeyChange }) {
               setUserProperties({ has_gemini_key: Boolean(apiKey && apiKey.trim()) });
               onClose();
             }}
-            className="px-4 py-1.5 bg-gradient-to-r from-amber-400 to-yellow-500 hover:from-amber-300 hover:to-yellow-400 text-black font-mono font-bold text-xs uppercase rounded-xl transition shadow-lg shadow-amber-500/20 cursor-pointer"
+            className="px-4 py-1.5 bg-gradient-to-r from-amber-400 to-yellow-500 hover:from-amber-300 hover:to-yellow-400 text-black font-mono font-bold text-xs uppercase rounded-xl transition shadow-lg shadow-amber-500/20 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
           >
             Save & Apply
           </button>
