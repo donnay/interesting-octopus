@@ -66,7 +66,7 @@ function createAdminHandlers({
       }));
       const mergedAdminPublic = mergeCanonicalWithPublicCharacters(rawPublicDocs);
       const publicCharacters = mergedAdminPublic.map((d) =>
-        sanitizeCharForTransport(d.id, d, d.authorId || "genesis-canon")
+        sanitizeCharForTransport(d.id, d, d.authorId || "XTdG7JgItJVxETeLTGiPPT1eBpy1")
       );
 
       const teams = teamsSnap.docs.map((docSnap) => ({

@@ -293,7 +293,7 @@ export async function getAdminSiteOverview(currentUser = null) {
     publicCharactersMap.set(canon.id, {
       ...merged,
       ...(directOverride ? { status: directOverride.status || 'Active' } : {}),
-      ownerUid: directOverride?.ownerUid || 'genesis-canon',
+      ownerUid: directOverride?.ownerUid || 'XTdG7JgItJVxETeLTGiPPT1eBpy1',
       isPublic: true,
       isCanonical: true
     });
