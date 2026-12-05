@@ -92,12 +92,6 @@ const ALLOWED_CHARACTER_FIRESTORE_KEYS = new Set([
   'generalNotes',
   'notes',
   'isPublic',
-  'isCanonical',
-  'canonicalBatch',
-  'canonicalGroup',
-  'aliases',
-  'legacyIds',
-  'storyAppearances',
   'controlMode',
   'aiDoctrine',
   'aiPersona',
@@ -235,17 +229,41 @@ export function mergeWithLocalShopState(char) {
   return liftVitalsAiFields(next);
 }
 
-async function syncUpdateToPublicMirror(userId, characterId, partialFields) {
+async function syncUpdateToPublicMirror(
+  userId,
+  characterId,
+  partialFields,
+  { baseCharacter = null, createIfMissing = false } = {}
+) {
   try {
     const publicRef = doc(db, 'public_characters', characterId);
     const snap = await getDoc(publicRef);
-    if (!snap.exists()) return;
+    if (!snap.exists()) {
+      if (!createIfMissing) return;
+      const seedSource = baseCharacter || getCanonicalPersonalityById(characterId);
+      if (!seedSource) return;
+      const sanitizedBase = sanitizeCharacterForFirestore(seedSource);
+      const payload = {
+        ...sanitizedBase,
+        ...partialFields,
+        id: characterId,
+        authorId: sanitizedBase.authorId || userId,
+        isPublic: true,
+        status: sanitizedBase.status || 'Active',
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp()
+      };
+      await setDoc(publicRef, payload, { merge: true });
+      return;
+    }
 
     const pubData = snap.data() || {};
     if (!pubData.authorId && userId) {
       // Legacy public_characters record missing authorId: hydrate from owner's vault doc so rules pass
       const userSnap = await getDoc(doc(db, 'users', userId, 'characters', characterId));
-      const baseDoc = userSnap.exists() ? sanitizeCharacterForFirestore(userSnap.data()) : sanitizeCharacterForFirestore(pubData);
+      const baseDoc = userSnap.exists()
+        ? sanitizeCharacterForFirestore(userSnap.data())
+        : sanitizeCharacterForFirestore(pubData);
       await setDoc(
         publicRef,
         {
@@ -269,8 +287,49 @@ async function syncUpdateToPublicMirror(userId, characterId, partialFields) {
       );
     }
   } catch (err) {
+    if (createIfMissing) throw err;
     console.warn('Could not sync update to public_characters mirror:', err);
   }
+}
+
+async function upsertCharacterPatch(userId, characterId, partialFields, baseCharacter = null) {
+  const docRef = doc(db, 'users', userId, 'characters', characterId);
+  const existingSnap = await getDoc(docRef);
+  const canonMatch = getCanonicalPersonalityById(characterId);
+  const seedBase = baseCharacter
+    ? { ...(canonMatch || {}), ...baseCharacter }
+    : canonMatch;
+
+  if (existingSnap.exists()) {
+    await setDoc(docRef, { ...partialFields, updatedAt: serverTimestamp() }, { merge: true });
+  } else if (seedBase) {
+    const sanitizedBase = sanitizeCharacterForFirestore(seedBase);
+    const fullPayload = {
+      ...sanitizedBase,
+      ...partialFields,
+      id: characterId,
+      authorId: sanitizedBase.authorId || userId,
+      isPublic: Boolean(canonMatch || seedBase.isPublic),
+      status: sanitizedBase.status || 'Active',
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp()
+    };
+    await setDoc(docRef, fullPayload, { merge: true });
+  } else {
+    await setDoc(docRef, { ...partialFields, updatedAt: serverTimestamp() }, { merge: true });
+  }
+
+  const createPublicIfMissing = Boolean(
+    canonMatch ||
+      baseCharacter?.isCanonical ||
+      baseCharacter?.isPublic ||
+      (existingSnap.exists() && existingSnap.data()?.isPublic)
+  );
+  await syncUpdateToPublicMirror(userId, characterId, partialFields, {
+    baseCharacter: seedBase,
+    createIfMissing: createPublicIfMissing
+  });
+  invalidateCharacterCaches(characterId, userId);
 }
 
 export async function saveCharacter(userId, characterData, characterId = null) {
@@ -337,17 +396,10 @@ export async function getCharacters(userId, { forceRefresh = false } = {}) {
   return rawDocs.map(c => mergeWithLocalShopState(c));
 }
 
-export async function updateCharacterNotes(userId, characterId, notesData) {
+export async function updateCharacterNotes(userId, characterId, notesData, baseCharacter = null) {
   if (!userId || !characterId) throw new Error("Authentication and character ID required to update notes.");
-  const docRef = doc(db, 'users', userId, 'characters', characterId);
   const sanitizedNotes = sanitizeCharacterForFirestore(notesData);
-  const payload = {
-    ...sanitizedNotes,
-    updatedAt: serverTimestamp()
-  };
-  await setDoc(docRef, payload, { merge: true });
-  await syncUpdateToPublicMirror(userId, characterId, sanitizedNotes);
-  invalidateCharacterCaches(characterId, userId);
+  await upsertCharacterPatch(userId, characterId, sanitizedNotes, baseCharacter);
   return true;
 }
 
@@ -368,64 +420,50 @@ export async function updateCharacterShopping(userId, characterId, shoppingUpdat
   return true;
 }
 
-export async function updateCharacterNarrative(userId, characterId, narrative) {
+export async function updateCharacterNarrative(userId, characterId, narrative, baseCharacter = null) {
   if (!userId || !characterId) throw new Error("Authentication and character ID required to update narrative.");
-  const docRef = doc(db, 'users', userId, 'characters', characterId);
   const cleanFields = { narrative: narrative || '' };
-  await setDoc(docRef, { ...cleanFields, updatedAt: serverTimestamp() }, { merge: true });
-  await syncUpdateToPublicMirror(userId, characterId, cleanFields);
-  invalidateCharacterCaches(characterId, userId);
+  await upsertCharacterPatch(userId, characterId, cleanFields, baseCharacter);
   return true;
 }
 
-export async function updateCharacterAiConfig(userId, characterId, { controlMode, aiDoctrine, aiPersona }) {
+export async function updateCharacterAiConfig(userId, characterId, { controlMode, aiDoctrine, aiPersona }, baseCharacter = null) {
   if (!userId || !characterId) throw new Error("Authentication and character ID required to update aiPC settings.");
-  const docRef = doc(db, 'users', userId, 'characters', characterId);
   const cleanFields = {
     vitals: {
+      ...(baseCharacter?.vitals || {}),
       controlMode: controlMode === 'aiPC' ? 'aiPC' : 'pc',
       aiDoctrine: aiDoctrine ? String(aiDoctrine).slice(0, 50) : 'balanced',
       aiPersona: typeof aiPersona === 'string' ? aiPersona.slice(0, 1000) : ''
     }
   };
-  await setDoc(docRef, { ...cleanFields, updatedAt: serverTimestamp() }, { merge: true });
-  await syncUpdateToPublicMirror(userId, characterId, cleanFields);
-  invalidateCharacterCaches(characterId, userId);
+  await upsertCharacterPatch(userId, characterId, cleanFields, baseCharacter);
   return true;
 }
 
-export async function updateCharacterSkills(userId, characterId, sheetSkills) {
+export async function updateCharacterSkills(userId, characterId, sheetSkills, baseCharacter = null) {
   if (!userId || !characterId) throw new Error("Authentication and character ID required to update skills.");
-  const docRef = doc(db, 'users', userId, 'characters', characterId);
   const cleanFields = { sheetSkills };
-  await setDoc(docRef, { ...cleanFields, updatedAt: serverTimestamp() }, { merge: true });
-  await syncUpdateToPublicMirror(userId, characterId, cleanFields);
-  invalidateCharacterCaches(characterId, userId);
+  await upsertCharacterPatch(userId, characterId, cleanFields, baseCharacter);
   return true;
 }
 
-export async function updateCharacterImage(userId, characterId, imageUrl, portraitSeed = null) {
+export async function updateCharacterImage(userId, characterId, imageUrl, portraitSeed = null, baseCharacter = null) {
   if (!userId || !characterId) throw new Error("Authentication and character ID required to update image.");
-  const docRef = doc(db, 'users', userId, 'characters', characterId);
   // Store portrait once in `imageUrl` and clear duplicate `aiPortrait` to halve document storage & egress
   const cleanFields = {
     imageUrl,
     aiPortrait: null,
     ...(portraitSeed != null ? { portraitSeed } : {})
   };
-  await setDoc(docRef, { ...cleanFields, updatedAt: serverTimestamp() }, { merge: true });
-  await syncUpdateToPublicMirror(userId, characterId, cleanFields);
-  invalidateCharacterCaches(characterId, userId);
+  await upsertCharacterPatch(userId, characterId, cleanFields, baseCharacter);
   return true;
 }
 
-export async function updateCharacterDamage(userId, characterId, damagePoints) {
+export async function updateCharacterDamage(userId, characterId, damagePoints, baseCharacter = null) {
   if (!userId || !characterId) throw new Error("Authentication and character ID required to update damage.");
-  const docRef = doc(db, 'users', userId, 'characters', characterId);
   const cleanFields = { damagePoints };
-  await setDoc(docRef, { ...cleanFields, updatedAt: serverTimestamp() }, { merge: true });
-  await syncUpdateToPublicMirror(userId, characterId, cleanFields);
-  invalidateCharacterCaches(characterId, userId);
+  await upsertCharacterPatch(userId, characterId, cleanFields, baseCharacter);
   return true;
 }
 

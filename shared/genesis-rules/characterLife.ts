@@ -16,9 +16,13 @@ import {
   lookupTable2_7GravityMods,
   lookupTable2_9EncumbranceEnduranceHours,
   lookupTable2_10Heat,
+  lookupTable2_10PlusCold,
   RACIAL_AGE_VARIANCE_TABLE_2_8,
   SPECIES_XENO_LIFE_TRAITS,
-  type AgeBracketName
+  TABLE_2_10_PLUS_COLD_ROWS,
+  TABLE_2_11_PLUS_COLD_MODIFIERS,
+  type AgeBracketName,
+  type Table2_10PlusColdResult
 } from './tables/lifeTables.js';
 import {
   ATTRIBUTE_RECOVERY_PCT_PER_DAY,
@@ -196,7 +200,10 @@ export {
   lookupTable2_6TimeDivisor,
   lookupTable2_7GravityMods,
   lookupTable2_9EncumbranceEnduranceHours,
-  lookupTable2_10Heat
+  lookupTable2_10Heat,
+  lookupTable2_10PlusCold,
+  TABLE_2_10_PLUS_COLD_ROWS,
+  TABLE_2_11_PLUS_COLD_MODIFIERS
 };
 
 export function calcEncumbranceEfficiency(params: {
@@ -316,6 +323,72 @@ export function calcPerceivedHeatTempC(
     windModC,
     shadeModC,
     coolingModC
+  };
+}
+
+/**
+ * Regulum+ (Non-Canonical v5 Expansion) Table #2.11+ - Daily Cold Exposure perceived temp (°C).
+ */
+export function calcPerceivedColdTempC(
+  params: {
+    airTempC?: number;
+    windKmh?: number;
+    shelter?: string;
+    clothingMode?: string;
+    wet?: boolean;
+    motionless?: boolean;
+  } = {},
+  charMetrics: ReturnType<typeof getCharacterMetrics>,
+  armorIdOverride: string | null = null
+) {
+  const airTempC = Number(params.airTempC ?? -20);
+  const windKmh = Math.max(0, Number(params.windKmh ?? 25));
+  const windChillC = Math.round(airTempC - windKmh * 0.45);
+  const clothingMode = params.clothingMode || 'suit_auto';
+  const activeArmorId =
+    clothingMode === 'suit_auto' ? armorIdOverride || charMetrics?.armorId || 'none' : clothingMode;
+
+  let attireModC = 0;
+  let attireLabel = 'Standard / Light Clothing (+0°C)';
+  const isSealedVacSuit = activeArmorId === 'vacSuit';
+  if (isSealedVacSuit) {
+    attireModC = 45;
+    attireLabel = 'VAC Suit (+45°C thermal seal)';
+  } else if (activeArmorId === 'livingArmor') {
+    attireModC = 25;
+    attireLabel = 'Living Armor / Arctic Suit (+25°C)';
+  } else if (activeArmorId === 'heavy_cold_clothing') {
+    attireModC = 15;
+    attireLabel = 'Heavy Cold-Weather Clothing (+15°C)';
+  } else if (
+    activeArmorId === 'armoredVest' ||
+    activeArmorId === 'prismSuit' ||
+    activeArmorId === 'moderate_clothing'
+  ) {
+    attireModC = 10;
+    attireLabel = 'Layered / Armored Thermal (+10°C)';
+  }
+
+  const shelterModC =
+    params.shelter === 'heated' ? 30 : params.shelter === 'windbreak' ? 10 : 0;
+  const wetModC = params.wet ? -10 : 0;
+  const motionlessModC = params.motionless ? -5 : 0;
+  const speciesColdBonus = charMetrics?.xeno?.coldToleranceBonus ?? 0;
+
+  const perceivedTempC = Number(
+    (windChillC + attireModC + shelterModC + wetModC + motionlessModC + speciesColdBonus).toFixed(1)
+  );
+
+  return {
+    perceivedTempC,
+    windChillC,
+    speciesColdBonus,
+    attireModC,
+    attireLabel,
+    shelterModC,
+    wetModC,
+    motionlessModC,
+    isSealedVacSuit
   };
 }
 
@@ -517,7 +590,7 @@ export interface SkillCheckInput {
   woundPenaltyPct?: number;
   actionDomain?: 'physical' | 'mental';
   perceivedTempC?: number;
-  heatImpactKind?: 'MOVE' | 'PER' | 'AIM' | 'BRAWL' | 'NONE';
+  heatImpactKind?: 'MOVE' | 'PER' | 'AIM' | 'BRAWL' | 'AG' | 'NONE';
   // Procedure 3 (Xeno-Disciplines Special Case)
   xenoAvailablePowerPoints?: number;
   xenoPowerPointsExpended?: number;
@@ -553,15 +626,22 @@ export function resolveSkillCheck(input: SkillCheckInput) {
       ? Math.round(rawWoundPct * (input.actionDomain === 'mental' ? 0.5 : 0.25))
       : 0;
 
-  // Heat modifier (Table #2.10)
-  const heatTable =
-    input.perceivedTempC !== undefined ? lookupTable2_10Heat(input.perceivedTempC) : null;
+  // Temperature modifiers (Heat Table #2.10 or Regulum+ Cold Table #2.10+)
+  const rawTemp = input.perceivedTempC;
+  const heatTable = rawTemp !== undefined && rawTemp >= 0 ? lookupTable2_10Heat(rawTemp) : null;
+  const coldTable = rawTemp !== undefined && rawTemp < 0 ? lookupTable2_10PlusCold(rawTemp) : null;
   let heatPenaltyPct = 0;
   if (heatTable && input.heatImpactKind && input.heatImpactKind !== 'NONE') {
     if (input.heatImpactKind === 'MOVE') heatPenaltyPct = heatTable.movePenaltyPct;
     else if (input.heatImpactKind === 'PER') heatPenaltyPct = heatTable.perPenaltyPct;
     else if (input.heatImpactKind === 'AIM') heatPenaltyPct = heatTable.aimPenaltyPct;
     else if (input.heatImpactKind === 'BRAWL') heatPenaltyPct = heatTable.brawlPenaltyPct;
+  } else if (coldTable && input.heatImpactKind && input.heatImpactKind !== 'NONE') {
+    if (input.heatImpactKind === 'AG' || input.heatImpactKind === 'AIM') {
+      heatPenaltyPct = coldTable.agAimPenaltyPct;
+    } else if (input.heatImpactKind === 'MOVE') heatPenaltyPct = coldTable.movePenaltyPct;
+    else if (input.heatImpactKind === 'PER') heatPenaltyPct = coldTable.perPenaltyPct;
+    else if (input.heatImpactKind === 'BRAWL') heatPenaltyPct = coldTable.brawlPenaltyPct;
   }
 
   const effectiveAptitude = Math.max(
@@ -574,14 +654,23 @@ export function resolveSkillCheck(input: SkillCheckInput) {
   );
 
   let adversity = Math.max(0, Number(input.totalAdversity ?? 1));
-  const tablesConsulted = ['Table #2.1 Skill Resolution', 'Table #2.10 Heat', 'Chapter 2 Performance Points'];
+  const tablesConsulted = [
+    'Table #2.1 Skill Resolution',
+    coldTable ? 'Regulum+ Table #2.10+ Cold' : 'Table #2.10 Heat',
+    'Chapter 2 Performance Points'
+  ];
   const modifiers: Array<{ label: string; value: number | string }> = [
     { label: 'Base Skill Aptitude', value: baseAptitude },
     { label: `Category Experience (${category})`, value: baseCategoryExp },
     { label: 'Encumbrance Efficiency Multiplier', value: eff },
     { label: 'Segment AP', value: segInfo.ap },
     { label: `Wound Deduction (${input.actionDomain ?? 'physical'})`, value: -woundReductionPct },
-    { label: `Heat Penalty (${input.heatImpactKind ?? 'NONE'})`, value: -heatPenaltyPct }
+    {
+      label: coldTable
+        ? `Cold Penalty (${input.heatImpactKind ?? 'NONE'})`
+        : `Heat Penalty (${input.heatImpactKind ?? 'NONE'})`,
+      value: -heatPenaltyPct
+    }
   ];
   const formulas: string[] = [];
 
@@ -690,6 +779,18 @@ export function resolveSkillCheck(input: SkillCheckInput) {
           h2oMultiplier: heatTable.h2oMultiplier
         }
       : null,
+    coldModifiers: coldTable
+      ? {
+          canonTier: 'regulum_plus' as const,
+          perceivedTempC: input.perceivedTempC,
+          bracketC: coldTable.bracketC,
+          agAimPenaltyPct: coldTable.agAimPenaltyPct,
+          movePenaltyPct: coldTable.movePenaltyPct,
+          perPenaltyPct: coldTable.perPenaltyPct,
+          brawlPenaltyPct: coldTable.brawlPenaltyPct,
+          frostbiteRiskPctPerHour: coldTable.frostbiteRiskPctPerHour
+        }
+      : null,
     performanceTickAwarded: { category, amount: 1 },
     updatedCharacter,
     mathAudit: roller.buildMathAudit({
@@ -713,6 +814,12 @@ export interface EncumbranceAndTravelInput {
   extraMassKg?: number;
   terrainSpeedMultiplier?: number;
   perceivedTempC?: number;
+  airTempC?: number;
+  windKmh?: number;
+  shelter?: 'none' | 'windbreak' | 'heated';
+  wet?: boolean;
+  motionless?: boolean;
+  coldClothingMode?: string;
   previewAttributeScore?: number;
   previewSkillPlusExp?: number;
 }
@@ -738,12 +845,36 @@ export function resolveEncumbranceAndTravel(input: EncumbranceAndTravelInput) {
     Math.max(1, carriedMassKg)
   );
 
-  // Temperature & terrain velocity scaling
+  // Temperature & terrain velocity scaling (Table #2.10 Heat or Regulum+ Table #2.10+ Cold)
   const heatTable =
-    input.perceivedTempC !== undefined ? lookupTable2_10Heat(input.perceivedTempC) : null;
+    input.perceivedTempC !== undefined && input.perceivedTempC >= 0
+      ? lookupTable2_10Heat(input.perceivedTempC)
+      : null;
+  let coldCalc: ReturnType<typeof calcPerceivedColdTempC> | null = null;
+  let coldTable: Table2_10PlusColdResult | null = null;
+  if (input.perceivedTempC !== undefined && input.perceivedTempC < 0) {
+    coldTable = lookupTable2_10PlusCold(input.perceivedTempC);
+  } else if (input.perceivedTempC === undefined && input.airTempC !== undefined && input.airTempC < 0) {
+    coldCalc = calcPerceivedColdTempC(
+      {
+        airTempC: input.airTempC,
+        windKmh: input.windKmh,
+        shelter: input.shelter,
+        wet: input.wet,
+        motionless: input.motionless,
+        clothingMode: input.coldClothingMode
+      },
+      metrics,
+      armorId
+    );
+    coldTable = lookupTable2_10PlusCold(coldCalc.perceivedTempC);
+  }
   const moveHeatMult = heatTable ? Math.max(0.05, 1 - heatTable.movePenaltyPct / 100) : 1;
+  const moveColdMult = coldTable ? Math.max(0.05, 1 - coldTable.movePenaltyPct / 100) : 1;
   const terrainMult = Math.max(0.1, Math.min(2.0, Number(input.terrainSpeedMultiplier ?? 1)));
-  const nominalWalkKmh = Number(((2.5 + metrics.stats.MOVE * 0.04) * terrainMult * moveHeatMult).toFixed(2));
+  const nominalWalkKmh = Number(
+    ((2.5 + metrics.stats.MOVE * 0.04) * terrainMult * moveHeatMult * moveColdMult).toFixed(2)
+  );
 
   // Solve Newtonian travel equation (D = V * T, T = D / V, V = D / T)
   let solveFor = input.solveFor;
@@ -801,14 +932,17 @@ export function resolveEncumbranceAndTravel(input: EncumbranceAndTravelInput) {
     tablesConsulted: [
       'Table #2.9 Encumbrance Level',
       'Chapter 2 Movement (D = V * T)',
-      ...(heatTable ? ['Table #2.10 Heat'] : [])
+      ...(heatTable ? ['Table #2.10 Heat'] : []),
+      ...(coldTable ? ['Regulum+ Table #2.10+ Cold'] : []),
+      ...(coldCalc ? ['Regulum+ Table #2.11+ Daily Cold Exposure'] : [])
     ],
     modifiers: [
       { label: 'Carried Mass (kg)', value: carriedMassKg },
       { label: 'Rated Mass Limit (PS / 2)', value: ratedLoadKg },
       { label: 'Table #2.9 Endurance Limit (hrs)', value: ratedDurationHours },
       { label: 'Terrain Multiplier', value: terrainMult },
-      { label: 'Heat MOVE Multiplier', value: moveHeatMult }
+      { label: 'Heat MOVE Multiplier', value: moveHeatMult },
+      ...(coldTable ? [{ label: 'Cold MOVE Multiplier', value: moveColdMult }] : [])
     ],
     formulas: [
       `weightFactor=${weightFactor.toFixed(2)}, timeFactor=${timeFactor.toFixed(2)}`,
@@ -839,6 +973,13 @@ export function resolveEncumbranceAndTravel(input: EncumbranceAndTravelInput) {
     effectiveAttributePreview,
     effectiveSkillPlusExpPreview,
     waterLitersPerHour: Number((1.0 * (heatTable?.h2oMultiplier ?? 1)).toFixed(2)),
+    coldModifiers: coldTable
+      ? {
+          canonTier: 'regulum_plus' as const,
+          perceivedTempC: coldCalc ? coldCalc.perceivedTempC : input.perceivedTempC,
+          ...coldTable
+        }
+      : null,
     updatedCharacter,
     mathAudit
   };
@@ -1379,10 +1520,19 @@ export const SCENE_LIFE_DEFAULTS: Record<string, Record<string, unknown>> = {
   'deep-jungle-pursuit': { recommendedEventId: 'heat_exposure', airTempC: 39, humidityPct: 84, windKmh: 5, localGravityG: 1.0, atmosphere: 'spore_dense', radiationIntensity: 0.6, loadKg: 24, durationHours: 3.5 }
 };
 
-export const LIFE_EVENT_CATALOG = [
+export interface LifeEventCatalogEntry {
+  id: string;
+  title: string;
+  shortLabel: string;
+  citation: string;
+  description: string;
+  canonTier?: 'canonical' | 'regulum_plus';
+}
+
+export const LIFE_EVENT_CATALOG: LifeEventCatalogEntry[] = [
   { id: 'encumbered_walk', title: 'Encumbered Walk & Forced March', shortLabel: 'Encumbered Walk', citation: 'Chapter 2 • Movement (D = V × T) & Table #2.9', description: 'Test sustained march endurance and Efficiency % while hauling heavy gear over distance and hours.' },
   { id: 'heat_exposure', title: 'Heat Exposure & Hyperthermia', shortLabel: 'Heat Exposure', citation: 'Tables #2.10 & #2.11 • Daily Perceived Temp & Continued Heat', description: 'Calculate perceived heat from ambient °C, humidity, wind, shade, load, and suit thermal load.' },
-  { id: 'cold_exposure', title: 'Cold Exposure & Cryogenic Wind', shortLabel: 'Cold Exposure', citation: 'Chapter 2 • Hypothermia & Wind-Chill Endurance', description: 'Resist sub-zero chill and wind gusts across exposed perimeter watches or alpine terrain.' },
+  { id: 'cold_exposure', title: 'Cold Exposure & Cryogenic Wind', shortLabel: 'Cold Exposure', citation: 'Regulum+ • Tables #2.10+ & #2.11+ • Cold & Cryogenic Exposure', description: 'Calculate perceived sub-zero chill from ambient °C, wind, shelter, cold gear, and species tolerance (non-canonical v5 expansion).', canonTier: 'regulum_plus' },
   { id: 'gravity_atmosphere', title: 'Gravity Shift, Atmosphere & Radiation', shortLabel: 'Gravity & Atmosphere', citation: 'Table #2.7 Gravity Modifiers • Respiration & Burns', description: 'Adapt to alien gravity differentials, toxic/thin atmosphere breaches, and radiation burn exposure.' },
   { id: 'wounds_shock_recovery', title: 'Wounds, Shock & Recovery Triage', shortLabel: 'Wounds & Healing', citation: 'Chapter 2 • Unconsciousness, Shock & Recovery Rate', description: 'Resist wound blackout (-10% DP on CO), cumulative shock/infection, and compute daily healing recovery.' },
   { id: 'skill_trial', title: 'Skill, Attribute & Focus Trial', shortLabel: 'Skill / Focus Trial', citation: 'Tables #2.1 Skill Resolution & #2.6 Time Divisor', description: 'Resolve any non-combat operational task against Adversity Factor, speed up execution time, and earn Performance Ticks.' },
@@ -1478,23 +1628,44 @@ export function resolveLifeEventForCharacter(
     formulaBreakdown = `Table #2.11 = ${params.airTempC ?? 35}°C + 0.5×${params.humidityPct ?? 60}% - ${c.xeno.heatBaseOffsetC}°C(${c.speciesLabel}) + ${heat.attireModC}(${heat.attireLabel}) = ${heat.perceivedTempC}°C • Save Target = ${targetPct}%`;
     narrative = `${c.name} (${c.ageDescriptor}, ${c.speciesLabel} ${c.occupation}) endures ${heat.perceivedTempC}°C perceived heat in ${sceneTitle} while wearing ${heat.attireLabel}. With ${c.xeno.anatomyCue} and Constitution ${c.stats.CO}, ${passed ? `they regulate core stress cleanly (roll ${roll} <= ${targetPct}%), holding AIM to -${t210.aimPenaltyPct}% and MOVE to -${t210.movePenaltyPct}% while consuming ×${t210.h2oMultiplier} normal water.` : `oppressive thermal shimmer overwhelms their stamina (roll ${roll} vs ${targetPct}%), infusing dizziness alongside Table #2.10 penalties (-${t210.movePenaltyPct}% MOVE, -${t210.perPenaltyPct}% PER, -${t210.aimPenaltyPct}% AIM).`}`;
   } else if (eventId === 'cold_exposure') {
-    const airTempC = Number(params.airTempC ?? -20);
-    const windKmh = Math.max(0, Number(params.windKmh ?? 25));
-    const windChillC = Math.round(airTempC - windKmh * 0.45);
-    const suitColdBonus = c.armorId === 'vacSuit' ? 45 : c.armorId === 'livingArmor' ? 25 : c.armorId === 'armoredVest' ? 10 : params.shelter === 'heated' ? 30 : 0;
-    targetPct = clampPct(c.stats.CO + c.xeno.coldToleranceBonus + suitColdBonus + Math.min(0, Math.round(windChillC / 2)));
+    const cold = calcPerceivedColdTempC(params as Record<string, never>, c, c.armorId);
+    const t210Cold = lookupTable2_10PlusCold(cold.perceivedTempC);
+    const tempSeverityMod = cold.perceivedTempC <= -40 ? -15 : cold.perceivedTempC <= -25 ? 0 : 15;
+    targetPct = clampPct(c.stats.CO + tempSeverityMod);
     const passed = roll <= targetPct;
-    const agilityDrop = passed ? 0 : Math.min(40, Math.abs(Math.min(0, windChillC)) / 2);
-    outcomeLabel = passed ? `Thermal Seal Held (${windChillC}°C Wind Chill)` : `Hypothermia Shiver (${windChillC}°C Wind Chill)`;
-    severity = passed ? 'emerald' : windChillC <= -35 ? 'rose' : 'amber';
+    const coDelta = cold.perceivedTempC <= -40 ? (passed ? '-5 CO / 15m' : '-15 CO / 15m') : 'Stable CO';
+    const frostbiteRisk = cold.isSealedVacSuit ? 0 : t210Cold.frostbiteRiskPctPerHour;
+    outcomeLabel = t210Cold.immobilized
+      ? 'Cryogenic Seize Risk (-100°C)'
+      : passed
+        ? `Thermal Seal Held (${cold.perceivedTempC}°C Perceived)`
+        : `Hypothermia Strain (${cold.perceivedTempC}°C Perceived)`;
+    severity =
+      t210Cold.immobilized || (!passed && cold.perceivedTempC <= -40)
+        ? 'rose'
+        : cold.perceivedTempC <= -25 || !passed
+          ? 'amber'
+          : 'emerald';
     metrics = [
-      { label: 'Effective Wind Chill', value: `${windChillC}°C` },
-      { label: 'Species / Suit Buffer', value: `+${c.xeno.coldToleranceBonus} Xeno / +${suitColdBonus} Gear` },
-      { label: 'Hypothermia Save', value: `${roll} vs ${targetPct}%` },
-      { label: 'AG / MOVE Impact', value: passed ? 'None' : `-${Math.round(agilityDrop)}%` }
+      {
+        label: 'Perceived Cold',
+        value: `${cold.perceivedTempC}°C (Table #2.10+ row ${t210Cold.bracketC}°C)`
+      },
+      {
+        label: 'AG / AIM & MOVE',
+        value: `-${t210Cold.agAimPenaltyPct}% / -${t210Cold.movePenaltyPct}%`
+      },
+      {
+        label: 'PER / BRAWL',
+        value: `-${t210Cold.perPenaltyPct}% / -${t210Cold.brawlPenaltyPct}%`
+      },
+      {
+        label: 'Frostbite / CO',
+        value: `${frostbiteRisk}%/hr • ${coDelta}`
+      }
     ];
-    formulaBreakdown = `Wind Chill ≈ ${windChillC}°C • Save = CO(${c.stats.CO}) + Xeno(${c.xeno.coldToleranceBonus}) + Suit(${suitColdBonus}) = ${targetPct}%`;
-    narrative = `Sub-zero winds at ${windChillC}°C lash across ${sceneTitle}, testing ${c.name} (${c.ageDescriptor}, ${c.speciesLabel} ${c.occupation}, CO ${c.stats.CO} / AG ${c.stats.AG}) inside their ${c.armorName}. ${passed ? `Backed by ${c.xeno.staminaFlavor} and insulated seals, they flex stiffened joints cleanly (roll ${roll} <= ${targetPct}%).` : `Bitterness seeps around seals into their ${c.xeno.anatomyCue} (roll ${roll} vs ${targetPct}%), costing -${Math.round(agilityDrop)}% fine Agility.`} ${agePhrase}.`;
+    formulaBreakdown = `Regulum+ Table #2.11+ = ${params.airTempC ?? -20}°C − round(0.45×${params.windKmh ?? 25}) + ${cold.attireModC}(${cold.attireLabel}) + ${cold.shelterModC}(Shelter) + ${cold.wetModC + cold.motionlessModC}(Cond) + ${cold.speciesColdBonus}(${c.speciesLabel}) = ${cold.perceivedTempC}°C • Save = ${targetPct}%`;
+    narrative = `Sub-zero winds at ${cold.windChillC}°C wind chill lash across ${sceneTitle}, testing ${c.name} (${c.ageDescriptor}, ${c.speciesLabel} ${c.occupation}, CO ${c.stats.CO} / AG ${c.stats.AG}) in ${cold.attireLabel} (perceived ${cold.perceivedTempC}°C per Regulum+ Table #2.11+). ${passed ? `Backed by ${c.xeno.staminaFlavor} and thermal buffering, they hold steady (roll ${roll} <= ${targetPct}%), limiting cold strain to Table #2.10+ (-${t210Cold.agAimPenaltyPct}% AG/AIM, -${t210Cold.movePenaltyPct}% MOVE).` : `Freezing strain bites into their ${c.xeno.anatomyCue} (roll ${roll} vs ${targetPct}%), compounding Table #2.10+ penalties (-${t210Cold.agAimPenaltyPct}% AG/AIM, -${t210Cold.movePenaltyPct}% MOVE, ${frostbiteRisk}%/hr frostbite risk).`} ${agePhrase}.`;
   } else if (eventId === 'gravity_atmosphere') {
     const localG = Number(params.localGravityG ?? 1.0);
     const gDiff = localG - c.xeno.homeworldG;
@@ -1602,6 +1773,7 @@ export function resolveLifeEventForCharacter(
     id: `life-${c.id}-${Date.now()}-${roll}`,
     eventId: eventMeta.id,
     eventTitle: eventMeta.title,
+    canonTier: eventMeta.canonTier || 'canonical',
     tableCitation: eventMeta.citation,
     character: c,
     roll,

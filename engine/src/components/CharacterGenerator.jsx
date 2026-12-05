@@ -32,6 +32,7 @@ import {
   setStoredGeminiApiKey 
 } from '../services/geminiService';
 import { optimizeImageForStorage } from '../utils/imageOptimizer';
+import { resolvePortraitForPersistence } from '../services/portraitStorageService';
 import GeminiKeyModal from './GeminiKeyModal';
 import CharacterPortraitPanel from './chargen/CharacterPortraitPanel';
 import { Dices, Save, RefreshCw, CheckCircle, Sparkles, User, Award, ShieldAlert, HeartPulse, BookOpen, Layers, Wand2, Image as ImageIcon, FileText, Key, AlertCircle, ExternalLink, Upload, ShoppingBag, Bot } from 'lucide-react';
@@ -459,8 +460,11 @@ export default function CharacterGenerator({ onSaveSuccess, onOpenAuth, onOpenSh
     setSaving(true);
     setSaveStatus('');
     try {
-      // Optimize image data URL if present to ensure it complies with Firestore's 1MB limit
-      const optimizedImageUrl = await optimizeImageForStorage(imageUrl);
+      // Upload portrait binary to Cloud Storage (or compress inline fallback) before writing Firestore URL
+      const optimizedImageUrl = await resolvePortraitForPersistence(imageUrl, {
+        userId: user.uid,
+        characterId: null
+      });
 
       const parsedSeed = (portraitSeed != null && !isNaN(Number(portraitSeed)))
         ? Math.abs(Math.floor(Number(portraitSeed)))

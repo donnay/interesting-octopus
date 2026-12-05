@@ -6,6 +6,23 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+## [1.45.0] - 2026-12-04
+
+### Added
+- **`Regulum+` Non-Canonical Expansion: Table #2.10+ & #2.11+ Cold & Cryogenic Exposure** (`shared/genesis-rules/tables/lifeTables.ts`, `shared/genesis-rules/characterLife.ts`, `mcp-combat/src/server/lifeTools.ts`, `mcp-combat/src/server/resources.ts`, `engine/src/components/CharacterLife.jsx`, `src/assets/css/site-chrome.css`, `src/regulum/character-life/char-life-tables/index.html`, `scripts/build-rulebook-pdf.mjs`, `mcp-combat/tests/phase1.characterLife.test.ts`, `engine/src/components/__tests__/CharacterLife.test.jsx`):
+  - Established the **`Regulum+`** (`data-canon="regulum-plus"`, `.regulum-plus-block`) visual differentiation standard for optional v5 rules outside the original print *Caudex Regulum*, with a dashed cyan rail, `REGULUM+ · NON-CANONICAL EXPANSION` badge, print-ready addendum styling, and automatic exclusion from `Genesis-RPG-Original-Rulebook.pdf`.
+  - Added **Table #2.10+ (Cold & Cryogenic Exposure)** (`0°C` down to `–100°C` perceived temperature, scaling **AG / AIM**, **MOVE**, **PER**, **BRAWL**, and hourly **Frostbite Risk**) and **Table #2.11+ (Daily Cold Exposure)** inline directly beneath Bixx's Heat example in *Caudex Regulum* Chapter 2.
+  - Wired deterministic parity across `shared/genesis-rules`, `theEngine` (`/machina/life` with `REGULUM+` badge and Cold Attire / Windbreak / Wet / Motionless controls), and the Caudex Machina MCP server (`character_life_skill_check`, `character_life_encumbrance_and_travel`, and `genesis://tables/character-life` `REGULUM_PLUS_EXPANSIONS`).
+- **Firebase Cloud Storage Portrait Hosting (`storage.rules`, `portraitStorageService`)** (`storage.rules`, `firebase.json`, `.gitlab-ci.yml`, `engine/src/firebase.js`, `engine/src/services/portraitStorageService.js`, `engine/src/services/portraitStorageService.test.js`, `engine/src/components/CharacterSheetView.jsx`, `engine/src/components/CharacterGenerator.jsx`, `engine/src/components/ManualCharacterCreator.jsx`, `engine/src/components/TeamsDirectory.jsx`):
+  - Migrated custom and AI-generated portrait uploads to Firebase Cloud Storage (`portraits/canonical/*`, `portraits/users/*`, `portraits/teams/*`) and stored only short HTTPS download URLs in Firestore `imageUrl`, eliminating the 500 KB / 1 MiB document size ceiling (with graceful fallback to inline compression if unauthenticated or offline).
+  - Added `storage.rules` (up to 10 MB `image/*` validation, staff gating on canonical portraits, owner gating on user portraits) and wired `storage` into `firebase.json` and `.gitlab-ci.yml` production deploys.
+
+### Fixed
+- **Canonical Personality Portrait & Sheet Cloud Persistence (`vaughn-marie-pendleton`, etc.)** (`engine/src/services/characterService.js`, `engine/src/services/characterService.test.js`, `engine/src/components/CharacterSheetView.jsx`, `engine/src/utils/imageOptimizer.js`):
+  - Removed static-only canonical metadata keys (`isCanonical`, `canonicalBatch`, `canonicalGroup`, `aliases`, `legacyIds`, `storyAppearances`) from `ALLOWED_CHARACTER_FIRESTORE_KEYS` so sanitized character payloads match `firestore.rules` (`baseCharacterFields()`), while `mergeSingleCanonicalPersonality()` continues re-attaching them on read.
+  - Updated `upsertCharacterPatch()` and `syncUpdateToPublicMirror()` across `updateCharacterImage`, `updateCharacterNotes`, `updateCharacterNarrative`, `updateCharacterAiConfig`, `updateCharacterSkills`, and `updateCharacterDamage` to seed missing vault and `public_characters` documents for canonical/public characters with full required fields (`name`, `sex`, `raceKey`, `attributes`, `authorId`) instead of sending invalid partial merge payloads or silently skipping missing `public_characters` docs.
+  - Hardened `optimizeImageForStorage()` with a multi-step resize/quality loop so uploaded JPEG portraits stay strictly under Firestore's 500,000-character field limit when inline fallback is used.
+
 ## [1.44.0] - 2026-12-04
 
 ### Added

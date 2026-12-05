@@ -521,3 +521,66 @@ export function lookupTable2_10Heat(perceivedTempC = 0): Table2_10HeatResult {
     h2oMultiplier
   };
 }
+
+/**
+ * Regulum+ (Non-Canonical v5 Expansion) Table #2.10+ - Cold & Cryogenic Exposure Penalties.
+ * Mirrors Table #2.10 below 0°C perceived temperature with primary impact on Agility / Aim.
+ */
+export interface Table2_10PlusColdResult {
+  bracketC: number;
+  agAimPenaltyPct: number;
+  movePenaltyPct: number;
+  perPenaltyPct: number;
+  brawlPenaltyPct: number;
+  immobilized: boolean;
+  frostbiteRiskPctPerHour: number;
+}
+
+export function lookupTable2_10PlusCold(perceivedTempC = 0): Table2_10PlusColdResult {
+  const temp = Number(perceivedTempC) || 0;
+  if (temp >= 0) {
+    return {
+      bracketC: 0,
+      agAimPenaltyPct: 0,
+      movePenaltyPct: 0,
+      perPenaltyPct: 0,
+      brawlPenaltyPct: 0,
+      immobilized: false,
+      frostbiteRiskPctPerHour: 0
+    };
+  }
+  const mag = Math.min(100, Math.max(5, Math.ceil(Math.abs(temp) / 5) * 5));
+  const bracketC = -mag;
+  const agAimPenaltyPct = mag;
+  const movePenaltyPct = Math.max(0, mag - 5);
+  const perPenaltyPct = Math.max(0, mag - 10);
+  const brawlPenaltyPct = Math.max(0, mag - 15);
+  const frostbiteRiskPctPerHour = mag >= 20 ? mag - 15 : 0;
+
+  return {
+    bracketC,
+    agAimPenaltyPct,
+    movePenaltyPct,
+    perPenaltyPct,
+    brawlPenaltyPct,
+    immobilized: mag >= 100,
+    frostbiteRiskPctPerHour
+  };
+}
+
+export const TABLE_2_10_PLUS_COLD_ROWS: Table2_10PlusColdResult[] = Array.from(
+  { length: 21 },
+  (_, idx) => lookupTable2_10PlusCold(-idx * 5)
+);
+
+export const TABLE_2_11_PLUS_COLD_MODIFIERS: Array<{ modifierC: number; condition: string }> = [
+  { modifierC: 45, condition: 'When wearing a sealed VAC-suit' },
+  { modifierC: 25, condition: 'When wearing Living Armor or Arctic Thermal Suit' },
+  { modifierC: 15, condition: 'When wearing heavy cold-weather clothing / insulated parka' },
+  { modifierC: 10, condition: 'When wearing an Armored Vest or moderate layered clothing' },
+  { modifierC: 0, condition: 'When wearing standard or light clothing (baseline)' },
+  { modifierC: 30, condition: 'Inside a field heater or emergency thermal shelter' },
+  { modifierC: 10, condition: 'Behind a terrain windbreak / sheltered cove' },
+  { modifierC: -10, condition: 'When clothing is soaked / damp mist exposure' },
+  { modifierC: -5, condition: 'When exhausted or standing a motionless perimeter watch' }
+];

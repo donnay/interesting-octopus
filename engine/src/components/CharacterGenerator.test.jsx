@@ -24,6 +24,10 @@ vi.mock('../utils/imageOptimizer', () => ({
   optimizeImageForStorage: vi.fn(async (url) => url || '')
 }));
 
+vi.mock('../services/portraitStorageService', () => ({
+  resolvePortraitForPersistence: vi.fn(async (val) => (typeof val === 'string' ? val : ''))
+}));
+
 vi.mock('../utils/analytics', () => ({
   trackEvent: (...args) => mockTrackEvent(...args),
   setUserProperties: vi.fn(),

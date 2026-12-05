@@ -9,10 +9,12 @@ import {
 } from '../../data/adventuresCatalog';
 import {
   calcEncumbranceEfficiency,
+  calcPerceivedColdTempC,
   calcPerceivedHeatTempC,
   getCharacterAgeInfo,
   getCharacterMetrics,
   lookupTable2_10Heat,
+  lookupTable2_10PlusCold,
   lookupTable2_7GravityMods
 } from '../../data/characterLifeEngine';
 
@@ -161,5 +163,54 @@ describe('CharacterLife UI Component (/machina/life)', () => {
     fireEvent.click(screen.getByRole('button', { name: /Roll Life Event/i }));
 
     expect(screen.getByText(/Session Character Life Log \(6\)/i)).toBeInTheDocument();
+  });
+
+  it('reproduces Regulum+ Table #2.10+ Cold Exposure parity and marks cold_exposure with the REGULUM+ badge in UI', () => {
+    const squad = STARTER_TEAMS[0];
+    const sednaOperative = getCharacterMetrics(
+      {
+        id: 'sedna-human',
+        name: 'Scout',
+        raceKey: 'human',
+        attributes: { ps: 50, ag: 50, co: 50, pr: 50 },
+        vitals: { age: 25 }
+      },
+      { armorId: 'none' }
+    );
+    const cold = calcPerceivedColdTempC(
+      { airTempC: -32, windKmh: 35, clothingMode: 'heavy_cold_clothing', shelter: 'none' },
+      sednaOperative
+    );
+    expect(cold.perceivedTempC).toBe(-33);
+    const t210Cold = lookupTable2_10PlusCold(cold.perceivedTempC);
+    expect(t210Cold.bracketC).toBe(-35);
+    expect(t210Cold.agAimPenaltyPct).toBe(35);
+    expect(t210Cold.movePenaltyPct).toBe(30);
+
+    window.sessionStorage.setItem(
+      ACTIVE_ADVENTURE_CONTEXT_KEY,
+      JSON.stringify({
+        team: squad,
+        characters: squad.members,
+        adventureId: 'carakuss-frontier',
+        scenarioId: '',
+        sceneId: 'sedna-perimeter',
+        procedure: 2
+      })
+    );
+
+    render(
+      <MemoryRouter initialEntries={['/life']}>
+        <Routes>
+          <Route path="/life" element={<CharacterLife onSelectCharacter={vi.fn()} onOpenAuth={vi.fn()} />} />
+        </Routes>
+      </MemoryRouter>
+    );
+
+    expect(screen.getByText(/REGULUM\+ · EXPANDED RULE/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/Cold Attire \/ Gear/i)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /Roll Life Event/i }));
+    expect(screen.getAllByText(/Table #2\.10\+ row/i).length).toBeGreaterThan(0);
   });
 });

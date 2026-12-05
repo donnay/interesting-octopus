@@ -114,8 +114,8 @@ const SkillCheckInputSchema = z.object({
   segmentKey: z.string().optional().describe('Damaged segment key to compute exact Ability Percentage AP.'),
   woundPenaltyPct: z.number().min(0).max(100).optional(),
   actionDomain: z.enum(['physical', 'mental']).default('physical'),
-  perceivedTempC: z.number().optional().describe('Optional perceived °C temperature to apply Table #2.10 MOVE/PER/AIM/BRAWL modifiers.'),
-  heatImpactKind: z.enum(['MOVE', 'PER', 'AIM', 'BRAWL', 'NONE']).default('NONE'),
+  perceivedTempC: z.number().optional().describe('Optional perceived °C temperature to apply canonical Table #2.10 Heat (>=0°C) or Regulum+ Table #2.10+ Cold (<0°C) modifiers.'),
+  heatImpactKind: z.enum(['MOVE', 'PER', 'AIM', 'BRAWL', 'AG', 'NONE']).default('NONE'),
   xenoAvailablePowerPoints: z.number().min(0).optional(),
   xenoPowerPointsExpended: z.number().min(0).optional(),
   xenoFocusPct: z.number().min(0).max(100).optional(),
@@ -135,7 +135,13 @@ const EncumbranceAndTravelInputSchema = z.object({
   armorId: z.string().optional(),
   extraMassKg: z.number().min(0).optional(),
   terrainSpeedMultiplier: z.number().min(0.1).max(2.0).optional(),
-  perceivedTempC: z.number().optional(),
+  perceivedTempC: z.number().optional().describe('Optional perceived °C temperature (>=0°C Table #2.10 Heat; <0°C Regulum+ Table #2.10+ Cold).'),
+  airTempC: z.number().optional().describe('Optional sub-zero ambient air °C for Regulum+ Table #2.11+ cold wind-chill calculation when perceivedTempC is omitted.'),
+  windKmh: z.number().min(0).optional().describe('Optional wind speed in km/h for Regulum+ Table #2.11+ cold wind-chill calculation.'),
+  shelter: z.enum(['none', 'windbreak', 'heated']).optional().describe('Optional cold shelter modifier (+10°C windbreak, +30°C heated shelter).'),
+  wet: z.boolean().optional().describe('Optional soaked clothing modifier (-10°C) for Regulum+ Table #2.11+.'),
+  motionless: z.boolean().optional().describe('Optional exhausted/motionless watch modifier (-5°C) for Regulum+ Table #2.11+.'),
+  coldClothingMode: z.string().optional().describe('Optional attire override (suit_auto, vacSuit, livingArmor, heavy_cold_clothing, moderate_clothing, light_clothing) for Regulum+ Table #2.11+.'),
   previewAttributeScore: z.number().min(1).optional().describe('Optional Attribute score to scale by computed Efficiency multiplier.'),
   previewSkillPlusExp: z.number().min(1).optional().describe('Optional (Aptitude + Experience) sum to scale by computed Efficiency multiplier.'),
   firestore_sync: FirestoreSyncInputSchema.optional()
@@ -288,7 +294,7 @@ export const CHARACTER_LIFE_TOOL_DEFINITIONS: McpToolDefinition<any>[] = [
     name: 'character_life_skill_check',
     title: 'Character Life: Skill & Xeno-Discipline Check',
     description:
-      'WHEN TO CALL: Resolving non-combat Skill checks (Proc 1 Simple, Proc 2 Table #2.1, or Proc 3 Xeno-Disciplines Power Point Adversity + mandatory Focus check). Computes canonical timeRequiredTurns = baseSkillTime / table2_1Value (pass or fail), applies segment AP, wound modifiers, and Table #2.10 heat penalties, awards 1 category-specific Performance Point tick, and returns mathAudit.',
+      'WHEN TO CALL: Resolving non-combat Skill checks (Proc 1 Simple, Proc 2 Table #2.1, or Proc 3 Xeno-Disciplines Power Point Adversity + mandatory Focus check). Computes canonical timeRequiredTurns = baseSkillTime / table2_1Value (pass or fail), applies segment AP, wound modifiers, Table #2.10 Heat (>=0°C) or Regulum+ Table #2.10+ Cold (<0°C) penalties, awards 1 category-specific Performance Point tick, and returns mathAudit.',
     zodSchema: SkillCheckInputSchema,
     annotations: {
       readOnlyHint: false,
@@ -326,7 +332,7 @@ export const CHARACTER_LIFE_TOOL_DEFINITIONS: McpToolDefinition<any>[] = [
     name: 'character_life_encumbrance_and_travel',
     title: 'Character Life: Encumbrance, Travel (D=V*T) & Efficiency',
     description:
-      'WHEN TO CALL: Computing carried gear mass against Table #2.9 endurance limits, solving Newtonian D = V * T / T = D / V / V = D / T, and computing inverse Performance & Efficiency (1.0 within limits; 0.5 at 2x load or duration; 0.25 at 2x load for 2x duration) with attribute/skill preview scaling.',
+      'WHEN TO CALL: Computing carried gear mass against Table #2.9 endurance limits, solving Newtonian D = V * T / T = D / V / V = D / T, scaling travel speed by Table #2.10 Heat (>=0°C) or Regulum+ Table #2.10+/#2.11+ Cold (<0°C), and computing inverse Performance & Efficiency (1.0 within limits; 0.5 at 2x load or duration; 0.25 at 2x load for 2x duration) with attribute/skill preview scaling.',
     zodSchema: EncumbranceAndTravelInputSchema,
     annotations: {
       readOnlyHint: false,
