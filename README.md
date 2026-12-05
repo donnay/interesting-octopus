@@ -179,9 +179,15 @@ npm run test:e2e
 
 ---
 
-## Changelog Summary (`v1.0.0` – `v1.41.6`)
+## Changelog Summary (`v1.0.0` – `v1.46.0`)
 
-Currently at **v1.41.6** (2026-12-04). See [CHANGELOG.md](./CHANGELOG.md) for file-by-file details across every release.
+Currently at **v1.46.0** (2026-12-05). See [CHANGELOG.md](./CHANGELOG.md) for file-by-file details across every release.
+
+- **`v1.42.0` – `v1.46.0` (2026-12-04 to 2026-12-05) — Navigation & Wayfinding Upgrade, WebP Portrait Pipeline, `Regulum+` Cold Tables, Sol & Propulsion Lore, and Carakuss Dawn Personalities:**
+  - Added unified global navigation, persistent header **`Search (/ or ⌘K)`**, visible breadcrumbs across all 2-/3-level pages and `theEngine` (`MachinaContextBar` with contextual **Rulebook Reference** links), `Navigate Universum` story sidebar, collapsible mobile `Jump to Section` TOC, canonical spelling cleanup, and 301 redirects for legacy slugs & `https://engine.genesisrpg.com/` (`v1.46.0`).
+  - Built client-side WebP portrait compression (`imageOptimizer` + `portraitStorageService`) and migrated 37 existing Cloud Storage/inline portraits across 49 Firestore documents (`38.89 MB → 5.84 MB`, `-85%`), alongside long-lived edge caching, Firestore `preconnect`, and `firebase-admin` v14 modular SDK fixes (`v1.46.0`).
+  - Expanded *Caudex Centia* with the canonical **Sol System** data record + downloadable Blank Planetary Projection Map (PDF/PNG/JPG/WebP), **Interstellar Direct-Link Wormhole Communications**, and **Sublight & Maneuver Propulsion** (Chemical TL 8–9, Ion TL 10, Nuclear Fusion TL 10, Tanaian Reactionless TL 13), added 5 WebP illustrations to *An Interstellar Christmas*, and added **Nixole** and **K'tchk** (*Sleeping Aracnian*) to the 17 canonical Universe personalities (`v1.46.0`).
+  - Shipped **`Regulum+`** Cold & Cryogenic Exposure Tables (`#2.10+` & `#2.11+`), Firebase Cloud Storage portrait hosting (`storage.rules`), GA4 save-wall/print/PDF/staff tracking, Microsoft Clarity, and sequential binder pagination (`v1.42.0–v1.45.0`).
 
 - **`v1.41.0` – `v1.41.6` (2026-12-02 to 2026-12-04) — Live `/mcp` Launch, Registry Publishing, CWV & Browser Hardening:**
   - Launched 1-click **Copy Reddit MD** statblocks & combat recaps, homepage hero CTAs, and the interactive `/regulum/about/mcp/` live sandbox (`v1.41.0`), later upgraded with stateful Step 1–5 progression and mobile sandbox hiding (`v1.41.5`).

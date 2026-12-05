@@ -6,7 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+## [1.46.0] - 2026-12-05
+
 ### Added
+- **Canonical Universe Personalities: Nixole & K'tchk (The Sleeping Aracnian)** (`functions/canonicalPersonalities.json`, `engine/src/data/universePersonalities.test.js`):
+  - Added **Nixole** (`id: "nixole"`, Low Kaa CCOP Investigator/Officer, `PR 49`, Carakuss Dawn guard & Grim Reaper survivor) and **K'tchk** (`id: "ktchk"`, aliased as *Sleeping Aracnian*, Blue Aracnian Explorer/Scout with `345 AG` / `170 PR`) to the shared canonical personalities catalog (`17` canonical entries total).
 - **Illustrated Scenes for *An Interstellar Christmas*** (`src/universum/aninterstellarchristmas/index.html`, `src/assets/images/universum/interstellar-christmas-*.webp`):
   - Converted 5 new widescreen story illustrations to WebP (31–52 KB each) and integrated them chronologically across the Dec 23–24, 2139 voyage timeline (New Avalon Starport check-in, orbital shuttle docking with *H.M.S. Ptolemy*, holiday cabin welcome aboard, *Charlemagne* Delta-Warp engagement, and arrival at Earth & Quito Skyhook Station).
 - **Caudex Centia — Interstellar Communications & Sublight Maneuver Propulsion** (`src/centia/technology/communications/index.html`, `src/centia/technology/starships/index.html`, `src/assets/search-index.json`, `src/llms-full.txt`):
@@ -1474,7 +1478,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **Firebase Deployment**: Initial setup and deployment to Firebase Hosting.
 - **Multi-Remote Support**: Configured concurrent synchronization with GitHub and GitLab.
 
-[unreleased]: https://gitlab.com/theengine-public/interesting-octopus/-/compare/v1.41.3...HEAD
+[unreleased]: https://gitlab.com/theengine-public/interesting-octopus/-/compare/v1.46.0...HEAD
+[1.46.0]: https://gitlab.com/theengine-public/interesting-octopus/-/compare/v1.42.0...v1.46.0
 [1.41.3]: https://gitlab.com/theengine-public/interesting-octopus/-/compare/v1.41.2...v1.41.3
 [1.41.2]: https://gitlab.com/theengine-public/interesting-octopus/-/compare/v1.41.1...v1.41.2
 [1.41.1]: https://gitlab.com/theengine-public/interesting-octopus/-/compare/v1.41.0...v1.41.1

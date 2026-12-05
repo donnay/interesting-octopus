@@ -609,6 +609,212 @@
     "commentsNotes": "Canonical Universe Entry (#169)."
   },
   {
+    "id": "nixole",
+    "legacyIds": [],
+    "aliases": [
+      "CCOP Officer Nixole",
+      "Nixole (Carakuss Guard)"
+    ],
+    "isPublic": true,
+    "isCanonical": true,
+    "canonicalBatch": "#169",
+    "canonicalGroup": "The Rising Sun & Stevin Guild",
+    "status": "Active",
+    "authorId": "genesis-canon",
+    "name": "Nixole",
+    "raceKey": "lowkaa",
+    "raceName": "Low Kaa",
+    "sex": "Female",
+    "imageUrl": "/images/LowKaa_grey.webp",
+    "controlMode": "aiPC",
+    "aiDoctrine": "tactical",
+    "aiPersona": "Vigilant Low Kaa CCOP field officer; holds perimeter watch in sub-tropical cold, relies on disciplined cover and her issued auto pistol.",
+    "appearance": 58,
+    "appearanceInfo": {
+      "min": 46,
+      "max": 65,
+      "mod": 0,
+      "desc": "Average"
+    },
+    "attributes": {
+      "ps": 55,
+      "ag": 63,
+      "co": 43,
+      "pr": 49,
+      "ws": 55,
+      "it": 54,
+      "mc": 54,
+      "in": 50,
+      "baseIn": 50,
+      "appearance": 58
+    },
+    "secondaryStats": {
+      "aim": 57,
+      "brawl": 52,
+      "move": 53
+    },
+    "vitals": {
+      "occupationId": "investigator",
+      "occupationName": "CCOP Investigator / Officer",
+      "affiliation": "CCOP (Council for Clandestine Operations on Planets)",
+      "origin": "Low Kaa Homeworld • Carakuss Field Detachment (Constella B)",
+      "age": 21,
+      "height": 1.66,
+      "mass": 58,
+      "wealth": 820
+    },
+    "skillOverrides": [
+      {
+        "id": 7,
+        "name": "Weapon Science: Auto Pistol / Sting Ray",
+        "aptitude": 64
+      },
+      {
+        "id": 4,
+        "name": "Security",
+        "aptitude": 68
+      },
+      {
+        "id": 18,
+        "name": "Surveillance",
+        "aptitude": 66
+      },
+      {
+        "id": 5,
+        "name": "Personnel Combat Tactics: Perimeter Watch",
+        "aptitude": 62
+      },
+      {
+        "id": 19,
+        "name": "Survival Science",
+        "aptitude": 58
+      }
+    ],
+    "storyAppearances": [
+      {
+        "title": "Combat Example (Carakuss Dawn)",
+        "url": "/regulum/combat/combat-example/index.html",
+        "section": "Caudex Regulum",
+        "role": "CCOP perimeter guard ambushed at 5.5 m by Vaughn Marie Pendleton (PR 49, 22 DP right shoulder)"
+      },
+      {
+        "title": "The Rising Sun",
+        "url": "/universum/risingsun/index.html#epilogue-fifteen-km-west",
+        "section": "Caudex Universum",
+        "role": "Stabilized in a Low Kaa Grim Reaper rig and extracted off-world by Phillip Trent, K'tchk, and Vaughn"
+      }
+    ],
+    "narrative": "## Biography & Lore Context\n**Nixole** is a **Low Kaa** field officer of the **Council for Clandestine Operations on Planets (CCOP)**, identifiable by the silver anodized triangular CCOP patch on her sleeve. Deployed to the frontier world of **Carakuss** (*Constella B* system) alongside her towering Blue Aracnian scout partner **K'tchk**, she stood a grueling four-hour pre-dawn perimeter watch in **`8°C`** jungle mist—a full `30°C` below normal Low Kaan body temperature—squatting five meters from the camp's main clearing.\n\nAmbushed from `5.5 m` by contract marksman **Vaughn Marie Pendleton**'s hydrogen-fusion rifle, Nixole suffered a catastrophic **`27 DP`** placed hit to her right shoulder (`123%` of its `22 DP` capacity), triggering systemic organ failure (`308%` circulatory, `246%` respiratory, `185%` nervous/endocrine, `123%` digestive/excretory). Seconds later, senior CCOP operative **Phillip Trent** emerged via short-hop Delta-Warp, brokered an instant field truce with Vaughn, and stabilized Nixole in a Low Kaa-compatible **Grim Reaper** bio-stabilizer back at the camp spacecraft. Following full genetic surgery, she was sitting up within a day, on her feet in two, and fully recovered within a week.\n\n> *\"The anodized triangular patch — indicative of CCOP officers — on her arm, dimly glows in the light of the moons, standing as a clear indication of the group's motives and intentions on this planet.\"*\n\n### Affiliation & Key Relationships\n- **Agency**: **CCOP** (*Council for Clandestine Operations on Planets*)\n- **Scout Partner**: **K'tchk** (*Blue Aracnian scout, Carakuss perimeter camp*)\n- **Senior Operative**: **Phillip Trent** (*CCOP covert investigator*)\n- **Carakuss Field Truce**: **Vaughn Marie Pendleton** (*contract marksman who aided her extraction*)",
+    "weaponsNotes": "Issued fully loaded Auto Pistol / CCOP Sting Ray sidearm.",
+    "equipmentNotes": "Silver anodized triangular CCOP officer patch, Standard VAC / cold-weather field suit, camp thermal unit, Low Kaa-compatible Grim Reaper bio-stabilizer (aboard camp vessel).",
+    "vehiclesNotes": "CCOP covert field shuttle & extraction craft (Constella B sector).",
+    "commentsNotes": "Canonical Universe Entry — Carakuss Dawn / Combat Example & The Rising Sun."
+  },
+  {
+    "id": "ktchk",
+    "legacyIds": [],
+    "aliases": [
+      "Sleeping Aracnian",
+      "The Sleeping Aracnian",
+      "K'tchk (Sleeping Aracnian)",
+      "Ktchk"
+    ],
+    "isPublic": true,
+    "isCanonical": true,
+    "canonicalBatch": "#169",
+    "canonicalGroup": "The Rising Sun & Stevin Guild",
+    "status": "Active",
+    "authorId": "genesis-canon",
+    "name": "K'tchk",
+    "raceKey": "aracnian_blue",
+    "raceName": "Aracnian (Blue)",
+    "sex": "Male",
+    "imageUrl": "/images/Aracnian_grey.webp",
+    "controlMode": "aiPC",
+    "aiDoctrine": "cautious_recon",
+    "aiPersona": "Blue Aracnian scout with 345 AG hyper-reflexes; snaps awake from light camp sleep in an instant to lock targets and protect injured teammates.",
+    "appearance": 52,
+    "appearanceInfo": {
+      "min": 46,
+      "max": 65,
+      "mod": 0,
+      "desc": "Average"
+    },
+    "attributes": {
+      "ps": 65,
+      "ag": 345,
+      "co": 145,
+      "pr": 170,
+      "ws": 60,
+      "it": 50,
+      "mc": 49,
+      "in": 55,
+      "baseIn": 55,
+      "appearance": 52
+    },
+    "secondaryStats": {
+      "aim": 148,
+      "brawl": 182,
+      "move": 185
+    },
+    "vitals": {
+      "occupationId": "explorer",
+      "occupationName": "Explorer (Scout)",
+      "affiliation": "CCOP Field Detachment • Carakuss Perimeter Watch",
+      "origin": "Aracnian Homeworld (0.7 G) • Constella B Frontier",
+      "age": 29,
+      "height": 2.58,
+      "mass": 68,
+      "wealth": 640
+    },
+    "skillOverrides": [
+      {
+        "id": 7,
+        "name": "Weapon Science: Autolaser Pistol",
+        "aptitude": 82
+      },
+      {
+        "id": 14,
+        "name": "Concealment: Jungle Recon",
+        "aptitude": 84
+      },
+      {
+        "id": 18,
+        "name": "Surveillance",
+        "aptitude": 88
+      },
+      {
+        "id": 19,
+        "name": "Survival Science",
+        "aptitude": 80
+      },
+      {
+        "id": 5,
+        "name": "Personnel Combat Tactics: Rapid Counter-Ambush",
+        "aptitude": 79
+      }
+    ],
+    "storyAppearances": [
+      {
+        "title": "Combat Example (Carakuss Dawn)",
+        "url": "/regulum/combat/combat-example/index.html",
+        "section": "Caudex Regulum",
+        "role": "The sleeping Aracnian scout in the Carakuss perimeter camp during Vaughn's pre-dawn ambush"
+      },
+      {
+        "title": "The Rising Sun",
+        "url": "/universum/risingsun/index.html#epilogue-fifteen-km-west",
+        "section": "Caudex Universum",
+        "role": "Rises from light sleep to lock onto Vaughn, then hauls Nixole's Grim Reaper rig into the extraction ship"
+      }
+    ],
+    "narrative": "## Biography & Lore Context\n**K'tchk**—often remembered from *Caudex Regulum* Chapter 3 as **the sleeping Aracnian** in the Carakuss perimeter camp—is a towering (`2.58 m`) **Blue Aracnian** frontier scout attached to **CCOP** field operations in the **Constella B** system. Evolved under `0.7 G` gravity with blinding **`345 AG`** hyper-reflexes and **`170 PR`** sensory acuity, K'tchk pairs effortlessly with Low Kaa officer **Nixole** on deep-bush reconnaissance.\n\nResting lightly in the brush five meters behind Nixole's pre-dawn watch post on **Carakuss**, K'tchk snapped to full height the instant **Vaughn Marie Pendleton**'s hydrogen-fusion rifle bolt split the clearing—locking his autolaser dead-center on the human sniper before a second killing volley could be lined up. When senior CCOP operative **Phillip Trent** stepped out of a short-hop Delta-Warp aperture moments later and brokered a ten-second field truce, K'tchk secured Nixole's humming **Grim Reaper** bio-stabilizer rig and hauled her into the camp spacecraft's aft med-cradle for a full-burn sublight climb out of Carakuss's gravity well.\n\n> *\"Above her, Nixole's towering Blue Aracnian scout partner K'tchk rose from light sleep to full height in the brush, weapons locked dead-center on the human mercenary standing behind the trunk: Vaughn Marie Pendleton.\"*\n\n### Affiliation & Key Relationships\n- **Partner**: **Nixole** (*Low Kaa CCOP officer*)\n- **Detachment**: **CCOP** (*Carakuss Field Extraction Team, alongside **Phillip Trent***)\n- **Field Truce**: **Vaughn Marie Pendleton** (*held at gunpoint until Trent's holo-confirmation sealed the truce*)",
+    "weaponsNotes": "Autolaser Pistol, lightweight frontier recon sidearm.",
+    "equipmentNotes": "Encrypted CCOP field comm-link, low-light recon optics, jungle scout harness, med-cradle extraction straps.",
+    "vehiclesNotes": "CCOP covert field shuttle & extraction craft (Constella B sector).",
+    "commentsNotes": "Canonical Universe Entry — The Sleeping Aracnian (Combat Example & The Rising Sun)."
+  },
+  {
     "id": "btr-first-crew-captain",
     "legacyIds": [],
     "aliases": [

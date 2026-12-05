@@ -6,17 +6,19 @@ import {
 } from './universePersonalities';
 
 describe('Canonical Universe Personalities (#167–#171)', () => {
-  it('defines all 15 canonical Universe characters across batches #168, #169, #170, and #171', () => {
-    expect(CANONICAL_UNIVERSE_PERSONALITIES).toHaveLength(15);
+  it('defines all 17 canonical Universe characters across batches #168, #169, #170, and #171', () => {
+    expect(CANONICAL_UNIVERSE_PERSONALITIES).toHaveLength(17);
 
     const expectedIds = [
       // #168 Core Universe
       'vaughn-marie-pendleton',
       'kao-pueblo',
       'rikky-jack',
-      // #169 The Rising Sun & Stevin Guild
+      // #169 The Rising Sun & Stevin Guild (+ Carakuss Dawn CCOP team)
       'high-chaendler-barene',
       'phillip-trent',
+      'nixole',
+      'ktchk',
       // #170 Between the Rocks! First & Second Crews (+1)
       'btr-first-crew-captain',
       'mr-kielan',
