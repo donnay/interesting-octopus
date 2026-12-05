@@ -8,7 +8,7 @@ import { resolveCharacterBranchPatch } from '../data/psfBranches';
 import { resolveCharacterOccupationLogo } from '../data/occupationLogos';
 import { updateCharacterNotes, updateCharacterSkills, updateCharacterImage, updateCharacterDamage, updateCharacterNarrative, updateCharacterAiConfig, publishCharacterToPublic, unpublishCharacterFromPublic } from '../services/characterService';
 import { generateGeminiNanoBananaPortrait, getStoredGeminiApiKey, setStoredGeminiApiKey } from '../services/geminiService';
-import { optimizeImageForStorage } from '../utils/imageOptimizer';
+import { resolvePortraitForPersistence } from '../services/portraitStorageService';
 import { updateCharacterShareMeta } from '../utils/seoMeta';
 import { classifyPortraitError, trackEvent } from '../utils/analytics';
 import { formatCharacterRedditMarkdown } from '../utils/redditMarkdown';
@@ -478,7 +478,7 @@ export default function CharacterSheetView({ character: initialChar, onClose, on
 
     if (user && character.id) {
       try {
-        await updateCharacterNarrative(user.uid, character.id, trimmed);
+        await updateCharacterNarrative(user.uid, character.id, trimmed, updatedChar);
         setNarrativeSaveStatus('Backstory dossier saved!');
         setIsEditingNarrative(false);
         trackEvent('character_sheet_edit', {
@@ -539,9 +539,9 @@ export default function CharacterSheetView({ character: initialChar, onClose, on
 
     if (user && character.id) {
       try {
-        await updateCharacterNotes(user.uid, character.id, notesPayload);
+        await updateCharacterNotes(user.uid, character.id, notesPayload, updatedChar);
         if (isSkillsDirty) {
-          await updateCharacterSkills(user.uid, character.id, sheetSkills);
+          await updateCharacterSkills(user.uid, character.id, sheetSkills, updatedChar);
           setIsSkillsDirty(false);
         }
         setNotesSaveStatus('Saved to Foundation Database cloud!');
@@ -618,7 +618,7 @@ export default function CharacterSheetView({ character: initialChar, onClose, on
 
     if (user && character.id) {
       try {
-        await updateCharacterSkills(user.uid, character.id, sheetSkills);
+        await updateCharacterSkills(user.uid, character.id, sheetSkills, updatedChar);
         setIsSkillsDirty(false);
         setSkillsSaveStatus('Skills saved to Foundation Database cloud!');
         trackEvent('character_sheet_edit', {
@@ -673,11 +673,16 @@ export default function CharacterSheetView({ character: initialChar, onClose, on
 
     if (user && character.id && canEdit) {
       try {
-        await updateCharacterAiConfig(user.uid, character.id, {
-          controlMode: cleanMode,
-          aiDoctrine: overrideDoctrine || 'balanced',
-          aiPersona: overridePersona || ''
-        });
+        await updateCharacterAiConfig(
+          user.uid,
+          character.id,
+          {
+            controlMode: cleanMode,
+            aiDoctrine: overrideDoctrine || 'balanced',
+            aiPersona: overridePersona || ''
+          },
+          updatedChar
+        );
         setAiConfigSaveStatus(
           cleanMode === 'aiPC'
             ? 'Designated as aiPC Companion & synced to Cloud!'
@@ -721,25 +726,21 @@ export default function CharacterSheetView({ character: initialChar, onClose, on
     }
 
     setIsUploadingImage(true);
-    setImageUploadStatus('Optimizing image...');
+    setImageUploadStatus(user?.uid ? 'Uploading portrait to Cloud Storage...' : 'Optimizing image...');
 
     try {
-      // Read file as data URL
-      const rawDataUrl = await new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(reader.result);
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
+      const persistedImageUrl = await resolvePortraitForPersistence(file, {
+        userId: user?.uid,
+        characterId: character.id,
+        isCanonical: Boolean(character.isCanonical),
+        isStaff: isEngineStaff
       });
-
-      // Compress via off-screen canvas to safe JPEG format under Firestore's 1MB limit
-      const optimizedImageUrl = await optimizeImageForStorage(rawDataUrl, 1024, 0.84);
 
       // Update state
       const updatedChar = {
         ...character,
-        imageUrl: optimizedImageUrl,
-        aiPortrait: optimizedImageUrl
+        imageUrl: persistedImageUrl,
+        aiPortrait: persistedImageUrl
       };
       setCharacter(updatedChar);
       trackEvent('portrait_upload', {
@@ -758,7 +759,7 @@ export default function CharacterSheetView({ character: initialChar, onClose, on
       // Sync to Firestore if signed in
       if (user && character.id) {
         try {
-          await updateCharacterImage(user.uid, character.id, optimizedImageUrl);
+          await updateCharacterImage(user.uid, character.id, persistedImageUrl, null, updatedChar);
           setImageUploadStatus('Custom image saved to Foundation Database cloud!');
         } catch (err) {
           console.error('Failed to sync image to Cloud:', err);
@@ -806,11 +807,16 @@ export default function CharacterSheetView({ character: initialChar, onClose, on
         throw new Error('Image generator returned empty result.');
       }
 
-      // Optimize image format and dimensions for responsive UI & database persistence
+      // Upload AI portrait to Cloud Storage (with inline compression fallback) before writing Firestore URL
       let optimizedImageUrl = finalDataUrl;
       if (finalDataUrl.startsWith('data:image')) {
-        setPortraitRegenStatus('Optimizing portrait data...');
-        optimizedImageUrl = await optimizeImageForStorage(finalDataUrl, 1024, 0.85);
+        setPortraitRegenStatus(user?.uid ? 'Uploading portrait to Cloud Storage...' : 'Optimizing portrait data...');
+        optimizedImageUrl = await resolvePortraitForPersistence(finalDataUrl, {
+          userId: user?.uid,
+          characterId: character.id,
+          isCanonical: Boolean(character.isCanonical),
+          isStaff: isEngineStaff
+        });
       }
 
       const updatedChar = {
@@ -832,7 +838,7 @@ export default function CharacterSheetView({ character: initialChar, onClose, on
       // Sync to Cloud if signed in
       if (user && character.id) {
         try {
-          await updateCharacterImage(user.uid, character.id, optimizedImageUrl, generatedSeed);
+          await updateCharacterImage(user.uid, character.id, optimizedImageUrl, generatedSeed, updatedChar);
           setPortraitRegenStatus('🍌 Nano Banana portrait synced to Cloud!');
         } catch (cloudErr) {
           console.error('Failed to sync portrait to cloud:', cloudErr);
@@ -931,7 +937,7 @@ export default function CharacterSheetView({ character: initialChar, onClose, on
 
     if (user && character.id) {
       try {
-        await updateCharacterDamage(user.uid, character.id, damagePoints);
+        await updateCharacterDamage(user.uid, character.id, damagePoints, updatedChar);
         setIsDamageDirty(false);
         setDamageSaveStatus('Health record saved to Foundation Database cloud!');
         trackEvent('character_sheet_edit', {

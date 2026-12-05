@@ -1,0 +1,52 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isEngineStaff() {
+      return isAuthenticated() &&
+        request.auth.token.email is string &&
+        request.auth.token.email_verified == true &&
+        (
+          request.auth.token.email.lower().matches('^[^@]+@theengine\\.com$') ||
+          request.auth.token.email.lower() == 'kevindclarke@gmail.com'
+        );
+    }
+
+    function isValidPortraitImage() {
+      return request.resource != null &&
+        request.resource.size > 0 &&
+        request.resource.size <= 10 * 1024 * 1024 &&
+        request.resource.contentType != null &&
+        request.resource.contentType.matches('image/(jpeg|png|webp|gif|avif)');
+    }
+
+    match /portraits/users/{userId}/{fileName} {
+      allow read: if true;
+      allow write: if isAuthenticated() &&
+        (request.auth.uid == userId || isEngineStaff()) &&
+        isValidPortraitImage();
+      allow delete: if isAuthenticated() &&
+        (request.auth.uid == userId || isEngineStaff());
+    }
+
+    match /portraits/canonical/{characterId}/{fileName} {
+      allow read: if true;
+      allow write: if isEngineStaff() && isValidPortraitImage();
+      allow delete: if isEngineStaff();
+    }
+
+    match /portraits/teams/{teamId}/{fileName} {
+      allow read: if true;
+      allow write: if isAuthenticated() && isValidPortraitImage();
+      allow delete: if isEngineStaff();
+    }
+
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -5,9 +5,11 @@ import { createCaudexMachinaMcpServer, EncounterStore } from '../src/index.js';
 import {
   applyRacialAging,
   awardOrSpendPerformancePoints,
+  calcPerceivedColdTempC,
   calcPerceivedHeatTempC,
   getCharacterMetrics,
   lookupTable2_10Heat,
+  lookupTable2_10PlusCold,
   resolveAttributeCheck,
   resolveEncumbranceAndTravel,
   resolveSkillCheck,
@@ -258,6 +260,79 @@ describe('Phase 1: Character Life Deterministic Rules & MCP Tools (theEngine)', 
     expect(parsed.distanceKm).toBe(10);
     expect(parsed.efficiencyMultiplier).toBe(1);
     expect(parsed.firestoreSync.synced).toBe(false);
+    await Promise.all([client.close(), server.close()]);
+  });
+
+  it('resolves Regulum+ Table #2.10+ & #2.11+ Cold Exposure, Skill/Travel parity, and exposes resource metadata', async () => {
+    const metrics = getCharacterMetrics(BASE_HUMAN, { armorId: 'none' });
+    const cold = calcPerceivedColdTempC(
+      {
+        airTempC: -32,
+        windKmh: 35,
+        clothingMode: 'heavy_cold_clothing',
+        shelter: 'none'
+      },
+      metrics
+    );
+    expect(cold.windChillC).toBe(-48);
+    expect(cold.perceivedTempC).toBe(-33);
+
+    const t210Cold = lookupTable2_10PlusCold(cold.perceivedTempC);
+    expect(t210Cold.bracketC).toBe(-35);
+    expect(t210Cold.agAimPenaltyPct).toBe(35);
+    expect(t210Cold.movePenaltyPct).toBe(30);
+    expect(t210Cold.perPenaltyPct).toBe(25);
+    expect(t210Cold.brawlPenaltyPct).toBe(20);
+    expect(t210Cold.frostbiteRiskPctPerHour).toBe(20);
+    expect(t210Cold.immobilized).toBe(false);
+
+    expect(lookupTable2_10PlusCold(0).agAimPenaltyPct).toBe(0);
+    expect(lookupTable2_10PlusCold(-100).immobilized).toBe(true);
+
+    // Skill check with sub-zero perceivedTempC applies Regulum+ Table #2.10+ AG penalty
+    const coldSkill = resolveSkillCheck({
+      character: BASE_HUMAN,
+      skillName: 'Survival Science',
+      skillCategory: 'NON-TECH',
+      procedure: 1,
+      skillAptitude: 75,
+      totalAdversity: 0,
+      perceivedTempC: -33,
+      heatImpactKind: 'AG',
+      manualRolls: [35]
+    });
+    expect(coldSkill.effectiveTarget).toBe(40); // 75 - 35 AG/AIM penalty
+    expect(coldSkill.coldModifiers?.bracketC).toBe(-35);
+    expect(coldSkill.heatModifiers).toBeNull();
+    expect(coldSkill.mathAudit.tablesConsulted).toContain('Regulum+ Table #2.10+ Cold');
+
+    // Encumbrance & travel with sub-zero airTempC scales walk speed by Table #2.10+ MOVE penalty (-30%)
+    const coldMarch = resolveEncumbranceAndTravel({
+      character: BASE_HUMAN,
+      airTempC: -32,
+      windKmh: 35,
+      coldClothingMode: 'heavy_cold_clothing',
+      durationHours: 2
+    });
+    expect(coldMarch.coldModifiers?.bracketC).toBe(-35);
+    expect(coldMarch.coldModifiers?.movePenaltyPct).toBe(30);
+    // Human MOVE=50 -> base 4.5 km/h * (1 - 0.30) = 3.15 km/h * 2h = 6.3 km
+    expect(coldMarch.velocityKmh).toBe(3.15);
+    expect(coldMarch.distanceKm).toBe(6.3);
+    expect(coldMarch.mathAudit.tablesConsulted).toContain('Regulum+ Table #2.10+ Cold');
+    expect(coldMarch.mathAudit.tablesConsulted).toContain('Regulum+ Table #2.11+ Daily Cold Exposure');
+
+    // MCP resource demarcates REG_PLUS cleanly under REGULUM_PLUS_EXPANSIONS
+    const store = new EncounterStore();
+    const server = createCaudexMachinaMcpServer(store);
+    const client = new Client({ name: 'phase1-cold-test', version: '1.0.0' });
+    const [ct, st] = InMemoryTransport.createLinkedPair();
+    await Promise.all([server.connect(st), client.connect(ct)]);
+
+    const res = await client.readResource({ uri: 'genesis://tables/character-life' });
+    const tablesJson = JSON.parse((res.contents[0] as { text: string }).text);
+    expect(tablesJson.REGULUM_PLUS_EXPANSIONS.canonStatus).toContain('non-canonical');
+    expect(tablesJson.REGULUM_PLUS_EXPANSIONS.TABLE_2_10_PLUS_COLD_ROWS).toHaveLength(21);
     await Promise.all([client.close(), server.close()]);
   });
 });

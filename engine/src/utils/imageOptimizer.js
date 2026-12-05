@@ -63,23 +63,21 @@ export async function optimizeImageForStorage(dataUrlOrUrl, maxDimension = 1024,
         ctx.fillRect(0, 0, width, height);
         ctx.drawImage(img, 0, 0, width, height);
 
-        // Convert to optimized JPEG format
+        // Convert to optimized JPEG and stay strictly below Firestore's 500k imageUrl field limit
         let compressed = canvas.toDataURL('image/jpeg', quality);
-
-        // Ensure compressed image is strictly bounded under 350KB
-        if (compressed.length > 350000) {
-          compressed = canvas.toDataURL('image/jpeg', 0.65);
-        }
-        if (compressed.length > 350000) {
-          // If still over, scale dimensions down further
-          const halfCanvas = document.createElement('canvas');
-          halfCanvas.width = Math.round(width * 0.75);
-          halfCanvas.height = Math.round(height * 0.75);
-          const halfCtx = halfCanvas.getContext('2d');
-          if (halfCtx) {
-            halfCtx.drawImage(canvas, 0, 0, halfCanvas.width, halfCanvas.height);
-            compressed = halfCanvas.toDataURL('image/jpeg', 0.65);
-          }
+        let curCanvas = canvas;
+        const stepQualities = [0.65, 0.6, 0.55, 0.5];
+        for (let attempt = 0; attempt < stepQualities.length && compressed.length > 470000; attempt += 1) {
+          const nextW = Math.max(128, Math.round(curCanvas.width * 0.75));
+          const nextH = Math.max(128, Math.round(curCanvas.height * 0.75));
+          const resizedCanvas = document.createElement('canvas');
+          resizedCanvas.width = nextW;
+          resizedCanvas.height = nextH;
+          const resizedCtx = resizedCanvas.getContext('2d');
+          if (!resizedCtx) break;
+          resizedCtx.drawImage(curCanvas, 0, 0, nextW, nextH);
+          compressed = resizedCanvas.toDataURL('image/jpeg', stepQualities[attempt]);
+          curCanvas = resizedCanvas;
         }
 
         finish(compressed);

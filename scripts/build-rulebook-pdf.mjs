@@ -597,6 +597,7 @@ async function main() {
     const stats = await page.evaluate(async () => {
       const removeSelectors = [
         '.machina-callout',
+        '.regulum-plus-block',
         '.dramatis-personae',
         '.universe-dossier-section',
         '.universe-dossier-grid',

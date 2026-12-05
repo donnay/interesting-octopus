@@ -73,7 +73,7 @@ deploy:
           export GOOGLE_APPLICATION_CREDENTIALS=/tmp/gcp-key.json
         fi
       fi
-    - npx firebase-tools deploy --only hosting,firestore:rules,functions --project genesisrpg-site
+    - npx firebase-tools deploy --only hosting,firestore:rules,storage,functions --project genesisrpg-site
   rules:
     - if: $CI_COMMIT_BRANCH == "master"
     - if: $CI_COMMIT_BRANCH == "Engine"

@@ -27,6 +27,7 @@ import {
   getStoredGeminiApiKey
 } from '../services/geminiService';
 import { optimizeImageForStorage } from '../utils/imageOptimizer';
+import { resolvePortraitForPersistence } from '../services/portraitStorageService';
 import { getCharacterById, saveCharacter } from '../services/characterService';
 import { AIPC_DOCTRINES, inferDefaultAiDoctrine } from '../data/aipcDoctrines';
 import { classifyPortraitError, setUserProperties, trackEvent } from '../utils/analytics';
@@ -861,7 +862,10 @@ export default function ManualCharacterCreator({ onSaveSuccess, onOpenAuth, onOp
     setSaving(true);
     setSaveStatus('');
     try {
-      const optimizedImageUrl = await optimizeImageForStorage(imageUrl);
+      const optimizedImageUrl = await resolvePortraitForPersistence(imageUrl, {
+        userId: user.uid,
+        characterId: editCharId || null
+      });
       const parsedSeed =
         portraitSeed != null && !isNaN(Number(portraitSeed))
           ? Math.abs(Math.floor(Number(portraitSeed)))

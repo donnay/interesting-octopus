@@ -66,9 +66,12 @@ function buildDefaultEventParams(sceneId) {
     shade: 'none',
     cooling: 'none',
     clothingMode: 'suit_auto',
+    coldClothingMode: 'suit_auto',
     underStress: false,
     saltTablet: false,
     shelter: 'none',
+    wet: false,
+    motionless: false,
     localGravityG: preset.localGravityG ?? 1.0,
     atmosphere: preset.atmosphere || 'standard',
     radiationIntensity: preset.radiationIntensity ?? 0.5,
@@ -551,9 +554,13 @@ export default function CharacterLife({ onSelectCharacter, onOpenAuth }) {
       const rawManual = String(manualRolls[cid] ?? '').trim();
       const rollOverride =
         rollMode === 'manual' && rawManual !== '' ? Number(rawManual) : null;
+      const eventParamsForCall =
+        eventId === 'cold_exposure'
+          ? { ...eventParams, clothingMode: eventParams.coldClothingMode }
+          : eventParams;
       const baseResult = resolveLifeEventForCharacter(
         eventId,
-        eventParams,
+        eventParamsForCall,
         c,
         loadouts[cid] || {},
         sceneContext,
@@ -948,13 +955,26 @@ export default function CharacterLife({ onSelectCharacter, onOpenAuth }) {
                 {effectiveLifeEvents.map((ev) => (
                   <option key={ev.id} value={ev.id}>
                     {ev.title}
+                    {ev.canonTier === 'regulum_plus' ? ' [Regulum+]' : ''}
                   </option>
                 ))}
               </select>
-              <p className="text-xs text-slate-400">
-                <span className="font-mono text-cyan-300">{currentEventMeta.citation}:</span>{' '}
-                {currentEventMeta.description}
-              </p>
+              <div className="flex flex-wrap items-center gap-2 text-xs text-slate-400">
+                {currentEventMeta.canonTier === 'regulum_plus' && (
+                  <a
+                    href="/regulum/character-life/char-life-tables/#regulum-plus-cold-exposure"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center px-2 py-0.5 rounded-full border border-sky-400/50 bg-sky-500/15 text-[10px] font-mono font-bold uppercase tracking-wider text-sky-300 hover:bg-sky-500/25"
+                  >
+                    REGULUM+ &middot; EXPANDED RULE
+                  </a>
+                )}
+                <span>
+                  <span className="font-mono text-cyan-300">{currentEventMeta.citation}:</span>{' '}
+                  {currentEventMeta.description}
+                </span>
+              </div>
             </div>
 
             {/* Event-Specific Canonical Parameter Inputs */}
@@ -1169,48 +1189,101 @@ export default function CharacterLife({ onSelectCharacter, onOpenAuth }) {
             )}
 
             {eventId === 'cold_exposure' && (
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 p-4 rounded-xl border border-slate-800 bg-slate-950/60">
-                <div className="flex flex-col gap-1">
-                  <label htmlFor="param-cold-temp" className="text-xs font-mono text-slate-300">
-                    Ambient Temp (°C)
-                  </label>
-                  <input
-                    id="param-cold-temp"
-                    name="airTempC"
-                    type="number"
-                    value={eventParams.airTempC}
-                    onChange={(e) => updateParam('airTempC', Number(e.target.value))}
-                    className="min-h-[48px] px-3 py-2 rounded-lg border border-slate-700 bg-slate-900 text-base text-slate-100"
-                  />
-                </div>
-                <div className="flex flex-col gap-1">
-                  <label htmlFor="param-cold-wind" className="text-xs font-mono text-slate-300">
-                    Wind Speed (km/h)
-                  </label>
-                  <input
-                    id="param-cold-wind"
-                    name="windKmh"
-                    type="number"
-                    min="0"
-                    value={eventParams.windKmh}
-                    onChange={(e) => updateParam('windKmh', Number(e.target.value))}
-                    className="min-h-[48px] px-3 py-2 rounded-lg border border-slate-700 bg-slate-900 text-base text-slate-100"
-                  />
-                </div>
-                <div className="flex flex-col gap-1">
-                  <label htmlFor="param-cold-shelter" className="text-xs font-mono text-slate-300">
-                    Shelter State
-                  </label>
-                  <select
-                    id="param-cold-shelter"
-                    name="shelter"
-                    value={eventParams.shelter}
-                    onChange={(e) => updateParam('shelter', e.target.value)}
-                    className="min-h-[48px] px-3 py-2 rounded-lg border border-slate-700 bg-slate-900 text-sm text-slate-100"
+              <div className="space-y-3 p-4 rounded-xl border border-dashed border-sky-500/45 bg-sky-950/20">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-sky-300 border-b border-sky-500/25 pb-2">
+                  <span>Regulum+ (Non-Canonical v5 Expansion) &middot; Tables #2.10+ &amp; #2.11+</span>
+                  <a
+                    href="/regulum/character-life/char-life-tables/#regulum-plus-cold-exposure"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="underline hover:text-sky-200"
                   >
-                    <option value="none">Exposed Open Terrain</option>
-                    <option value="heated">Field Heater / Emergency Shelter (+30)</option>
-                  </select>
+                    View Table #2.10+ &rarr;
+                  </a>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                  <div className="flex flex-col gap-1">
+                    <label htmlFor="param-cold-temp" className="text-xs font-mono text-slate-300">
+                      Ambient Temp (°C)
+                    </label>
+                    <input
+                      id="param-cold-temp"
+                      name="airTempC"
+                      type="number"
+                      value={eventParams.airTempC}
+                      onChange={(e) => updateParam('airTempC', Number(e.target.value))}
+                      className="min-h-[48px] px-3 py-2 rounded-lg border border-slate-700 bg-slate-900 text-base text-slate-100"
+                    />
+                  </div>
+                  <div className="flex flex-col gap-1">
+                    <label htmlFor="param-cold-wind" className="text-xs font-mono text-slate-300">
+                      Wind Speed (km/h)
+                    </label>
+                    <input
+                      id="param-cold-wind"
+                      name="windKmh"
+                      type="number"
+                      min="0"
+                      value={eventParams.windKmh}
+                      onChange={(e) => updateParam('windKmh', Number(e.target.value))}
+                      className="min-h-[48px] px-3 py-2 rounded-lg border border-slate-700 bg-slate-900 text-base text-slate-100"
+                    />
+                  </div>
+                  <div className="flex flex-col gap-1">
+                    <label htmlFor="param-cold-attire" className="text-xs font-mono text-slate-300">
+                      Cold Attire / Gear
+                    </label>
+                    <select
+                      id="param-cold-attire"
+                      name="coldClothingMode"
+                      value={eventParams.coldClothingMode}
+                      onChange={(e) => updateParam('coldClothingMode', e.target.value)}
+                      className="min-h-[48px] px-3 py-2 rounded-lg border border-slate-700 bg-slate-900 text-sm text-slate-100"
+                    >
+                      <option value="suit_auto">Use Active Suit / Armor</option>
+                      <option value="vacSuit">VAC-Suit (+45°C Thermal Seal)</option>
+                      <option value="livingArmor">Living Armor / Arctic Suit (+25°C)</option>
+                      <option value="heavy_cold_clothing">Heavy Cold-Weather / Parka (+15°C)</option>
+                      <option value="moderate_clothing">Layered / Moderate Clothing (+10°C)</option>
+                      <option value="light_clothing">Standard / Light Clothing (+0°C)</option>
+                    </select>
+                  </div>
+                  <div className="flex flex-col gap-1">
+                    <label htmlFor="param-cold-shelter" className="text-xs font-mono text-slate-300">
+                      Shelter State
+                    </label>
+                    <select
+                      id="param-cold-shelter"
+                      name="shelter"
+                      value={eventParams.shelter}
+                      onChange={(e) => updateParam('shelter', e.target.value)}
+                      className="min-h-[48px] px-3 py-2 rounded-lg border border-slate-700 bg-slate-900 text-sm text-slate-100"
+                    >
+                      <option value="none">Exposed Open Terrain (+0°C)</option>
+                      <option value="windbreak">Windbreak / Sheltered Terrain (+10°C)</option>
+                      <option value="heated">Field Heater / Emergency Shelter (+30°C)</option>
+                    </select>
+                  </div>
+                </div>
+                <div className="flex flex-wrap items-center gap-4 pt-1">
+                  <label className="inline-flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={Boolean(eventParams.wet)}
+                      onChange={(e) => updateParam('wet', e.target.checked)}
+                      className="w-4 h-4 accent-sky-400"
+                    />
+                    <span>Wet / Soaked Clothing (-10°C)</span>
+                  </label>
+                  <label className="inline-flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={Boolean(eventParams.motionless)}
+                      onChange={(e) => updateParam('motionless', e.target.checked)}
+                      className="w-4 h-4 accent-sky-400"
+                    />
+                    <span>Exhausted / Motionless Watch (-5°C)</span>
+                  </label>
                 </div>
               </div>
             )}
@@ -1502,7 +1575,14 @@ export default function CharacterLife({ onSelectCharacter, onOpenAuth }) {
                   <span className="text-xs font-mono uppercase text-amber-400 font-bold">
                     GM &amp; PLAYER READOUT
                   </span>
-                  <h2 className="text-xl font-bold text-white">{currentEventMeta.title}</h2>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h2 className="text-xl font-bold text-white">{currentEventMeta.title}</h2>
+                    {currentEventMeta.canonTier === 'regulum_plus' && (
+                      <span className="inline-flex items-center px-2 py-0.5 rounded-full border border-sky-400/50 bg-sky-500/15 text-[10px] font-mono font-bold uppercase tracking-wider text-sky-300">
+                        REGULUM+
+                      </span>
+                    )}
+                  </div>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">

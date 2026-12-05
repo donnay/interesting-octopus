@@ -50,6 +50,8 @@ import {
   TABLE_2_1_ADVERSITY_COLS,
   TABLE_2_1_MATRIX,
   TABLE_2_1_SKILL_ROWS,
+  TABLE_2_10_PLUS_COLD_ROWS,
+  TABLE_2_11_PLUS_COLD_MODIFIERS,
   XENO_FOCUS_MATRIX,
   XENO_FOCUS_ONES_ROWS
 } from '../../../shared/genesis-rules/tables/lifeTables.js';
@@ -203,8 +205,8 @@ export const STATIC_RESOURCES: StaticResourceEntry[] = [
   {
     name: 'genesis-tables-character-life',
     uri: 'genesis://tables/character-life',
-    title: 'Caudex Regulum Character Life Tables (#2.1–#2.11)',
-    description: 'Canonical Table #2.1 Skill Resolution matrix, Table #2.2 Xeno Focus matrix, Table #2.8 Racial Aging brackets & deltas, Encumbrance, and Heat formulas.',
+    title: 'Caudex Regulum Character Life Tables (#2.1–#2.11 + Regulum+ Cold)',
+    description: 'Canonical Table #2.1 Skill Resolution matrix, Table #2.2 Xeno Focus matrix, Table #2.8 Racial Aging brackets & deltas, Encumbrance, Heat formulas, plus the non-canonical Regulum+ Table #2.10+/#2.11+ Cold & Cryogenic Exposure expansion.',
     mimeType: 'application/json',
     getText: () =>
       JSON.stringify(
@@ -215,7 +217,13 @@ export const STATIC_RESOURCES: StaticResourceEntry[] = [
           XENO_FOCUS_ONES_ROWS,
           XENO_FOCUS_MATRIX,
           RACIAL_AGE_VARIANCE_TABLE_2_8,
-          AGING_BRACKET_ATTRIBUTE_DELTAS
+          AGING_BRACKET_ATTRIBUTE_DELTAS,
+          REGULUM_PLUS_EXPANSIONS: {
+            canonStatus: 'non-canonical (Regulum+ v5 expansion)',
+            note: 'Optional v5 rules created for theEngine & MCP; excluded from original print Caudex Regulum PDF.',
+            TABLE_2_10_PLUS_COLD_ROWS,
+            TABLE_2_11_PLUS_COLD_MODIFIERS
+          }
         },
         null,
         2

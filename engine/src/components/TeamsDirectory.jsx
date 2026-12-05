@@ -22,7 +22,7 @@ import { hydrateCharacter } from '../data/chargenRules';
 import { AIPC_DOCTRINES, AIPC_DOCTRINE_MAP } from '../data/aipcDoctrines';
 import { classifyPortraitError, trackEvent } from '../utils/analytics';
 import { generateGeminiNanoBananaPortrait, getStoredGeminiApiKey } from '../services/geminiService';
-import { optimizeImageForStorage } from '../utils/imageOptimizer';
+import { resolvePortraitForPersistence } from '../services/portraitStorageService';
 import { MarkdownRenderer } from './MarkdownRenderer';
 import TeamsDirectoryModals from './teams/TeamsDirectoryModals';
 import {
@@ -583,7 +583,10 @@ export default function TeamsDirectory({ onSelectCharacter, initialTeamId, initi
 
       const result = await generateGeminiNanoBananaPortrait(prompt, storedKey, teamSeed);
       const rawBase64 = typeof result === 'object' && result.imageUrl ? result.imageUrl : result;
-      const optimized = await optimizeImageForStorage(rawBase64);
+      const optimized = await resolvePortraitForPersistence(rawBase64, {
+        userId: user?.uid,
+        teamId: selectedTeam.id
+      });
 
       await updateTeamImage(selectedTeam.id, optimized);
       const updated = { ...selectedTeam, imageUrl: optimized };
@@ -618,31 +621,25 @@ export default function TeamsDirectory({ onSelectCharacter, initialTeamId, initi
     if (!file || !selectedTeam) return;
 
     setIsUploadingPhoto(true);
-    setPhotoStatus('Optimizing and uploading image...');
+    setPhotoStatus('Uploading team portrait to Cloud Storage...');
     try {
-      const reader = new FileReader();
-      reader.onload = async (event) => {
-        try {
-          const base64 = event.target.result;
-          const optimized = await optimizeImageForStorage(base64);
-          await updateTeamImage(selectedTeam.id, optimized);
-          const updated = { ...selectedTeam, imageUrl: optimized };
-          setSelectedTeam(updated);
-          setTeams(prev => prev.map(t => t.id === updated.id ? updated : t));
-          trackEvent('squad_portrait_upload', { engine_module: 'teams' });
-          setPhotoStatus('Team image updated successfully!');
-        } catch (err) {
-          console.error('Failed to save uploaded image:', err);
-          setPhotoStatus('Failed to optimize image.');
-        } finally {
-          setIsUploadingPhoto(false);
-          setTimeout(() => setPhotoStatus(''), 4000);
-        }
-      };
-      reader.readAsDataURL(file);
+      const optimized = await resolvePortraitForPersistence(file, {
+        userId: user?.uid,
+        teamId: selectedTeam.id
+      });
+      await updateTeamImage(selectedTeam.id, optimized);
+      const updated = { ...selectedTeam, imageUrl: optimized };
+      setSelectedTeam(updated);
+      setTeams(prev => prev.map(t => t.id === updated.id ? updated : t));
+      trackEvent('squad_portrait_upload', { engine_module: 'teams' });
+      setPhotoStatus('Team image updated successfully!');
     } catch (err) {
-      console.error('File read error:', err);
+      console.error('Failed to save uploaded image:', err);
+      setPhotoStatus(`Failed to upload image: ${err.message}`);
+    } finally {
       setIsUploadingPhoto(false);
+      setTimeout(() => setPhotoStatus(''), 4000);
+      if (fileInputRef.current) fileInputRef.current.value = '';
     }
   };
 
