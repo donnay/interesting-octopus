@@ -12,6 +12,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
   - Added **Sublight & Maneuver Propulsion** (Chemical TL 8–9 Hydrogen & Synthechem, Ion TL 10, Nuclear Fission & Fusion TL 10 with mass-fraction velocity table, Tanaian Reactionless TL 13 with cryogenic thermal-heating multiplier table and radiation thresholds, plus the Comparative Propulsion, Logistics, and Tactical Signature Matrix) to `/centia/technology/starships/` and removed the `Work In Progress` heading.
 
 ### Fixed
+- **Broken Root Redirect on `https://engine.genesisrpg.com/` (#185)** (`firebase.json`): Static `index.html` files in `engine/dist` shadowed Firebase Hosting's 301 redirect rules on `genesisrpg-engine`, causing `https://engine.genesisrpg.com/` (and trailing-slash routes) to serve a broken HTML shell referencing `/machina/assets/*`. Added `index.html` and `**/index.html` to `genesisrpg-engine.ignore` plus explicit `/` and `/index.html` 301 redirects to `https://genesisrpg.com/machina/`.
 - **Cloud Functions crashing on `firebase-admin` v14** (`functions/index.js`): v14 removed the namespaced `admin.firestore()` / `admin.auth()` API, so `publicDirectoryFeed`, the character/team share meta & image functions, and the admin cleanup functions threw `TypeError: admin.firestore is not a function` (HTTP 500). Added a modular-SDK facade (`getFirestore`, `getAuth`, `FieldValue`, `Timestamp`) injected into all handlers.
 
 ### Changed

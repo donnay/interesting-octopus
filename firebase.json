@@ -384,10 +384,22 @@
       "public": "engine/dist",
       "ignore": [
         "firebase.json",
+        "index.html",
+        "**/index.html",
         "**/.*",
         "**/node_modules/**"
       ],
       "redirects": [
+        {
+          "source": "/",
+          "destination": "https://genesisrpg.com/machina/",
+          "type": 301
+        },
+        {
+          "source": "/index.html",
+          "destination": "https://genesisrpg.com/machina/",
+          "type": 301
+        },
         {
           "source": "/:splat*",
           "destination": "https://genesisrpg.com/machina/:splat*",
