@@ -6,6 +6,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+### Fixed
+- **Cloud Functions crashing on `firebase-admin` v14** (`functions/index.js`): v14 removed the namespaced `admin.firestore()` / `admin.auth()` API, so `publicDirectoryFeed`, the character/team share meta & image functions, and the admin cleanup functions threw `TypeError: admin.firestore is not a function` (HTTP 500). Added a modular-SDK facade (`getFirestore`, `getAuth`, `FieldValue`, `Timestamp`) injected into all handlers.
+
 ### Changed
 - **International Edge Caching & Latency Tuning** (`firebase.json`, `functions/src/shareMeta.js`, `functions/src/shared.js`, `engine/index.html`):
   - Versioned (`?v=` hashed) site JS/CSS now served `public, max-age=31536000, immutable`; `images/**` raised to `max-age=604800, stale-while-revalidate=2592000`.

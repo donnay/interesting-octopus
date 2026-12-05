@@ -1,7 +1,9 @@
 const functions = require("firebase-functions/v1");
 const { onRequest } = require("firebase-functions/v2/https");
-const admin = require("firebase-admin");
+const firebaseAdmin = require("firebase-admin");
 const { getApps } = require("firebase-admin/app");
+const { getFirestore, FieldValue, Timestamp } = require("firebase-admin/firestore");
+const { getAuth } = require("firebase-admin/auth");
 const formData = require("form-data");
 const Mailgun = require("mailgun.js");
 
@@ -23,8 +25,15 @@ const { createPublicDirectoryFeed } = require("./src/directoryFeed");
 const { createAdminHandlers } = require("./src/adminCleanup");
 
 if (!getApps().length) {
-  admin.initializeApp();
+  firebaseAdmin.initializeApp();
 }
+
+// firebase-admin v14 removed the namespaced `admin.firestore()` / `admin.auth()` API.
+// Provide a compatible facade so injected handlers keep working with the modular SDK.
+const admin = {
+  firestore: Object.assign(() => getFirestore(), { FieldValue, Timestamp }),
+  auth: () => getAuth()
+};
 
 const mailgun = new Mailgun(formData);
 
