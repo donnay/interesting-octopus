@@ -31,6 +31,7 @@ module.exports = function(eleventyConfig) {
   eleventyConfig.addFilter("breadcrumbs", getBreadcrumbs);
 
   eleventyConfig.addPassthroughCopy({ "src/assets/images": "images" });
+  eleventyConfig.addPassthroughCopy({ "src/assets/images/favicon/favicon.ico": "favicon.ico" });
   eleventyConfig.addPassthroughCopy({ "src/assets/downloads": "downloads" });
   eleventyConfig.addPassthroughCopy({ "src/assets/css": "css" });
   eleventyConfig.addPassthroughCopy({ "src/assets/js": "js" });

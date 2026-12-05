@@ -1,6 +1,6 @@
 {
-  "name": "Genesis v3 Remastered",
-  "short_name": "Genesis",
+  "name": "Genesis: Role Playing Game",
+  "short_name": "Genesis RPG",
   "icons": [
     {
       "src": "/images/favicon/android-chrome-192x192.png",
@@ -13,7 +13,7 @@
       "type": "image/png"
     }
   ],
-  "theme_color": "#ffffff",
-  "background_color": "#ffffff",
+  "theme_color": "#0b132b",
+  "background_color": "#0b132b",
   "display": "standalone"
 }

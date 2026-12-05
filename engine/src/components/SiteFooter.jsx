@@ -21,6 +21,12 @@ export default function SiteFooter() {
                   <a href="/contact/index.html">Contact Us</a>
                 </li>
                 <li>
+                  <a href="/privacy/">Privacy Policy</a>
+                </li>
+                <li>
+                  <a href="/terms/">Terms of Service</a>
+                </li>
+                <li>
                   <a href="https://theengine.com" target="_blank" rel="noopener">
                     TheEngine.com
                   </a>
@@ -203,6 +209,11 @@ export default function SiteFooter() {
                 <a href="https://firebase.google.com/" target="_blank" rel="noopener">
                   Google Firebase
                 </a>
+              </span>
+              <span className="legal-footer-links">
+                <a href="/privacy/">Privacy Policy</a>
+                <span aria-hidden="true"> · </span>
+                <a href="/terms/">Terms of Service</a>
               </span>
               <span className="admin-footer-link-wrap">
                 <span className="admin-footer-sep" aria-hidden="true">·</span>
