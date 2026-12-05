@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+### Added
+- **Caudex Centia — Interstellar Communications & Sublight Maneuver Propulsion** (`src/centia/technology/communications/index.html`, `src/centia/technology/starships/index.html`, `src/assets/search-index.json`, `src/llms-full.txt`):
+  - Added **Interstellar Communications: Direct-Link Wormhole Architecture** (counterpoise single-hole warp transceivers, 30 ly range, relay routing, 1st/2nd/3rd-class queue latency, TL 12 encryption, warp blackouts, and colonial autonomy) to `/centia/technology/communications/`.
+  - Added **Sublight & Maneuver Propulsion** (Chemical TL 8–9 Hydrogen & Synthechem, Ion TL 10, Nuclear Fission & Fusion TL 10 with mass-fraction velocity table, Tanaian Reactionless TL 13 with cryogenic thermal-heating multiplier table and radiation thresholds, plus the Comparative Propulsion, Logistics, and Tactical Signature Matrix) to `/centia/technology/starships/` and removed the `Work In Progress` heading.
+
 ### Fixed
 - **Cloud Functions crashing on `firebase-admin` v14** (`functions/index.js`): v14 removed the namespaced `admin.firestore()` / `admin.auth()` API, so `publicDirectoryFeed`, the character/team share meta & image functions, and the admin cleanup functions threw `TypeError: admin.firestore is not a function` (HTTP 500). Added a modular-SDK facade (`getFirestore`, `getAuth`, `FieldValue`, `Timestamp`) injected into all handlers.
 

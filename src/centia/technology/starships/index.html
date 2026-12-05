@@ -1,66 +1,266 @@
 ---
 layout: layouts/centia.njk
 title: "Starships"
-description: "This is the getting started page"
+description: "Sublight and maneuver propulsion drives (Chemical TL 8–9, Ion TL 10, Nuclear Fusion TL 10, and Tanaian Reactionless TL 13), logistics, tactical signatures, and starship references."
 socialImage: "https://genesisrpg.com/images/HOVRBIK.webp"
 socialImageWidth: 1776
 socialImageHeight: 1137
 ---
-<h1>Work In Progress</h1>
-                      <div class="machina-callout">
-                        <div class="machina-callout-header">
-                          <strong class="machina-callout-title">
-                            <svg class="machina-callout-icon" width="18" height="18" aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon></svg>
-                            Caudex Machina • Starship Transit &amp; Transport Outfitter
-                          </strong>
-                          <div class="machina-callout-actions">
-                            <a href="/machina/flight" class="machina-callout-btn">OPEN FLIGHT CALCULATOR &rarr;</a>
-                            <a href="/machina/shop" class="machina-callout-btn machina-callout-btn-secondary">TRANSPORT &amp; TICKETS</a>
-                          </div>
-                        </div>
-                        <p>
-                          Compute Deltawarp voyage durations across vessel classes in the Flight Calculator, or price Orbital Ferry tickets, interstellar charters, and surface vehicles in the Outfitter &amp; Shop.
-                        </p>
-                      </div>
-                      <h2>Andromedian Rose</h2>
-                      <h3>Class</h3>
-                      <p>
-                        <em>[Specifications and deck plans for the Andromedian Rose class starship are currently undergoing archival revision.]</em>
-                      </p>
-                      <p></p>
-                      <div class="note">
-                        *NOTE : the Osprey is the same as the Excalibur but it
-                        has seating and room in the escape pod for two persons.
-                      </div>
-                      <p>
-                        <img src="../../../images/HOVRCAR.webp" alt="Grenade">
-                      </p>
-                      <p></p>
-                      <ul>
-                        <li>
-                          Knobs - These have rubber protrusions to improve
-                          traction : 300 Dits per
-                        </li>
-                        <li>
-                          Scoops - These are shaped like a sea shell used in
-                          water or thick mud : 400 Dits per
-                        </li>
-                        <li>
-                          Balloon - These come with STAN, can be used for water
-                          or normal streets : 200 per
-                        </li>
-                        <li>
-                          Spikes - These are balloons with metal spikes embedded
-                          in them, used for ice and very smooth surfaces : 350
-                          per
-                        </li>
-                      </ul>
-                      <p>
-                        <img src="../../../images/MOTH.webp" alt="Grenade">
-                      </p>
-                      <p></p>
-                      <p>
-                        <img src="../../../images/OTGABEAM.webp" alt="Mining">
-                      </p>
-                      <p></p>
-                      <hr>
+<div class="machina-callout">
+  <div class="machina-callout-header">
+    <strong class="machina-callout-title">
+      <svg class="machina-callout-icon" width="18" height="18" aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon></svg>
+      Caudex Machina &bull; Starship Transit &amp; Transport Outfitter
+    </strong>
+    <div class="machina-callout-actions">
+      <a href="/machina/flight" class="machina-callout-btn">OPEN FLIGHT CALCULATOR &rarr;</a>
+      <a href="/machina/shop" class="machina-callout-btn machina-callout-btn-secondary">TRANSPORT &amp; TICKETS</a>
+    </div>
+  </div>
+  <p>
+    Compute Deltawarp voyage durations across vessel classes in <strong>theEngine</strong> Flight Calculator, or price Orbital Ferry tickets, interstellar charters, and surface vehicles in the Outfitter &amp; Shop.
+  </p>
+</div>
+
+<h2 id="sublight-propulsion">Sublight &amp; Maneuver Propulsion: The Efficiency&ndash;Power Trade-Off</h2>
+<p>
+  While warp drives cross interstellar distances, sublight (maneuver) drives handle every local movement a vessel makes: lifting off from planetary surfaces, transiting to and from counterpoise orbit, and crossing interwarp spacing. Propulsion systems divide into two fundamentally distinct technological classes: <strong>Reaction Drives</strong> (TL 8&ndash;10) and <strong>Reactionless Drives</strong> (TL 13).
+</p>
+<p>
+  For all reaction drives, the defining engineering metric is reaction efficiency. A highly efficient (strong) reaction generates greater thrust from less reaction mass (fuel), but demands substantially more power to initiate and sustain&mdash;and stronger drives carry correspondingly higher costs.
+</p>
+
+<h2 id="chemical-drives">Chemical Reaction Drives (TL 8&ndash;9)</h2>
+<p>
+  Chemical reaction drives represent the oldest and lowest-efficiency sublight propulsion class, operating by combining two or more substances in a chemical reaction and expelling the resulting exhaust. Because they consume massive amounts of reaction mass, chemical drives were largely abandoned 200 years ago for primary propulsion, surviving mainly in docking thrusters and among the <a href="/centia/races/krane/index.html">Krane</a> race.
+</p>
+
+<h3 id="chemical-architectures">Hydrogen (TL 8) vs. Synthetic Chemical (TL 9) Architectures</h3>
+<p>
+  Chemical propulsion splits into two sequential tech-level designs, distinguished by fuel chemistry, power draw, and bridge-to-drive complexity:
+</p>
+<ul>
+  <li><strong>Hydrogen-Powered Drives (TL 8):</strong> The simplest and least expensive drive type&mdash;exemplified by early historical craft such as the Apollo missions and Space Shuttle&mdash;pairs liquid hydrogen with oxygen derived from water. Structurally, it consists of two massive fuel tanks (H<sub>2</sub> and O<sub>2</sub>) feeding directly into a reaction chamber and nozzle, governed by minimal wiring running to the bridge or cockpit throttle.</li>
+  <li><strong>Synthetic Chemical Drives (TL 9):</strong> Around 2015, powerful (and typically toxic) synthetic chemical propellants were developed, with their formulas later sold to the Tromoa of the Krane. Used on early interplanetary craft, synthechem drives retain the basic tank-and-chamber layout but add an early &ldquo;engine room&rdquo;&mdash;an <strong>intermix flux monitoring station</strong> (with its own small bridge console)&mdash;to regulate the flow and heating of five to seven distinct fuel components. H<sub>2</sub>, O<sub>2</sub>, and multiple synthetic fuel tanks route into a powered intermix junction before reaching the nozzle, requiring an external power input of <strong>8 to 10 MW per tonne</strong> to force the reaction.</li>
+</ul>
+
+<h3 id="chemical-performance">Performance, Refueling Logistics, and Signatures</h3>
+<p>
+  In space, chemical drives deliver modest acceleration: typical thrust is <strong>0.0001G for 1 week</strong> consuming 20% of the ship&rsquo;s mass (scaling to 0.001G for one-tenth of a week, or 0.1G for 10 minutes), with a maximum exhaust velocity of <strong>3 to 5 km/s</strong>.
+</p>
+<p>
+  Refueling is straightforward for hydrogen systems. Liquid hydrogen costs roughly <strong>20 Dits per tonne</strong> (about a year&rsquo;s supply for an average private craft, occupying 24 m<sup>3</sup>) and can be purchased at any orbiting station dock or cracked directly from water (<strong>4 Dits per tonne</strong>). By contrast, synthetic chemical fuels cost <strong>80 Dits per tonne</strong> (occupying 9 m<sup>3</sup>) and are generally obtainable only on Krane Tromoa.
+</p>
+<p>
+  Externally, chemical drives resemble conventional rocket nozzles. They generate intense heat, leave large burn scars on planetary surfaces, emit a blue or purple exhaust plume, and can be tracked in space by following their trail of water vapor or complex molecules before the solar wind disperses it.
+</p>
+
+<h2 id="ion-drives">Ion Drives (TL 10)</h2>
+<p>
+  Ion drives rank second in reaction efficiency, operating by electrically exciting a propellant until its molecules become charged and accelerate away from ionizing plates to produce thrust. Ion propulsion enjoyed roughly 75 years of widespread dominance (2040&ndash;2115) until improved radiation shielding enabled the rise of nuclear drives. Recent engineering advances have revitalized ion systems, which today account for one-third of all drive types&mdash;and remain standard on most older <a href="/centia/races/lowkaa/index.html">Low Kaa</a> vessels.
+</p>
+
+<h3 id="ion-mechanics">Mechanics, Wear, and Propellant Economics</h3>
+<p>
+  Ion drives require a <strong>90 MW power plant</strong> and consist of three primary assemblies: a reaction-mass pump and cycling system, large (though not enormous) fuel tanks, and an ionizing plate or grid, paired with a dedicated monitoring station separate from the main bridge controls. A powerful magnetic &ldquo;nozzle&rdquo; surrounds the drive to direct the ion stream.
+</p>
+<p>
+  Because the reaction mass passes through ionizing plates made of advanced materials&mdash;superconductor mesh, toughened ceramics, metallic glasses, composites, and metal alloys&mdash;the plates steadily disintegrate through normal use and must be replaced periodically. A vessel requires <strong>1 m<sup>2</sup> of ionizing plate per 5 tonnes of thrust</strong>, with each plate weighing approximately 100 kg and costing <strong>200 Dits</strong>.
+</p>
+<p>
+  While older ion drives relied on transition metals such as cadmium vapor, modern units burn liquid sodium or lithium, available at most starports for <strong>50 Dits per tonne</strong> (3 m<sup>3</sup>). Because sodium reacts violently with water, atmospheric ion craft frequently exhibit &ldquo;sodium scarring&rdquo; along magnetic field lines on the hull where trapped sodium has reacted with atmospheric moisture.
+</p>
+
+<h3 id="ion-performance">Performance, Liftoff Protocol, and Signatures</h3>
+<p>
+  Ion drives deliver <strong>0.001G of thrust for 1 week</strong> using 20% of the ship&rsquo;s mass (or 0.1G for 1.7 hours, 1G for 10 minutes, or 10G for 1 minute). Maximum exhaust velocity reaches <strong>50 km/s</strong> on older models and roughly <strong>90 km/s</strong> on newer units.
+</p>
+<p>
+  Externally, an ion drive housing resembles an electric razor. Because ion exhaust ionizes the ground and leaves sodium burns at takeoff sites, ion-driven (and nuclear) ships normally lift off using anti-gravity and auxiliary thrusters to reach a safe altitude before engaging the main drive&mdash;a practice that also conserves substantial reaction mass. Ion drives produce an orange-pink exhaust trail (trackable in space via sodium ions) and can operate underwater, where their wake appears as fiery as a chemical rocket&rsquo;s.
+</p>
+
+<h2 id="nuclear-drives">Nuclear Drives: Fission and Fusion (TL 10)</h2>
+<p>
+  Nuclear drives deliver by far the highest efficiency among reaction engines, channeling fission or fusion energy for thrust over more than 175 years of operational history. Early radiation hazards were resolved with advanced radshielding in the early 22nd century. However, <strong>fission drives</strong> were abandoned 150 years ago due to their extreme exhaust toxicity, which restricted even shielded vessels to uninhabited corridors such as Mars&ndash;Earth shuttles. <strong>Fusion drives</strong>, by contrast, dominate modern civilian spaceflight, powering two-thirds of all private craft.
+</p>
+
+<h3 id="nuclear-architecture">Architecture, Propellants, and Power Requirements</h3>
+<p>
+  A fusion drive requires a <strong>400 to 500 MW power plant</strong> and comprises four core structures: fuel tanks, a magnetic pulsing chamber, a lasing chamber, and a magnetic nozzle similar to an ion drive&rsquo;s, supported by a monitoring station more sophisticated than an ion drive&rsquo;s (though still short of a full engine room). An H<sup>2</sup> or He<sup>3</sup> tank feeds directly into the pulsing and lasing assembly, where looped magnetic fields channel the plasma out through the nozzle. Externally, fusion units look like chemical thrusters surrounded by dense auxiliary machinery.
+</p>
+<p>
+  Most fusion drives burn <strong>deuterium</strong> (H<sup>2</sup>), converting it into helium exhaust because deuterium can be sourced anywhere water exists. Liquid deuterium costs about <strong>35 Dits per tonne</strong> and occupies 12 m<sup>3</sup>, making refueling nearly as convenient as hydrogen chemical drives. <strong>Helium-3</strong> (He<sup>3</sup>) fusion variants are slightly more powerful and denser (6 m<sup>3</sup> per tonne) but cost <strong>65 Dits per tonne</strong>&mdash;roughly comparable to diesel versus regular gasoline&mdash;because He<sup>3</sup> must be manufactured or extracted from gas-giant atmospheres such as Jupiter.
+</p>
+
+<h3 id="nuclear-performance">Performance Envelope and Mass-Fraction Velocity Scaling</h3>
+<p>
+  In space, a fusion drive produces <strong>0.01G for 1 week</strong> using 20% of the ship&rsquo;s mass (scaling to 1G for 1.7 hours, or 100G for 1 minute), with an exhaust velocity of roughly 5% the speed of light (<strong>15,000 km/s</strong>). Burning 100% of the ship&rsquo;s mass over 1 week yields a limiting velocity of approximately <strong>300 km/s</strong>, scaling linearly with expended mass fraction:
+</p>
+<div class="responsive-table" tabindex="0" role="region" aria-label="Fusion Drive Mass-Fraction Velocity Scaling">
+  <table>
+    <thead>
+      <tr>
+        <th class="cell-num">Ship Mass Expended (%)</th>
+        <th class="cell-num">Achieved Velocity (km/s)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td class="cell-num">10%</td><td class="cell-num">30</td></tr>
+      <tr><td class="cell-num">20%</td><td class="cell-num">60</td></tr>
+      <tr><td class="cell-num">40%</td><td class="cell-num">120</td></tr>
+      <tr><td class="cell-num">60%</td><td class="cell-num">180</td></tr>
+      <tr><td class="cell-num">80%</td><td class="cell-num">240</td></tr>
+      <tr><td class="cell-num">100%</td><td class="cell-num">300</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h3 id="nuclear-hazards">Radiation, Surface Hazards, and Signatures</h3>
+<p>
+  Fusion exhaust carries radioactive isotopes such as tritium and typically emits <strong>25 rads/hr</strong> of radiation, requiring caution during exterior drive maintenance. Although the plume shows less open flame than a chemical rocket, it is intensely hot and vaporizes planetary ground into small glass craters. Consequently, ships use repulsors to gain initial altitude before lighting the fusion drive, both to prevent surface damage and to conserve fuel. Fusion drives cannot ignite underwater, though they will continue running once submerged. In space, they are tracked by their radioactive exhaust, whose color shifts from dull violet-white during an efficient burn to intensely bright white when efficiency drops.
+</p>
+
+<h2 id="reactionless-drives">Reactionless Drives (TL 13)</h2>
+<p>
+  Reactionless drives break physical laws as understood below TL 12 by propelling a vessel forward without expelling reaction mass. Conceptually, the drive acts as if space were filled with trillions of tiny spinning magnets: by projecting a field that aligns a corridor ahead of and behind the ship, the vessel is simultaneously pulled from the front and pushed from the rear. Shutting off the field halts acceleration; strengthening the field extends the corridor and increases thrust, bounded only by available power. In physical reality, the drive does not use magnetic fields, instead manipulating the virtual particle&ndash;antiparticle pairs permeating the universe.
+</p>
+
+<h3 id="reactionless-origins">Origins, Capabilities, and Thrust-to-Power Scaling</h3>
+<p>
+  The only reactionless drive currently known in Human&ndash;Eebek space is of <a href="/centia/races/tanaian/index.html"><strong>Tanaian</strong></a> design, acquired roughly 20 years ago in exchange for basic warp theory and technology (though at least one substantially more powerful reactionless type has been reported in the Second Sphere). Human and Eebek scientists currently understand roughly half of its operating theory&mdash;already yielding laboratory byproducts such as experimental force fields&mdash;while Tanaian-trained specialists are slowly proliferating. Because of their high cost, reactionless drives remain rare on private craft.
+</p>
+<p>
+  Unlike reaction engines, reactionless drives face no fuel-mass ceiling: they deliver <strong>10 tonnes of thrust per MW of plant power</strong>. An 80 MW plant generates 800 tonnes of thrust&mdash;accelerating a 400-tonne craft at 2G indefinitely until its power plant runs out&mdash;while a 160 MW plant doubles that to 4G.
+</p>
+
+<h3 id="reactionless-cooling">Cryogenic Cooling, Radiation Thresholds, and Stealth</h3>
+<p>
+  Operationally, reactionless drives are nearly trouble-free and wire directly into the ship&rsquo;s throttle and guidance with minimal monitoring. Their sole critical vulnerability is <strong>thermal management</strong>: the drive must be kept extremely cold using a closed-loop cryogenic pumping system (liquid nitrogen, helium, or hydrogen) that never requires refueling.
+</p>
+<p>
+  During normal operation, the drive heats at <strong>1 to 10 K per hour</strong> depending on cooling-system quality, multiplied by a thrust-load factor:
+</p>
+<div class="responsive-table" tabindex="0" role="region" aria-label="Reactionless Drive Thermal Heating Multipliers">
+  <table>
+    <thead>
+      <tr>
+        <th>Thrust Range</th>
+        <th class="cell-num">Thermal Heating Multiplier</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>0.01&ndash;0.1G</td><td class="cell-num">&times; 0.5</td></tr>
+      <tr><td>0.1&ndash;1G</td><td class="cell-num">&times; 1</td></tr>
+      <tr><td>1&ndash;10G</td><td class="cell-num">&times; 2</td></tr>
+      <tr><td>10&ndash;100G</td><td class="cell-num">&times; 4</td></tr>
+      <tr><td>100+G</td><td class="cell-num">&times; 8</td></tr>
+    </tbody>
+  </table>
+</div>
+<p>
+  Exceeding thermal limits triggers escalating radiation hazards and permanent drive failure, which is why safety radshielding surrounds the unit and drives are sometimes mounted separately from the hull for cooling or radiation isolation:
+</p>
+<ul>
+  <li><strong>Above 115 K (average):</strong> The drive emits mild radiation at <strong>100 rads/hr</strong>.</li>
+  <li><strong>At 195 K:</strong> Radiation spikes to <strong>1,000 rads/hr</strong>.</li>
+  <li><strong>Above 195 K:</strong> The drive ceases functioning and is permanently ruined.</li>
+</ul>
+<p>
+  Externally, reactionless drives have no visible form beyond potential heat exchangers. They can lift off directly from planetary surfaces with zero environmental effect (though anti-gravity is still used to reduce power draw), operate underwater (where poor insulation causes ice buildup), and <strong>cannot be tracked</strong>.
+</p>
+
+<h2 id="propulsion-matrix">Comparative Propulsion, Logistics, and Tactical Signature Matrix</h2>
+<p>
+  To evaluate how propulsion choices constrain ship design, operating cost, and tactical stealth, the table below consolidates the technical parameters across all sublight drive classes:
+</p>
+<div class="responsive-table" tabindex="0" role="region" aria-labelledby="propulsion-matrix">
+  <table>
+    <thead>
+      <tr>
+        <th>Drive Type</th>
+        <th>Tech Level</th>
+        <th>Power Plant</th>
+        <th>Typical Thrust (20% Mass / 1 Wk)</th>
+        <th>Exhaust / Limiting Velocity</th>
+        <th>Fuel &amp; Volume / Cost</th>
+        <th>Tracking Signature &amp; Surface Effect</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Chemical (Hydrogen)</strong></td>
+        <td>TL 8</td>
+        <td>Minimal circuits</td>
+        <td>0.0001G</td>
+        <td>3&ndash;5 km/s</td>
+        <td>Liquid H<sub>2</sub> + O<sub>2</sub> (24 m<sup>3</sup>, 20 Dits/t; H<sub>2</sub>O 4 Dits/t)</td>
+        <td>Blue/purple plume; water/molecule trail; large burn scars</td>
+      </tr>
+      <tr>
+        <td><strong>Chemical (Synthechem)</strong></td>
+        <td>TL 9</td>
+        <td>8&ndash;10 MW/tonne</td>
+        <td>Slightly above TL 8</td>
+        <td>Slightly above TL 8 (3&ndash;5 km/s)</td>
+        <td>Toxic synthetics (9 m<sup>3</sup>, 80 Dits/t; Krane Tromoa)</td>
+        <td>Complex molecule trail; intense heat and burn scars</td>
+      </tr>
+      <tr>
+        <td><strong>Ion</strong></td>
+        <td>TL 10</td>
+        <td>90 MW</td>
+        <td>0.001G (up to 10G / 1 min)</td>
+        <td>50&ndash;90 km/s</td>
+        <td>Liquid Na/Li (3 m<sup>3</sup>, 50 Dits/t) + 200 Dit plates</td>
+        <td>Orange-pink plume; sodium-ion trail; ground &amp; hull Na scars</td>
+      </tr>
+      <tr>
+        <td><strong>Nuclear (Fusion)</strong></td>
+        <td>TL 10</td>
+        <td>400&ndash;500 MW</td>
+        <td>0.01G (up to 100G / 1 min)</td>
+        <td>15,000 km/s (~5% <em>c</em>; ~300 km/s limit)</td>
+        <td>H<sup>2</sup> (12 m<sup>3</sup>, 35 Dits/t) or He<sup>3</sup> (6 m<sup>3</sup>, 65 Dits/t)</td>
+        <td>Violet-white to bright white; 25 rads/hr; glass craters</td>
+      </tr>
+      <tr>
+        <td><strong>Reactionless</strong></td>
+        <td>TL 13</td>
+        <td>Scales (10 t/MW)</td>
+        <td>2G+ indefinite (e.g., 80 MW / 400 t)</td>
+        <td>Power-limited only</td>
+        <td>Closed cryogenic loop (no fuel)</td>
+        <td>Untrackable; zero ground effect; ice buildup underwater</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<p class="note">
+  For counterpoise FTL relay infrastructure and starship warp blackout constraints, see <a href="/centia/technology/communications/index.html#interstellar-communications">Communications &mdash; Interstellar Direct-Link Wormhole Architecture</a>.
+</p>
+
+<hr>
+
+<h2 id="andromedian-rose">Andromedian Rose Class &amp; Archival Notes</h2>
+<p>
+  <em>[Specifications and deck plans for the Andromedian Rose class starship are currently undergoing archival revision.]</em>
+</p>
+<div class="note">
+  *NOTE: the Osprey is the same as the Excalibur but it has seating and room in the escape pod for two persons.
+</div>
+<p>
+  <img src="../../../images/HOVRCAR.webp" alt="Hovercar surface vehicle" loading="lazy">
+</p>
+<ul>
+  <li>Knobs &ndash; These have rubber protrusions to improve traction: 300 Dits per</li>
+  <li>Scoops &ndash; These are shaped like a sea shell used in water or thick mud: 400 Dits per</li>
+  <li>Balloon &ndash; These come with STAN, can be used for water or normal streets: 200 per</li>
+  <li>Spikes &ndash; These are balloons with metal spikes embedded in them, used for ice and very smooth surfaces: 350 per</li>
+</ul>
+<p>
+  <img src="../../../images/MOTH.webp" alt="Moth craft illustration" loading="lazy">
+</p>
+<p>
+  <img src="../../../images/OTGABEAM.webp" alt="Mining craft beam illustration" loading="lazy">
+</p>
