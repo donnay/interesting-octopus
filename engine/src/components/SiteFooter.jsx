@@ -21,10 +21,10 @@ export default function SiteFooter() {
                   <a href="/contact/index.html">Contact Us</a>
                 </li>
                 <li>
-                  <a href="/privacy/">Privacy Policy</a>
+                  <a href="/regulum/about/privacy/index.html">Privacy Policy</a>
                 </li>
                 <li>
-                  <a href="/terms/">Terms of Service</a>
+                  <a href="/regulum/about/terms/index.html">Terms of Service</a>
                 </li>
                 <li>
                   <a href="https://theengine.com" target="_blank" rel="noopener">
@@ -211,9 +211,9 @@ export default function SiteFooter() {
                 </a>
               </span>
               <span className="legal-footer-links">
-                <a href="/privacy/">Privacy Policy</a>
+                <a href="/regulum/about/privacy/index.html">Privacy Policy</a>
                 <span aria-hidden="true"> · </span>
-                <a href="/terms/">Terms of Service</a>
+                <a href="/regulum/about/terms/index.html">Terms of Service</a>
               </span>
               <span className="admin-footer-link-wrap">
                 <span className="admin-footer-sep" aria-hidden="true">·</span>

@@ -310,6 +310,22 @@
       ],
       "rewrites": [
         {
+          "source": "/privacy",
+          "destination": "/regulum/about/privacy/index.html"
+        },
+        {
+          "source": "/privacy/**",
+          "destination": "/regulum/about/privacy/index.html"
+        },
+        {
+          "source": "/terms",
+          "destination": "/regulum/about/terms/index.html"
+        },
+        {
+          "source": "/terms/**",
+          "destination": "/regulum/about/terms/index.html"
+        },
+        {
           "source": "/mcp",
           "function": "genesisMcpDemo"
         },

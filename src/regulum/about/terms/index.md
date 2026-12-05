@@ -1,6 +1,7 @@
 ---
-layout: layouts/blog.njk
-title: "Terms of Service — Genesis: The Role Playing Game"
+layout: layouts/regulum.njk
+title: "Terms of Service"
+hideCanonPrintBar: true
 description: "Terms of Service, copyright, and CC BY-NC-SA 4.0 licensing terms for genesisrpg.com and Caudex Machina (theEngine)."
 ---
 
@@ -8,7 +9,7 @@ description: "Terms of Service, copyright, and CC BY-NC-SA 4.0 licensing terms f
 
 ## 1. Acceptance of Terms
 
-By accessing `https://genesisrpg.com`, `https://engine.genesisrpg.com`, or the **Caudex Machina (`theEngine`)** tools, you agree to these Terms of Service and our [Privacy Policy](/privacy/).
+By accessing `https://genesisrpg.com`, `https://engine.genesisrpg.com`, or the **Caudex Machina (`theEngine`)** tools, you agree to these Terms of Service and our [Privacy Policy](/regulum/about/privacy/index.html).
 
 ## 2. Intellectual Property & Licensing
 

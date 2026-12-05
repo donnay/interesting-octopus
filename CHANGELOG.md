@@ -14,7 +14,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **Same-Origin Firebase Auth Domain (`genesisrpg.com`)** (`engine/src/firebase.js`): Switched Firebase `authDomain` from `genesisrpg-site.firebaseapp.com` to `genesisrpg.com` so Google Sign-In displays `genesisrpg.com` and runs same-origin via `https://genesisrpg.com/__/auth/handler` on mobile Safari.
 
 ### Added
-- **Privacy Policy & Terms of Service Pages** (`src/privacy/index.md`, `src/terms/index.md`, `src/_includes/partials/footer.njk`, `engine/src/components/SiteFooter.jsx`): Added `/privacy/` and `/terms/` for Google OAuth consent screen compliance and wired both links into the global portal and `theEngine` footers.
+- **Privacy Policy & Terms of Service under About (#186)** (`src/regulum/about/privacy/index.md`, `src/regulum/about/terms/index.md`, `src/regulum/about/index.html`, `src/_includes/partials/regulum-sidebar.njk`, `src/_data/binderPages.js`, `src/_includes/partials/footer.njk`, `engine/src/components/SiteFooter.jsx`, `firebase.json`): Moved Privacy Policy and Terms of Service into `Caudex Regulum → About` (`layouts/regulum.njk` with breadcrumbs & sidebar) while keeping `https://genesisrpg.com/privacy` and `https://genesisrpg.com/terms` served as HTTP 200 via Firebase Hosting rewrites for OAuth branding.
 - **Donate Page under About** (`src/regulum/about/donate/index.html`, `src/regulum/about/index.html`, `src/_includes/partials/regulum-sidebar.njk`, `src/_data/binderPages.js`): Added a discrete `Donate` page under `Caudex Regulum → About` with a PayPal link to `kevin@theengine.com`.
 
 ## [1.46.0] - 2026-12-05

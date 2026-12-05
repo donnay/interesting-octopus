@@ -1,6 +1,7 @@
 ---
-layout: layouts/blog.njk
-title: "Privacy Policy — Genesis: The Role Playing Game"
+layout: layouts/regulum.njk
+title: "Privacy Policy"
+hideCanonPrintBar: true
 description: "Privacy Policy for genesisrpg.com and Caudex Machina (theEngine), operated by Inkeptum Ultra Visio."
 ---
 
