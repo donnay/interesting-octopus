@@ -7,6 +7,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 ## [Unreleased]
 
 ### Added
+- **Illustrated Scenes for *An Interstellar Christmas*** (`src/universum/aninterstellarchristmas/index.html`, `src/assets/images/universum/interstellar-christmas-*.webp`):
+  - Converted 5 new widescreen story illustrations to WebP (31–52 KB each) and integrated them chronologically across the Dec 23–24, 2139 voyage timeline (New Avalon Starport check-in, orbital shuttle docking with *H.M.S. Ptolemy*, holiday cabin welcome aboard, *Charlemagne* Delta-Warp engagement, and arrival at Earth & Quito Skyhook Station).
 - **Caudex Centia — Interstellar Communications & Sublight Maneuver Propulsion** (`src/centia/technology/communications/index.html`, `src/centia/technology/starships/index.html`, `src/assets/search-index.json`, `src/llms-full.txt`):
   - Added **Interstellar Communications: Direct-Link Wormhole Architecture** (counterpoise single-hole warp transceivers, 30 ly range, relay routing, 1st/2nd/3rd-class queue latency, TL 12 encryption, warp blackouts, and colonial autonomy) to `/centia/technology/communications/`.
   - Added **Sublight & Maneuver Propulsion** (Chemical TL 8–9 Hydrogen & Synthechem, Ion TL 10, Nuclear Fission & Fusion TL 10 with mass-fraction velocity table, Tanaian Reactionless TL 13 with cryogenic thermal-heating multiplier table and radiation thresholds, plus the Comparative Propulsion, Logistics, and Tactical Signature Matrix) to `/centia/technology/starships/` and removed the `Work In Progress` heading.
