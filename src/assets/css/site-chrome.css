@@ -3800,7 +3800,11 @@ html.light .site-breadcrumbs-item.is-current span {
   }
 }
 
-/* Universum Story Layout with Left Sidebar */
+/* Universum Index & Story Layout Fixes (prevent -5em negative margin overlap) */
+.universum-feed-main .post-feed {
+  margin-top: 0;
+}
+
 .universum-story-main {
   flex: 1 1 auto;
   min-width: 0;
@@ -3809,7 +3813,12 @@ html.light .site-breadcrumbs-item.is-current span {
 .universum-story-main .post-full .post-header {
   border-radius: 10px;
   overflow: hidden;
+  padding: 2.75rem 1.5rem;
   margin-bottom: 1.5rem;
+}
+
+.universum-story-main .post-full .post-content {
+  margin-top: 0;
 }
 
 .universum-story-main .post-full .inner-md.outer {
