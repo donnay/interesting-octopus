@@ -6,6 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+### Changed
+- **International Edge Caching & Latency Tuning** (`firebase.json`, `functions/src/shareMeta.js`, `functions/src/shared.js`, `functions/src/directoryFeed.js`, `engine/index.html`):
+  - Versioned (`?v=` hashed) site JS/CSS now served `public, max-age=31536000, immutable`; `images/**` raised to `max-age=604800, stale-while-revalidate=2592000`.
+  - Character/team share meta pages now CDN-cached for 1 hour (`s-maxage=3600, stale-while-revalidate=86400`); share-image 302 redirects to Cloud Storage are now cacheable (`s-maxage=86400`).
+  - `publicDirectoryFeed` keeps one warm instance (`minInstances: 1`) to remove cold starts on theEngine directory pages.
+  - Added `preconnect` to `https://firestore.googleapis.com` in theEngine shell.
+
 ## [1.45.0] - 2026-12-04
 
 ### Added

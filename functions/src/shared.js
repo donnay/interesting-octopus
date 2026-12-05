@@ -56,6 +56,7 @@ function resolveImageResponse(img, res) {
       return true;
     }
   } else if (img && (img.startsWith("http://") || img.startsWith("https://"))) {
+    res.set("Cache-Control", "public, max-age=3600, s-maxage=86400");
     res.redirect(302, img);
     return true;
   } else if (img && img.startsWith("/images/")) {

@@ -144,7 +144,7 @@ function createShareHandlers({
   </body>
 </html>`;
 
-    res.set("Cache-Control", "public, max-age=300, s-maxage=600");
+    res.set("Cache-Control", "public, max-age=300, s-maxage=3600, stale-while-revalidate=86400");
     res.status(200).send(html);
     await sendServerGa4Event(
       req,
@@ -322,7 +322,7 @@ function createShareHandlers({
   </body>
 </html>`;
 
-    res.set("Cache-Control", "public, max-age=300, s-maxage=600");
+    res.set("Cache-Control", "public, max-age=300, s-maxage=3600, stale-while-revalidate=86400");
     res.status(200).send(html);
     await sendServerGa4Event(
       req,

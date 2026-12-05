@@ -173,7 +173,7 @@ function createPublicDirectoryFeed({
   };
 
   const fn = functions
-    .runWith({ maxInstances: 10, memory: "256MB", secrets: ["GA4_MP_API_SECRET"] })
+    .runWith({ minInstances: 1, maxInstances: 10, memory: "256MB", secrets: ["GA4_MP_API_SECRET"] })
     .https.onRequest(handler);
   fn._handler = handler;
   return fn;
