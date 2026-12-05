@@ -36,6 +36,7 @@ module.exports = function(eleventyConfig) {
   eleventyConfig.addPassthroughCopy({ "src/assets/search-index.json": "search-index.json" });
   eleventyConfig.addPassthroughCopy({ "src/assets/GenesisScreenShot.png": "GenesisScreenShot.png" });
   eleventyConfig.addPassthroughCopy({ "src/robots.txt": "robots.txt" });
+  eleventyConfig.addPassthroughCopy({ "src/BingSiteAuth.xml": "BingSiteAuth.xml" });
   eleventyConfig.addPassthroughCopy({ "src/llms.txt": "llms.txt" });
   eleventyConfig.addPassthroughCopy({ "src/llms-full.txt": "llms-full.txt" });
   eleventyConfig.addPassthroughCopy({ "src/.well-known": ".well-known" });
