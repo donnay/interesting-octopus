@@ -7,7 +7,7 @@ import { getStorage } from 'firebase/storage';
 
 const firebaseConfig = {
   apiKey: "AIzaSyCFtk69FaCrpnLLinOgYzTWXBk0Hwxott8",
-  authDomain: "genesisrpg-site.firebaseapp.com",
+  authDomain: "genesisrpg.com",
   projectId: "genesisrpg-site",
   storageBucket: "genesisrpg-site.firebasestorage.app",
   messagingSenderId: "1053533444020",

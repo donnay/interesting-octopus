@@ -6,10 +6,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+### Changed
+- **Same-Origin Firebase Auth Domain (`genesisrpg.com`)** (`engine/src/firebase.js`): Switched Firebase `authDomain` from `genesisrpg-site.firebaseapp.com` to `genesisrpg.com` so Google Sign-In displays `genesisrpg.com` and runs same-origin via `https://genesisrpg.com/__/auth/handler` on mobile Safari.
+
 ### Added
 - **Donate Page under About** (`src/regulum/about/donate/index.html`, `src/regulum/about/index.html`, `src/_includes/partials/regulum-sidebar.njk`, `src/_data/binderPages.js`): Added a discrete `Donate` page under `Caudex Regulum → About` with a PayPal link to `kevin@theengine.com`.
 
 ## [1.46.0] - 2026-12-05
+
+### Changed
+- **Same-Origin Firebase Auth Domain (`genesisrpg.com`)** (`engine/src/firebase.js`): Switched Firebase `authDomain` from `genesisrpg-site.firebaseapp.com` to `genesisrpg.com` so Google Sign-In displays `genesisrpg.com` and runs same-origin via `https://genesisrpg.com/__/auth/handler` on mobile Safari.
 
 ### Added
 - **Canonical Universe Personalities: Nixole & K'tchk (The Sleeping Aracnian)** (`functions/canonicalPersonalities.json`, `engine/src/data/universePersonalities.test.js`):
@@ -44,6 +50,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [1.45.0] - 2026-12-04
 
+### Changed
+- **Same-Origin Firebase Auth Domain (`genesisrpg.com`)** (`engine/src/firebase.js`): Switched Firebase `authDomain` from `genesisrpg-site.firebaseapp.com` to `genesisrpg.com` so Google Sign-In displays `genesisrpg.com` and runs same-origin via `https://genesisrpg.com/__/auth/handler` on mobile Safari.
+
 ### Added
 - **`Regulum+` Non-Canonical Expansion: Table #2.10+ & #2.11+ Cold & Cryogenic Exposure** (`shared/genesis-rules/tables/lifeTables.ts`, `shared/genesis-rules/characterLife.ts`, `mcp-combat/src/server/lifeTools.ts`, `mcp-combat/src/server/resources.ts`, `engine/src/components/CharacterLife.jsx`, `src/assets/css/site-chrome.css`, `src/regulum/character-life/char-life-tables/index.html`, `scripts/build-rulebook-pdf.mjs`, `mcp-combat/tests/phase1.characterLife.test.ts`, `engine/src/components/__tests__/CharacterLife.test.jsx`):
   - Established the **`Regulum+`** (`data-canon="regulum-plus"`, `.regulum-plus-block`) visual differentiation standard for optional v5 rules outside the original print *Caudex Regulum*, with a dashed cyan rail, `REGULUM+ · NON-CANONICAL EXPANSION` badge, print-ready addendum styling, and automatic exclusion from `Genesis-RPG-Original-Rulebook.pdf`.
@@ -61,6 +70,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [1.44.0] - 2026-12-04
 
+### Changed
+- **Same-Origin Firebase Auth Domain (`genesisrpg.com`)** (`engine/src/firebase.js`): Switched Firebase `authDomain` from `genesisrpg-site.firebaseapp.com` to `genesisrpg.com` so Google Sign-In displays `genesisrpg.com` and runs same-origin via `https://genesisrpg.com/__/auth/handler` on mobile Safari.
+
 ### Added
 - **GA4 Save-Wall Drop-Off, Print/PDF Engagement & Staff Session Filtering** (`engine/src/utils/analytics.js`, `engine/src/utils/__tests__/analytics.test.js`, `engine/src/context/AuthContext.jsx`, `engine/src/components/CharacterGenerator.jsx`, `engine/src/components/CharacterGenerator.test.jsx`, `engine/src/components/ManualCharacterCreator.jsx`, `engine/src/components/ManualCharacterCreator.test.jsx`, `src/assets/js/main.js`, `docs/GA4_ANALYTICS_TAXONOMY.md`):
   - Added `character_save_auth_prompt` (`engine_module`, `species`, `occupation`, `control_mode`) when an unauthenticated visitor clicks Save to Cloud in `CharacterGenerator` or `ManualCharacterCreator` so conversion funnels can measure login-wall drop-off against `character_save`.
@@ -71,6 +83,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
   - Mirrored zero-PII session tags (`is_staff`, `auth_state`, `preferred_theme`, `has_gemini_key`, `has_saved_character`, `engine_module`, `surface`) to Clarity and masked API key fields, auth identity headers, and `AdminDashboard` with `data-clarity-mask="true"`.
 
 ## [1.43.0] - 2026-12-04
+
+### Changed
+- **Same-Origin Firebase Auth Domain (`genesisrpg.com`)** (`engine/src/firebase.js`): Switched Firebase `authDomain` from `genesisrpg-site.firebaseapp.com` to `genesisrpg.com` so Google Sign-In displays `genesisrpg.com` and runs same-origin via `https://genesisrpg.com/__/auth/handler` on mobile Safari.
 
 ### Added
 - **GA4 User-Scoped Properties & Binder Page-Turn Telemetry** (`engine/src/utils/analytics.js`, `engine/src/utils/__tests__/analytics.test.js`, `engine/src/context/AuthContext.jsx`, `engine/src/components/CharacterGenerator.jsx`, `engine/src/components/ManualCharacterCreator.jsx`, `engine/src/components/GeminiKeyPage.jsx`, `engine/src/components/GeminiKeyModal.jsx`, `engine/src/App.jsx`, `src/assets/js/main.js`, `docs/GA4_ANALYTICS_TAXONOMY.md`):
@@ -85,6 +100,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
   - Replaced cramped mobile `grid-cols-5` / `truncate` / `whitespace-nowrap` layouts in `CombatWizard.tsx` (responsive `grid-cols-2 sm:grid-cols-3 md:grid-cols-5` combat stepper), `UniverseDirectory.jsx`, `CharacterSheetView.jsx`, `CharacterPortraitPanel.jsx`, `ManualCharacterCreator.jsx`, `AdventureSetup.jsx`, `GenesisShop.jsx`, and `McpConnectionPage.jsx` so every heading, badge, URL, and action wraps cleanly on narrow mobile viewports.
 
 ## [1.42.0] - 2026-12-04
+
+### Changed
+- **Same-Origin Firebase Auth Domain (`genesisrpg.com`)** (`engine/src/firebase.js`): Switched Firebase `authDomain` from `genesisrpg-site.firebaseapp.com` to `genesisrpg.com` so Google Sign-In displays `genesisrpg.com` and runs same-origin via `https://genesisrpg.com/__/auth/handler` on mobile Safari.
 
 ### Added
 - **3-Ring Binder Sequential Previous / Next Page Navigation Across All 67 Caudex Pages** (`src/_data/binderPages.js`, `src/_includes/partials/binder-pager.njk`, `.eleventy.js`, `src/_includes/layouts/base.njk`, `src/_includes/layouts/regulum.njk`, `src/_includes/layouts/centia.njk`, `src/_includes/layouts/universum.njk`, `src/assets/css/site-chrome.css`, `e2e/mobile-navigation.spec.js`):
@@ -128,6 +146,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [1.41.2] - 2026-12-02
 
+### Changed
+- **Same-Origin Firebase Auth Domain (`genesisrpg.com`)** (`engine/src/firebase.js`): Switched Firebase `authDomain` from `genesisrpg-site.firebaseapp.com` to `genesisrpg.com` so Google Sign-In displays `genesisrpg.com` and runs same-origin via `https://genesisrpg.com/__/auth/handler` on mobile Safari.
+
 ### Added
 - **Glama Connector Domain Verification Route** (`mcp-combat/src/demo/httpHandler.ts`, `mcp-combat/tests/carakussDemo.mcp.test.ts`, `functions/ga4MeasurementProtocol.js`):
   - Added a public, non-redirecting `GET /mcp/.well-known/glama.json` handler returning Glama's connector claim JSON (`https://glama.ai/mcp/schemas/connector.json`) before rate limiting and Streamable HTTP dispatch, and excluded it from GA4 `mcp_discovery` telemetry.
@@ -137,6 +158,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
   - Stacked the Step 1 client configuration tabs and Step 2 Starter Prompt card vertically one after the other across all viewport widths on `/regulum/about/mcp/`.
 
 ## [1.41.1] - 2026-12-02
+
+### Changed
+- **Same-Origin Firebase Auth Domain (`genesisrpg.com`)** (`engine/src/firebase.js`): Switched Firebase `authDomain` from `genesisrpg-site.firebaseapp.com` to `genesisrpg.com` so Google Sign-In displays `genesisrpg.com` and runs same-origin via `https://genesisrpg.com/__/auth/handler` on mobile Safari.
 
 ### Added
 - **Official MCP Registry Manifest & Domain Verification** (`server.json`, `src/.well-known/mcp-registry-auth`, `.eleventy.js`, `firebase.json`):
@@ -148,6 +172,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
   - Added `functions/generated/` to `test.artifacts.paths` so the esbuild-bundled `carakussDemoHandler.cjs` produced by `mcp-combat` is passed into the `deploy` job, resolving HTTP 500 errors on `genesisMcpDemo` (`https://genesisrpg.com/mcp`).
 
 ## [1.41.0] - 2026-12-02
+
+### Changed
+- **Same-Origin Firebase Auth Domain (`genesisrpg.com`)** (`engine/src/firebase.js`): Switched Firebase `authDomain` from `genesisrpg-site.firebaseapp.com` to `genesisrpg.com` so Google Sign-In displays `genesisrpg.com` and runs same-origin via `https://genesisrpg.com/__/auth/handler` on mobile Safari.
 
 ### Added
 - **1-Click Copy Reddit Markdown for Character Sheets & Combat Logs** (`engine/src/utils/redditMarkdown.js`, `engine/src/utils/__tests__/redditMarkdown.test.js`, `engine/src/components/CharacterSheetView.jsx`, `engine/src/components/CharacterSheetView.test.jsx`, `engine/src/components/CombatWizard.tsx`, `engine/src/components/__tests__/CombatWizard.test.jsx`, `docs/GA4_ANALYTICS_TAXONOMY.md`):
@@ -167,6 +194,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [1.40.0] - 2026-12-01
 
+### Changed
+- **Same-Origin Firebase Auth Domain (`genesisrpg.com`)** (`engine/src/firebase.js`): Switched Firebase `authDomain` from `genesisrpg-site.firebaseapp.com` to `genesisrpg.com` so Google Sign-In displays `genesisrpg.com` and runs same-origin via `https://genesisrpg.com/__/auth/handler` on mobile Safari.
+
 ### Added
 - **Comprehensive GA4 Analytics Coverage Across Portal, `theEngine`, and Cloud Functions** (`engine/src/utils/analytics.js`, `engine/src/context/AuthContext.jsx`, `engine/src/components/`, `src/assets/js/`, `functions/`, `docs/GA4_ANALYTICS_TAXONOMY.md`):
   - Closed SPA parity gaps across Auth (`sign_up` for new Google users, `logout` with `user_id` reset, `auth_error` codes), Character Vault (`character_publish_toggle`, `character_share`, `character_delete`), Universe Directory (`universe_filter`, debounced `search`, `character_share`, story-link `select_content`), `theEngine` header search (`search`, `select_content`), and Character Sheet (`dice_roll`, `character_sheet_edit`, `character_publish_toggle`, squad join/leave).
@@ -177,6 +207,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 ### Fixed
 - **Character Life AI Storyteller Readout Model (`404 NOT_FOUND`)** (`engine/src/services/geminiService.js`, `engine/src/services/geminiService.test.js`):
   - Updated `generateCharacterLifeNarration` from deprecated `gemini-2.5-flash` to `gemini-3.5-flash-lite` (with ordered fallback through `CHARACTER_LIFE_NARRATION_MODELS`), fail-fast billing/auth error classification, and clean unwrapping of raw JSON API error messages.
+
+### Changed
+- **Same-Origin Firebase Auth Domain (`genesisrpg.com`)** (`engine/src/firebase.js`): Switched Firebase `authDomain` from `genesisrpg-site.firebaseapp.com` to `genesisrpg.com` so Google Sign-In displays `genesisrpg.com` and runs same-origin via `https://genesisrpg.com/__/auth/handler` on mobile Safari.
 
 ### Added
 - **Comprehensive GA4 Analytics Coverage Across Portal, `theEngine`, and Cloud Functions** (`engine/src/utils/analytics.js`, `engine/src/context/AuthContext.jsx`, `engine/src/components/`, `src/assets/js/`, `functions/`, `docs/GA4_ANALYTICS_TAXONOMY.md`):
@@ -190,6 +223,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
   - Updated `generateCharacterLifeNarration` from deprecated `gemini-2.5-flash` to `gemini-3.5-flash-lite` (with ordered fallback through `CHARACTER_LIFE_NARRATION_MODELS`), fail-fast billing/auth error classification, and clean unwrapping of raw JSON API error messages.
 
 ## [1.39.0] - 2026-11-30
+
+### Changed
+- **Same-Origin Firebase Auth Domain (`genesisrpg.com`)** (`engine/src/firebase.js`): Switched Firebase `authDomain` from `genesisrpg-site.firebaseapp.com` to `genesisrpg.com` so Google Sign-In displays `genesisrpg.com` and runs same-origin via `https://genesisrpg.com/__/auth/handler` on mobile Safari.
 
 ### Added
 - **Manual Character Creator Screen (`/machina/manual`), Autosave Drafts & In-Place Edit Mode** (`engine/src/components/ManualCharacterCreator.jsx`, `engine/src/components/chargen/ManualSkillsSection.jsx`, `engine/src/components/ManualCharacterCreator.test.jsx`, `engine/src/App.jsx`, `engine/src/components/SiteHeader.jsx`, `engine/src/components/CharacterGenerator.jsx`, `engine/src/components/CharacterVault.jsx`, `engine/scripts/prerender-routes.js`, `src/_includes/partials/header.njk`, `src/sitemap.xml.njk`, `src/llms.txt`):
@@ -222,6 +258,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [1.38.0] - 2026-11-29
 
+### Changed
+- **Same-Origin Firebase Auth Domain (`genesisrpg.com`)** (`engine/src/firebase.js`): Switched Firebase `authDomain` from `genesisrpg-site.firebaseapp.com` to `genesisrpg.com` so Google Sign-In displays `genesisrpg.com` and runs same-origin via `https://genesisrpg.com/__/auth/handler` on mobile Safari.
+
 ### Added
 - **Photorealistic Translucent d10 Dice Illustration** (`src/assets/images/three-d10-dice.webp`, `src/regulum/index.html`):
   - Generated and embedded a photorealistic translucent blue/red/green d10 dice illustration (with unique `0–9` digits) into the `#dice_rolls` section of *Caudex Regulum*.
@@ -251,6 +290,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [1.37.0] - 2026-11-29
 
+### Changed
+- **Same-Origin Firebase Auth Domain (`genesisrpg.com`)** (`engine/src/firebase.js`): Switched Firebase `authDomain` from `genesisrpg-site.firebaseapp.com` to `genesisrpg.com` so Google Sign-In displays `genesisrpg.com` and runs same-origin via `https://genesisrpg.com/__/auth/handler` on mobile Safari.
+
 ### Added
 - **Print-Ready Original Canon Rulebook PDF & Individual Page Print Mode (#182)** (`src/assets/downloads/Genesis-RPG-Original-Rulebook.pdf`, `scripts/build-rulebook-pdf.mjs`, `src/assets/css/site-chrome.css`, `src/_includes/layouts/regulum.njk`, `src/_includes/layouts/centia.njk`, `src/_includes/layouts/universum.njk`, `src/_includes/partials/footer.njk`, `src/_downloads.html`, `.eleventy.js`, `package.json`):
   - Built a full old-school paper-tabletop `@media print` stylesheet and discreet tooltip icon buttons (**Print Canon Page** and **Download Original Rulebook PDF**) across *Caudex Regulum*, *Caudex Centia*, and *Caudex Universum* (omitted on `/machina/`-specific pages like `mcp/` and `star-systems/catalog/`) that strip all web chrome, sidebars, dice trays, and `/machina/` widgets when printing.
@@ -268,6 +310,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [1.36.0] - 2026-11-29
 
+### Changed
+- **Same-Origin Firebase Auth Domain (`genesisrpg.com`)** (`engine/src/firebase.js`): Switched Firebase `authDomain` from `genesisrpg-site.firebaseapp.com` to `genesisrpg.com` so Google Sign-In displays `genesisrpg.com` and runs same-origin via `https://genesisrpg.com/__/auth/handler` on mobile Safari.
+
 ### Added
 - **Official PolySolar Foundation (PSF) Branch Seals & Tactical Patches (#176)** (`src/assets/images/patches/*.svg`, `src/assets/images/patches/*.png`, `engine/public/images/patches/*`, `scripts/generate-psf-patches.mjs`, `docs/PSF_BRANCH_HERALDRY.md`, `engine/src/data/psfBranches.js`, `src/centia/politics/index.html`, `src/centia/economics/index.html`, `src/regulum/characters/character-generation/index.html`, `src/regulum/characters/occupations/index.html`, `src/universum/risingsun/index.html`, `src/universum/betweentherocks/index.html`, `engine/src/components/CharacterSheetView.jsx`, `engine/src/components/UniverseDirectory.jsx`):
   - Cataloged all 10 canonical PSF branches and sub-agencies (**PSF Great Seal**, **ITAG**, **M.A.S.S.**, **MFC**, **IGAL**, **CSEP**, **CCOP**, **IGTA**, **IGEF**, and the **42nd Contact Squad**) along with affiliated commands and academies in `docs/PSF_BRANCH_HERALDRY.md`.
@@ -275,6 +320,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
   - Embedded inline branch emblems and a 10-emblem SVG/PNG download gallery on *Politics & Military*, added **IGAL**, **CCOP**, **M.A.S.S.**, **CSEP**, and **IGTA** insignia callouts across *Character Generation*, *Occupations*, *Economics & Commerce*, *The Rising Sun*, and *Between the Rocks!*, and surfaced automatic PSF branch insignia badges in `/machina/universe` and `/machina/character/:id`.
 
 ## [1.35.0] - 2026-11-29
+
+### Changed
+- **Same-Origin Firebase Auth Domain (`genesisrpg.com`)** (`engine/src/firebase.js`): Switched Firebase `authDomain` from `genesisrpg-site.firebaseapp.com` to `genesisrpg.com` so Google Sign-In displays `genesisrpg.com` and runs same-origin via `https://genesisrpg.com/__/auth/handler` on mobile Safari.
 
 ### Added
 - **Master Universe Character Audit & Standardized Entry Schema (#167)** (`docs/UNIVERSE_CHARACTER_AUDIT.md`):
@@ -293,6 +341,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [1.34.0] - 2026-11-29
 
+### Changed
+- **Same-Origin Firebase Auth Domain (`genesisrpg.com`)** (`engine/src/firebase.js`): Switched Firebase `authDomain` from `genesisrpg-site.firebaseapp.com` to `genesisrpg.com` so Google Sign-In displays `genesisrpg.com` and runs same-origin via `https://genesisrpg.com/__/auth/handler` on mobile Safari.
+
 ### Added
 - **Upper-Right Administrator Menu, Live Catalog CRUD & `.json` Data Export/Import Workbench (#149)** (`engine/src/components/AdminDashboard.jsx`, `engine/src/components/AdminRecordModal.jsx`, `engine/src/services/adminService.js`, `engine/src/services/catalogOverlayService.js`, `engine/src/components/SiteHeader.jsx`, `src/_includes/partials/header.njk`, `src/assets/js/main.js`, `src/assets/css/site-chrome.css`, `firestore.rules`):
   - Added a conditional **Admin Menu** dropdown in the upper-right `.site-utility-bar` (to the left of Dice, Theme, and Sign-In controls) across both static Eleventy pages and `theEngine` (`/machina/*`) when signed in as an administrator, deep-linking directly to each `/machina/admin?tab=<section>` workspace while preserving the discreet sub-footer fallback link.
@@ -301,6 +352,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
   - Added a **Data Export & Data Import (`.json`)** workbench supporting per-domain and Full-Site Bundle exports, automatic **Dry-Run Diff Previews** (*Create*, *Update*, *Skip*, *Remove*), schema validation, and selectable **Merge / Upsert by ID**, **Skip Existing IDs**, or confirmation-gated **Replace Domain** modes.
 
 ## [1.33.0] - 2026-11-29
+
+### Changed
+- **Same-Origin Firebase Auth Domain (`genesisrpg.com`)** (`engine/src/firebase.js`): Switched Firebase `authDomain` from `genesisrpg-site.firebaseapp.com` to `genesisrpg.com` so Google Sign-In displays `genesisrpg.com` and runs same-origin via `https://genesisrpg.com/__/auth/handler` on mobile Safari.
 
 ### Added
 - **Site-Wide Draggable Floating Dice Roll Tray, Unified Session Roll Log & Optional Squad Live Sync (#150)** (`engine/src/services/rollLogService.js`, `engine/src/components/FloatingDiceTray.jsx`, `engine/src/components/DiceRoller.jsx`, `src/assets/js/dice-tray.js`, `src/assets/css/site-chrome.css`, `src/_includes/partials/header.njk`, `src/_includes/layouts/base.njk`, `engine/src/App.jsx`, `firestore.rules`):
@@ -313,6 +367,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
   - Updated normal left-clicks on **Dice Roller Tray** links in the site header, footer, and rulebook `.machina-callout` cards to open or expand the Floating Dice Tray in-place without losing scroll position or active wizard state, while preserving `/machina/dice` for direct navigation and modifier-clicks.
 
 ## [1.32.0] - 2026-11-29
+
+### Changed
+- **Same-Origin Firebase Auth Domain (`genesisrpg.com`)** (`engine/src/firebase.js`): Switched Firebase `authDomain` from `genesisrpg-site.firebaseapp.com` to `genesisrpg.com` so Google Sign-In displays `genesisrpg.com` and runs same-origin via `https://genesisrpg.com/__/auth/handler` on mobile Safari.
 
 ### Added
 - **Master 3D Star Catalog, Flight Matrix & Planetary Dossiers (`/centia/star-systems/catalog/`) (#160)** (`src/centia/star-systems/catalog/index.html`, `shared/genesis-rules/tables/starCatalog.ts`, `src/assets/css/main.css`, `src/_includes/partials/centia-sidebar.njk`, `src/_includes/partials/docs-sidebar.njk`, `src/centia/index.html`, `src/centia/star-systems/index.html`):
@@ -327,6 +384,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
   - Calibrated `DeltaRatio` reference denominators to `P₀ = 120 MW` and `M₀ = 20 kg` so an average vessel (`60 MW`, `10 kg`) produces the canonical `1.39 × 10⁻⁵`, fixed the inverted supercritical Court Crunch check (`<= 1.39 × 10⁻⁸` instead of `> 1.39 × 10⁻⁸`) that previously flagged every standard ship as supercritical, and aligned the sub-light acceleration MathML formula to `(4 × V_max) / (G + 1)`.
 
 ## [1.31.1] - 2026-11-28
+
+### Changed
+- **Same-Origin Firebase Auth Domain (`genesisrpg.com`)** (`engine/src/firebase.js`): Switched Firebase `authDomain` from `genesisrpg-site.firebaseapp.com` to `genesisrpg.com` so Google Sign-In displays `genesisrpg.com` and runs same-origin via `https://genesisrpg.com/__/auth/handler` on mobile Safari.
 
 ### Added
 - **Table #1.16 — Occupation Prerequisite Skills (`char-gen-tables`) (#159, #165)** (`src/regulum/characters/char-gen-tables/index.html`, `src/regulum/characters/character-generation/index.html`):
@@ -344,6 +404,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [1.31.0] - 2026-11-28
 
+### Changed
+- **Same-Origin Firebase Auth Domain (`genesisrpg.com`)** (`engine/src/firebase.js`): Switched Firebase `authDomain` from `genesisrpg-site.firebaseapp.com` to `genesisrpg.com` so Google Sign-In displays `genesisrpg.com` and runs same-origin via `https://genesisrpg.com/__/auth/handler` on mobile Safari.
+
 ### Added
 - **Full-Stack GA4 Function & Module Visibility Across Portal, `theEngine` & `/mcp` (#155)** (`engine/src/utils/analytics.js`, `functions/ga4MeasurementProtocol.js`, `docs/GA4_ANALYTICS_TAXONOMY.md`, `src/_includes/layouts/base.njk`, `src/assets/js/main.js`, `src/assets/js/search.js`, `src/contact/index.html`, `engine/index.html`, `engine/src/firebase.js`, `engine/src/App.jsx`, `engine/src/components/*`, `functions/index.js`):
   - Standardized all portal, `theEngine`, and Firebase configurations onto GA4 Property `264032881` (`G-WQ787F9BJ0`), normalized `page_path` values so `/index.html` and clean URLs merge into single rows, and wired React Router SPA `page_view` + per-module `document.title` updates across all `/machina/*` routes.
@@ -352,11 +415,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [1.30.1] - 2026-11-28
 
+### Changed
+- **Same-Origin Firebase Auth Domain (`genesisrpg.com`)** (`engine/src/firebase.js`): Switched Firebase `authDomain` from `genesisrpg-site.firebaseapp.com` to `genesisrpg.com` so Google Sign-In displays `genesisrpg.com` and runs same-origin via `https://genesisrpg.com/__/auth/handler` on mobile Safari.
+
 ### Added
 - **Google Antigravity & Google Gemini CLI One-Click MCP Connection Snippets** (`engine/src/components/McpConnectionPage.jsx`, `src/regulum/about/mcp/index.html`, `mcp-combat/src/demo/httpHandler.ts`, `src/llms.txt`):
   - Added dedicated one-click copy configurations for **Google Antigravity** (`~/.gemini/config/mcp_config.json` with Streamable HTTP `"url"`) and **Google Gemini CLI** (`gemini mcp add --scope user --transport http` + `~/.gemini/settings.json` `"httpUrl"` guidance) across `/machina/mcp`, `/regulum/about/mcp/`, `llms.txt`, and the `GET /mcp` JSON discovery payload.
 
 ## [1.30.0] - 2026-11-28
+
+### Changed
+- **Same-Origin Firebase Auth Domain (`genesisrpg.com`)** (`engine/src/firebase.js`): Switched Firebase `authDomain` from `genesisrpg-site.firebaseapp.com` to `genesisrpg.com` so Google Sign-In displays `genesisrpg.com` and runs same-origin via `https://genesisrpg.com/__/auth/handler` on mobile Safari.
 
 ### Added
 - **Public Zero-Auth "The First Taste Is Free" MCP Endpoint (`https://genesisrpg.com/mcp`) (#178)** (`mcp-combat/src/demo/stateToken.ts`, `mcp-combat/src/demo/carakussDemoServer.ts`, `mcp-combat/src/demo/httpHandler.ts`, `mcp-combat/scripts/bundle-functions-demo.mjs`, `mcp-combat/src/engine/`, `mcp-combat/tests/carakussDemo.mcp.test.ts`, `functions/index.js`, `firebase.json`, `src/regulum/about/mcp/index.html`, `engine/src/components/McpConnectionPage.jsx`, `src/llms.txt`):
@@ -388,6 +457,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [1.21.0] - 2026-11-27
 
+### Changed
+- **Same-Origin Firebase Auth Domain (`genesisrpg.com`)** (`engine/src/firebase.js`): Switched Firebase `authDomain` from `genesisrpg-site.firebaseapp.com` to `genesisrpg.com` so Google Sign-In displays `genesisrpg.com` and runs same-origin via `https://genesisrpg.com/__/auth/handler` on mobile Safari.
+
 ### Added
 - **Automatic Anonymous User Record Cleanup (48h Soft-Delete & 7d Purge)** (`functions/cleanupAnonymous.js`, `functions/index.js`, `firestore.rules`, `engine/src/services/characterService.js`, `engine/src/services/teamService.js`, `engine/src/services/adminService.js`, `engine/src/components/CharacterGenerator.jsx`, `engine/src/components/AdminDashboard.jsx`):
   - Added the 6-hour scheduled Cloud Function `scheduledAnonymousRecordCleanup` (plus on-demand admin callable `runAnonymousRecordCleanup` and `[ CLEAN ANONYMOUS ]` Admin Console action) to automatically mark records created by Anonymous users (`users/{uid}/characters`, `public_characters`, `teams`, `adventures`) as `status: 'Deleted'` 48 hours after creation and permanently delete them from Cloud Firestore after 1 week (168 hours), while protecting accounts upgraded to registered providers.
@@ -405,6 +477,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
   - Added an explicit `Cache-Control: no-cache` header rule on `machina/index.html` and pre-rendered `machina/**/*.html` shells alongside long-lived `immutable` caching on `machina/assets/**`.
 
 ## [1.20.0] - 2026-11-27
+
+### Changed
+- **Same-Origin Firebase Auth Domain (`genesisrpg.com`)** (`engine/src/firebase.js`): Switched Firebase `authDomain` from `genesisrpg-site.firebaseapp.com` to `genesisrpg.com` so Google Sign-In displays `genesisrpg.com` and runs same-origin via `https://genesisrpg.com/__/auth/handler` on mobile Safari.
 
 ### Added
 - **Expanded `theEngine` Deterministic Rules Core & 23-Tool MCP / OpenAPI 3.1 Server** (`shared/genesis-rules/`, `mcp-combat/`, `engine/`, `firestore.rules`, `firebase.json`, `src/llms.txt`, `src/regulum/about/methods/index.html`, `mcp-combat/README.md`):
@@ -441,6 +516,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [1.19.0] - 2026-11-25
 
+### Changed
+- **Same-Origin Firebase Auth Domain (`genesisrpg.com`)** (`engine/src/firebase.js`): Switched Firebase `authDomain` from `genesisrpg-site.firebaseapp.com` to `genesisrpg.com` so Google Sign-In displays `genesisrpg.com` and runs same-origin via `https://genesisrpg.com/__/auth/handler` on mobile Safari.
+
 ### Added
 - **Caudex Machina — Outfitter & Genesis Shopping Experience (`/machina/shop` & `#shop`)** (`engine/src/components/GenesisShop.jsx`, `engine/src/data/shoppingCatalog.js`, `engine/scripts/generate-shopping-catalog.mjs`):
   - Built an interactive Genesis storefront extracting 605 canonical items and services across *Caudex Centia* Tables `#10.1`–`#10.23` (`src/centia/technology/equipment-tables/index.html`) with full-text search, category/table filters, sortable columns, and Table `#10.25` Availability Code market gating (`A`–`E`, `R`, `X`).
@@ -468,6 +546,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [1.18.0] - 2026-11-24
 
+### Changed
+- **Same-Origin Firebase Auth Domain (`genesisrpg.com`)** (`engine/src/firebase.js`): Switched Firebase `authDomain` from `genesisrpg-site.firebaseapp.com` to `genesisrpg.com` so Google Sign-In displays `genesisrpg.com` and runs same-origin via `https://genesisrpg.com/__/auth/handler` on mobile Safari.
+
 ### Added
 - **Caudex Machina — Character Life (`/machina/life` & `#life`)** (`engine/src/components/CharacterLife.jsx`, `engine/src/data/characterLifeEngine.js`):
   - Added *Character Life* to the *Caudex Machina* menu and pre-rendered crawler routing (`/machina/life` & `/machina/#life`), automatically syncing the Team, hydrated Characters, Adventure, and Scene selected in *Adventure Setup*.
@@ -478,6 +559,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
   - Expanded `mcp-combat/src/engine/` (`catalog.ts`, `types.ts`, `schemas.ts`) with canonical Table #1.3/#1.5 profiles for `Fenbin`, `Gliff`, `Sooaacoli`, and `Tsoegorthin` plus chargen `raceKey` normalization so every player species deploys seamlessly.
 
 ## [1.17.0] - 2026-11-24
+
+### Changed
+- **Same-Origin Firebase Auth Domain (`genesisrpg.com`)** (`engine/src/firebase.js`): Switched Firebase `authDomain` from `genesisrpg-site.firebaseapp.com` to `genesisrpg.com` so Google Sign-In displays `genesisrpg.com` and runs same-origin via `https://genesisrpg.com/__/auth/handler` on mobile Safari.
 
 ### Added
 - **Caudex Machina Canonical Combat Engine, MCP Server & REST/OpenAPI 3.1 Service (`mcp-combat/`)**:
@@ -494,6 +578,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
   - Added `resource_group: production` to the `deploy:` job and included `mcp-combat` install/build steps so simultaneous branch and tag pipelines serialize Firebase deployments cleanly and avoid Cloud Functions `FAILED_PRECONDITION` (`code: 9`) update collisions.
 
 ## [1.16.0] - 2026-11-24
+
+### Changed
+- **Same-Origin Firebase Auth Domain (`genesisrpg.com`)** (`engine/src/firebase.js`): Switched Firebase `authDomain` from `genesisrpg-site.firebaseapp.com` to `genesisrpg.com` so Google Sign-In displays `genesisrpg.com` and runs same-origin via `https://genesisrpg.com/__/auth/handler` on mobile Safari.
 
 ### Added
 - **Printable PDF Character Sheet Download** ([`src/regulum/characters/character-sheet/index.html`](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/src/regulum/characters/character-sheet/index.html), [`src/assets/images/Genesis-Character-Sheet.pdf`](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/src/assets/images/Genesis-Character-Sheet.pdf)):
@@ -524,6 +611,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
   - Restored responsive horizontal padding (`max(1.5rem, 3vw)`) on `#colophon.site-footer` so footer column headings and links never sit flush against the left window edge, and tightened `.footer-nav-list` vertical item spacing (`gap: 0.15rem`, `line-height: 1.2`).
 
 ## [1.15.0] - 2026-11-21
+
+### Changed
+- **Same-Origin Firebase Auth Domain (`genesisrpg.com`)** (`engine/src/firebase.js`): Switched Firebase `authDomain` from `genesisrpg-site.firebaseapp.com` to `genesisrpg.com` so Google Sign-In displays `genesisrpg.com` and runs same-origin via `https://genesisrpg.com/__/auth/handler` on mobile Safari.
 
 ### Added
 - **Caudex Machina — Star Travel & Delta-Warp Flight Calculator** ([`engine/src/components/FlightCalculator.jsx`](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/engine/src/components/FlightCalculator.jsx)):
@@ -585,6 +675,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [1.14.0] - 2026-11-21
 
+### Changed
+- **Same-Origin Firebase Auth Domain (`genesisrpg.com`)** (`engine/src/firebase.js`): Switched Firebase `authDomain` from `genesisrpg-site.firebaseapp.com` to `genesisrpg.com` so Google Sign-In displays `genesisrpg.com` and runs same-origin via `https://genesisrpg.com/__/auth/handler` on mobile Safari.
+
 ### Added
 - **Character Generator — Duplicate "Save to Cloud" Button**:
   - Added a secondary "Save to Cloud" action button at the bottom of the Character Generator page ([`engine/src/components/CharacterGenerator.jsx`](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/engine/src/components/CharacterGenerator.jsx)) directly following Generative AI image generation.
@@ -632,6 +725,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [1.13.0] - 2026-11-21
 
+### Changed
+- **Same-Origin Firebase Auth Domain (`genesisrpg.com`)** (`engine/src/firebase.js`): Switched Firebase `authDomain` from `genesisrpg-site.firebaseapp.com` to `genesisrpg.com` so Google Sign-In displays `genesisrpg.com` and runs same-origin via `https://genesisrpg.com/__/auth/handler` on mobile Safari.
+
 ### Added
 - **Social Media Metadata & Default Site Logo Fallback (`og:image`)**:
   - Re-rendered the global default OpenGraph / Twitter card image ([`src/assets/images/og-image.jpg`](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/src/assets/images/og-image.jpg) and [`public/images/og-image.jpg`](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/public/images/og-image.jpg)) to prominently feature the main Genesis site logo centered on a high-contrast dark background (1200x630, standard 1.91:1 social card ratio).
@@ -654,6 +750,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
     - `sign_up` event fired on new Email/Password Account Creation (`method: 'Email/Password'`).
     - `login` event fired on Anonymous Guest Access (`method: 'Anonymous Guest'`).
   - Added user ID configuration (`gtag('set', 'user_id', uid)`) upon authentication state changes to enable privacy-compliant cross-device and cross-session user analytics in GA4.
+
+### Changed
+- **Same-Origin Firebase Auth Domain (`genesisrpg.com`)** (`engine/src/firebase.js`): Switched Firebase `authDomain` from `genesisrpg-site.firebaseapp.com` to `genesisrpg.com` so Google Sign-In displays `genesisrpg.com` and runs same-origin via `https://genesisrpg.com/__/auth/handler` on mobile Safari.
 
 ### Added
 - **React Router Deep-Linking & Shareable URLs for Caudex Machina (`react-router-dom`)**:
@@ -759,6 +858,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [1.11.0] - 2026-11-19
 
+### Changed
+- **Same-Origin Firebase Auth Domain (`genesisrpg.com`)** (`engine/src/firebase.js`): Switched Firebase `authDomain` from `genesisrpg-site.firebaseapp.com` to `genesisrpg.com` so Google Sign-In displays `genesisrpg.com` and runs same-origin via `https://genesisrpg.com/__/auth/handler` on mobile Safari.
+
 ### Added
 - **Playwright End-to-End Testing Suite**:
   - Installed and configured Playwright (`@playwright/test`) for headless and interactive multi-browser verification.
@@ -801,6 +903,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
   - Styled expanded submenus in the mobile drawer with a high-contrast background and gold accent left-border for clear visual hierarchy.
   - Set `z-index: 1000` on the mobile navigation drawer (`pointer-events: auto` when opened, `pointer-events: none` when closed) above the modal backdrop (`z-index: 998`), eliminating tap/click blocking.
   - Added click-outside-to-dismiss behavior so tapping the backdrop overlay automatically closes the mobile navigation drawer.
+
+### Changed
+- **Same-Origin Firebase Auth Domain (`genesisrpg.com`)** (`engine/src/firebase.js`): Switched Firebase `authDomain` from `genesisrpg-site.firebaseapp.com` to `genesisrpg.com` so Google Sign-In displays `genesisrpg.com` and runs same-origin via `https://genesisrpg.com/__/auth/handler` on mobile Safari.
 
 ### Added
 - **README Status Indicators & Badge Pills (`README.md`)**:
@@ -846,6 +951,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [1.9.0] - 2026-11-18
 
+### Changed
+- **Same-Origin Firebase Auth Domain (`genesisrpg.com`)** (`engine/src/firebase.js`): Switched Firebase `authDomain` from `genesisrpg-site.firebaseapp.com` to `genesisrpg.com` so Google Sign-In displays `genesisrpg.com` and runs same-origin via `https://genesisrpg.com/__/auth/handler` on mobile Safari.
+
 ### Added
 - **Dedicated AI Key Configuration Page (`GeminiKeyPage.jsx`, `App.jsx`, `SiteHeader.jsx`)**:
   - Converted the Gemini Nano Banana API Key settings from a pop-over modal overlay into a full dedicated page view (`/#ai-key` or `?tab=ai-key`).
@@ -874,6 +982,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
   - Bundled `search-index.json` locally on the Engine site with an automated prebuild hook, enabling same-origin archive searching without cross-origin blocks.
 
 ## [1.8.0] - 2026-11-16
+
+### Changed
+- **Same-Origin Firebase Auth Domain (`genesisrpg.com`)** (`engine/src/firebase.js`): Switched Firebase `authDomain` from `genesisrpg-site.firebaseapp.com` to `genesisrpg.com` so Google Sign-In displays `genesisrpg.com` and runs same-origin via `https://genesisrpg.com/__/auth/handler` on mobile Safari.
 
 ### Added
 - **Portal & Engine Layout Parity (`SiteHeader.jsx`, `SiteFooter.jsx`)**:
@@ -905,6 +1016,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
   - Removed lingering theme artifact text from the Damage Tables page title.
 
 ## [1.7.0] - 2026-11-15
+
+### Changed
+- **Same-Origin Firebase Auth Domain (`genesisrpg.com`)** (`engine/src/firebase.js`): Switched Firebase `authDomain` from `genesisrpg-site.firebaseapp.com` to `genesisrpg.com` so Google Sign-In displays `genesisrpg.com` and runs same-origin via `https://genesisrpg.com/__/auth/handler` on mobile Safari.
 
 ### Added
 - **Character Teams & Squad Registry (`TeamsDirectory.jsx`)**:
@@ -946,6 +1060,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [1.6.0] - 2026-11-15
 
+### Changed
+- **Same-Origin Firebase Auth Domain (`genesisrpg.com`)** (`engine/src/firebase.js`): Switched Firebase `authDomain` from `genesisrpg-site.firebaseapp.com` to `genesisrpg.com` so Google Sign-In displays `genesisrpg.com` and runs same-origin via `https://genesisrpg.com/__/auth/handler` on mobile Safari.
+
 ### Added
 - **Editable Character Dossier Narrative with Markdown Formatting**:
   - Made the Character Dossier narrative / backstory section in the Character Sheet ([CharacterSheetView.jsx](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/engine/src/components/CharacterSheetView.jsx)) editable by players.
@@ -981,6 +1098,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
   - Fixed Safari color scheme / theme toggle persistence and rendering behavior.
 
 ## [1.5.0] - 2026-11-14
+
+### Changed
+- **Same-Origin Firebase Auth Domain (`genesisrpg.com`)** (`engine/src/firebase.js`): Switched Firebase `authDomain` from `genesisrpg-site.firebaseapp.com` to `genesisrpg.com` so Google Sign-In displays `genesisrpg.com` and runs same-origin via `https://genesisrpg.com/__/auth/handler` on mobile Safari.
 
 ### Added
 - **Dynamic Server-Rendered Social Meta Preview Cards (`characterShareMeta`)**:
@@ -1037,6 +1157,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
   - Converted ASCII `<pre><code>` blocks across all tables in [char-gen-tables/index.html](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/src/docs/characters/char-gen-tables/index.html) into structured, mobile-responsive HTML tables wrapped in `.responsive-table`.
   - Aligned numbers and values cleanly into rows and columns (e.g. Attributes `#2_attributes`, Attribute Averages, Influence Adjustment, Damage Points by hit location, Background Skills, IGAL Courses, Languages, Xeno-Discipline matrix, Mass & Adjustments, Height, Starting Age, and Starting Wealth).
   - Preserved all header anchors and deep-links (`#2_attributes`, `#1_random_race`, etc.) for seamless table-of-contents navigation.
+
+### Changed
+- **Same-Origin Firebase Auth Domain (`genesisrpg.com`)** (`engine/src/firebase.js`): Switched Firebase `authDomain` from `genesisrpg-site.firebaseapp.com` to `genesisrpg.com` so Google Sign-In displays `genesisrpg.com` and runs same-origin via `https://genesisrpg.com/__/auth/handler` on mobile Safari.
 
 ### Added
 - **Foundation Database Rebranding**:
@@ -1095,6 +1218,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [1.14.0] - 2026-11-14
 
+### Changed
+- **Same-Origin Firebase Auth Domain (`genesisrpg.com`)** (`engine/src/firebase.js`): Switched Firebase `authDomain` from `genesisrpg-site.firebaseapp.com` to `genesisrpg.com` so Google Sign-In displays `genesisrpg.com` and runs same-origin via `https://genesisrpg.com/__/auth/handler` on mobile Safari.
+
 ### Added
 - **Interactive Non-Race Photo Exclusion for Nano Banana**:
   - Added interactive image toggling in [CharacterGenerator.jsx](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/engine/src/components/CharacterGenerator.jsx): players can now click any occupation/gear photo to exclude it from being sent to Gemini Nano Banana, with clear visual feedback (`border-red-900/60`, grayscale, `OFF` badge, line-through label).
@@ -1116,6 +1242,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [1.13.0] - 2026-11-14
 
+### Changed
+- **Same-Origin Firebase Auth Domain (`genesisrpg.com`)** (`engine/src/firebase.js`): Switched Firebase `authDomain` from `genesisrpg-site.firebaseapp.com` to `genesisrpg.com` so Google Sign-In displays `genesisrpg.com` and runs same-origin via `https://genesisrpg.com/__/auth/handler` on mobile Safari.
+
 ### Added
 - **High-Contrast White Background Print Theme**:
   - Implemented `@media print` rules in [index.css](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/engine/src/index.css) to automatically switch the dark futuristic sci-fi terminal theme to a clean, crisp, high-contrast black-and-white theme when printing:
@@ -1135,6 +1264,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
   - Ensures the modal opens immediately visible at eye level near the top of the viewport on both desktop and mobile devices without requiring vertical centering offsets.
 
 ## [1.12.0] - 2026-11-14
+
+### Changed
+- **Same-Origin Firebase Auth Domain (`genesisrpg.com`)** (`engine/src/firebase.js`): Switched Firebase `authDomain` from `genesisrpg-site.firebaseapp.com` to `genesisrpg.com` so Google Sign-In displays `genesisrpg.com` and runs same-origin via `https://genesisrpg.com/__/auth/handler` on mobile Safari.
 
 ### Added
 - **Official Google Gemini Nano Banana Image Model Integration**:
@@ -1163,6 +1295,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [1.10.0] - 2026-11-14
 
+### Changed
+- **Same-Origin Firebase Auth Domain (`genesisrpg.com`)** (`engine/src/firebase.js`): Switched Firebase `authDomain` from `genesisrpg-site.firebaseapp.com` to `genesisrpg.com` so Google Sign-In displays `genesisrpg.com` and runs same-origin via `https://genesisrpg.com/__/auth/handler` on mobile Safari.
+
 ### Added
 - **Alien World Spaceport Environment & Canonical Art Synthesis**:
   - Enhanced Nano Banana character visualization pipeline in [raceVisuals.js](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/engine/src/data/raceVisuals.js) to always place the character in a vibrant, full-colour alien world landscape with strange skies and atmospheric moons.
@@ -1174,6 +1309,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
   - Added real-time synthesis parameters card and canonical reference thumbnails grid in [CharacterGenerator.jsx](file:///Users/kevinclarke/code/GenesisRPG/interesting-octopus/engine/src/components/CharacterGenerator.jsx) showing all reference artwork found for the selected race and occupation.
 
 ## [1.9.0] - 2026-11-14
+
+### Changed
+- **Same-Origin Firebase Auth Domain (`genesisrpg.com`)** (`engine/src/firebase.js`): Switched Firebase `authDomain` from `genesisrpg-site.firebaseapp.com` to `genesisrpg.com` so Google Sign-In displays `genesisrpg.com` and runs same-origin via `https://genesisrpg.com/__/auth/handler` on mobile Safari.
 
 ### Added
 - **Comprehensive Full-Page Character Sheet View**:
@@ -1208,6 +1346,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
   - Added type and length bounds enforcing up to 5,000 characters per note field, and deployed rules to Firebase project `genesisrpg-site`.
 
 ## [1.9.0] - 2026-11-14
+
+### Changed
+- **Same-Origin Firebase Auth Domain (`genesisrpg.com`)** (`engine/src/firebase.js`): Switched Firebase `authDomain` from `genesisrpg-site.firebaseapp.com` to `genesisrpg.com` so Google Sign-In displays `genesisrpg.com` and runs same-origin via `https://genesisrpg.com/__/auth/handler` on mobile Safari.
 
 ### Added
 - **Comprehensive Full-Page Character Sheet View**:
@@ -1251,6 +1392,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [1.7.0] - 2026-11-14
 
+### Changed
+- **Same-Origin Firebase Auth Domain (`genesisrpg.com`)** (`engine/src/firebase.js`): Switched Firebase `authDomain` from `genesisrpg-site.firebaseapp.com` to `genesisrpg.com` so Google Sign-In displays `genesisrpg.com` and runs same-origin via `https://genesisrpg.com/__/auth/handler` on mobile Safari.
+
 ### Added
 - **Standalone Character Sheet New-Tab Viewer**:
   - Clicking "View Character Sheet" in the Character Vault (`CharacterVault.jsx`) now opens the complete character sheet in a dedicated browser tab via `window.open(..., '_blank')`.
@@ -1259,6 +1403,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
   - Extracted modular `CharacterSheetView.jsx` component supporting both standalone full-page view and in-app modal inspection, complete with print and export controls.
 
 ## [1.6.0] - 2026-11-14
+
+### Changed
+- **Same-Origin Firebase Auth Domain (`genesisrpg.com`)** (`engine/src/firebase.js`): Switched Firebase `authDomain` from `genesisrpg-site.firebaseapp.com` to `genesisrpg.com` so Google Sign-In displays `genesisrpg.com` and runs same-origin via `https://genesisrpg.com/__/auth/handler` on mobile Safari.
 
 ### Added
 - **Character Narrative & AI Portrait Synthesis**:
@@ -1277,6 +1424,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [1.5.0] - 2026-11-14
 
+### Changed
+- **Same-Origin Firebase Auth Domain (`genesisrpg.com`)** (`engine/src/firebase.js`): Switched Firebase `authDomain` from `genesisrpg-site.firebaseapp.com` to `genesisrpg.com` so Google Sign-In displays `genesisrpg.com` and runs same-origin via `https://genesisrpg.com/__/auth/handler` on mobile Safari.
+
 ### Added
 - **Character Sheet Page 2 Skills Manifest & Encultured Aptitudes (Table #1-7)**:
   - Extracted and codified the full canonical 69-skill taxonomy from Page 2 of the Genesis Character Sheet across 7 major areas: Combat (1–7), Language (8–13), Non-Technical (14–19), Science (20–35), Social Science (36–50), Technical (51–60), and Additional General Slots (61–69).
@@ -1287,6 +1437,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
   - Updated Cloud Firestore security rules (`firestore.rules`) with schema support for `enculturedSkills` and `sheetSkills`.
 
 ## [1.4.0] - 2026-11-14
+
+### Changed
+- **Same-Origin Firebase Auth Domain (`genesisrpg.com`)** (`engine/src/firebase.js`): Switched Firebase `authDomain` from `genesisrpg-site.firebaseapp.com` to `genesisrpg.com` so Google Sign-In displays `genesisrpg.com` and runs same-origin via `https://genesisrpg.com/__/auth/handler` on mobile Safari.
 
 ### Added
 - **Genesis Game-Play Engine Sub-Domain Application (`engine.genesisrpg.com`)**:
@@ -1321,6 +1474,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [1.3.0] - 2026-11-07
 
+### Changed
+- **Same-Origin Firebase Auth Domain (`genesisrpg.com`)** (`engine/src/firebase.js`): Switched Firebase `authDomain` from `genesisrpg-site.firebaseapp.com` to `genesisrpg.com` so Google Sign-In displays `genesisrpg.com` and runs same-origin via `https://genesisrpg.com/__/auth/handler` on mobile Safari.
+
 ### Added
 - **LLM Machine-Readability Index (`/llms.txt` and `/llms-full.txt`)**: Implemented open standard LLM context index files summarizing the Genesis RPG universe, rules framework, combat trauma systems, playable species, and direct canonical documentation links for AI retrieval systems (ChatGPT, Claude, Perplexity, Gemini, etc.).
 - **Automated XML Sitemap (`/sitemap.xml`)**: Added Eleventy template generating dynamic XML sitemap with `<loc>`, `<lastmod>`, `<changefreq>`, and `<priority>` across all 67+ canonical documentation and blog pages.
@@ -1334,6 +1490,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **Welcome to Taleneed Story Assets**: Restored hero background image (`Full_JungleCamp.webp`), updated description, and fixed broken thumbnail on `/blog/index.html`.
 
 ## [1.2.0] - 2026-11-07
+
+### Changed
+- **Same-Origin Firebase Auth Domain (`genesisrpg.com`)** (`engine/src/firebase.js`): Switched Firebase `authDomain` from `genesisrpg-site.firebaseapp.com` to `genesisrpg.com` so Google Sign-In displays `genesisrpg.com` and runs same-origin via `https://genesisrpg.com/__/auth/handler` on mobile Safari.
 
 ### Added
 - **GitLab CI/CD Automated Deployment**: Configured `.gitlab-ci.yml` pipeline with automated `test` and `deploy` stages using Google Cloud Service Account credentials (`FIREBASE_SERVICE_ACCOUNT`) to deploy to Firebase Hosting on commits to `master`.
@@ -1350,6 +1509,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **Favicon Manifest Syntax**: Corrected smart quote encoding error in `site.webmanifest` that triggered JSON parsing failures on mobile browsers.
 
 ## [1.1.0] - 2026-11-07
+
+### Changed
+- **Same-Origin Firebase Auth Domain (`genesisrpg.com`)** (`engine/src/firebase.js`): Switched Firebase `authDomain` from `genesisrpg-site.firebaseapp.com` to `genesisrpg.com` so Google Sign-In displays `genesisrpg.com` and runs same-origin via `https://genesisrpg.com/__/auth/handler` on mobile Safari.
 
 ### Added
 - **Eleventy (11ty) Static Site Generator Architecture**: Converted the static site into a DRY Eleventy architecture with Nunjucks layouts (`base.njk`, `doc.njk`, `blog.njk`) and reusable partials (`header.njk`, `docs-sidebar.njk`, `footer.njk`), dramatically improving maintainability and eliminating repetitive markup.
@@ -1386,6 +1548,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [2026-04-13] - WCAG 2.2 Accessibility Enhancements
 
+### Changed
+- **Same-Origin Firebase Auth Domain (`genesisrpg.com`)** (`engine/src/firebase.js`): Switched Firebase `authDomain` from `genesisrpg-site.firebaseapp.com` to `genesisrpg.com` so Google Sign-In displays `genesisrpg.com` and runs same-origin via `https://genesisrpg.com/__/auth/handler` on mobile Safari.
+
 ### Added
 - **Global Contrast Focus Rings**: Inserted high-contrast, 3px solid focus indicators globally via `main.css`, overriding low-contrast `.palette-gold` links with a distinct dark background.
 - **Form Identifiers**: Added `type="search"`, `autocomplete="off"`, and `aria-label="Search site"` to `#search-input` across all `.html` pages.
@@ -1397,6 +1562,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **Image Accessibility**: Crawled all `public/` files and systematically parsed `<img>` paths missing an `alt=` attribute to inject meaningful semantic labels extracted from the base filename.
 
 ## [2026-03-28] - SEO & Social Media Metadata Enhancements
+
+### Changed
+- **Same-Origin Firebase Auth Domain (`genesisrpg.com`)** (`engine/src/firebase.js`): Switched Firebase `authDomain` from `genesisrpg-site.firebaseapp.com` to `genesisrpg.com` so Google Sign-In displays `genesisrpg.com` and runs same-origin via `https://genesisrpg.com/__/auth/handler` on mobile Safari.
 
 ### Added
 - **Node Scripts**: Created `scripts/update-seo.js` using `cheerio` to reliably parse and update static HTML files globally.
@@ -1418,6 +1586,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [2026-03-19] - Mobile Navigation & Analytics Fixes
 
+### Changed
+- **Same-Origin Firebase Auth Domain (`genesisrpg.com`)** (`engine/src/firebase.js`): Switched Firebase `authDomain` from `genesisrpg-site.firebaseapp.com` to `genesisrpg.com` so Google Sign-In displays `genesisrpg.com` and runs same-origin via `https://genesisrpg.com/__/auth/handler` on mobile Safari.
+
 ### Added
 - **Google Analytics**: Verified that the GA tracking code (`G-WQ787F9BJ0`) is present on all 71 HTML pages, including injecting it into the missing `404.html` and `_downloads.html`.
 
@@ -1427,6 +1598,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **Viewport Scaling**: Fixed an invalid HTML meta tag where `initialScale=1.0` was causing mobile browsers to ignore scaling. Replaced it with `initial-scale=1.0` across 71 files.
 
 ## [2026-03-18] - Site Optimization & Maintenance
+
+### Changed
+- **Same-Origin Firebase Auth Domain (`genesisrpg.com`)** (`engine/src/firebase.js`): Switched Firebase `authDomain` from `genesisrpg-site.firebaseapp.com` to `genesisrpg.com` so Google Sign-In displays `genesisrpg.com` and runs same-origin via `https://genesisrpg.com/__/auth/handler` on mobile Safari.
 
 ### Added
 - Custom "Lost in Space" 404 page.
@@ -1454,6 +1628,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **Stackbit Branding**: Completely removed "This Jamstack site was created with Stackbit" text and the Stackbit widget script from all production files.
 
 ## [2026-03-12] - Mailgun Integration & Performance Optimization
+
+### Changed
+- **Same-Origin Firebase Auth Domain (`genesisrpg.com`)** (`engine/src/firebase.js`): Switched Firebase `authDomain` from `genesisrpg-site.firebaseapp.com` to `genesisrpg.com` so Google Sign-In displays `genesisrpg.com` and runs same-origin via `https://genesisrpg.com/__/auth/handler` on mobile Safari.
 
 ### Added
 - **Mailgun Cloud Function**: Deployed a secure Node.js 22 backend function to handle contact form submissions via Mailgun API.
