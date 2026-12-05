@@ -495,7 +495,7 @@ export const MASTER_STAR_CATALOG: StarSystemPreset[] = [
       "Agaedine",
       "82 G. Eridani",
       "82 Eridani",
-      "Vjespere Homeworld"
+      "Vjesperé Homeworld"
     ]
   },
   {

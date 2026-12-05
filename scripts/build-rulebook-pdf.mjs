@@ -116,7 +116,7 @@ const BOOK_PARTS = [
     partTitle: 'Star Systems',
     chapters: [
       { file: 'centia/star-systems/index.html', title: 'Star Systems Overview' },
-      { file: 'centia/star-systems/firstshpere/index.html', title: 'The First Sphere' },
+      { file: 'centia/star-systems/first-sphere/index.html', title: 'The First Sphere' },
       { file: 'centia/star-systems/sol/index.html', title: 'The Sol System' }
     ]
   },
@@ -144,7 +144,7 @@ const BOOK_PARTS = [
     chapters: [
       { file: 'universum/writersguidetogenesis/index.html', title: "Writers' Guide to Genesis" },
       { file: 'universum/aninterstellarchristmas/index.html', title: 'An Interstellar Christmas' },
-      { file: 'universum/vaughmariependelton/index.html', title: 'Vaughn Marie Pendleton' },
+      { file: 'universum/vaughn-marie-pendleton/index.html', title: 'Vaughn Marie Pendleton' },
       { file: 'universum/welcometotalemeed/index.html', title: 'Welcome to Talemeed' },
       { file: 'universum/hellofawaytodie/index.html', title: 'Hell of a Way to Die' },
       { file: 'universum/betweentherocks/index.html', title: 'Between the Rocks!' },

@@ -130,7 +130,24 @@ document.addEventListener('DOMContentLoaded', function() {
       });
       if (headerLinks.length > 0) {
         pageToc.classList.add('has-links');
+        const pageNavEl = document.getElementById('page-nav');
+        if (pageNavEl) pageNavEl.classList.add('has-toc-links');
         renderHeaderLinks(pageTocContainer, headerLinks);
+
+        const pageNavToggle = document.getElementById('page-nav-toggle');
+        if (pageNavToggle && !pageNavToggle.dataset.bound) {
+          pageNavToggle.dataset.bound = '1';
+          pageNavToggle.addEventListener('click', function() {
+            const expanded = pageToc.classList.toggle('is-expanded');
+            pageNavToggle.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+          });
+          pageTocContainer.addEventListener('click', function(e) {
+            if (e.target.closest('a') && pageToc.classList.contains('is-expanded')) {
+              pageToc.classList.remove('is-expanded');
+              pageNavToggle.setAttribute('aria-expanded', 'false');
+            }
+          });
+        }
       }
 
       // Scroll to anchors

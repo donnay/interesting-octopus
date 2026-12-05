@@ -59,7 +59,7 @@
 ### Playable Races & Lore (Caudex Centia)
 - [Playable Races Overview](https://genesisrpg.com/centia/races/): Comparative anatomy, societal values, and homeworld conditions of the 11 sentient species.
 - [Aracnian](https://genesisrpg.com/centia/races/aracnian/): Tall (2.5m+), low-gravity adapted, highly agile beings with natural acrobatic prowess.
-- [Eebeck](https://genesisrpg.com/centia/races/eebek/): Asymmetrical five-to-seven-limbed beings known for trade, diplomacy, and specialized physiology.
+- [Eebek](https://genesisrpg.com/centia/races/eebek/): Asymmetrical five-to-seven-limbed beings known for trade, diplomacy, and specialized physiology.
 - [Faborian](https://genesisrpg.com/centia/races/faborian/): Sturdy, muscular quadrupeds/bipeds with exceptional physical endurance and industrial craftsmanship.
 - [Fenbin](https://genesisrpg.com/centia/races/fenbin/): Small (0.9m-1.3m), six-legged chitinous beings bearing arachnid resemblances with pad feet and horn features.
 - [Human](https://genesisrpg.com/centia/races/human/): Adaptable, exploratory hominids originating from Earth (Sol III), foundational in interstellar expansion.
@@ -87,7 +87,7 @@
 - [Star Systems Overview](https://genesisrpg.com/centia/star-systems/): Galactic quadrant overview, spectral legend, and the 151-system Foundation sector registry.
 - [Master 3D Star Catalog](https://genesisrpg.com/centia/star-systems/catalog/): Harmonized 55-system 3D Cartesian light-year star catalog, 12x12 interstellar flight distance matrix, and 15 planetary & species homeworld dossiers.
 - [Sol System](https://genesisrpg.com/centia/star-systems/sol/): Earth, Luna colonies, Mars terraforming domes, the Asteroid Belt, and Outer Rim stations.
-- [First Sphere Worlds](https://genesisrpg.com/centia/star-systems/firstshpere/): Dense population centers, planetary demographics, atmospheric types, and political treaties.
+- [First Sphere Worlds](https://genesisrpg.com/centia/star-systems/first-sphere/): Dense population centers, planetary demographics, atmospheric types, and political treaties.
 - [History](https://genesisrpg.com/centia/history/): Chronology of early space exploration, First Contact events, the Colony Wars, and modern era treaties.
 - [Economics & Commerce](https://genesisrpg.com/centia/economics/): Galactic credit economy, trade conglomerates, tariff policies, and black-market contraband.
 - [Politics & Military](https://genesisrpg.com/centia/politics/): Governing councils, security contractors (M.A.S.S.), border tensions, and law enforcement.
@@ -103,10 +103,10 @@
 - [Caudex Universum (Stories Index)](https://genesisrpg.com/universum/): Anthology of canonical short stories and historical vignettes set in the Genesis universe.
 - [An Interstellar Christmas](https://genesisrpg.com/universum/aninterstellarchristmas/): A 2139 interstellar liner voyage during the holiday season.
 - [Between the Rocks!](https://genesisrpg.com/universum/betweentherocks/): Asteroid mining claim-jumping in the chaotic Milmoth (Vega) system and M.A.S.S. tactical intervention.
-- [Hell of a way to die](https://genesisrpg.com/universum/hellofawaytodie/): High-tension technical crisis aboard a vessel suffering drive core fizzing in deep space.
+- [Hell of a Way to Die](https://genesisrpg.com/universum/hellofawaytodie/): High-tension technical crisis aboard a vessel suffering drive core fizzing in deep space.
 - [The Rising Sun](https://genesisrpg.com/universum/risingsun/): Noir espionage featuring undercover CCOP operative investigations.
-- [Vaughn Marie Pendleton](https://genesisrpg.com/universum/vaughmariependelton/): Biographical story tracing the life of Vaughn Marie Pendleton from birth in 2198 Coast Salish, Canada.
-- [Welcome to Taleneed](https://genesisrpg.com/universum/welcometotalemeed/): Outpost guard narrative overlooking the Berland Sea while the neighboring Zeflin system wages war with the Throw.
+- [Vaughn Marie Pendleton](https://genesisrpg.com/universum/vaughn-marie-pendleton/): Biographical story tracing the life of Vaughn Marie Pendleton from birth in 2198 Coast Salish, Canada.
+- [Welcome to Talemeed](https://genesisrpg.com/universum/welcometotalemeed/): Outpost guard narrative overlooking the Berland Sea while the neighboring Zeflin system wages war with the Throw.
 - [Writers' Guide to Genesis](https://genesisrpg.com/universum/writersguidetogenesis/): Timeline of major galactic events, geopolitical status reports, and world-building notes.
 
 ---

@@ -3,6 +3,7 @@ import { Routes, Route, useNavigate, useLocation, useParams, useSearchParams } f
 import { AuthProvider, useAuth } from './context/AuthContext';
 import SiteHeader from './components/SiteHeader';
 import SiteFooter from './components/SiteFooter';
+import MachinaContextBar from './components/MachinaContextBar';
 import FloatingDiceTray from './components/FloatingDiceTray';
 import { setUserProperties, trackEnginePageView, trackEvent } from './utils/analytics';
 
@@ -457,6 +458,7 @@ function AppContent() {
       {/* Main Content Area via React Router Routes */}
       <main className="flex-1 outer py-8">
         <div className="inner">
+          <MachinaContextBar pathname={location.pathname} />
           <Suspense fallback={<RouteLoadingFallback />}>
             <Routes>
             <Route

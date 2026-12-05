@@ -15,7 +15,8 @@ import {
   Package,
   Compass,
   Globe,
-  BookOpen
+  BookOpen,
+  Search
 } from 'lucide-react';
 import { useAuth, isAdminUser } from '../context/AuthContext';
 import { openFloatingDiceTray, toggleFloatingDiceTray } from '../services/rollLogService';
@@ -292,6 +293,27 @@ export default function SiteHeader({
               </div>
             )}
 
+            {/* Persistent Header Search Trigger */}
+            <button
+              id="utility-search-btn"
+              type="button"
+              className="utility-search-btn"
+              aria-label="Search archives (/ or Cmd+K)"
+              title="Search archives (/ or ⌘K)"
+              onClick={() => {
+                if (searchInputRef.current) {
+                  searchInputRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                  searchInputRef.current.focus();
+                  searchInputRef.current.select();
+                  triggerSearchHint();
+                }
+              }}
+            >
+              <Search className="w-3 h-3 text-cyan-400 shrink-0" />
+              <span>Search</span>
+              <kbd className="utility-search-kbd">/ or ⌘K</kbd>
+            </button>
+
             {/* Floating Dice Tray Toggle in Utility Bar */}
             <button
               id="utility-dice-tray-toggle"
@@ -565,7 +587,7 @@ export default function SiteHeader({
                       <a href="/universum/writersguidetogenesis/index.html">Writers' Guide to Genesis</a>
                     </li>
                     <li className="menu-item">
-                      <a href="/universum/vaughmariependelton/index.html">Vaughn Marie Pendleton</a>
+                      <a href="/universum/vaughn-marie-pendleton/index.html">Vaughn Marie Pendleton</a>
                     </li>
                     <li className="menu-item">
                       <a href="/universum/welcometotalemeed/index.html">Welcome to Talemeed</a>

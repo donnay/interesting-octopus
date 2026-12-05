@@ -1,0 +1,16 @@
+---
+layout: layouts/base.njk
+binderPagerInLayout: true
+---
+<div class="inner outer">
+  <div class="docs-content universum-story-layout">
+    {% include "partials/universum-sidebar.njk" %}
+    <div class="post type-docs universum-story-main">
+      <div class="post-inside">
+        {% include "partials/breadcrumbs.njk" %}
+        {{ content | safe }}
+        {% include "partials/binder-pager.njk" %}
+      </div>
+    </div>
+  </div>
+</div>

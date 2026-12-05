@@ -463,7 +463,7 @@ test.describe('Mobile Navigation Drawer & Submenus', () => {
     await expect(page).toHaveURL(/\/regulum\/about/);
     await expect(pager).toContainText('Page 2 of 67');
     await expect(pager.locator('.binder-pager-prev')).toHaveAttribute('href', '/regulum/index.html');
-    await expect(pager.locator('.binder-pager-next')).toHaveAttribute('href', '/regulum/about/forward/index.html');
+    await expect(pager.locator('.binder-pager-next')).toHaveAttribute('href', '/regulum/about/foreword/index.html');
 
     // Print media hides binder pager
     await page.emulateMedia({ media: 'print' });

@@ -276,6 +276,36 @@
           "source": "/blog/:splat*",
           "destination": "/universum/:splat*",
           "type": 301
+        },
+        {
+          "source": "/centia/star-systems/firstshpere",
+          "destination": "/centia/star-systems/first-sphere/",
+          "type": 301
+        },
+        {
+          "source": "/centia/star-systems/firstshpere/:splat*",
+          "destination": "/centia/star-systems/first-sphere/",
+          "type": 301
+        },
+        {
+          "source": "/regulum/about/forward",
+          "destination": "/regulum/about/foreword/",
+          "type": 301
+        },
+        {
+          "source": "/regulum/about/forward/:splat*",
+          "destination": "/regulum/about/foreword/",
+          "type": 301
+        },
+        {
+          "source": "/universum/vaughmariependelton",
+          "destination": "/universum/vaughn-marie-pendleton/",
+          "type": 301
+        },
+        {
+          "source": "/universum/vaughmariependelton/:splat*",
+          "destination": "/universum/vaughn-marie-pendleton/",
+          "type": 301
         }
       ],
       "rewrites": [

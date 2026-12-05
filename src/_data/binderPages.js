@@ -2,7 +2,7 @@ const BINDER_PAGES = [
   // Caudex Regulum (25 pages)
   { path: "/regulum/", url: "/regulum/index.html", title: "Introduction", book: "Caudex Regulum" },
   { path: "/regulum/about/", url: "/regulum/about/index.html", title: "About", book: "Caudex Regulum" },
-  { path: "/regulum/about/forward/", url: "/regulum/about/forward/index.html", title: "Foreword", book: "Caudex Regulum" },
+  { path: "/regulum/about/foreword/", url: "/regulum/about/foreword/index.html", title: "Foreword", book: "Caudex Regulum" },
   { path: "/regulum/about/copyright/", url: "/regulum/about/copyright/index.html", title: "Copyright", book: "Caudex Regulum" },
   { path: "/regulum/about/methods/", url: "/regulum/about/methods/index.html", title: "Methods", book: "Caudex Regulum" },
   { path: "/regulum/about/mcp/", url: "/regulum/about/mcp/index.html", title: "MCP & Agent API", book: "Caudex Regulum" },
@@ -48,7 +48,7 @@ const BINDER_PAGES = [
   { path: "/centia/star-systems/", url: "/centia/star-systems/index.html", title: "Star Travel", book: "Caudex Centia" },
   { path: "/centia/star-systems/catalog/", url: "/centia/star-systems/catalog/index.html", title: "3D Star Catalog", book: "Caudex Centia" },
   { path: "/centia/star-systems/sol/", url: "/centia/star-systems/sol/index.html", title: "Sol System", book: "Caudex Centia" },
-  { path: "/centia/star-systems/firstshpere/", url: "/centia/star-systems/firstshpere/index.html", title: "First Sphere", book: "Caudex Centia" },
+  { path: "/centia/star-systems/first-sphere/", url: "/centia/star-systems/first-sphere/index.html", title: "First Sphere", book: "Caudex Centia" },
   { path: "/centia/technology/", url: "/centia/technology/index.html", title: "Technology", book: "Caudex Centia" },
   { path: "/centia/technology/clothing/", url: "/centia/technology/clothing/index.html", title: "Clothing", book: "Caudex Centia" },
   { path: "/centia/technology/communications/", url: "/centia/technology/communications/index.html", title: "Communications", book: "Caudex Centia" },
@@ -66,7 +66,7 @@ const BINDER_PAGES = [
   { path: "/universum/", url: "/universum/index.html", title: "Stories", book: "Caudex Universum" },
   { path: "/universum/aninterstellarchristmas/", url: "/universum/aninterstellarchristmas/index.html", title: "An Interstellar Christmas", book: "Caudex Universum" },
   { path: "/universum/writersguidetogenesis/", url: "/universum/writersguidetogenesis/index.html", title: "Writers' Guide to Genesis", book: "Caudex Universum" },
-  { path: "/universum/vaughmariependelton/", url: "/universum/vaughmariependelton/index.html", title: "Vaughn Marie Pendleton", book: "Caudex Universum" },
+  { path: "/universum/vaughn-marie-pendleton/", url: "/universum/vaughn-marie-pendleton/index.html", title: "Vaughn Marie Pendleton", book: "Caudex Universum" },
   { path: "/universum/welcometotalemeed/", url: "/universum/welcometotalemeed/index.html", title: "Welcome to Talemeed", book: "Caudex Universum" },
   { path: "/universum/hellofawaytodie/", url: "/universum/hellofawaytodie/index.html", title: "Hell of a Way to Die", book: "Caudex Universum" },
   { path: "/universum/betweentherocks/", url: "/universum/betweentherocks/index.html", title: "Between the Rocks!", book: "Caudex Universum" },
@@ -108,8 +108,48 @@ function getBinderNav(pageUrl) {
   };
 }
 
+const BOOK_ROOT_LABELS = {
+  regulum: { title: "Caudex Regulum", url: "/regulum/index.html" },
+  centia: { title: "Caudex Centia", url: "/centia/index.html" },
+  universum: { title: "Caudex Universum", url: "/universum/index.html" }
+};
+
+function getBreadcrumbs(pageUrl, pageTitle = "") {
+  const normalized = normalizeBinderPath(pageUrl);
+  if (!normalized || normalized === "/") return null;
+
+  const segments = normalized.split("/").filter(Boolean);
+  // Render breadcrumbs on 2- and 3-level pages (e.g. /regulum/combat/ or /regulum/combat/combat-dam-tables/)
+  if (segments.length < 2) return null;
+
+  const rootKey = segments[0];
+  const rootMeta = BOOK_ROOT_LABELS[rootKey];
+  if (!rootMeta) return null;
+
+  const trail = [
+    { title: "Home", url: "/index.html" },
+    { title: rootMeta.title, url: rootMeta.url }
+  ];
+
+  // Add intermediate parent level for 3-level pages (e.g., Combat, Star Travel, All Races, Technology)
+  if (segments.length >= 3) {
+    const parentPath = `/${segments[0]}/${segments[1]}/`;
+    const parentEntry = BINDER_PAGES.find((entry) => entry.path === parentPath);
+    if (parentEntry) {
+      trail.push({ title: parentEntry.title, url: parentEntry.url });
+    }
+  }
+
+  const currentEntry = BINDER_PAGES.find((entry) => entry.path === normalized);
+  const currentTitle = currentEntry?.title || pageTitle || segments[segments.length - 1];
+  trail.push({ title: currentTitle, url: null });
+
+  return trail;
+}
+
 module.exports = {
   BINDER_PAGES,
   normalizeBinderPath,
-  getBinderNav
+  getBinderNav,
+  getBreadcrumbs
 };

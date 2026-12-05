@@ -152,6 +152,17 @@
       }
     });
 
+    const utilitySearchBtn = document.getElementById('utility-search-btn');
+    if (utilitySearchBtn) {
+      utilitySearchBtn.addEventListener('click', () => {
+        ensureSearchIndex();
+        input.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        input.focus();
+        input.select();
+        showHint();
+      });
+    }
+
     // Global keyboard shortcut: '/' or 'Cmd/Ctrl + K' focuses search input
     document.addEventListener('keydown', (e) => {
       const activeTag = document.activeElement ? document.activeElement.tagName.toLowerCase() : '';

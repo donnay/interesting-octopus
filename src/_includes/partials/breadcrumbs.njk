@@ -1,0 +1,17 @@
+{% set crumbs = page.url | breadcrumbs(title) %}
+{% if crumbs and crumbs.length > 1 %}
+<nav class="site-breadcrumbs" aria-label="Breadcrumb">
+  <ol class="site-breadcrumbs-list">
+    {% for crumb in crumbs %}
+    <li class="site-breadcrumbs-item{% if loop.last %} is-current{% endif %}">
+      {% if crumb.url and not loop.last %}
+      <a href="{{ crumb.url }}">{{ crumb.title }}</a>
+      <span class="site-breadcrumbs-sep" aria-hidden="true">/</span>
+      {% else %}
+      <span aria-current="page">{{ crumb.title }}</span>
+      {% endif %}
+    </li>
+    {% endfor %}
+  </ol>
+</nav>
+{% endif %}

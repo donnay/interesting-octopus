@@ -52,6 +52,11 @@ export default function SiteFooter() {
                 <li>
                   <a href="/regulum/adventures/index.html">Adventures</a>
                 </li>
+                <li>
+                  <a href="/downloads/Genesis-RPG-Original-Rulebook.pdf" download>
+                    Print-Ready Rulebook (PDF)
+                  </a>
+                </li>
               </ul>
             </div>
 
@@ -101,7 +106,7 @@ export default function SiteFooter() {
                   <a href="/universum/writersguidetogenesis/index.html">Writers' Guide to Genesis</a>
                 </li>
                 <li>
-                  <a href="/universum/vaughmariependelton/index.html">Vaughn Marie Pendleton</a>
+                  <a href="/universum/vaughn-marie-pendleton/index.html">Vaughn Marie Pendleton</a>
                 </li>
                 <li>
                   <a href="/universum/welcometotalemeed/index.html">Welcome to Talemeed</a>

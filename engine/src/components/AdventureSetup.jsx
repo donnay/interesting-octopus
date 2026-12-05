@@ -738,7 +738,7 @@ export default function AdventureSetup({ onSelectCharacter, onOpenAuth }) {
                       onClick={() => navigate('/teams')}
                       className="underline font-bold text-amber-300"
                     >
-                      Character Teams
+                      Squads
                     </button>{' '}
                     or select one of the Canonical Squads on the left.
                   </div>
