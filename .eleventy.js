@@ -33,6 +33,9 @@ module.exports = function(eleventyConfig) {
   eleventyConfig.addPassthroughCopy({ "src/assets/images": "images" });
   eleventyConfig.addPassthroughCopy({ "src/assets/images/favicon/favicon.ico": "favicon.ico" });
   eleventyConfig.addPassthroughCopy({ "src/assets/downloads": "downloads" });
+  eleventyConfig.addPassthroughCopy({ "src/assets/qr/play": "play" });
+  eleventyConfig.addPassthroughCopy({ "src/assets/qr/uplink": "uplink" });
+  eleventyConfig.ignores.add("src/assets/qr/**");
   eleventyConfig.addPassthroughCopy({ "src/assets/css": "css" });
   eleventyConfig.addPassthroughCopy({ "src/assets/js": "js" });
   eleventyConfig.addPassthroughCopy({ "src/assets/search-index.json": "search-index.json" });

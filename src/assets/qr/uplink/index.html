@@ -1,0 +1,1251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GENESIS // UPLINK: WELCOME TO CAUDEX MACHINA (EST. 1988)</title>
+  <link rel="canonical" href="https://genesisrpg.com/uplink/">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon/favicon-32x32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/favicon/apple-touch-icon.png">
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Crisp Monospace & Terminal Display Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+
+  <style>
+    /* =========================================================================
+       1988 AMBER CRT TERMINAL & HIGH-CONTRAST ZINE PAPER DESIGN TOKENS
+       ========================================================================= */
+    :root {
+      --bg-void: #060705;
+      --bg-chassis: #0d100c;
+      --bg-panel: #131711;
+      --bg-surface: #1b2118;
+      --fg-main: #ffb000;
+      --fg-bright: #ffd778;
+      --fg-muted: #ad7800;
+      --fg-body: #f3ede0;
+      --border-heavy: #ffb000;
+      --border-soft: rgba(255, 176, 0, 0.34);
+      --ok-col: #3ae88e;
+      --warn-col: #ff9f1c;
+      --crit-col: #ff4e38;
+      --key-shadow: 0 4px 0 #704b00;
+      --crt-glow: 0 0 14px rgba(255, 176, 0, 0.24);
+    }
+
+    /* Daylight High-Contrast 1988 Zine Paper & Ink Theme */
+    body.theme-ink {
+      --bg-void: #dfd8ca;
+      --bg-chassis: #f7f3ea;
+      --bg-panel: #efe9dc;
+      --bg-surface: #ffffff;
+      --fg-main: #151412;
+      --fg-bright: #000000;
+      --fg-muted: #5c574e;
+      --fg-body: #1c1b18;
+      --border-heavy: #151412;
+      --border-soft: rgba(21, 20, 18, 0.26);
+      --ok-col: #0b7a42;
+      --warn-col: #b45309;
+      --crit-col: #c81e1e;
+      --key-shadow: 0 4px 0 #151412;
+      --crt-glow: none;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-void);
+      color: var(--fg-main);
+      font-family: 'IBM Plex Mono', monospace;
+      min-height: 100vh;
+      overflow-x: hidden;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .font-crt {
+      font-family: 'Share Tech Mono', monospace;
+    }
+
+    /* Non-Intrusive CRT Scanline Layer (Hidden in Zine Ink Mode) */
+    .scanlines {
+      pointer-events: none;
+      position: fixed;
+      inset: 0;
+      z-index: 45;
+      background: linear-gradient(
+        rgba(16, 14, 12, 0) 50%,
+        rgba(0, 0, 0, 0.22) 50%
+      );
+      background-size: 100% 4px;
+      opacity: 0.5;
+    }
+    body.theme-ink .scanlines {
+      display: none;
+    }
+
+    /* Hardware Bezel & Panel Boxes */
+    .chassis-frame {
+      background-color: var(--bg-chassis);
+      border: 2px solid var(--border-heavy);
+      box-shadow: var(--crt-glow);
+    }
+
+    .term-panel {
+      background-color: var(--bg-panel);
+      border: 1.5px solid var(--border-soft);
+    }
+
+    .term-panel-strong {
+      background-color: var(--bg-panel);
+      border: 2px solid var(--border-heavy);
+    }
+
+    /* Chunky 1988 Hardware Keycap Buttons */
+    .hw-btn {
+      background-color: var(--bg-surface);
+      color: var(--fg-main);
+      border: 2px solid var(--border-heavy);
+      box-shadow: var(--key-shadow);
+      transition: transform 0.06s ease, box-shadow 0.06s ease, background-color 0.14s ease;
+      cursor: pointer;
+      user-select: none;
+    }
+    .hw-btn:hover {
+      filter: brightness(1.08);
+    }
+    .hw-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 var(--border-heavy);
+    }
+    .hw-btn.active-tab {
+      background-color: var(--fg-main);
+      color: var(--bg-chassis);
+      font-weight: 700;
+    }
+
+    /* Primary High-Priority Action Key */
+    .cta-primary {
+      background-color: var(--fg-main);
+      color: var(--bg-chassis);
+      border: 2px solid var(--fg-bright);
+      box-shadow: var(--key-shadow), var(--crt-glow);
+      transition: transform 0.06s ease, box-shadow 0.06s ease, filter 0.14s ease;
+      cursor: pointer;
+      user-select: none;
+    }
+    body.theme-ink .cta-primary {
+      border-color: #151412;
+      color: #f7f3ea;
+    }
+    .cta-primary:hover {
+      filter: brightness(1.07);
+    }
+    .cta-primary:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 var(--border-heavy);
+    }
+
+    /* Blinking Status LED */
+    @keyframes pulseLed {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.28; }
+    }
+    .led-dot {
+      animation: pulseLed 1.7s infinite;
+    }
+
+    /* SVG Silhouette Impact Zone Styling */
+    .target-zone {
+      fill: var(--bg-surface);
+      stroke: var(--border-heavy);
+      stroke-width: 2;
+      transition: fill 0.18s ease, stroke 0.18s ease;
+    }
+    .target-zone.hit-flash {
+      fill: rgba(255, 78, 56, 0.55);
+      stroke: var(--crit-col);
+      stroke-width: 3;
+    }
+    .target-zone.hit-grazed {
+      fill: rgba(255, 159, 28, 0.35);
+      stroke: var(--warn-col);
+    }
+
+    /* Custom Range Input for Emergency Dice Modal */
+    input[type="range"].term-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 10px;
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border-heavy);
+      border-radius: 6px;
+      outline: none;
+    }
+    input[type="range"].term-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 4px;
+      background: var(--fg-main);
+      border: 2px solid var(--bg-chassis);
+      cursor: pointer;
+    }
+    input[type="range"].term-slider::-moz-range-thumb {
+      width: 24px;
+      height: 24px;
+      border-radius: 4px;
+      background: var(--fg-main);
+      border: 2px solid var(--bg-chassis);
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body class="pb-12">
+  <!-- Subtle CRT Scanline Layer -->
+  <div class="scanlines" aria-hidden="true"></div>
+
+  <!-- ========================================================================
+       1. STICKY TOP STATUS BAR & CASSETTE QUICK-JUMP SWITCHER
+       ======================================================================== -->
+  <header class="sticky top-0 z-40 border-b-2" style="background-color: var(--bg-chassis); border-color: var(--border-heavy);">
+    <div class="max-w-4xl mx-auto px-3 sm:px-5 py-2.5">
+      <!-- Top Telemetry Row -->
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full inline-block led-dot" style="background-color: var(--fg-main);"></span>
+          <span class="font-crt text-xs sm:text-sm font-bold tracking-wider uppercase">
+            POLY SOLAR FOUNDATION // UPLINK: GENESISRPG.COM
+          </span>
+        </div>
+
+        <div class="flex items-center gap-1.5">
+          <button id="themeBtn" type="button" onclick="toggleTheme()"
+            class="px-2.5 py-1 rounded text-[11px] sm:text-xs font-crt font-bold uppercase border transition cursor-pointer"
+            style="border-color: var(--border-heavy); background-color: var(--bg-surface);">
+            [THEME: AMBER CRT]
+          </button>
+          <button id="audioBtn" type="button" onclick="toggleAudio()"
+            class="px-2.5 py-1 rounded text-[11px] sm:text-xs font-crt font-bold uppercase border transition cursor-pointer"
+            style="border-color: var(--border-heavy); background-color: var(--bg-surface);">
+            [AUDIO: OFF]
+          </button>
+        </div>
+      </div>
+
+      <!-- Cassette Context Quick-Jump Bar -->
+      <div class="mt-2 pt-2 border-t flex flex-col sm:flex-row sm:items-center justify-between gap-2" style="border-color: var(--border-soft);">
+        <span class="text-[11px] uppercase tracking-wider font-semibold" style="color: var(--fg-muted);">
+          &gt; JUST SCANNED INSIDE A CASSETTE?
+        </span>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="openDiceModal()"
+            class="hw-btn px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-crt font-bold uppercase">
+            [PLAYING NOW? -&gt; TABLE DICE ROLLER]
+          </button>
+          <a href="#machina-sandbox" onclick="playClick(880)"
+            class="cta-primary px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-crt font-bold uppercase no-underline inline-block">
+            [FINISHED YOUR TAPE? -&gt; UNLOCK 1988 ENGINE]
+          </a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       MAIN TERMINAL CONTAINER
+       ======================================================================== -->
+  <main class="max-w-4xl mx-auto px-3 sm:px-5 mt-4 sm:mt-6 space-y-6 sm:space-y-8">
+
+    <!-- ======================================================================
+         2. HERO WELCOME ("FROM 1988 CALGARY BINDERS TO CAUDEX MACHINA")
+         ====================================================================== -->
+    <section class="chassis-frame rounded-xl p-4 sm:p-7 space-y-5">
+      <!-- ASCII / Box-Drawing Archive Stamp -->
+      <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] font-crt uppercase tracking-widest pb-2 border-b" style="border-color: var(--border-soft); color: var(--fg-muted);">
+        <span>┌── ARCHIVE ORIGIN: CALGARY, AB (1988) ──┐</span>
+        <span>STATUS: CREATIVE COMMONS OPEN ENGINE</span>
+      </div>
+
+      <div class="space-y-3">
+        <h1 class="font-crt text-2xl sm:text-4xl font-bold uppercase tracking-wide leading-tight" style="color: var(--fg-bright);">
+          THE CASSETTE WAS JUST THE TRAINING WHEELS.
+        </h1>
+        <p class="text-sm sm:text-base leading-relaxed" style="color: var(--fg-body);">
+          Whether you just survived <em>Dead Signal at Sedna</em> or <em>The Andromedian Rose</em> around a kitchen table—or scanned a tape case in a Vancouver shop—welcome aboard.
+        </p>
+      </div>
+
+      <!-- 3 Crisp Hook Lines -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+        <div class="term-panel rounded-xl p-3.5 space-y-1">
+          <div class="font-crt text-xs uppercase tracking-wider font-bold" style="color: var(--fg-main);">
+            01 // 10% IN THE TAPE
+          </div>
+          <p class="text-xs leading-relaxed" style="color: var(--fg-body);">
+            Your cassette zine used a stripped-down 10% slice of the rules so your friend group could open the box at 8:00 and play by 8:10.
+          </p>
+        </div>
+
+        <div class="term-panel rounded-xl p-3.5 space-y-1">
+          <div class="font-crt text-xs uppercase tracking-wider font-bold" style="color: var(--fg-main);">
+            02 // REAL 1988 PROVENANCE
+          </div>
+          <p class="text-xs leading-relaxed" style="color: var(--fg-body);">
+            Behind it sits <strong>Genesis v3</strong>—an authentic hard sci-fi universe hand-written and ink-illustrated on paper binders in 1988.
+          </p>
+        </div>
+
+        <div class="term-panel rounded-xl p-3.5 space-y-1">
+          <div class="font-crt text-xs uppercase tracking-wider font-bold" style="color: var(--fg-main);">
+            03 // ZERO SPREADSHEET MATH
+          </div>
+          <p class="text-xs leading-relaxed" style="color: var(--fg-body);">
+            <strong>Caudex Machina</strong> is our free browser rules engine—handling 1980s ballistic physics, alien anatomy, and barter math automatically.
+          </p>
+        </div>
+      </div>
+
+      <!-- Primary Hero CTAs -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+        <a href="https://genesisrpg.com/machina/" target="_blank" rel="noopener noreferrer" onclick="playClick(1040)"
+          class="cta-primary rounded-xl p-4 no-underline flex flex-col justify-between">
+          <div class="flex items-center justify-between font-crt text-lg sm:text-xl font-bold uppercase tracking-wide">
+            <span>LAUNCH CAUDEX MACHINA</span>
+            <span>-&gt;</span>
+          </div>
+          <span class="text-xs mt-1 opacity-90">
+            Free browser rules engine • Roll a full 1988 character in 2 mins
+          </span>
+        </a>
+
+        <a href="https://genesisrpg.com" target="_blank" rel="noopener noreferrer" onclick="playClick(780)"
+          class="hw-btn rounded-xl p-4 no-underline flex flex-col justify-between">
+          <div class="flex items-center justify-between font-crt text-lg sm:text-xl font-bold uppercase tracking-wide">
+            <span>EXPLORE GENESISRPG.COM</span>
+            <span>-&gt;</span>
+          </div>
+          <span class="text-xs mt-1" style="color: var(--fg-body);">
+            Read all 3 remastered lore &amp; rulebooks 100% free (CC BY-NC-SA)
+          </span>
+        </a>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         3. INTERACTIVE "MEET CAUDEX MACHINA" LIVE MINI-SANDBOX (3 TABS)
+         ====================================================================== -->
+    <section id="machina-sandbox" class="chassis-frame rounded-xl overflow-hidden scroll-mt-28">
+      <!-- Sandbox Header -->
+      <div class="p-4 sm:p-5 border-b-2" style="background-color: var(--bg-surface); border-color: var(--border-heavy);">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="text-[11px] font-crt uppercase tracking-widest block" style="color: var(--fg-muted);">
+              // INTERACTIVE ENGINE PREVIEW //
+            </span>
+            <h2 class="font-crt text-xl sm:text-2xl font-bold uppercase tracking-wide">
+              MEET CAUDEX MACHINA: TEST HOW THE ENGINE THINKS
+            </h2>
+          </div>
+          <span class="text-xs px-2.5 py-1 rounded font-crt uppercase border" style="border-color: var(--border-soft); background-color: var(--bg-panel);">
+            SIMULATION: LIVE
+          </span>
+        </div>
+
+        <!-- 3 Interactive Sandbox Tabs -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 mt-4" role="tablist" aria-label="Caudex Machina Interactive Tour">
+          <button id="sandboxTab1Btn" type="button" onclick="switchSandboxTab(1)"
+            class="hw-btn active-tab py-2.5 px-3 rounded-lg font-crt text-xs sm:text-sm uppercase text-left sm:text-center">
+            [01 // 11 ALIEN BIOLOGIES]
+          </button>
+          <button id="sandboxTab2Btn" type="button" onclick="switchSandboxTab(2)"
+            class="hw-btn py-2.5 px-3 rounded-lg font-crt text-xs sm:text-sm uppercase text-left sm:text-center">
+            [02 // BALLISTIC ANATOMY]
+          </button>
+          <button id="sandboxTab3Btn" type="button" onclick="switchSandboxTab(3)"
+            class="hw-btn py-2.5 px-3 rounded-lg font-crt text-xs sm:text-sm uppercase text-left sm:text-center">
+            [03 // BARTER &amp; 3 CODICES]
+          </button>
+        </div>
+      </div>
+
+      <!-- ====================================================================
+           TAB 1 PANEL: 11 PLAYABLE ALIEN BIOLOGIES + RECRUIT GENERATOR
+           ==================================================================== -->
+      <div id="sandboxPanel1" class="p-4 sm:p-6 space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <p class="text-xs sm:text-sm leading-relaxed" style="color: var(--fg-body);">
+            In most games, aliens are just humans in rubber masks. In <strong>Caudex Machina</strong>, species biology dynamically reshapes your <strong>limb segments, mass, gravity tolerance, and combat hit zones</strong> across <strong>11 playable species</strong> in <em>Caudex Centia</em>.
+          </p>
+        </div>
+
+        <!-- Species Selector Pills -->
+        <div id="speciesPillRow" class="flex flex-wrap gap-2">
+          <!-- Populated by JS -->
+        </div>
+
+        <!-- Selected Species Anatomy Readout + Random Recruit Generator -->
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
+          <!-- Left: Canonical Species Anatomy Card -->
+          <div class="md:col-span-7 term-panel-strong rounded-xl p-4 space-y-3">
+            <div class="flex items-center justify-between border-b pb-2" style="border-color: var(--border-soft);">
+              <div>
+                <span class="text-[10px] font-crt uppercase tracking-widest block" style="color: var(--fg-muted);">
+                  CAUDEX CENTIA // XENO-FILE
+                </span>
+                <h3 id="spName" class="font-crt text-lg sm:text-xl font-bold uppercase" style="color: var(--fg-bright);">
+                  EEBEK (FOUR-ARMED ENGINEER)
+                </h3>
+              </div>
+              <span id="spMassBadge" class="text-xs font-crt px-2 py-1 rounded border" style="border-color: var(--border-heavy);">
+                MASS: 68 KG
+              </span>
+            </div>
+
+            <p id="spSummary" class="text-xs leading-relaxed" style="color: var(--fg-body);">
+              calm, methodical shipwrights possessing four independent three-fingered arms on a reinforced upper torso.
+            </p>
+
+            <div class="grid grid-cols-2 gap-2 text-xs font-mono">
+              <div class="p-2 rounded" style="background-color: var(--bg-surface);">
+                <span class="block text-[10px] uppercase" style="color: var(--fg-muted);">ANATOMY / LIMBS</span>
+                <strong id="spLimbs">4 Arms (Upper/Lower Pairs)</strong>
+              </div>
+              <div class="p-2 rounded" style="background-color: var(--bg-surface);">
+                <span class="block text-[10px] uppercase" style="color: var(--fg-muted);">MACHINA ENGINE RULE</span>
+                <strong id="spRule">Custom 8-Zone Hit Table</strong>
+              </div>
+            </div>
+
+            <div id="spCentiaTeaser" class="text-[11px] pt-1" style="color: var(--fg-muted);">
+              + 6 additional playable alien biologies unlocked inside Caudex Machina &amp; Caudex Centia.
+            </div>
+          </div>
+
+          <!-- Right: Live "Roll Random 1988 Alien Recruit" Generator -->
+          <div class="md:col-span-5 term-panel rounded-xl p-4 flex flex-col justify-between space-y-3">
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="font-crt text-xs uppercase tracking-wider font-bold">
+                  RECRUIT GENERATOR
+                </span>
+                <span class="text-[10px] uppercase" style="color: var(--ok-col);">[1:100sd LIVE]</span>
+              </div>
+
+              <button type="button" onclick="rollRandomRecruit()"
+                class="cta-primary w-full py-2.5 px-3 rounded-lg font-crt text-sm font-bold uppercase tracking-wider">
+                [ ROLL RANDOM 1988 RECRUIT ]
+              </button>
+
+              <!-- Generated Recruit Readout -->
+              <div id="recruitReadout" class="p-3 rounded-lg border font-mono text-xs space-y-1.5"
+                style="background-color: var(--bg-chassis); border-color: var(--border-soft);">
+                <div class="font-bold uppercase" id="recHeader" style="color: var(--fg-bright);">
+                  RECRUIT #409 // FENBIN SCOUT
+                </div>
+                <div id="recStats" style="color: var(--fg-body);">
+                  CON: 58 | AIM: 67% | NERVE: 64%
+                </div>
+                <div id="recOrigin" class="text-[11px]" style="color: var(--fg-muted);">
+                  SECTOR: Milmoth Fringe • ACADEMY: I.G.A.L. Recon
+                </div>
+                <div id="recDits" class="text-[11px] font-bold" style="color: var(--ok-col);">
+                  STARTING FUNDS: 1,450 P.S.F. Dits
+                </div>
+              </div>
+            </div>
+
+            <a href="https://genesisrpg.com/machina/" target="_blank" rel="noopener noreferrer"
+              class="hw-btn block text-center py-2 px-3 rounded-lg font-crt text-xs font-bold uppercase no-underline">
+              BUILD FULL CHARACTER IN MACHINA -&gt;
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- ====================================================================
+           TAB 2 PANEL: BALLISTIC & ANATOMY HIT-LOCATION ENGINE SIMULATOR
+           ==================================================================== -->
+      <div id="sandboxPanel2" class="hidden p-4 sm:p-6 space-y-5">
+        <!-- Comparison Strip: Cassette Lite vs Full Machina Engine -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="term-panel rounded-xl p-3 space-y-1">
+            <div class="font-crt text-xs uppercase font-bold" style="color: var(--fg-muted);">
+              CASSETTE ZINE LITE MODE (PAPER)
+            </div>
+            <p class="text-xs leading-relaxed" style="color: var(--fg-body);">
+              6 simple zones (`1-10`). 1st hit = <strong>Grazed (-20%)</strong>, 2nd hit = <strong>Crippled</strong>. Built for zero-math party play.
+            </p>
+          </div>
+          <div class="term-panel-strong rounded-xl p-3 space-y-1">
+            <div class="font-crt text-xs uppercase font-bold" style="color: var(--fg-bright);">
+              CAUDEX MACHINA FULL ENGINE (0.1 SEC)
+            </div>
+            <p class="text-xs leading-relaxed" style="color: var(--fg-body);">
+              Computes <strong>1:100sd Aim, Flechette Dispersion, Armor Kinetic Absorption, Constitution-Scaled Tissue Trauma, &amp; Shock</strong> automatically!
+            </p>
+          </div>
+        </div>
+
+        <!-- Interactive Ballistic Firing Range -->
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center term-panel rounded-xl p-4">
+          <!-- Target Wireframe Silhouette -->
+          <div class="md:col-span-4 flex flex-col items-center">
+            <svg viewBox="0 0 180 240" class="w-36 sm:w-44 h-auto" aria-label="Anatomical Target Telemetry">
+              <rect id="sim-head" class="target-zone" x="66" y="8" width="48" height="38" rx="8" />
+              <text x="90" y="31" text-anchor="middle" fill="currentColor" font-size="10" font-family="Share Tech Mono">HEAD</text>
+
+              <rect id="sim-torso" class="target-zone" x="54" y="52" width="72" height="80" rx="5" />
+              <text x="90" y="95" text-anchor="middle" fill="currentColor" font-size="10" font-family="Share Tech Mono">TORSO</text>
+
+              <rect id="sim-rarm" class="target-zone" x="18" y="54" width="30" height="82" rx="5" />
+              <text x="33" y="98" text-anchor="middle" fill="currentColor" font-size="9" font-family="Share Tech Mono">R.ARM</text>
+
+              <rect id="sim-larm" class="target-zone" x="132" y="54" width="30" height="82" rx="5" />
+              <text x="147" y="98" text-anchor="middle" fill="currentColor" font-size="9" font-family="Share Tech Mono">L.ARM</text>
+
+              <rect id="sim-rleg" class="target-zone" x="54" y="138" width="33" height="90" rx="5" />
+              <text x="70.5" y="186" text-anchor="middle" fill="currentColor" font-size="9" font-family="Share Tech Mono">R.LEG</text>
+
+              <rect id="sim-lleg" class="target-zone" x="93" y="138" width="33" height="90" rx="5" />
+              <text x="109.5" y="186" text-anchor="middle" fill="currentColor" font-size="9" font-family="Share Tech Mono">L.LEG</text>
+            </svg>
+            <span class="text-[10px] font-crt uppercase tracking-wider mt-1" style="color: var(--fg-muted);">
+              TARGET: CORSAIR RAIDER (VACC RIG)
+            </span>
+          </div>
+
+          <!-- Fire Control & Live Telemetry Log -->
+          <div class="md:col-span-8 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <button type="button" onclick="fireFlechetteBurst()"
+                class="cta-primary flex-1 py-3.5 px-4 rounded-xl font-crt text-base sm:text-lg font-bold uppercase tracking-wider">
+                [ FIRE 3-ROUND FLECHETTE BURST ]
+              </button>
+              <button type="button" onclick="resetBallisticTarget()"
+                class="hw-btn py-3.5 px-3 rounded-xl font-crt text-xs font-bold uppercase">
+                [RESET]
+              </button>
+            </div>
+
+            <!-- 0.1s Automated Calculation Breakdown -->
+            <div id="ballisticOutput" class="p-3.5 rounded-lg border font-mono text-xs space-y-1.5"
+              style="background-color: var(--bg-chassis); border-color: var(--border-heavy);">
+              <div class="font-crt text-sm font-bold uppercase" style="color: var(--fg-bright);">
+                WEAPON READY: P.S.F. M-88 RECOILLESS FLECHETTE CARBINE
+              </div>
+              <p style="color: var(--fg-body);" class="leading-relaxed">
+                Click <strong>[FIRE 3-ROUND FLECHETTE BURST]</strong> above to watch how Caudex Machina resolves 1988 ballistic telemetry in 0.1 seconds without a single manual table lookup.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ====================================================================
+           TAB 3 PANEL: POLY SOLAR BARTER ECONOMICS & THE THREE CODICES
+           ==================================================================== -->
+      <div id="sandboxPanel3" class="hidden p-4 sm:p-6 space-y-5">
+        <!-- The Three Free Creative Commons Codices -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div class="term-panel-strong rounded-xl p-3.5 space-y-1.5">
+            <span class="text-[10px] font-crt uppercase tracking-widest" style="color: var(--fg-muted);">CODEX I // RULES</span>
+            <h3 class="font-crt text-base font-bold uppercase" style="color: var(--fg-bright);">CAUDEX REGULUM</h3>
+            <p class="text-xs leading-relaxed" style="color: var(--fg-body);">
+              Core `1:100sd` mechanics, <strong>I.G.A.L. Academy</strong> officer training, zero-G boarding, and ballistic squad combat.
+            </p>
+          </div>
+
+          <div class="term-panel-strong rounded-xl p-3.5 space-y-1.5">
+            <span class="text-[10px] font-crt uppercase tracking-widest" style="color: var(--fg-muted);">CODEX II // SPECIES &amp; GEAR</span>
+            <h3 class="font-crt text-base font-bold uppercase" style="color: var(--fg-bright);">CAUDEX CENTIA</h3>
+            <p class="text-xs leading-relaxed" style="color: var(--fg-body);">
+              <strong>11 playable alien species</strong>, xeno-anatomy tables, starship hulls, Vacc Suits, and frontier hardware catalogs.
+            </p>
+          </div>
+
+          <div class="term-panel-strong rounded-xl p-3.5 space-y-1.5">
+            <span class="text-[10px] font-crt uppercase tracking-widest" style="color: var(--fg-muted);">CODEX III // LORE &amp; TRADE</span>
+            <h3 class="font-crt text-base font-bold uppercase" style="color: var(--fg-bright);">CAUDEX UNIVERSUM</h3>
+            <p class="text-xs leading-relaxed" style="color: var(--fg-body);">
+              The <strong>Poly Solar Foundation</strong>, Milmoth Sector history, star charts, and non-standard interstellar barter.
+            </p>
+          </div>
+        </div>
+
+        <!-- Interactive Relativistic Interstellar Barter Simulator -->
+        <div class="term-panel rounded-xl p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="text-[10px] font-crt uppercase tracking-widest block" style="color: var(--fg-muted);">
+                // WHY GENESIS ECONOMICS ARE DIFFERENT //
+              </span>
+              <h4 class="font-crt text-sm sm:text-base font-bold uppercase">
+                LOCALIZED BARTER SIMULATOR: CARGO VALUE SHIFTS BY STAR SYSTEM
+              </h4>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" onclick="selectSystemBarter('milmoth')" id="sys-milmoth"
+                class="hw-btn active-tab px-2.5 py-1 rounded text-xs font-crt uppercase">
+                [MILMOTH CORE]
+              </button>
+              <button type="button" onclick="selectSystemBarter('sedna')" id="sys-sedna"
+                class="hw-btn px-2.5 py-1 rounded text-xs font-crt uppercase">
+                [SEDNA FRINGE]
+              </button>
+              <button type="button" onclick="selectSystemBarter('agri')" id="sys-agri"
+                class="hw-btn px-2.5 py-1 rounded text-xs font-crt uppercase">
+                [HYDRO-COLONY]
+              </button>
+            </div>
+          </div>
+
+          <div id="barterTableReadout" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs font-mono">
+            <!-- Populated dynamically by JS -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         4. "CHOOSE YOUR NEXT STEP" ONBOARDING CARDS
+         ====================================================================== -->
+    <section class="space-y-3.5">
+      <div class="flex items-center justify-between">
+        <h2 class="font-crt text-xl sm:text-2xl font-bold uppercase tracking-wide">
+          CHOOSE YOUR NEXT STEP INTO GENESIS
+        </h2>
+        <span class="text-xs font-crt uppercase hidden sm:inline" style="color: var(--fg-muted);">
+          100% FREE • NO SIGN-UP WALLS
+        </span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <!-- Card 1: Roll First Character -->
+        <div class="chassis-frame rounded-xl p-4 flex flex-col justify-between space-y-4">
+          <div class="space-y-2">
+            <span class="inline-block px-2 py-0.5 rounded text-[10px] font-crt uppercase font-bold"
+              style="background-color: var(--bg-surface); border: 1px solid var(--border-soft);">
+              PATH 01 // 2 MINUTES
+            </span>
+            <h3 class="font-crt text-lg font-bold uppercase" style="color: var(--fg-bright);">
+              ROLL YOUR FIRST REAL CHARACTER
+            </h3>
+            <p class="text-xs leading-relaxed" style="color: var(--fg-body);">
+              Pick from all 11 alien species, graduate I.G.A.L. Academy, equip your squad, and save your roster right in your browser with zero math.
+            </p>
+          </div>
+          <a href="https://genesisrpg.com/machina/" target="_blank" rel="noopener noreferrer" onclick="playClick(980)"
+            class="cta-primary block text-center py-3 px-3 rounded-lg font-crt text-sm font-bold uppercase no-underline">
+            OPEN CAUDEX MACHINA -&gt;
+          </a>
+        </div>
+
+        <!-- Card 2: Browse Free Rulebooks -->
+        <div class="chassis-frame rounded-xl p-4 flex flex-col justify-between space-y-4">
+          <div class="space-y-2">
+            <span class="inline-block px-2 py-0.5 rounded text-[10px] font-crt uppercase font-bold"
+              style="background-color: var(--bg-surface); border: 1px solid var(--border-soft);">
+              PATH 02 // OPEN ARCHIVE
+            </span>
+            <h3 class="font-crt text-lg font-bold uppercase" style="color: var(--fg-bright);">
+              BROWSE THE 1988-REMASTERED BOOKS
+            </h3>
+            <p class="text-xs leading-relaxed" style="color: var(--fg-body);">
+              Dive into the Poly Solar Foundation lore, original alien illustrations, starship schematics, and full campaign modules—zero paywalls or logins.
+            </p>
+          </div>
+          <a href="https://genesisrpg.com" target="_blank" rel="noopener noreferrer" onclick="playClick(820)"
+            class="hw-btn block text-center py-3 px-3 rounded-lg font-crt text-sm font-bold uppercase no-underline">
+            VISIT GENESISRPG.COM -&gt;
+          </a>
+        </div>
+
+        <!-- Card 3: Solo / AI Game Master MCP Mode -->
+        <div class="chassis-frame rounded-xl p-4 flex flex-col justify-between space-y-4">
+          <div class="space-y-2">
+            <span class="inline-block px-2 py-0.5 rounded text-[10px] font-crt uppercase font-bold"
+              style="background-color: var(--bg-surface); border: 1px solid var(--border-soft);">
+              PATH 03 // AI AGENT MCP
+            </span>
+            <h3 class="font-crt text-lg font-bold uppercase" style="color: var(--fg-bright);">
+              SOLO / AI GM MODE (`theEngine`)
+            </h3>
+            <p class="text-xs leading-relaxed" style="color: var(--fg-body);">
+              Connect Claude, Gemini, or Cursor to <code class="font-bold">com.genesisrpg/the-engine</code>—23 deterministic MCP tools that stop LLMs from fudging dice!
+            </p>
+
+            <button type="button" onclick="toggleMcpDrawer()"
+              class="w-full py-1.5 px-2.5 rounded text-xs font-crt uppercase font-bold border text-left flex items-center justify-between cursor-pointer"
+              style="border-color: var(--border-soft); background-color: var(--bg-panel);">
+              <span>STARTER PROMPT &amp; GLAMA</span>
+              <span id="mcpToggleIcon">[+ SHOW]</span>
+            </button>
+
+            <div id="mcpCardDrawer" class="hidden pt-2 space-y-2">
+              <textarea id="mcpPromptInput" readonly rows="4"
+                class="w-full p-2 rounded text-[11px] font-mono border focus:outline-none"
+                style="background-color: var(--bg-panel); color: var(--fg-body); border-color: var(--border-soft);">Connect com.genesisrpg/the-engine via MCP, roll me a starting character from one of the 11 playable alien species, equip me for a Poly Solar Foundation boarding action, and run a deterministic 3-round encounter.</textarea>
+              <div class="flex items-center justify-between gap-2">
+                <a href="https://glama.ai/mcp/connectors/com.genesisrpg/the-engine" target="_blank" rel="noopener noreferrer"
+                  class="text-[11px] underline font-crt uppercase">
+                  VIEW ON GLAMA -&gt;
+                </a>
+                <span id="mcpCopyStatus" class="text-[11px] font-bold" style="color: var(--ok-col);"></span>
+              </div>
+            </div>
+          </div>
+
+          <button type="button" onclick="copyMcpStarterPrompt()"
+            class="hw-btn w-full py-3 px-3 rounded-lg font-crt text-sm font-bold uppercase">
+            [ COPY STARTER PROMPT ]
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         5. PROVENANCE FOOTER
+         ====================================================================== -->
+    <footer class="term-panel rounded-xl p-4 sm:p-5 text-center space-y-2">
+      <div class="font-crt text-xs sm:text-sm uppercase tracking-wider font-bold">
+        ORIGINALLY CREATED IN CALGARY, 1988 • REMASTERED &amp; OPEN-SOURCED IN BRITISH COLUMBIA
+      </div>
+      <div class="text-xs" style="color: var(--fg-muted);">
+        Non-Canon Mini-Adventure Aid • Creative Commons License (CC BY-NC-SA) •
+        <a href="/play/" class="underline font-bold" style="color: var(--fg-main);">MOTHER OS Dice Deck</a> •
+        <a href="/regulum/adventures/index.html" class="underline font-bold" style="color: var(--fg-main);">Adventures</a> •
+        <a href="https://genesisrpg.com" target="_blank" rel="noopener noreferrer" class="underline font-bold" style="color: var(--fg-main);">genesisrpg.com</a> •
+        <a href="https://genesisrpg.com/machina/" target="_blank" rel="noopener noreferrer" class="underline font-bold" style="color: var(--fg-main);">Caudex Machina</a> •
+        <button type="button" onclick="openDiceModal()" class="underline font-bold uppercase cursor-pointer" style="color: var(--fg-main);">Open Backup Dice Tray</button>
+      </div>
+    </footer>
+
+  </main>
+
+  <!-- ========================================================================
+       6. BUILT-IN MODAL BACKUP CASSETTE DICE TRAY (1:100sd + 1:10sd)
+       ======================================================================== -->
+  <div id="diceModalBackdrop" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-4"
+    style="background-color: rgba(0, 0, 0, 0.82);" role="dialog" aria-modal="true" aria-labelledby="diceModalTitle">
+    <div class="chassis-frame w-full max-w-md rounded-xl overflow-hidden">
+      <!-- Modal Header -->
+      <div class="p-3.5 flex items-center justify-between border-b-2"
+        style="background-color: var(--bg-surface); border-color: var(--border-heavy);">
+        <div>
+          <span class="text-[10px] font-crt uppercase tracking-widest block" style="color: var(--fg-muted);">
+            DICELESS CASSETTE BACKUP TRAY
+          </span>
+          <h2 id="diceModalTitle" class="font-crt text-base sm:text-lg font-bold uppercase">
+            1:100sd &amp; 1:10sd TABLE ROLLER
+          </h2>
+        </div>
+        <button type="button" onclick="closeDiceModal()"
+          class="hw-btn px-2.5 py-1 rounded font-crt text-xs font-bold uppercase">
+          [X CLOSE]
+        </button>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="p-4 space-y-4 max-h-[82vh] overflow-y-auto">
+        <!-- Quick Skill Target Slider -->
+        <div class="term-panel rounded-xl p-3 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs uppercase font-crt" style="color: var(--fg-muted);">TARGET SKILL % (ROLL ≤):</span>
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="stepTrayTarget(-5)" class="hw-btn px-2 py-0.5 rounded text-xs font-crt">-5</button>
+              <span id="trayTargetLabel" class="font-crt text-2xl font-bold" style="color: var(--fg-bright);">75%</span>
+              <button type="button" onclick="stepTrayTarget(5)" class="hw-btn px-2 py-0.5 rounded text-xs font-crt">+5</button>
+            </div>
+          </div>
+          <input id="trayTargetSlider" type="range" min="5" max="95" value="75"
+            oninput="syncTrayTarget(this.value)" class="term-slider" aria-label="Skill target percentage">
+          <div class="flex flex-wrap gap-1.5 pt-1">
+            <button type="button" onclick="syncTrayTarget(80)" class="hw-btn px-2 py-1 rounded text-[11px] font-crt">PILOT/SCOUT 80%</button>
+            <button type="button" onclick="syncTrayTarget(78)" class="hw-btn px-2 py-1 rounded text-[11px] font-crt">TECH 78%</button>
+            <button type="button" onclick="syncTrayTarget(75)" class="hw-btn px-2 py-1 rounded text-[11px] font-crt">AIM 75%</button>
+            <button type="button" onclick="syncTrayTarget(65)" class="hw-btn px-2 py-1 rounded text-[11px] font-crt">NERVE 65%</button>
+          </div>
+        </div>
+
+        <!-- 1:100sd & 1:10sd Dual Action Row -->
+        <div class="grid grid-cols-2 gap-2.5">
+          <button type="button" onclick="rollBackupD100()"
+            class="cta-primary py-3.5 px-2 rounded-xl font-crt text-base font-bold uppercase tracking-wider">
+            [ ROLL 1:100sd ]
+          </button>
+          <button type="button" onclick="rollBackupHitZone()"
+            class="hw-btn py-3.5 px-2 rounded-xl font-crt text-base font-bold uppercase tracking-wider">
+            [ HIT ZONE 1:10sd ]
+          </button>
+        </div>
+
+        <!-- Live Result Readout Box -->
+        <div id="trayResultBox" class="term-panel-strong rounded-xl p-3.5 text-center space-y-1">
+          <div id="trayBigNumber" class="font-crt text-4xl font-bold" style="color: var(--fg-bright);">
+            --
+          </div>
+          <div id="trayVerdictTitle" class="font-crt text-sm font-bold uppercase">
+            READY FOR CASSETTE ROLL
+          </div>
+          <p id="trayVerdictSub" class="text-xs" style="color: var(--fg-body);">
+            Tap <strong>ROLL 1:100sd</strong> for skill checks or <strong>HIT ZONE 1:10sd</strong> when laser fire lands.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       INTERACTIVE TERMINAL LOGIC & WEB AUDIO SYNTHESIZER
+       ======================================================================== -->
+  <script>
+    // ========================================================================
+    // 1. OPTIONAL WEB AUDIO API RETRO TERMINAL SYNTH (DEFAULT MUTED/SUBTLE)
+    // ========================================================================
+    let audioEnabled = false;
+    let audioCtx = null;
+
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    function playClick(freq = 820, duration = 0.04, wave = 'square', vol = 0.045) {
+      if (!audioEnabled) return;
+      try {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = wave;
+        osc.frequency.setValueAtTime(freq, ctx.currentTime);
+        gain.gain.setValueAtTime(vol, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + duration);
+      } catch (e) {
+        // Ignore blocked autoplay
+      }
+    }
+
+    function toggleAudio() {
+      audioEnabled = !audioEnabled;
+      const btn = document.getElementById('audioBtn');
+      btn.textContent = audioEnabled ? '[AUDIO: ON]' : '[AUDIO: OFF]';
+      if (audioEnabled) playClick(1046, 0.05, 'square', 0.05);
+    }
+
+    function toggleTheme() {
+      const isInk = document.body.classList.toggle('theme-ink');
+      document.getElementById('themeBtn').textContent = isInk ? '[THEME: ZINE INK]' : '[THEME: AMBER CRT]';
+      playClick(720, 0.04);
+    }
+
+    // ========================================================================
+    // 2. SANDBOX TAB CONTROLLER
+    // ========================================================================
+    function switchSandboxTab(tabNum) {
+      playClick(860, 0.045);
+      [1, 2, 3].forEach(n => {
+        document.getElementById('sandboxPanel' + n).classList.toggle('hidden', n !== tabNum);
+        document.getElementById('sandboxTab' + n + 'Btn').classList.toggle('active-tab', n === tabNum);
+      });
+    }
+
+    // ========================================================================
+    // 3. TAB 1: CANONICAL ALIEN SPECIES BROWSER & RECRUIT GENERATOR
+    // ========================================================================
+    const SPECIES_ARCHIVE = [
+      {
+        id: 'eebek',
+        pill: 'EEBEK',
+        title: 'EEBEK (4-ARMED SHIPWRIGHT)',
+        mass: 'MASS: 68 KG',
+        summary: 'Calm, methodical engineers possessing four independent three-fingered arms mounted on a reinforced dual-clavicle torso.',
+        limbs: '4 Independent Arms + 2 Legs',
+        rule: '8-Segment Torso/Limb Hit Matrix',
+        conRange: [52, 74],
+        aimRange: [42, 66],
+        nerveRange: [60, 82]
+      },
+      {
+        id: 'fenbin',
+        pill: 'FENBIN',
+        title: 'FENBIN (0.9m HEX-LIMB SCOUT)',
+        mass: 'MASS: 35 KG',
+        summary: 'Compact 0.9m-tall (1.3m to horn tip) six-legged, two-armed insectoid explorers built for extreme terrain and cramped starship ducts.',
+        limbs: '6 Locomotor Legs + 2 Arms',
+        rule: 'Chitin Natural Armor + Low-Profile Target',
+        conRange: [45, 68],
+        aimRange: [55, 78],
+        nerveRange: [55, 76]
+      },
+      {
+        id: 'lowkaa',
+        pill: 'LOW KAA',
+        title: 'LOW KAA (ANCIENT SURVIVOR)',
+        mass: 'MASS: 84 KG',
+        summary: 'Stoic, high-reflex tactical guardians from an ancient shattered homeworld; renowned across the Poly Solar Foundation as elite boarding anchors.',
+        limbs: 'Dense Musculature + Digitigrade Stance',
+        rule: 'High Trauma Threshold & Recoil Control',
+        conRange: [65, 88],
+        aimRange: [64, 86],
+        nerveRange: [65, 85]
+      },
+      {
+        id: 'human',
+        pill: 'HUMAN',
+        title: 'HUMAN (P.S.F. FRONTIER ADAPTER)',
+        mass: 'MASS: 75 KG',
+        summary: 'Versatile pilots, medics, and relativistic brokers filling the outer lanes of Milmoth Sector and I.G.A.L. Academy command billets.',
+        limbs: 'Standard Bipedal 6-Zone Frame',
+        rule: 'Balanced I.G.A.L. Skill Progression',
+        conRange: [48, 76],
+        aimRange: [50, 78],
+        nerveRange: [52, 80]
+      },
+      {
+        id: 'centia11',
+        pill: '+ 7 MORE IN CENTIA',
+        title: 'THE FULL 11 SPECIES OF CAUDEX CENTIA',
+        mass: 'VARIES: 28–190 KG',
+        summary: 'From serpentine zero-G pressure riggers to apex thermal-vision predators and botanical xeno-chemists—every species in Caudex Machina uses true anatomical scaling.',
+        limbs: 'Tails, Carapaces, Multi-Limbs',
+        rule: 'Zero Rubber-Forehead Clones',
+        conRange: [55, 92],
+        aimRange: [50, 84],
+        nerveRange: [58, 88]
+      }
+    ];
+
+    const SECTORS = ['Milmoth Core', 'Beta Aquila Lane', 'Sedna Fringe', 'New Calgary Orbital', 'Cygni Relay'];
+    const ACADEMIES = ['I.G.A.L. Tactical', 'P.S.F. Merchant Marine', 'Outer Rim Salvage Guild', 'I.G.A.L. Xeno-Med', 'Deep-Space Recon'];
+
+    let activeSpeciesIdx = 0;
+
+    function renderSpeciesPills() {
+      const row = document.getElementById('speciesPillRow');
+      row.innerHTML = SPECIES_ARCHIVE.map((sp, idx) => {
+        const active = idx === activeSpeciesIdx ? 'active-tab' : '';
+        return `
+          <button type="button" onclick="selectSpecies(${idx})"
+            class="hw-btn ${active} px-3 py-1.5 rounded-lg font-crt text-xs uppercase">
+            [${sp.pill}]
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectSpecies(idx) {
+      activeSpeciesIdx = idx;
+      playClick(790, 0.04);
+      renderSpeciesPills();
+      const sp = SPECIES_ARCHIVE[idx];
+      document.getElementById('spName').textContent = sp.title;
+      document.getElementById('spMassBadge').textContent = sp.mass;
+      document.getElementById('spSummary').textContent = sp.summary;
+      document.getElementById('spLimbs').textContent = sp.limbs;
+      document.getElementById('spRule').textContent = sp.rule;
+    }
+
+    function randBetween(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function rollRandomRecruit() {
+      playClick(660, 0.04);
+      setTimeout(() => playClick(990, 0.06), 60);
+
+      const pool = SPECIES_ARCHIVE.slice(0, 4);
+      const sp = pool[Math.floor(Math.random() * pool.length)];
+      const serial = randBetween(104, 998);
+      const con = randBetween(sp.conRange[0], sp.conRange[1]);
+      const aim = randBetween(sp.aimRange[0], sp.aimRange[1]);
+      const nerve = randBetween(sp.nerveRange[0], sp.nerveRange[1]);
+      const sector = SECTORS[Math.floor(Math.random() * SECTORS.length)];
+      const academy = ACADEMIES[Math.floor(Math.random() * ACADEMIES.length)];
+      const dits = randBetween(8, 24) * 100;
+
+      document.getElementById('recHeader').textContent = `RECRUIT #${serial} // ${sp.pill}`;
+      document.getElementById('recStats').textContent = `CON: ${con} | AIM: ${aim}% | NERVE: ${nerve}%`;
+      document.getElementById('recOrigin').textContent = `SECTOR: ${sector} • ${academy}`;
+      document.getElementById('recDits').textContent = `STARTING FUNDS: ${dits.toLocaleString()} P.S.F. Dits`;
+    }
+
+    // ========================================================================
+    // 4. TAB 2: BALLISTIC & ANATOMY HIT-LOCATION ENGINE SIMULATOR
+    // ========================================================================
+    const SIM_ZONES = [
+      { id: 'sim-head',  code: '01–12', name: 'CRANIUM / VISOR SEAL', armor: 4, maxHp: 9,  effect: 'Visor spider-webbed; concussion shock check triggered!' },
+      { id: 'sim-torso', code: '13–44', name: 'THORAX / VACC CHESTPLATE', armor: 7, maxHp: 18, effect: 'Ceramic plate cracked; pneumatic O2 regulator venting!' },
+      { id: 'sim-rarm',  code: '45–60', name: 'RIGHT WEAPON MANIPULATOR', armor: 3, maxHp: 11, effect: 'Tendon actuator severed — primary carbine dropped in zero-G!' },
+      { id: 'sim-larm',  code: '61–74', name: 'LEFT STABILIZER ARM', armor: 3, maxHp: 11, effect: 'Sleeve punctured; -25% two-handed weapon bracing!' },
+      { id: 'sim-rleg',  code: '75–87', name: 'RIGHT FEMORAL / MAG-BOOT', armor: 4, maxHp: 13, effect: 'Mag-clamp shorted; target tumbles backward off deck!' },
+      { id: 'sim-lleg',  code: '88–00', name: 'LEFT KNEE / THRUSTER', armor: 4, maxHp: 13, effect: 'Joint locked; movement halved & zero-G leap disabled!' }
+    ];
+
+    function resetBallisticTarget() {
+      playClick(640, 0.04);
+      SIM_ZONES.forEach(z => {
+        const el = document.getElementById(z.id);
+        el.classList.remove('hit-flash', 'hit-grazed');
+      });
+      document.getElementById('ballisticOutput').innerHTML = `
+        <div class="font-crt text-sm font-bold uppercase" style="color: var(--fg-bright);">
+          TARGET RESET — READY FOR NEXT BURST
+        </div>
+        <p style="color: var(--fg-body);">
+          Click <strong>[FIRE 3-ROUND FLECHETTE BURST]</strong> to simulate full 1988 ballistic hit-location math.
+        </p>
+      `;
+    }
+
+    function fireFlechetteBurst() {
+      playClick(320, 0.04, 'sawtooth', 0.06);
+      setTimeout(() => playClick(360, 0.04, 'sawtooth', 0.06), 65);
+      setTimeout(() => playClick(410, 0.06, 'sawtooth', 0.06), 130);
+
+      // Clear previous flash highlights
+      SIM_ZONES.forEach(z => {
+        document.getElementById(z.id).classList.remove('hit-flash');
+      });
+
+      const aimSkill = 74;
+      const aimRoll = randBetween(4, 92);
+      const hitSuccess = aimRoll <= aimSkill;
+
+      if (!hitSuccess) {
+        document.getElementById('ballisticOutput').innerHTML = `
+          <div class="font-crt text-sm font-bold uppercase" style="color: var(--warn-col);">
+            1:100sd AIM ROLL: [${aimRoll}] vs ${aimSkill}% -> SUPPRESSIVE MISS!
+          </div>
+          <div style="color: var(--fg-body);">
+            • Flechette tungsten darts spark off bulkhead plating.<br>
+            • <strong>Machina Auto-Calc:</strong> Target Nerve check forced (-15% pinned penalty); zero manual math!
+          </div>
+        `;
+        return;
+      }
+
+      const zone = SIM_ZONES[Math.floor(Math.random() * SIM_ZONES.length)];
+      const rawKinetic = randBetween(9, 17);
+      const netTrauma = Math.max(2, rawKinetic - zone.armor);
+      const status = netTrauma >= Math.floor(zone.maxHp * 0.65) ? 'CRIPPLED / BREACH' : 'IMPAIRED (-20%)';
+
+      const svgZone = document.getElementById(zone.id);
+      svgZone.classList.add('hit-flash', 'hit-grazed');
+
+      document.getElementById('ballisticOutput').innerHTML = `
+        <div class="font-crt text-sm font-bold uppercase" style="color: var(--ok-col);">
+          ✓ HIT CONFIRMED (0.08s MACHINA TELEMETRY)
+        </div>
+        <div class="space-y-1 pt-1" style="color: var(--fg-body);">
+          <div>• <strong>1:100sd Aim Check:</strong> Rolled <strong>${String(aimRoll).padStart(2, '0')}</strong> ≤ ${aimSkill}% (Hit!)</div>
+          <div>• <strong>Anatomical Segment:</strong> <strong>${zone.name}</strong></div>
+          <div>• <strong>Armor &amp; CON Scaling:</strong> ${rawKinetic} Kinetic − ${zone.armor} Vacc Armor = <strong>${netTrauma} Tissue Trauma</strong> (Threshold: ${zone.maxHp})</div>
+          <div style="color: var(--warn-col);">• <strong>Tactical Result [${status}]:</strong> ${zone.effect}</div>
+        </div>
+      `;
+    }
+
+    // ========================================================================
+    // 5. TAB 3: POLY SOLAR FOUNDATION LOCALIZED BARTER SIMULATOR
+    // ========================================================================
+    const BARTER_SYSTEMS = {
+      milmoth: [
+        { item: 'Cryo-Medical Stims (Crate)', price: '420 Dits', demand: 'SURPLUS (Core Factory)', color: 'var(--fg-muted)' },
+        { item: 'Salvaged Ship Nav-Core', price: '1,100 Dits', demand: 'STANDARD RATE', color: 'var(--fg-main)' },
+        { item: 'Pure Hydro-Ice (10 Tons)', price: '90 Dits', demand: 'ABUNDANT', color: 'var(--fg-muted)' }
+      ],
+      sedna: [
+        { item: 'Cryo-Medical Stims (Crate)', price: '1,650 Dits', demand: 'CRITICAL SHORTAGE (3.9×!)', color: 'var(--ok-col)' },
+        { item: 'Salvaged Ship Nav-Core', price: '2,800 Dits', demand: 'BLACK MARKET PREMIUM', color: 'var(--ok-col)' },
+        { item: 'Pure Hydro-Ice (10 Tons)', price: '65 Dits', demand: 'ASTEROID SURPLUS', color: 'var(--fg-muted)' }
+      ],
+      agri: [
+        { item: 'Cryo-Medical Stims (Crate)', price: '580 Dits', demand: 'MODERATE DEMAND', color: 'var(--fg-main)' },
+        { item: 'Salvaged Ship Nav-Core', price: '1,950 Dits', demand: 'NO LOCAL FOUNDRY (1.8×)', color: 'var(--ok-col)' },
+        { item: 'Pure Hydro-Ice (10 Tons)', price: '740 Dits', demand: 'DROUGHT SPIKE (8.2×!)', color: 'var(--ok-col)' }
+      ]
+    };
+
+    function selectSystemBarter(sysKey) {
+      playClick(840, 0.04);
+      ['milmoth', 'sedna', 'agri'].forEach(k => {
+        document.getElementById('sys-' + k).classList.toggle('active-tab', k === sysKey);
+      });
+
+      const rows = BARTER_SYSTEMS[sysKey];
+      document.getElementById('barterTableReadout').innerHTML = rows.map(r => `
+        <div class="p-3 rounded-lg border space-y-1" style="background-color: var(--bg-chassis); border-color: var(--border-soft);">
+          <div class="font-bold" style="color: var(--fg-body);">${r.item}</div>
+          <div class="font-crt text-lg font-bold" style="color: var(--fg-bright);">${r.price}</div>
+          <div class="text-[10px] font-crt uppercase" style="color: ${r.color};">${r.demand}</div>
+        </div>
+      `).join('');
+    }
+
+    // ========================================================================
+    // 6. MCP DRAWER & CLIPBOARD COPY
+    // ========================================================================
+    function toggleMcpDrawer() {
+      playClick(740, 0.035);
+      const drawer = document.getElementById('mcpCardDrawer');
+      const icon = document.getElementById('mcpToggleIcon');
+      const hidden = drawer.classList.toggle('hidden');
+      icon.textContent = hidden ? '[+ SHOW]' : '[- HIDE]';
+    }
+
+    function copyMcpStarterPrompt() {
+      const drawer = document.getElementById('mcpCardDrawer');
+      if (drawer.classList.contains('hidden')) {
+        drawer.classList.remove('hidden');
+        document.getElementById('mcpToggleIcon').textContent = '[- HIDE]';
+      }
+      const input = document.getElementById('mcpPromptInput');
+      input.select();
+      input.setSelectionRange(0, 99999);
+      try {
+        document.execCommand('copy');
+        const status = document.getElementById('mcpCopyStatus');
+        status.textContent = '✓ COPIED!';
+        playClick(1120, 0.06);
+        setTimeout(() => { status.textContent = ''; }, 2400);
+      } catch (e) {
+        // Fallback silent
+      }
+    }
+
+    // ========================================================================
+    // 7. BACKUP CASSETTE DICE TRAY MODAL (1:100sd + 1:10sd)
+    // ========================================================================
+    let trayTarget = 75;
+
+    function openDiceModal() {
+      playClick(920, 0.05);
+      const modal = document.getElementById('diceModalBackdrop');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeDiceModal() {
+      playClick(540, 0.04);
+      const modal = document.getElementById('diceModalBackdrop');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function syncTrayTarget(val) {
+      trayTarget = Math.max(5, Math.min(95, parseInt(val, 10) || 75));
+      document.getElementById('trayTargetSlider').value = trayTarget;
+      document.getElementById('trayTargetLabel').textContent = String(trayTarget).padStart(2, '0') + '%';
+      playClick(780, 0.03);
+    }
+
+    function stepTrayTarget(delta) {
+      syncTrayTarget(trayTarget + delta);
+    }
+
+    function rollBackupD100() {
+      playClick(680, 0.04);
+      setTimeout(() => playClick(980, 0.06), 60);
+
+      const roll = randBetween(1, 100);
+      const isDoublesUnder = roll <= trayTarget && roll < 100 && Math.floor(roll / 10) === (roll % 10);
+
+      const numEl = document.getElementById('trayBigNumber');
+      const titleEl = document.getElementById('trayVerdictTitle');
+      const subEl = document.getElementById('trayVerdictSub');
+
+      numEl.textContent = roll === 100 ? '100' : String(roll).padStart(2, '0');
+
+      if (roll <= 5 || isDoublesUnder) {
+        titleEl.style.color = 'var(--ok-col)';
+        titleEl.textContent = `★ CRITICAL 1988 TRIUMPH! (≤ ${trayTarget}%)`;
+        subEl.textContent = 'Clean success plus a cinematic bonus edge!';
+      } else if (roll <= trayTarget) {
+        titleEl.style.color = 'var(--ok-col)';
+        titleEl.textContent = `✓ SUCCESS — YOU PULL IT OFF (${roll} ≤ ${trayTarget}%)`;
+        subEl.textContent = 'Maneuver succeeds cleanly under pressure.';
+      } else if (roll >= 96) {
+        titleEl.style.color = 'var(--crit-col)';
+        titleEl.textContent = `⚠ CRITICAL JAM / SUIT BREACH! (${roll})`;
+        subEl.textContent = 'Weapon jams, valve ruptures, or visor cracks immediately!';
+      } else {
+        titleEl.style.color = 'var(--warn-col)';
+        titleEl.textContent = `✕ FAILURE — SITUATION ESCALATES (${roll} > ${trayTarget}%)`;
+        subEl.textContent = 'Airlock sparks, zero-G spin, or security sensors lock on!';
+      }
+    }
+
+    function rollBackupHitZone() {
+      playClick(420, 0.05, 'sawtooth', 0.06);
+      const d10 = Math.floor(Math.random() * 10); // 0–9
+      let zoneName = '';
+      let note = '';
+
+      if (d10 === 1 || d10 === 2) {
+        zoneName = '1–2 HEAD / VISOR';
+        note = '1st Hit: Visor cracks & O2 hisses (-20% Aim). 2nd Hit: Unconscious!';
+      } else if (d10 === 3 || d10 === 4) {
+        zoneName = '3–4 TORSO / RIG';
+        note = '1st Hit: Wind knocked out (-10% physical). 2nd Hit: Collapse / Trauma!';
+      } else if (d10 === 5 || d10 === 6) {
+        zoneName = '5–6 RIGHT / UPPER ARM';
+        note = '1st Hit: -20% using arm (Eebek ignore 1st!). 2nd Hit: Limb disabled.';
+      } else if (d10 === 7 || d10 === 8) {
+        zoneName = '7–8 LEFT / LOWER ARM';
+        note = '1st Hit: Suit sleeve leak (-20% 2-handed). 2nd Hit: Limb disabled.';
+      } else if (d10 === 9) {
+        zoneName = '9 RIGHT LEG';
+        note = '1st Hit: Mag-boot shorted (-20% Zero-G leaps). 2nd Hit: Pinned!';
+      } else {
+        zoneName = '0 LEFT LEG';
+        note = '1st Hit: Half speed (-20% Zero-G leaps). 2nd Hit: Pinned prone!';
+      }
+
+      document.getElementById('trayBigNumber').textContent = `[ ${d10} ]`;
+      const titleEl = document.getElementById('trayVerdictTitle');
+      titleEl.style.color = 'var(--warn-col)';
+      titleEl.textContent = `HIT ZONE: ${zoneName}`;
+      document.getElementById('trayVerdictSub').textContent = note;
+    }
+
+    // Close modal when clicking backdrop outside dialog
+    document.getElementById('diceModalBackdrop').addEventListener('click', function (e) {
+      if (e.target === this) closeDiceModal();
+    });
+
+    // Initialize Page State
+    window.onload = function () {
+      renderSpeciesPills();
+      selectSpecies(0);
+      selectSystemBarter('milmoth');
+    };
+  </script>
+</body>
+</html>

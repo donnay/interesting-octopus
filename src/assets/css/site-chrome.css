@@ -3897,3 +3897,29 @@ html.light .machina-rulebook-link:hover {
     display: none !important;
   }
 }
+
+/* Explicit 2-column paired section links (e.g. Adventures + Tape mini-adventures) */
+#docs-section-items.docs-section-items--two-col {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.9375em 0.625em;
+  margin-left: 0;
+  margin-right: 0;
+}
+
+#docs-section-items.docs-section-items--two-col .docs-section-item {
+  flex: none;
+  margin: 0;
+}
+
+#docs-section-items.docs-section-items--two-col .docs-item-link {
+  height: 100%;
+  box-sizing: border-box;
+  padding-right: 2.25em;
+}
+
+@media only screen and (max-width: 640px) {
+  #docs-section-items.docs-section-items--two-col {
+    grid-template-columns: 1fr;
+  }
+}

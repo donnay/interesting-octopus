@@ -1,0 +1,1322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>GENESIS // MOTHER OS v3.88 — Tabletop QR Terminal &amp; Dice Deck</title>
+  <link rel="canonical" href="https://genesisrpg.com/play/">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon/favicon-32x32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/favicon/apple-touch-icon.png">
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Retro 1988 Monospace & Display Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,600;0,700;1,400&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+
+  <style>
+    /* ==========================================================================
+       1988 POLY SOLAR FOUNDATION CRT & ZINE INK THEME TOKENS
+       ========================================================================== */
+    :root {
+      --bg-outer: #050605;
+      --bg-bezel: #0d0f0c;
+      --bg-panel: #121510;
+      --bg-elevated: #1a1e17;
+      --fg-primary: #ffb000;
+      --fg-bright: #ffd269;
+      --fg-muted: #b37b00;
+      --fg-paper: #f4efe6;
+      --border-strong: #ffb000;
+      --border-dim: rgba(255, 176, 0, 0.35);
+      --accent-ok: #38e58c;
+      --accent-warn: #ff9f1c;
+      --accent-crit: #ff4d36;
+      --glow-primary: 0 0 10px rgba(255, 176, 0, 0.32);
+      --btn-shadow: 0 4px 0 #7a5200;
+    }
+
+    /* High-Contrast Daylight Zine Ink-on-Paper Theme */
+    body.theme-ink {
+      --bg-outer: #e5dfd3;
+      --bg-bezel: #f7f3ea;
+      --bg-panel: #efeae0;
+      --bg-elevated: #ffffff;
+      --fg-primary: #141311;
+      --fg-bright: #000000;
+      --fg-muted: #57534a;
+      --fg-paper: #141311;
+      --border-strong: #141311;
+      --border-dim: rgba(20, 19, 17, 0.28);
+      --accent-ok: #0d7a43;
+      --accent-warn: #b45309;
+      --accent-crit: #c81e1e;
+      --glow-primary: none;
+      --btn-shadow: 0 4px 0 #141311;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-outer);
+      color: var(--fg-primary);
+      font-family: 'IBM Plex Mono', monospace;
+      min-height: 100vh;
+      overflow-x: hidden;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .font-crt {
+      font-family: 'Share Tech Mono', monospace;
+    }
+
+    /* Subtle CRT Scanlines (automatically hidden in Zine Ink mode) */
+    .scanline-layer {
+      pointer-events: none;
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: linear-gradient(
+        rgba(18, 16, 16, 0) 50%,
+        rgba(0, 0, 0, 0.22) 50%
+      );
+      background-size: 100% 4px;
+      opacity: 0.55;
+    }
+    body.theme-ink .scanline-layer {
+      display: none;
+    }
+
+    /* Hardware Terminal Frame */
+    .terminal-shell {
+      background-color: var(--bg-bezel);
+      border: 2px solid var(--border-strong);
+      box-shadow: var(--glow-primary);
+    }
+
+    .panel-box {
+      background-color: var(--bg-panel);
+      border: 1.5px solid var(--border-dim);
+    }
+
+    .panel-box-strong {
+      background-color: var(--bg-panel);
+      border: 2px solid var(--border-strong);
+    }
+
+    /* Chunky 1988 Mechanical Keycap Buttons */
+    .mech-btn {
+      background-color: var(--bg-elevated);
+      color: var(--fg-primary);
+      border: 2px solid var(--border-strong);
+      box-shadow: var(--btn-shadow);
+      transition: transform 0.06s ease, box-shadow 0.06s ease, background-color 0.12s ease;
+      cursor: pointer;
+      user-select: none;
+    }
+    .mech-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 var(--border-strong);
+    }
+    .mech-btn.active-chip {
+      background-color: var(--fg-primary);
+      color: var(--bg-bezel);
+      font-weight: 700;
+    }
+
+    /* Giant Primary Roll Trigger */
+    .roll-trigger-btn {
+      background-color: var(--fg-primary);
+      color: var(--bg-bezel);
+      border: 2px solid var(--fg-bright);
+      box-shadow: var(--btn-shadow), var(--glow-primary);
+      transition: transform 0.06s ease, box-shadow 0.06s ease, filter 0.12s ease;
+      cursor: pointer;
+      user-select: none;
+    }
+    body.theme-ink .roll-trigger-btn {
+      border-color: #141311;
+      color: #f7f3ea;
+    }
+    .roll-trigger-btn:hover {
+      filter: brightness(1.06);
+    }
+    .roll-trigger-btn:active {
+      transform: translateY(4px);
+      box-shadow: 0 0 0 transparent;
+    }
+
+    /* Custom Range Slider */
+    input[type="range"].psf-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 10px;
+      background: var(--bg-elevated);
+      border: 1.5px solid var(--border-strong);
+      border-radius: 4px;
+      outline: none;
+    }
+    input[type="range"].psf-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 26px;
+      height: 26px;
+      border-radius: 4px;
+      background: var(--fg-primary);
+      border: 2px solid var(--bg-bezel);
+      cursor: pointer;
+      box-shadow: var(--glow-primary);
+    }
+    input[type="range"].psf-slider::-moz-range-thumb {
+      width: 26px;
+      height: 26px;
+      border-radius: 4px;
+      background: var(--fg-primary);
+      border: 2px solid var(--bg-bezel);
+      cursor: pointer;
+    }
+
+    /* Interactive SVG Silhouette Limb Zones */
+    .limb-zone {
+      fill: var(--bg-elevated);
+      stroke: var(--border-strong);
+      stroke-width: 2;
+      cursor: pointer;
+      transition: fill 0.15s ease, stroke 0.15s ease, filter 0.15s ease;
+    }
+    .limb-zone:hover {
+      filter: brightness(1.25);
+    }
+    .limb-zone[data-status="grazed"] {
+      fill: rgba(255, 159, 28, 0.35);
+      stroke: var(--accent-warn);
+      stroke-width: 2.5;
+    }
+    .limb-zone[data-status="crippled"] {
+      fill: rgba(255, 77, 54, 0.45);
+      stroke: var(--accent-crit);
+      stroke-width: 3;
+    }
+    .limb-zone.struck-flash {
+      animation: zonePulse 0.45s ease-in-out 3;
+    }
+
+    @keyframes zonePulse {
+      0%, 100% { filter: brightness(1); }
+      50% { fill: var(--fg-primary); filter: brightness(1.5); }
+    }
+
+    /* Pulsing Drone Indicator */
+    @keyframes blinkSlow {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+    .led-blink {
+      animation: blinkSlow 1.6s infinite;
+    }
+
+    /* Dot Matrix Receipt Tear Edge */
+    .receipt-box {
+      background-color: var(--bg-elevated);
+      border: 1.5px dashed var(--border-strong);
+    }
+  </style>
+</head>
+<body class="sm:py-5 sm:px-3">
+  <!-- Gentle CRT Scanline Overlay -->
+  <div class="scanline-layer" aria-hidden="true"></div>
+
+  <!-- MAIN CENTERED HANDHELD / TABLETOP TERMINAL SHELL -->
+  <main class="terminal-shell w-full max-w-[540px] mx-auto sm:rounded-xl overflow-hidden">
+
+    <!-- ======================================================================
+         1. TOP STATUS BAR & TAPE SELECTOR
+         ====================================================================== -->
+    <header class="p-3 sm:p-4 border-b-2" style="border-color: var(--border-strong); background-color: var(--bg-elevated);">
+      <!-- Hardware Badge + Audio / Theme Controls -->
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b" style="border-color: var(--border-dim);">
+        <div class="flex items-center gap-2">
+          <span class="inline-block w-2.5 h-2.5 rounded-full led-blink" style="background-color: var(--fg-primary);"></span>
+          <span class="font-crt text-xs sm:text-sm tracking-wider uppercase font-bold">
+            P.S.F. // MOTHER OS v3.88
+          </span>
+        </div>
+
+        <div class="flex items-center gap-1.5">
+          <button id="sfxToggleBtn" type="button" onclick="toggleSfx()"
+            class="px-2.5 py-1 rounded text-xs font-bold uppercase border transition"
+            style="border-color: var(--border-strong); background-color: var(--bg-panel);">
+            [SFX: ON]
+          </button>
+          <button id="themeToggleBtn" type="button" onclick="toggleTheme()"
+            class="px-2.5 py-1 rounded text-xs font-bold uppercase border transition"
+            style="border-color: var(--border-strong); background-color: var(--bg-panel);">
+            [AMBER CRT]
+          </button>
+        </div>
+      </div>
+
+      <!-- Archive Sub-label -->
+      <div class="mt-2 flex items-center justify-between text-[11px] uppercase tracking-widest" style="color: var(--fg-muted);">
+        <span>CALGARY-1988 ARCHIVE</span>
+        <span id="activeShipBadge">VESSEL: E.S. ICARUS</span>
+      </div>
+
+      <!-- Cassette Selector Tabs -->
+      <div class="grid grid-cols-2 gap-2 mt-2.5" role="tablist" aria-label="Select Cassette Scenario">
+        <button id="tabTape01" type="button" onclick="selectTape('tape01')"
+          class="mech-btn active-chip py-2.5 px-2 rounded-lg text-xs sm:text-sm font-crt tracking-wide uppercase text-center">
+          [TAPE 01: SEDNA]
+          <span class="block text-[10px] opacity-85 font-sans normal-case font-normal mt-0.5">E.S. Icarus Rescue</span>
+        </button>
+        <button id="tabTape02" type="button" onclick="selectTape('tape02')"
+          class="mech-btn py-2.5 px-2 rounded-lg text-xs sm:text-sm font-crt tracking-wide uppercase text-center">
+          [TAPE 02: ROSE]
+          <span class="block text-[10px] opacity-85 font-sans normal-case font-normal mt-0.5">Orbital Casino Heist</span>
+        </button>
+      </div>
+
+      <!-- 2-Line Onboarding Banner -->
+      <div class="mt-3 p-2.5 rounded-lg text-xs leading-relaxed" style="background-color: var(--bg-panel); border: 1px solid var(--border-dim); color: var(--fg-paper);">
+        <strong style="color: var(--fg-primary);">WELCOME ABOARD:</strong> No physical dice in your cassette? Set this phone flat in the center of the table. Tap a crew member or target %, then hit <strong>ROLL</strong>.
+      </div>
+    </header>
+
+    <!-- ======================================================================
+         2. PRIMARY HERO MODULE: THE 1:100sd TABLETOP DICE DECK
+         ====================================================================== -->
+    <section class="p-3.5 sm:p-4 space-y-4 border-b-2" style="border-color: var(--border-strong);">
+      <div class="flex items-center justify-between">
+        <h1 class="font-crt text-base sm:text-lg uppercase tracking-wider font-bold">
+          01 // 1:100sd SKILL ROLLER
+        </h1>
+        <span id="selectedCrewLabel" class="text-xs px-2 py-0.5 rounded font-bold uppercase"
+          style="background-color: var(--bg-elevated); border: 1px solid var(--border-dim);">
+          EEBEK • TECH
+        </span>
+      </div>
+
+      <!-- Crew Specialist Preset Selector (4 Dynamic Chips) -->
+      <div>
+        <div class="text-[11px] uppercase tracking-wider mb-1.5" style="color: var(--fg-muted);">
+          1. TAP CREW DOSSIER (LOADS CANONICAL SKILLS):
+        </div>
+        <div id="crewPresetGrid" class="grid grid-cols-2 gap-2">
+          <!-- Populated dynamically by JS for Tape 01 & Tape 02 -->
+        </div>
+
+        <!-- Alien Biology Note Strip -->
+        <div id="crewBioNote" class="mt-2 px-2.5 py-1.5 rounded text-xs italic"
+          style="background-color: var(--bg-elevated); border-left: 3px solid var(--border-strong); color: var(--fg-paper);">
+          4-armed alien engineer: ignore your first arm injury penalty!
+        </div>
+      </div>
+
+      <!-- 3 Canonical Skill Buttons for Selected Crew -->
+      <div>
+        <div class="text-[11px] uppercase tracking-wider mb-1.5" style="color: var(--fg-muted);">
+          2. TAP SKILL OR ADJUST TARGET %:
+        </div>
+        <div id="skillButtonsRow" class="grid grid-cols-3 gap-2">
+          <!-- Populated dynamically by JS -->
+        </div>
+      </div>
+
+      <!-- Target Threshold Control Deck + -20% Grazed Penalty Toggle -->
+      <div class="panel-box rounded-xl p-3 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <span class="block text-[11px] uppercase tracking-wider" style="color: var(--fg-muted);">
+              ROLL EQUAL OR UNDER:
+            </span>
+            <div class="flex items-baseline gap-2">
+              <span id="effectiveTargetDisplay" class="font-crt text-3xl sm:text-4xl font-bold tracking-tight" style="color: var(--fg-bright);">
+                78%
+              </span>
+              <span id="penaltyTag" class="hidden text-xs font-bold px-1.5 py-0.5 rounded"
+                style="background-color: rgba(255, 77, 54, 0.2); color: var(--accent-crit); border: 1px solid var(--accent-crit);">
+                -20% GRAZED
+              </span>
+            </div>
+          </div>
+
+          <!-- Stepper & Penalty Quick Buttons -->
+          <div class="flex items-center gap-1.5">
+            <button type="button" onclick="adjustBaseTarget(-5)"
+              class="mech-btn px-3 py-2 rounded-lg font-crt text-sm font-bold" aria-label="Decrease target by 5 percent">
+              -5%
+            </button>
+            <button type="button" onclick="adjustBaseTarget(5)"
+              class="mech-btn px-3 py-2 rounded-lg font-crt text-sm font-bold" aria-label="Increase target by 5 percent">
+              +5%
+            </button>
+          </div>
+        </div>
+
+        <input id="targetSlider" type="range" min="5" max="95" step="1" value="78"
+          oninput="onSliderChange(this.value)" class="psf-slider" aria-label="Target skill percentage slider">
+
+        <div class="flex items-center justify-between pt-1">
+          <span class="text-[11px]" style="color: var(--fg-muted);">RANGE: 05% — 95%</span>
+          <button id="grazedToggleBtn" type="button" onclick="toggleGrazedPenalty()"
+            class="px-2.5 py-1 rounded text-xs font-bold uppercase border transition"
+            style="border-color: var(--border-strong); background-color: var(--bg-elevated);">
+            [ -20% GRAZED LIMB: OFF ]
+          </button>
+        </div>
+      </div>
+
+      <!-- Dual d10 Readout Screen + Giant Tactile ROLL Button -->
+      <div class="panel-box-strong rounded-xl p-3.5 text-center space-y-3">
+        <!-- Tens + Ones Mechanical Drum Display -->
+        <div class="flex items-center justify-center gap-3">
+          <div class="w-20 sm:w-24 py-2 rounded-lg border-2" style="background-color: var(--bg-bezel); border-color: var(--border-dim);">
+            <span class="block text-[10px] uppercase tracking-widest" style="color: var(--fg-muted);">TENS</span>
+            <span id="dieTens" class="font-crt text-4xl sm:text-5xl font-bold">--</span>
+          </div>
+          <span class="font-crt text-2xl font-bold opacity-60">+</span>
+          <div class="w-20 sm:w-24 py-2 rounded-lg border-2" style="background-color: var(--bg-bezel); border-color: var(--border-dim);">
+            <span class="block text-[10px] uppercase tracking-widest" style="color: var(--fg-muted);">ONES</span>
+            <span id="dieOnes" class="font-crt text-4xl sm:text-5xl font-bold">--</span>
+          </div>
+          <span class="font-crt text-2xl font-bold opacity-60">=</span>
+          <div class="w-24 sm:w-28 py-2 rounded-lg border-2" style="background-color: var(--bg-bezel); border-color: var(--border-strong);">
+            <span class="block text-[10px] uppercase tracking-widest" style="color: var(--fg-muted);">1:100sd</span>
+            <span id="dieTotal" class="font-crt text-4xl sm:text-5xl font-bold" style="color: var(--fg-bright);">---</span>
+          </div>
+        </div>
+
+        <!-- Giant Tactile Roll Trigger -->
+        <button id="rollD100Btn" type="button" onclick="rollPercentile()"
+          class="roll-trigger-btn w-full py-4 rounded-xl font-crt text-xl sm:text-2xl font-bold tracking-widest uppercase">
+          [ ROLL 1:100sd ]
+        </button>
+
+        <!-- Unmistakable Beginner Verdict Banner -->
+        <div id="verdictBanner" class="p-3 rounded-lg text-left border transition-all"
+          style="background-color: var(--bg-bezel); border-color: var(--border-dim);">
+          <div id="verdictHeadline" class="font-crt text-sm sm:text-base font-bold uppercase tracking-wide">
+            READY ON DECK — AWAITING ROLL
+          </div>
+          <p id="verdictDetail" class="text-xs mt-1 leading-relaxed" style="color: var(--fg-paper);">
+            Roll equal to or UNDER your target % to pull off the maneuver. Rolling doubles under skill or 01–05 triggers a Critical 1988 Triumph!
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         3. SECONDARY MODULE: 1:10sd BODY-SEGMENT HIT-LOCATION SCANNER
+         ====================================================================== -->
+    <section class="p-3.5 sm:p-4 space-y-3 border-b-2" style="border-color: var(--border-strong);">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="font-crt text-base sm:text-lg uppercase tracking-wider font-bold">
+            02 // 1:10sd HIT-LOCATION SCANNER
+          </h2>
+          <p class="text-[11px]" style="color: var(--fg-muted);">
+            Took fire or shrapnel? Roll 1:10sd — or tap any limb to track damage!
+          </p>
+        </div>
+        <button type="button" onclick="resetAllLimbs()"
+          class="px-2 py-1 rounded text-[11px] font-bold uppercase border"
+          style="border-color: var(--border-dim); background-color: var(--bg-elevated);">
+          [HEAL ALL]
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center panel-box rounded-xl p-3">
+        <!-- Interactive 6-Zone Wireframe Silhouette SVG -->
+        <div class="sm:col-span-5 flex flex-col items-center">
+          <svg viewBox="0 0 180 250" class="w-40 sm:w-full max-w-[165px] h-auto select-none" aria-label="6-Zone Body Segment Wireframe">
+            <!-- 1-2 HEAD / VISOR -->
+            <g onclick="cycleLimbStatus('head')" role="button" aria-label="Head Zone 1 to 2">
+              <rect id="svg-head" class="limb-zone" data-status="ok" x="64" y="10" width="52" height="42" rx="10" />
+              <text x="90" y="35" text-anchor="middle" fill="currentColor" font-size="11" font-family="Share Tech Mono" pointer-events="none">1-2 HEAD</text>
+            </g>
+
+            <!-- 3-4 TORSO / RIG -->
+            <g onclick="cycleLimbStatus('torso')" role="button" aria-label="Torso Zone 3 to 4">
+              <rect id="svg-torso" class="limb-zone" data-status="ok" x="54" y="58" width="72" height="82" rx="6" />
+              <text x="90" y="96" text-anchor="middle" fill="currentColor" font-size="11" font-family="Share Tech Mono" pointer-events="none">3-4</text>
+              <text x="90" y="110" text-anchor="middle" fill="currentColor" font-size="11" font-family="Share Tech Mono" pointer-events="none">TORSO</text>
+            </g>
+
+            <!-- 5-6 RIGHT ARM / UPPER (Viewer Left = Anatomical Right) -->
+            <g onclick="cycleLimbStatus('rarm')" role="button" aria-label="Right Arm Zone 5 to 6">
+              <rect id="svg-rarm" class="limb-zone" data-status="ok" x="14" y="60" width="34" height="86" rx="6" />
+              <text x="31" y="98" text-anchor="middle" fill="currentColor" font-size="10" font-family="Share Tech Mono" pointer-events="none">5-6</text>
+              <text x="31" y="112" text-anchor="middle" fill="currentColor" font-size="9" font-family="Share Tech Mono" pointer-events="none">R.ARM</text>
+            </g>
+
+            <!-- 7-8 LEFT ARM / LOWER (Viewer Right = Anatomical Left) -->
+            <g onclick="cycleLimbStatus('larm')" role="button" aria-label="Left Arm Zone 7 to 8">
+              <rect id="svg-larm" class="limb-zone" data-status="ok" x="132" y="60" width="34" height="86" rx="6" />
+              <text x="149" y="98" text-anchor="middle" fill="currentColor" font-size="10" font-family="Share Tech Mono" pointer-events="none">7-8</text>
+              <text x="149" y="112" text-anchor="middle" fill="currentColor" font-size="9" font-family="Share Tech Mono" pointer-events="none">L.ARM</text>
+            </g>
+
+            <!-- 9 RIGHT LEG -->
+            <g onclick="cycleLimbStatus('rleg')" role="button" aria-label="Right Leg Zone 9">
+              <rect id="svg-rleg" class="limb-zone" data-status="ok" x="54" y="146" width="33" height="92" rx="6" />
+              <text x="70.5" y="190" text-anchor="middle" fill="currentColor" font-size="11" font-family="Share Tech Mono" pointer-events="none">9</text>
+              <text x="70.5" y="204" text-anchor="middle" fill="currentColor" font-size="9" font-family="Share Tech Mono" pointer-events="none">R.LEG</text>
+            </g>
+
+            <!-- 0 LEFT LEG -->
+            <g onclick="cycleLimbStatus('lleg')" role="button" aria-label="Left Leg Zone 0">
+              <rect id="svg-lleg" class="limb-zone" data-status="ok" x="93" y="146" width="33" height="92" rx="6" />
+              <text x="109.5" y="190" text-anchor="middle" fill="currentColor" font-size="11" font-family="Share Tech Mono" pointer-events="none">0</text>
+              <text x="109.5" y="204" text-anchor="middle" fill="currentColor" font-size="9" font-family="Share Tech Mono" pointer-events="none">L.LEG</text>
+            </g>
+          </svg>
+          <span class="text-[10px] uppercase tracking-wider mt-1" style="color: var(--fg-muted);">
+            TAP LIMB: OK → GRAZED → CRIPPLED
+          </span>
+        </div>
+
+        <!-- Hit Location Trigger + Status Readout -->
+        <div class="sm:col-span-7 space-y-2.5">
+          <button id="rollHitBtn" type="button" onclick="rollHitLocation()"
+            class="mech-btn w-full py-3 px-3 rounded-xl font-crt text-base sm:text-lg font-bold uppercase tracking-wider">
+            [ ROLL HIT ZONE (1:10sd) ]
+          </button>
+
+          <!-- Struck Zone Readout Box -->
+          <div id="hitResultBox" class="p-2.5 rounded-lg border text-xs space-y-1"
+            style="background-color: var(--bg-bezel); border-color: var(--border-dim);">
+            <div id="hitZoneTitle" class="font-crt text-sm font-bold uppercase">
+              SCANNER STANDBY
+            </div>
+            <p id="hitZoneDesc" style="color: var(--fg-paper);" class="leading-relaxed">
+              No hits logged. 1st hit to a limb = <strong>GRAZED (-20%)</strong>. 2nd hit to same limb = <strong>CRIPPLED / DOWN</strong>.
+            </p>
+          </div>
+
+          <!-- Compact 6-Zone Status Chips -->
+          <div id="limbStatusList" class="grid grid-cols-2 gap-1.5 text-[11px] font-crt">
+            <!-- Populated dynamically by JS -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         4. AMBIENT TABLE TOOLS (CABIN DRONE + 60-SECOND RULES)
+         ====================================================================== -->
+    <section class="p-3.5 sm:p-4 space-y-3 border-b-2" style="border-color: var(--border-strong);">
+      <h2 class="font-crt text-base uppercase tracking-wider font-bold">
+        03 // 1988 HANGOUT TABLE TOOLS
+      </h2>
+
+      <!-- 1-Tap Cabin Hull Rumble Synth Generator -->
+      <div class="panel-box rounded-xl p-3 flex items-center justify-between gap-3">
+        <div>
+          <div class="font-crt text-sm font-bold uppercase">
+            SHIP HULL CABIN DRONE (SYNTH)
+          </div>
+          <p class="text-xs leading-snug" style="color: var(--fg-paper);">
+            Instant 1979/1988 analog starship deck rumble + tape hiss for quiet kitchens.
+          </p>
+        </div>
+        <button id="droneToggleBtn" type="button" onclick="toggleCabinDrone()"
+          class="mech-btn px-3.5 py-2.5 rounded-lg font-crt text-xs sm:text-sm font-bold uppercase whitespace-nowrap">
+          [ DRONE: OFF ]
+        </button>
+      </div>
+
+      <!-- Collapsible 60-Second Rules Cheat Sheet -->
+      <div class="panel-box rounded-xl overflow-hidden">
+        <button type="button" onclick="toggleDrawer('rulesDrawer', 'rulesChevron')"
+          class="w-full p-3 flex items-center justify-between text-left font-crt text-sm font-bold uppercase">
+          <span>[?] 60-SECOND RULES CHEAT SHEET</span>
+          <span id="rulesChevron">[+ EXPAND]</span>
+        </button>
+        <div id="rulesDrawer" class="hidden px-3 pb-3 pt-1 text-xs space-y-2 border-t"
+          style="border-color: var(--border-dim); color: var(--fg-paper);">
+          <p><strong style="color: var(--fg-primary);">1. SAY WHAT YOU DO:</strong> Describe anything a real person or alien could try in an '80s sci-fi movie. Safe &amp; smart actions automatically work.</p>
+          <p><strong style="color: var(--fg-primary);">2. ROLL 1:100sd UNDER SKILL:</strong> Under pressure, roll `01–100`. Roll <strong>EQUAL TO or UNDER</strong> your skill % to succeed. Roll <strong>OVER</strong> and things escalate (visor cracks, zero-G spin, alarm trips).</p>
+          <p><strong style="color: var(--fg-primary);">3. CRITICALS:</strong> Rolling `01–05` (or doubles `11, 22, 33...` under your skill) = Legendary Triumph! Rolling `96–100` = Weapon jam or suit seal breach.</p>
+          <p><strong style="color: var(--fg-primary);">4. NO HIT POINTS:</strong> Roll `1:10sd` when hit. 1st hit to a zone = <strong>GRAZED (-20% using that limb)</strong>. 2nd hit to same zone = <strong>CRIPPLED / DOWN</strong> until stabilized!</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         5. SMOOTH BRIDGE INTO CAUDEX MACHINA & GENESIS v3
+         ====================================================================== -->
+    <section class="p-3.5 sm:p-4 space-y-3.5 border-b-2" style="border-color: var(--border-strong); background-color: var(--bg-elevated);">
+      <div class="space-y-1.5">
+        <div class="text-[11px] font-crt uppercase tracking-widest" style="color: var(--fg-muted);">
+          // UNLOCK THE REAL 1988 ENGINE //
+        </div>
+        <h2 class="font-crt text-lg sm:text-xl font-bold uppercase tracking-wide">
+          SURVIVED THE TAPE?
+        </h2>
+        <p class="text-xs leading-relaxed" style="color: var(--fg-paper);">
+          Tonight you played with training wheels. In 1988, teenagers in Calgary wrote a massive hard sci-fi universe behind this—<strong>11 playable alien species</strong>, interstellar barter economics, I.G.A.L. academies, and full ballistic squad combat.
+        </p>
+      </div>
+
+      <!-- Primary CTA 1: Launch Caudex Machina -->
+      <a href="https://genesisrpg.com/machina/" target="_blank" rel="noopener noreferrer"
+        class="roll-trigger-btn block w-full p-3.5 rounded-xl text-left no-underline">
+        <div class="flex items-center justify-between font-crt text-base sm:text-lg font-bold uppercase">
+          <span>LAUNCH CAUDEX MACHINA</span>
+          <span>-&gt;</span>
+        </div>
+        <p class="text-xs mt-1 opacity-90 font-normal">
+          Roll a full canonical alien character or squad in 2 minutes in your browser. Zero spreadsheet math.
+        </p>
+      </a>
+
+      <!-- Secondary CTA 2: Explore Genesis v3 Codices -->
+      <a href="https://genesisrpg.com" target="_blank" rel="noopener noreferrer"
+        class="mech-btn block w-full p-3 rounded-xl text-left no-underline">
+        <div class="flex items-center justify-between font-crt text-sm sm:text-base font-bold uppercase">
+          <span>EXPLORE GENESIS v3 CODICES</span>
+          <span>-&gt;</span>
+        </div>
+        <p class="text-xs mt-1" style="color: var(--fg-paper);">
+          Read <em>Caudex Regulum</em>, <em>Centia</em> &amp; <em>Universum</em> 100% free under Creative Commons.
+        </p>
+      </a>
+
+      <!-- CTA 3: AI / MCP Power-User Connector -->
+      <div class="panel-box rounded-xl overflow-hidden">
+        <div class="p-3 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-crt text-sm font-bold uppercase">
+              AI SOLO GM // CONNECT THE ENGINE (MCP)
+            </span>
+            <a href="https://glama.ai/mcp/connectors/com.genesisrpg/the-engine" target="_blank" rel="noopener noreferrer"
+              class="text-xs underline font-bold uppercase whitespace-nowrap">
+              GLAMA SPEC -&gt;
+            </a>
+          </div>
+          <p class="text-xs" style="color: var(--fg-paper);">
+            Want Claude, Gemini, or Cursor to run a deterministic solo mission using our 23-tool 1988 ballistic &amp; hit-location MCP server?
+          </p>
+          <button type="button" onclick="toggleDrawer('mcpDrawer', 'mcpChevron')"
+            class="w-full py-1.5 px-2.5 rounded text-xs font-crt uppercase font-bold border text-left flex justify-between"
+            style="border-color: var(--border-dim); background-color: var(--bg-bezel);">
+            <span>VIEW MCP STARTER PROMPT &amp; URI</span>
+            <span id="mcpChevron">[+ SHOW]</span>
+          </button>
+        </div>
+
+        <div id="mcpDrawer" class="hidden px-3 pb-3 space-y-2 border-t pt-2" style="border-color: var(--border-dim);">
+          <textarea id="mcpSnippetText" readonly rows="4"
+            class="w-full p-2 rounded text-[11px] font-mono border focus:outline-none"
+            style="background-color: var(--bg-bezel); color: var(--fg-paper); border-color: var(--border-dim);">Connect com.genesisrpg/the-engine via MCP, roll me a starting character from one of the 11 playable alien species, equip me for a Poly Solar Foundation derelict boarding action, and run a 3-round tactical encounter using deterministic hit-location tools.</textarea>
+          <div class="flex items-center justify-between gap-2">
+            <span id="copyConfirmMsg" class="text-[11px]" style="color: var(--accent-ok);"></span>
+            <button type="button" onclick="copyMcpPrompt()"
+              class="mech-btn px-3 py-1.5 rounded text-xs font-crt font-bold uppercase">
+              [ COPY STARTER PROMPT ]
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         6. DOT-MATRIX ROLL HISTORY TAPE LOG
+         ====================================================================== -->
+    <footer class="p-3.5 sm:p-4 space-y-2">
+      <div class="flex items-center justify-between">
+        <span class="font-crt text-xs uppercase tracking-wider font-bold">
+          // DOT-MATRIX TELEMETRY TAPE (LAST 8 ROLLS)
+        </span>
+        <button type="button" onclick="clearTapeLog()"
+          class="text-[11px] uppercase underline font-bold cursor-pointer" style="color: var(--fg-muted);">
+          [CLEAR TAPE]
+        </button>
+      </div>
+
+      <div id="rollHistoryList" class="receipt-box rounded-lg p-2.5 text-xs font-mono space-y-1 max-h-44 overflow-y-auto">
+        <div style="color: var(--fg-muted);">[BOOT] MOTHER OS v3.88 ONLINE — READY FOR SEDNA RENDEZVOUS.</div>
+      </div>
+
+      <div class="pt-1 text-center text-[10px] uppercase tracking-widest space-y-1" style="color: var(--fg-muted);">
+        <div>NON-CANON MINI-ADVENTURE AID • GENESIS RPG (EST. CALGARY 1988) • CC BY-NC-SA</div>
+        <div>
+          <a href="/uplink/" class="underline font-bold" style="color: var(--fg-primary);">NEW PLAYER UPLINK</a> •
+          <a href="/regulum/adventures/index.html" class="underline font-bold" style="color: var(--fg-primary);">ADVENTURES</a> •
+          <a href="/machina/" class="underline font-bold" style="color: var(--fg-primary);">CAUDEX MACHINA</a>
+        </div>
+      </div>
+    </footer>
+
+  </main>
+
+  <!-- ========================================================================
+       APPLICATION STATE, WEB AUDIO SYNTHESIZER & GAME LOGIC
+       ======================================================================== -->
+  <script>
+    // 1. Canonical Crew Presets for Tape 01 & Tape 02
+    const TAPE_DATA = {
+      tape01: {
+        shipLabel: 'VESSEL: E.S. ICARUS',
+        crew: [
+          {
+            id: 'eebek',
+            name: 'EEBEK',
+            role: 'Engineer',
+            note: '4-armed alien engineer: hold live plasma conduits while welding — ignore first arm injury penalty!',
+            skills: [
+              { label: 'Tech', pct: 78 },
+              { label: 'Nerve', pct: 65 },
+              { label: 'Aim', pct: 45 }
+            ]
+          },
+          {
+            id: 'fenbin',
+            name: 'FENBIN',
+            role: 'Exo-Scout',
+            note: '0.9m tall, 35 kg 6-legged exoskeleton: fits inside 0.5m air ducts & crushed vents!',
+            skills: [
+              { label: 'Sensors', pct: 80 },
+              { label: 'Nerve', pct: 60 },
+              { label: 'Aim', pct: 55 }
+            ]
+          },
+          {
+            id: 'lowkaa',
+            name: 'LOW KAA',
+            role: 'Security',
+            note: 'Stoic shield breacher: once per scene, intercept a hit meant for a squadmate!',
+            skills: [
+              { label: 'Aim', pct: 75 },
+              { label: 'Brawl/Vacc', pct: 70 },
+              { label: 'Nerve', pct: 65 }
+            ]
+          },
+          {
+            id: 'human',
+            name: 'HUMAN',
+            role: 'Pilot/Medic',
+            note: 'Frontier shuttle hotshot: once per Act, flip tens & ones dice on Piloting or Med!',
+            skills: [
+              { label: 'Pilot/Zero-G', pct: 80 },
+              { label: 'Med', pct: 65 },
+              { label: 'Aim', pct: 55 }
+            ]
+          }
+        ]
+      },
+      tape02: {
+        shipLabel: 'LINER: GOLDEN BOREALIS',
+        crew: [
+          {
+            id: 'xenochem',
+            name: 'XENO-CHEMIST',
+            role: 'Bio-Forger',
+            note: 'Chitinous lungs & compound eyes: see airborne spore clouds & ignore rage-pollen!',
+            skills: [
+              { label: 'Botany/Toxin', pct: 82 },
+              { label: 'Sensors', pct: 68 },
+              { label: 'Nerve', pct: 55 }
+            ]
+          },
+          {
+            id: 'broker',
+            name: 'DIPLOMAT BROKER',
+            role: 'Smooth Talker',
+            note: 'Relativistic P.S.F. trade master: bribe or bluff greedy VIPs with off-world luxuries!',
+            skills: [
+              { label: 'Barter/Bluff', pct: 80 },
+              { label: 'Nerve', pct: 70 },
+              { label: 'Aim', pct: 45 }
+            ]
+          },
+          {
+            id: 'rigger',
+            name: 'DEEP-SUIT RIGGER',
+            role: 'Vault Cracker',
+            note: 'Coiled tail anchors in zero-G while dual-wielding harmonic drills — no legs to break!',
+            skills: [
+              { label: 'Vault/Zero-G', pct: 78 },
+              { label: 'Tech', pct: 72 },
+              { label: 'Brawl', pct: 60 }
+            ]
+          },
+          {
+            id: 'stalker',
+            name: 'CLAWED STALKER',
+            role: 'Honor Muscle',
+            note: 'Thermal night-vision & padded claws: auto-succeed stealth ambushes when lights go dark!',
+            skills: [
+              { label: 'Stealth/Pounce', pct: 80 },
+              { label: 'Brawl', pct: 75 },
+              { label: 'Nerve', pct: 65 }
+            ]
+          }
+        ]
+      }
+    };
+
+    // Dramatic MOTHER Complication Prompts on Failed Rolls
+    const FAILURE_HINTS = [
+      'MOTHER HINT: Suit visor spider-webs or oxygen seal hisses — patch within 2 turns!',
+      'MOTHER HINT: Recoil spins you weightless across the compartment toward exposed conduits!',
+      'MOTHER HINT: Security klaxon trips or pirate sensors lock onto your thermal signature!',
+      'MOTHER HINT: Plasma valve ruptures — thick coolant fog drops visibility to zero!',
+      'MOTHER HINT: Mag-boot clamp shorts out right as artificial gravity flickers!'
+    ];
+
+    // 6-Zone Canonical Hit-Location Table
+    const LIMB_ZONES = {
+      head:  { label: '1-2 HEAD / VISOR', short: 'HEAD (1-2)', status: 'ok', desc: 'Faceplate cracks & O2 hisses! -20% Aim; seal in 2 turns or black out.' },
+      torso: { label: '3-4 TORSO / RIG',  short: 'TORSO (3-4)', status: 'ok', desc: 'Chest rig scorched & wind knocked out (-10% physical; 2nd hit = internal trauma).' },
+      rarm:  { label: '5-6 RIGHT ARM',    short: 'R.ARM (5-6)', status: 'ok', desc: 'Weapon jarred or upper manipulator numb (-20% using limb; Eebek have 3 spare arms!).' },
+      larm:  { label: '7-8 LEFT ARM',     short: 'L.ARM (7-8)', status: 'ok', desc: 'Suit sleeve punctured! Slap patch tape over leak (-20% two-handed gear).' },
+      rleg:  { label: '9 RIGHT LEG',      short: 'R.LEG (9)',   status: 'ok', desc: 'Right mag-boot shorted or knee wrenched (-20% Zero-G leaps, half move).' },
+      lleg:  { label: '0 LEFT LEG',       short: 'L.LEG (0)',   status: 'ok', desc: 'Left thruster/leg buckled (-20% Zero-G leaps; 2nd hit pins you prone).' }
+    };
+
+    // Interactive State
+    let currentTape = 'tape01';
+    let currentCrewIndex = 0;
+    let currentSkillIndex = 0;
+    let baseTargetPct = 78;
+    let grazedPenaltyActive = false;
+    let sfxEnabled = true;
+    let isRolling = false;
+    let rollLogEntries = [];
+
+    // ========================================================================
+    // PURE WEB AUDIO API 1988 TERMINAL SYNTH & CABIN HULL DRONE
+    // ========================================================================
+    let audioCtx = null;
+    let droneNodes = null;
+
+    function ensureAudio() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) {
+          audioCtx = new AudioContextClass();
+        }
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    function playBeep(freq = 880, duration = 0.045, type = 'square', gainLevel = 0.06) {
+      if (!sfxEnabled) return;
+      try {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, ctx.currentTime);
+        gain.gain.setValueAtTime(gainLevel, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + duration);
+      } catch (e) {
+        // Ignore audio autoplay restrictions if blocked
+      }
+    }
+
+    function playOutcomeSound(kind) {
+      if (!sfxEnabled) return;
+      if (kind === 'crit_success') {
+        playBeep(587.33, 0.08, 'square', 0.07);
+        setTimeout(() => playBeep(880, 0.08, 'square', 0.07), 80);
+        setTimeout(() => playBeep(1174.66, 0.18, 'triangle', 0.09), 160);
+      } else if (kind === 'success') {
+        playBeep(660, 0.07, 'square', 0.06);
+        setTimeout(() => playBeep(990, 0.12, 'triangle', 0.07), 75);
+      } else if (kind === 'crit_fail') {
+        playBeep(190, 0.16, 'sawtooth', 0.09);
+        setTimeout(() => playBeep(135, 0.26, 'sawtooth', 0.1), 150);
+      } else {
+        playBeep(240, 0.14, 'sawtooth', 0.07);
+        setTimeout(() => playBeep(180, 0.18, 'sawtooth', 0.07), 120);
+      }
+    }
+
+    function toggleSfx() {
+      sfxEnabled = !sfxEnabled;
+      const btn = document.getElementById('sfxToggleBtn');
+      btn.textContent = sfxEnabled ? '[SFX: ON]' : '[SFX: OFF]';
+      if (sfxEnabled) playBeep(1046, 0.05, 'square', 0.05);
+    }
+
+    function toggleTheme() {
+      const isInk = document.body.classList.toggle('theme-ink');
+      const btn = document.getElementById('themeToggleBtn');
+      btn.textContent = isInk ? '[ZINE INK]' : '[AMBER CRT]';
+      playBeep(740, 0.04, 'square', 0.05);
+    }
+
+    // Dual-Oscillator Low-Pass Filtered Ship Cabin Drone + Subtle Tape Hiss
+    function toggleCabinDrone() {
+      const btn = document.getElementById('droneToggleBtn');
+      if (droneNodes) {
+        try {
+          droneNodes.masterGain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.25);
+          const toStop = droneNodes;
+          droneNodes = null;
+          setTimeout(() => {
+            toStop.osc1.stop();
+            toStop.osc2.stop();
+            toStop.noise.stop();
+          }, 280);
+        } catch (e) {
+          droneNodes = null;
+        }
+        btn.textContent = '[ DRONE: OFF ]';
+        btn.classList.remove('active-chip');
+        return;
+      }
+
+      try {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+
+        const masterGain = ctx.createGain();
+        masterGain.gain.setValueAtTime(0.001, ctx.currentTime);
+        masterGain.gain.exponentialRampToValueAtTime(0.14, ctx.currentTime + 0.8);
+
+        // Low-pass filter for warm 1979 Nostromo / Icarus engine thrum
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(145, ctx.currentTime);
+
+        const osc1 = ctx.createOscillator();
+        osc1.type = 'sawtooth';
+        osc1.frequency.setValueAtTime(55, ctx.currentTime); // A1 deep bass
+
+        const osc2 = ctx.createOscillator();
+        osc2.type = 'triangle';
+        osc2.frequency.setValueAtTime(55.4, ctx.currentTime); // Slight detune beat
+
+        // Subtle Analog Cassette Tape Hiss Buffer
+        const bufferSize = ctx.sampleRate * 2;
+        const noiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+        const output = noiseBuffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          output[i] = (Math.random() * 2 - 1) * 0.08;
+        }
+        const noise = ctx.createBufferSource();
+        noise.buffer = noiseBuffer;
+        noise.loop = true;
+
+        const hissFilter = ctx.createBiquadFilter();
+        hissFilter.type = 'bandpass';
+        hissFilter.frequency.setValueAtTime(1800, ctx.currentTime);
+        const hissGain = ctx.createGain();
+        hissGain.gain.setValueAtTime(0.05, ctx.currentTime);
+
+        osc1.connect(filter);
+        osc2.connect(filter);
+        filter.connect(masterGain);
+
+        noise.connect(hissFilter);
+        hissFilter.connect(hissGain);
+        hissGain.connect(masterGain);
+
+        masterGain.connect(ctx.destination);
+
+        osc1.start();
+        osc2.start();
+        noise.start();
+
+        droneNodes = { osc1, osc2, noise, masterGain };
+        btn.textContent = '[ DRONE: ON ]';
+        btn.classList.add('active-chip');
+      } catch (e) {
+        // Fallback if Web Audio blocked
+      }
+    }
+
+    // ========================================================================
+    // CREW PRESETS & TARGET THRESHOLD CONTROLS
+    // ========================================================================
+    function selectTape(tapeKey) {
+      currentTape = tapeKey;
+      currentCrewIndex = 0;
+      currentSkillIndex = 0;
+
+      document.getElementById('tabTape01').classList.toggle('active-chip', tapeKey === 'tape01');
+      document.getElementById('tabTape02').classList.toggle('active-chip', tapeKey === 'tape02');
+      document.getElementById('activeShipBadge').textContent = TAPE_DATA[tapeKey].shipLabel;
+
+      playBeep(920, 0.05, 'square', 0.05);
+      renderCrewPresets();
+      selectCrew(0, false);
+    }
+
+    function renderCrewPresets() {
+      const grid = document.getElementById('crewPresetGrid');
+      const crewList = TAPE_DATA[currentTape].crew;
+      grid.innerHTML = crewList.map((member, idx) => {
+        const activeClass = idx === currentCrewIndex ? 'active-chip' : '';
+        return `
+          <button type="button" onclick="selectCrew(${idx}, true)"
+            class="mech-btn ${activeClass} p-2 rounded-lg text-left transition">
+            <div class="font-crt text-xs sm:text-sm font-bold uppercase leading-tight">${member.name}</div>
+            <div class="text-[10px] opacity-85">${member.role}</div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectCrew(crewIdx, shouldBeep = true) {
+      currentCrewIndex = crewIdx;
+      currentSkillIndex = 0;
+      if (shouldBeep) playBeep(780, 0.04, 'square', 0.05);
+
+      renderCrewPresets();
+      const member = TAPE_DATA[currentTape].crew[crewIdx];
+      document.getElementById('crewBioNote').textContent = member.note;
+      renderSkillButtons();
+      selectSkill(0, false);
+    }
+
+    function renderSkillButtons() {
+      const row = document.getElementById('skillButtonsRow');
+      const member = TAPE_DATA[currentTape].crew[currentCrewIndex];
+      row.innerHTML = member.skills.map((sk, idx) => {
+        const activeClass = idx === currentSkillIndex ? 'active-chip' : '';
+        return `
+          <button type="button" onclick="selectSkill(${idx}, true)"
+            class="mech-btn ${activeClass} py-2 px-1.5 rounded-lg text-center">
+            <span class="block text-[10px] uppercase tracking-tight truncate">${sk.label}</span>
+            <span class="font-crt text-base sm:text-lg font-bold">${sk.pct}%</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectSkill(skillIdx, shouldBeep = true) {
+      currentSkillIndex = skillIdx;
+      const member = TAPE_DATA[currentTape].crew[currentCrewIndex];
+      const skill = member.skills[skillIdx];
+      baseTargetPct = skill.pct;
+      if (shouldBeep) playBeep(860, 0.04, 'square', 0.05);
+
+      renderSkillButtons();
+      updateTargetDisplay(`${member.name} • ${skill.label.toUpperCase()}`);
+    }
+
+    function getEffectiveTarget() {
+      const raw = grazedPenaltyActive ? baseTargetPct - 20 : baseTargetPct;
+      return Math.max(5, Math.min(95, raw));
+    }
+
+    function updateTargetDisplay(customLabel) {
+      const effective = getEffectiveTarget();
+      document.getElementById('effectiveTargetDisplay').textContent =
+        String(effective).padStart(2, '0') + '%';
+      document.getElementById('targetSlider').value = baseTargetPct;
+      document.getElementById('penaltyTag').classList.toggle('hidden', !grazedPenaltyActive);
+
+      if (customLabel) {
+        document.getElementById('selectedCrewLabel').textContent = customLabel;
+      }
+    }
+
+    function adjustBaseTarget(delta) {
+      baseTargetPct = Math.max(5, Math.min(95, baseTargetPct + delta));
+      currentSkillIndex = -1;
+      renderSkillButtons();
+      playBeep(delta > 0 ? 940 : 640, 0.035, 'square', 0.05);
+      const member = TAPE_DATA[currentTape].crew[currentCrewIndex];
+      updateTargetDisplay(`${member.name} • CUSTOM`);
+    }
+
+    function onSliderChange(val) {
+      baseTargetPct = parseInt(val, 10) || 50;
+      currentSkillIndex = -1;
+      renderSkillButtons();
+      const member = TAPE_DATA[currentTape].crew[currentCrewIndex];
+      updateTargetDisplay(`${member.name} • CUSTOM`);
+    }
+
+    function toggleGrazedPenalty() {
+      grazedPenaltyActive = !grazedPenaltyActive;
+      const btn = document.getElementById('grazedToggleBtn');
+      btn.textContent = grazedPenaltyActive ? '[ -20% GRAZED LIMB: ON ]' : '[ -20% GRAZED LIMB: OFF ]';
+      btn.classList.toggle('active-chip', grazedPenaltyActive);
+      playBeep(grazedPenaltyActive ? 320 : 760, 0.05, 'square', 0.06);
+      updateTargetDisplay();
+    }
+
+    // ========================================================================
+    // 1:100sd PERCENTILE ROLL ENGINE (~450ms Mechanical Spin)
+    // ========================================================================
+    function rollPercentile() {
+      if (isRolling) return;
+      isRolling = true;
+
+      const tensEl = document.getElementById('dieTens');
+      const onesEl = document.getElementById('dieOnes');
+      const totalEl = document.getElementById('dieTotal');
+      const banner = document.getElementById('verdictBanner');
+      const headline = document.getElementById('verdictHeadline');
+      const detail = document.getElementById('verdictDetail');
+
+      headline.textContent = 'SPINNING 1:100sd DRUMS...';
+      detail.textContent = 'Computing Poly Solar Foundation trajectory...';
+
+      const finalRoll = Math.floor(Math.random() * 100) + 1; // 1 to 100
+      const finalTens = finalRoll === 100 ? '00' : String(Math.floor(finalRoll / 10) * 10).padStart(2, '0');
+      const finalOnes = finalRoll === 100 ? '0' : String(finalRoll % 10);
+
+      let ticks = 0;
+      const maxTicks = 9; // 9 * 50ms = 450ms crisp drum spin
+      const interval = setInterval(() => {
+        ticks++;
+        const randT = String(Math.floor(Math.random() * 10) * 10).padStart(2, '0');
+        const randO = String(Math.floor(Math.random() * 10));
+        tensEl.textContent = randT;
+        onesEl.textContent = randO;
+        totalEl.textContent = String(Math.floor(Math.random() * 100) + 1).padStart(2, '0');
+        playBeep(420 + ticks * 45, 0.025, 'square', 0.035);
+
+        if (ticks >= maxTicks) {
+          clearInterval(interval);
+          tensEl.textContent = finalTens;
+          onesEl.textContent = finalOnes;
+          totalEl.textContent = finalRoll === 100 ? '100' : String(finalRoll).padStart(2, '0');
+          finalizePercentileVerdict(finalRoll, banner, headline, detail);
+          isRolling = false;
+        }
+      }, 50);
+    }
+
+    function finalizePercentileVerdict(roll, banner, headline, detail) {
+      const target = getEffectiveTarget();
+      const isDoublesUnder = (roll <= target && roll < 100 && Math.floor(roll / 10) === (roll % 10));
+      const labelContext = document.getElementById('selectedCrewLabel').textContent;
+
+      let verdictTag = '';
+
+      if (roll <= 5 || isDoublesUnder) {
+        banner.style.borderColor = 'var(--accent-ok)';
+        headline.style.color = 'var(--accent-ok)';
+        headline.textContent = `★ CRITICAL TRIUMPH! (ROLLED ${String(roll).padStart(2, '0')} vs ${target}%)`;
+        detail.textContent = 'Legendary 1988 movie moment! You pull it off cleanly AND gain an extra tactical edge.';
+        verdictTag = 'CRIT TRIUMPH';
+        playOutcomeSound('crit_success');
+      } else if (roll <= target) {
+        const margin = target - roll;
+        banner.style.borderColor = 'var(--accent-ok)';
+        headline.style.color = 'var(--accent-ok)';
+        headline.textContent = `✓ SUCCESS — YOU PULL IT OFF (${String(roll).padStart(2, '0')} ≤ ${target}%)`;
+        detail.textContent = `Clean execution under pressure (Margin of Success: +${margin}%).`;
+        verdictTag = 'SUCCESS';
+        playOutcomeSound('success');
+      } else if (roll >= 96) {
+        banner.style.borderColor = 'var(--accent-crit)';
+        headline.style.color = 'var(--accent-crit)';
+        headline.textContent = `⚠ CRITICAL MALFUNCTION / JAM! (ROLLED ${roll})`;
+        detail.textContent = 'Weapon jams, plasma torch arcs, or airlock seal blows! MOTHER escalates the crisis immediately.';
+        verdictTag = 'CRIT JAM';
+        playOutcomeSound('crit_fail');
+      } else {
+        const hint = FAILURE_HINTS[Math.floor(Math.random() * FAILURE_HINTS.length)];
+        banner.style.borderColor = 'var(--accent-warn)';
+        headline.style.color = 'var(--accent-warn)';
+        headline.textContent = `✕ FAILURE — THINGS GET WORSE (${String(roll).padStart(2, '0')} > ${target}%)`;
+        detail.textContent = hint;
+        verdictTag = 'FAILURE';
+        playOutcomeSound('fail');
+      }
+
+      appendTapeLog(`${labelContext} (${target}%) -> ROLLED ${String(roll).padStart(2, '0')} [${verdictTag}]`);
+    }
+
+    // ========================================================================
+    // 1:10sd 6-ZONE HIT-LOCATION SCANNER & LIMB TRACKER
+    // ========================================================================
+    function mapDieToZoneKey(d10) {
+      if (d10 === 1 || d10 === 2) return 'head';
+      if (d10 === 3 || d10 === 4) return 'torso';
+      if (d10 === 5 || d10 === 6) return 'rarm';
+      if (d10 === 7 || d10 === 8) return 'larm';
+      if (d10 === 9) return 'rleg';
+      return 'lleg'; // 0 (10)
+    }
+
+    function rollHitLocation() {
+      const zoneKeys = Object.keys(LIMB_ZONES);
+      let flashes = 0;
+
+      const flashInterval = setInterval(() => {
+        flashes++;
+        zoneKeys.forEach(k => document.getElementById('svg-' + k).classList.remove('struck-flash'));
+        const tempKey = zoneKeys[Math.floor(Math.random() * zoneKeys.length)];
+        document.getElementById('svg-' + tempKey).classList.add('struck-flash');
+        playBeep(520 + flashes * 60, 0.03, 'square', 0.04);
+
+        if (flashes >= 7) {
+          clearInterval(flashInterval);
+          const rawDie = Math.floor(Math.random() * 10); // 0 to 9 (0 represents 10/0)
+          const zoneKey = mapDieToZoneKey(rawDie);
+          applyHitToZone(rawDie, zoneKey);
+        }
+      }, 55);
+    }
+
+    function applyHitToZone(dieDigit, zoneKey) {
+      const zone = LIMB_ZONES[zoneKey];
+      // Advance injury state automatically on roll: ok -> grazed -> crippled
+      if (zone.status === 'ok') {
+        zone.status = 'grazed';
+      } else if (zone.status === 'grazed') {
+        zone.status = 'crippled';
+      }
+
+      Object.keys(LIMB_ZONES).forEach(k => document.getElementById('svg-' + k).classList.remove('struck-flash'));
+      const svgEl = document.getElementById('svg-' + zoneKey);
+      svgEl.setAttribute('data-status', zone.status);
+      svgEl.classList.add('struck-flash');
+
+      const titleEl = document.getElementById('hitZoneTitle');
+      const descEl = document.getElementById('hitZoneDesc');
+      const statusUpper = zone.status.toUpperCase();
+
+      titleEl.style.color = zone.status === 'crippled' ? 'var(--accent-crit)' : 'var(--accent-warn)';
+      titleEl.textContent = `ROLLED [${dieDigit}] → ${zone.label} [${statusUpper}]`;
+      descEl.textContent = zone.desc;
+
+      playOutcomeSound(zone.status === 'crippled' ? 'crit_fail' : 'fail');
+      renderLimbStatusChips();
+      appendTapeLog(`HIT SCANNER (1:10sd) -> [${dieDigit}] ${zone.short} [${statusUpper}]`);
+    }
+
+    function cycleLimbStatus(zoneKey) {
+      const order = ['ok', 'grazed', 'crippled'];
+      const zone = LIMB_ZONES[zoneKey];
+      const nextIdx = (order.indexOf(zone.status) + 1) % order.length;
+      zone.status = order[nextIdx];
+
+      const svgEl = document.getElementById('svg-' + zoneKey);
+      svgEl.setAttribute('data-status', zone.status);
+      playBeep(zone.status === 'ok' ? 880 : 360, 0.04, 'square', 0.05);
+
+      document.getElementById('hitZoneTitle').style.color =
+        zone.status === 'crippled' ? 'var(--accent-crit)' :
+        zone.status === 'grazed' ? 'var(--accent-warn)' : 'var(--fg-primary)';
+      document.getElementById('hitZoneTitle').textContent =
+        `${zone.label} SET TO [${zone.status.toUpperCase()}]`;
+      document.getElementById('hitZoneDesc').textContent = zone.desc;
+
+      renderLimbStatusChips();
+    }
+
+    function resetAllLimbs() {
+      Object.keys(LIMB_ZONES).forEach(k => {
+        LIMB_ZONES[k].status = 'ok';
+        const svgEl = document.getElementById('svg-' + k);
+        svgEl.setAttribute('data-status', 'ok');
+        svgEl.classList.remove('struck-flash');
+      });
+      document.getElementById('hitZoneTitle').style.color = 'var(--fg-primary)';
+      document.getElementById('hitZoneTitle').textContent = 'ALL LIMBS STABILIZED [OK]';
+      document.getElementById('hitZoneDesc').textContent =
+        'Sickbay / patch tape complete. Tap any body zone or roll 1:10sd when struck.';
+      playBeep(980, 0.06, 'triangle', 0.06);
+      renderLimbStatusChips();
+    }
+
+    function renderLimbStatusChips() {
+      const container = document.getElementById('limbStatusList');
+      container.innerHTML = Object.keys(LIMB_ZONES).map(k => {
+        const z = LIMB_ZONES[k];
+        let badgeColor = 'var(--accent-ok)';
+        let badgeText = 'OK';
+        if (z.status === 'grazed') {
+          badgeColor = 'var(--accent-warn)';
+          badgeText = 'GRAZED -20%';
+        } else if (z.status === 'crippled') {
+          badgeColor = 'var(--accent-crit)';
+          badgeText = 'CRIPPLED';
+        }
+        return `
+          <button type="button" onclick="cycleLimbStatus('${k}')"
+            class="px-2 py-1 rounded border text-left flex items-center justify-between gap-1"
+            style="border-color: var(--border-dim); background-color: var(--bg-bezel);">
+            <span class="truncate">${z.short}</span>
+            <span style="color: ${badgeColor};" class="font-bold whitespace-nowrap">${badgeText}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    // ========================================================================
+    // UI DRAWERS, CLIPBOARD & DOT-MATRIX ROLL HISTORY LOG
+    // ========================================================================
+    function toggleDrawer(drawerId, chevronId) {
+      const drawer = document.getElementById(drawerId);
+      const chevron = document.getElementById(chevronId);
+      const isHidden = drawer.classList.toggle('hidden');
+      chevron.textContent = isHidden ? '[+ EXPAND]' : '[- CLOSE]';
+      playBeep(700, 0.035, 'square', 0.04);
+    }
+
+    function copyMcpPrompt() {
+      const textarea = document.getElementById('mcpSnippetText');
+      textarea.select();
+      textarea.setSelectionRange(0, 99999);
+      try {
+        document.execCommand('copy');
+        const msg = document.getElementById('copyConfirmMsg');
+        msg.textContent = '✓ COPIED TO CLIPBOARD!';
+        playBeep(1100, 0.06, 'square', 0.06);
+        setTimeout(() => { msg.textContent = ''; }, 2500);
+      } catch (err) {
+        // Fallback silent
+      }
+    }
+
+    function appendTapeLog(entryText) {
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      rollLogEntries.unshift(`[${hh}:${mm}] ${entryText}`);
+      if (rollLogEntries.length > 8) {
+        rollLogEntries.pop();
+      }
+      renderTapeLog();
+    }
+
+    function renderTapeLog() {
+      const list = document.getElementById('rollHistoryList');
+      if (rollLogEntries.length === 0) {
+        list.innerHTML = `<div style="color: var(--fg-muted);">[TAPE CLEARED] AWAITING NEXT TELEMETRY ROLL...</div>`;
+        return;
+      }
+      list.innerHTML = rollLogEntries.map(line => `<div class="leading-snug">${line}</div>`).join('');
+    }
+
+    function clearTapeLog() {
+      rollLogEntries = [];
+      playBeep(520, 0.04, 'square', 0.04);
+      renderTapeLog();
+    }
+
+    // Initialize Terminal on Load
+    window.onload = function () {
+      selectTape('tape01');
+      renderLimbStatusChips();
+    };
+  </script>
+</body>
+</html>

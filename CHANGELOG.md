@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+### Added
+- **Non-Canon QR Mini-Adventure Aids (`/play/` & `/uplink/`) and Cassette Zine Mini-Adventures** (`src/assets/qr/play/index.html`, `src/assets/qr/uplink/index.html`, `src/regulum/adventures/sednarendezvous/tape-01-dead-signal/index.md`, `src/regulum/adventures/andromedianrose/tape-02-andromedian-rose/index.md`, `src/assets/downloads/GENESIS-Tape-*.pdf`, `.eleventy.js`, `src/regulum/adventures/index.html`, `src/regulum/adventures/sednarendezvous/index.html`, `src/regulum/adventures/andromedianrose/index.html`, `src/_includes/partials/regulum-sidebar.njk`, `src/_data/binderPages.js`, `src/sitemap.xml.njk`):
+  - Hosted two standalone, mobile-first non-canon QR-code tabletop aids via Eleventy passthrough at `https://genesisrpg.com/play/` (*MOTHER OS v3.88 Tabletop QR Terminal & Dice Deck*) and `https://genesisrpg.com/uplink/` (*UPLINK: Welcome to Caudex Machina*).
+  - Added two non-canon cassette-zine mini-adventure pages under `Caudex Regulum → Adventures` (`hideCanonPrintBar: true`, excluded from the Original Canon Rulebook PDF): **GENESIS Tape 01 — Dead Signal at Sedna Zine & Crew Kit** (nested under *Sedna Rendezvous*, with printable Zine PDF & Retail Cassette J-Card PDF) and **GENESIS Tape 02 — The Andromedian Rose Zine & Crew Kit** (nested under *The Andromedian Rose*, with printable Zine PDF).
+  - Extended `getBreadcrumbs()` in `src/_data/binderPages.js` to support 4-level nested pages (`Home › Caudex Regulum › Adventures › <Adventure> › <Tape Zine>`).
+
 ### Changed
 - **Require Registered Account (Non-Anonymous) for Saving Characters, Creating Squads & Configuring Gemini API Keys** (`engine/src/context/AuthContext.jsx`, `engine/src/components/AuthModal.jsx`, `engine/src/components/CharacterGenerator.jsx`, `engine/src/components/ManualCharacterCreator.jsx`, `engine/src/components/TeamsDirectory.jsx`, `engine/src/components/GeminiKeyPage.jsx`, `engine/src/components/GeminiKeyModal.jsx`, `engine/src/App.jsx`, `engine/src/services/teamService.js`, `firestore.rules`, `storage.rules`):
   - Removed the anonymous **Continue as Guest** sign-in option from `AuthModal` and added `isRegisteredUser(user)` gating across character saves, squad creation, and Gemini API key configuration (page & modal).

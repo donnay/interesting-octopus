@@ -27,7 +27,9 @@ const BINDER_PAGES = [
   { path: "/regulum/combat/combat-example/", url: "/regulum/combat/combat-example/index.html", title: "Combat Example", book: "Caudex Regulum" },
   { path: "/regulum/adventures/", url: "/regulum/adventures/index.html", title: "Adventures", book: "Caudex Regulum" },
   { path: "/regulum/adventures/andromedianrose/", url: "/regulum/adventures/andromedianrose/index.html", title: "The Andromedian Rose", book: "Caudex Regulum" },
+  { path: "/regulum/adventures/andromedianrose/tape-02-andromedian-rose/", url: "/regulum/adventures/andromedianrose/tape-02-andromedian-rose/index.html", title: "Tape 02: The Andromedian Rose Zine", book: "Caudex Regulum" },
   { path: "/regulum/adventures/sednarendezvous/", url: "/regulum/adventures/sednarendezvous/index.html", title: "Sedna Rendezvous", book: "Caudex Regulum" },
+  { path: "/regulum/adventures/sednarendezvous/tape-01-dead-signal/", url: "/regulum/adventures/sednarendezvous/tape-01-dead-signal/index.html", title: "Tape 01: Dead Signal at Sedna Zine", book: "Caudex Regulum" },
 
   // Caudex Centia (34 pages)
   { path: "/centia/", url: "/centia/index.html", title: "Introduction", book: "Caudex Centia" },
@@ -134,12 +136,19 @@ function getBreadcrumbs(pageUrl, pageTitle = "") {
     { title: rootMeta.title, url: rootMeta.url }
   ];
 
-  // Add intermediate parent level for 3-level pages (e.g., Combat, Star Travel, All Races, Technology)
+  // Add intermediate parent levels for 3- and 4-level pages (e.g., Adventures > Sedna Rendezvous > Tape 01)
   if (segments.length >= 3) {
     const parentPath = `/${segments[0]}/${segments[1]}/`;
     const parentEntry = BINDER_PAGES.find((entry) => entry.path === parentPath);
     if (parentEntry) {
       trail.push({ title: parentEntry.title, url: parentEntry.url });
+    }
+  }
+  if (segments.length >= 4) {
+    const subParentPath = `/${segments[0]}/${segments[1]}/${segments[2]}/`;
+    const subParentEntry = BINDER_PAGES.find((entry) => entry.path === subParentPath);
+    if (subParentEntry) {
+      trail.push({ title: subParentEntry.title, url: subParentEntry.url });
     }
   }
 
