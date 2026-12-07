@@ -754,6 +754,14 @@ function buildChapterHtml(baseUrl, normalizedBody, layoutMode, isRaceChapter = f
       max-height: 7.6in;
       height: auto;
     }
+    img.tall-column-plate {
+      width: 100%;
+      max-width: 100%;
+      height: 8.1in;
+      max-height: 8.1in;
+      object-fit: contain;
+      margin: 4pt auto 0 auto;
+    }
 
     .psf-branch-emblem-block {
       display: flex;
@@ -777,6 +785,15 @@ function buildChapterHtml(baseUrl, normalizedBody, layoutMode, isRaceChapter = f
       font-size: 7.8pt;
       line-height: 1.28;
       text-align: left;
+    }
+    table.compact-col-table {
+      font-size: 7.1pt;
+      line-height: 1.22;
+      margin: 4pt 0 8pt 0;
+    }
+    table.compact-col-table th,
+    table.compact-col-table td {
+      padding: 2pt 2.5pt;
     }
     table.keep-table-together,
     .table-group.keep-table-together {
@@ -896,6 +913,10 @@ async function cleanAndOptimizeDom(page, isTwoCol) {
 
       // Explicit full-page-width illustrations (e.g. Thermozine / "We have the biotechnology" cartoon)
       const isForcedFullWidth = /Wehavethebiotechnology\./i.test(img.src);
+      // Explicit full-column-height portrait illustrations (e.g. Character Generation eye-patch portrait on 2-10)
+      if (/Genesis-v2-Scan-178\./i.test(img.src)) {
+        img.classList.add('tall-column-plate');
+      }
 
       // Span wide landscape diagrams/maps (or explicit full-width plates) across both columns
       if (twoCol && (isForcedFullWidth || (w >= 600 && w / Math.max(1, h) >= 1.55))) {
@@ -985,11 +1006,22 @@ async function cleanAndOptimizeDom(page, isTwoCol) {
         const firstRow = table.querySelector('tr');
         const colCount = firstRow ? firstRow.children.length : 0;
         if (colCount >= 4) {
-          const wrapper = table.closest('.responsive-table, .table-wrapper');
-          if (wrapper) {
-            wrapper.classList.add('span-all');
+          // Keep compact numeric/short-label tables (like Nixole's attribute & skill roll tables)
+          // inside their own column so they stay directly beneath their explaining paragraph
+          const headerCells = firstRow ? Array.from(firstRow.children) : [];
+          const totalHeaderChars = headerCells.reduce((s, c) => s + c.textContent.trim().length, 0);
+          const allCells = Array.from(table.querySelectorAll('th, td'));
+          const maxCellChars = allCells.reduce((m, c) => Math.max(m, c.textContent.trim().length), 0);
+          const fitsInColumn = colCount <= 7 && totalHeaderChars <= 48 && maxCellChars <= 18;
+          if (fitsInColumn) {
+            table.classList.add('compact-col-table');
           } else {
-            table.classList.add('span-all');
+            const wrapper = table.closest('.responsive-table, .table-wrapper');
+            if (wrapper) {
+              wrapper.classList.add('span-all');
+            } else {
+              table.classList.add('span-all');
+            }
           }
         }
       }
@@ -1000,6 +1032,17 @@ async function cleanAndOptimizeDom(page, isTwoCol) {
       const tableRect = tableContainer.getBoundingClientRect();
       const precedingHeadings = [];
       let prev = tableContainer.previousElementSibling;
+      // Include an optional short table subtitle/lead-in <p> (e.g. "Course Duration in Years based on Intellect:")
+      if (
+        prev &&
+        prev.tagName === 'P' &&
+        prev.querySelectorAll('img').length === 0 &&
+        prev.textContent.trim().length > 0 &&
+        prev.textContent.trim().length <= 140
+      ) {
+        precedingHeadings.unshift(prev);
+        prev = prev.previousElementSibling;
+      }
       while (prev && /^H[1-5]$/.test(prev.tagName)) {
         precedingHeadings.unshift(prev);
         prev = prev.previousElementSibling;
