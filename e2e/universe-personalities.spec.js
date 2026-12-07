@@ -1,6 +1,15 @@
 const { test, expect } = require('@playwright/test');
 
 test.describe('Universe Personalities & Story Cross-Links (#168–#171)', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.addInitScript(() => {
+      window.localStorage.setItem(
+        'genesis_machina_tutorial_v1',
+        JSON.stringify({ hasSeenWelcome: true, jitEnabled: false, seenTools: [] })
+      );
+    });
+  });
+
   test('renders canonical personalities in /machina/universe and navigates to interactive character dossiers', async ({ page }) => {
     await page.goto('/machina/universe');
 

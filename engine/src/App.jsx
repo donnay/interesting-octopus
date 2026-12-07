@@ -274,6 +274,7 @@ function AppContent() {
   const isTutorialSuppressed =
     (activeTab === 'dice' && searchParams.get('popup') === '1') ||
     activeTab === 'share' ||
+    activeTab === 'character' ||
     activeTab === 'admin';
 
   useEffect(() => {
