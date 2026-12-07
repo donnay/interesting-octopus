@@ -60,7 +60,7 @@ export default function SiteFooter() {
                 </li>
                 <li>
                   <a href="/downloads/Genesis-RPG-Original-Rulebook.pdf" download>
-                    Print-Ready Rulebook (PDF)
+                    Print-Ready Rulebook (PDF, 18 MB)
                   </a>
                 </li>
               </ul>

@@ -1,4 +1,5 @@
 const crypto = require("crypto");
+const { execFileSync } = require("child_process");
 const fs = require("fs");
 const path = require("path");
 const { getBinderNav, getBreadcrumbs } = require("./src/_data/binderPages");
@@ -44,7 +45,45 @@ module.exports = function(eleventyConfig) {
   eleventyConfig.addPassthroughCopy({ "src/BingSiteAuth.xml": "BingSiteAuth.xml" });
   eleventyConfig.addPassthroughCopy({ "src/llms.txt": "llms.txt" });
   eleventyConfig.addPassthroughCopy({ "src/llms-full.txt": "llms-full.txt" });
+  eleventyConfig.addPassthroughCopy({ "src/sw.js": "sw.js" });
   eleventyConfig.addPassthroughCopy({ "src/.well-known": ".well-known" });
+
+  // Automatically add loading="lazy" and decoding="async" to below-the-fold images
+  eleventyConfig.addTransform("lazyImages", function(content, outputPath) {
+    if (!outputPath || !outputPath.endsWith(".html")) return content;
+    return content.replace(/<img\b([^>]*)>/gi, (full, attrs) => {
+      if (/\bfetchpriority\s*=\s*["']high["']/i.test(attrs)) return full;
+      if (/\b(?:logo|brand|hero)\b/i.test(attrs) && /\bloading\s*=/i.test(attrs)) return full;
+      let next = attrs;
+      if (!/\bloading\s*=/i.test(next)) next += ' loading="lazy"';
+      if (!/\bdecoding\s*=/i.test(next)) next += ' decoding="async"';
+      return `<img${next}>`;
+    });
+  });
+
+  // Minify copied portal CSS & JS in public/ using esbuild for faster 3G/mobile loads
+  eleventyConfig.on("eleventy.after", () => {
+    const esbuildBin = path.join(__dirname, "engine", "node_modules", ".bin", "esbuild");
+    if (!fs.existsSync(esbuildBin)) return;
+    const dirs = [
+      { dir: path.join(__dirname, "public", "css"), ext: ".css" },
+      { dir: path.join(__dirname, "public", "js"), ext: ".js" }
+    ];
+    for (const { dir, ext } of dirs) {
+      if (!fs.existsSync(dir)) continue;
+      for (const file of fs.readdirSync(dir)) {
+        if (!file.endsWith(ext)) continue;
+        const target = path.join(dir, file);
+        try {
+          execFileSync(esbuildBin, [target, "--minify", "--allow-overwrite", `--outfile=${target}`], {
+            stdio: "ignore"
+          });
+        } catch {
+          // Leave original file intact if minification fails
+        }
+      }
+    }
+  });
 
   return {
     templateFormats: ["html", "njk", "md"],

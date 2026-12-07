@@ -13,6 +13,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
   - Extended `getBreadcrumbs()` in `src/_data/binderPages.js` to support 4-level nested pages (`Home › Caudex Regulum › Adventures › <Adventure> › <Tape Zine>`).
 
 ### Changed
+- **Performance, Security & Slow-Connection UX Pass** (`.eleventy.js`, `firebase.json`, `src/sw.js`, `src/assets/qr/play/index.html`, `src/assets/qr/uplink/index.html`, `src/assets/css/site-chrome.css`, `src/assets/images/*.webp`, `src/_includes/`, `engine/src/components/SiteFooter.jsx`):
+  - Replaced `cdn.tailwindcss.com` runtime (~400+ KB JS) on `/play/` and `/uplink/` with pre-compiled minimal inline CSS (~11 KB each), made Google Fonts non-blocking, removed `user-scalable=no` from `/play/` for pinch-to-zoom accessibility, and added an offline-capable Service Worker (`src/sw.js`) for both QR tabletop aids.
+  - Re-encoded 26 oversized WebP illustrations (>220 KB) at `q=80` / max 1400px, saving **3.94 MB** (`9.03 MB → 5.09 MB`).
+  - Added automatic `loading="lazy"` + `decoding="async"` HTML transform and `esbuild` CSS/JS minification in `.eleventy.js` for all Eleventy portal assets.
+  - Added `Strict-Transport-Security`, `Permissions-Policy`, and `Content-Security-Policy-Report-Only` headers in `firebase.json`.
+  - Labeled Original Rulebook PDF download links with `(18 MB)` and added horizontal scroll-edge shadow cues on `.responsive-table` for mobile screens.
 - **1988 Two-Column Print Layout for Original Canon Rulebook PDF** (`scripts/build-rulebook-pdf.mjs`, `src/assets/downloads/Genesis-RPG-Original-Rulebook.pdf`, `package.json`):
   - Rebuilt the Original Canon Rulebook PDF generator to match the classic 1988 print page layout: full-width hatched running header with Chapter Title (left), calligraphic Genesis spiral SVG emblem (center), and Section/Part Title (right); stepped solid-black left-edge thumb-index tabs (`1 About` through `10 Stories`) stamped per Part via `pdf-lib`; 2-column justified serif prose with first-line paragraph indents and thin top-ruled sans-serif subheadings on all 52 prose/rules/race/adventure/story chapters; single-column layout for wide table/character-sheet chapters with automatic `column-span: all` for wide tables and landscape plates; and authentic bottom-left short rule + `Part-Page` numbering (e.g., `7-38`).
   - Removed the non-canon `PLAZMA.webp` image from the *Fusion Rifle* section of `src/centia/technology/weapons/index.html` (and deleted the unused asset).

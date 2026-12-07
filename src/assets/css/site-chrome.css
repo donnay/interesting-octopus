@@ -3923,3 +3923,26 @@ html.light .machina-rulebook-link:hover {
     grid-template-columns: 1fr;
   }
 }
+
+/* Mobile horizontal-scroll edge cue for wide rulebook tables */
+.responsive-table {
+  -webkit-overflow-scrolling: touch;
+  background:
+    linear-gradient(to right, rgba(255, 255, 255, 1) 20%, rgba(255, 255, 255, 0)) left center / 28px 100%,
+    linear-gradient(to left, rgba(255, 255, 255, 1) 20%, rgba(255, 255, 255, 0)) right center / 28px 100%,
+    radial-gradient(farthest-side at 0 50%, rgba(15, 23, 42, 0.22), rgba(15, 23, 42, 0)) left center / 14px 100%,
+    radial-gradient(farthest-side at 100% 50%, rgba(15, 23, 42, 0.22), rgba(15, 23, 42, 0)) right center / 14px 100%;
+  background-repeat: no-repeat;
+  background-attachment: local, local, scroll, scroll;
+}
+
+html.theme-dark .responsive-table,
+html.dark .responsive-table {
+  background:
+    linear-gradient(to right, rgba(11, 15, 25, 1) 20%, rgba(11, 15, 25, 0)) left center / 28px 100%,
+    linear-gradient(to left, rgba(11, 15, 25, 1) 20%, rgba(11, 15, 25, 0)) right center / 28px 100%,
+    radial-gradient(farthest-side at 0 50%, rgba(253, 199, 28, 0.22), rgba(253, 199, 28, 0)) left center / 14px 100%,
+    radial-gradient(farthest-side at 100% 50%, rgba(253, 199, 28, 0.22), rgba(253, 199, 28, 0)) right center / 14px 100%;
+  background-repeat: no-repeat;
+  background-attachment: local, local, scroll, scroll;
+}
