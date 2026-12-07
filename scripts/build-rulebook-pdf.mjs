@@ -3,16 +3,22 @@
  * Builds the Print-Ready Original Canon Rulebook PDF (#182):
  *   src/assets/downloads/Genesis-RPG-Original-Rulebook.pdf
  *
- * Includes every original canon page present in the [2026-05-23] Usability &
- * Performance Remaster (keeping all subsequent typo, OCR, and anatomical art
- * corrections), while stripping all /machina/ web widgets, MCP docs, and modern
- * interactive overlays.
+ * Styled after the original 1988 Genesis print layout:
+ * - Full-width hatched running header with Chapter Title (left), Genesis spiral
+ *   emblem (center), and Section/Part Title (right) on every chapter page
+ * - Stepped solid-black left-edge thumb-index tabs (e.g. "7 Races") per Part
+ * - Classic 2-column justified serif prose with first-line paragraph indents and
+ *   thin top-ruled sans-serif subheadings for all appropriate prose/rules chapters
+ * - Single-column layout for wide table/sheet/showcase chapters, plus automatic
+ *   full-width spanning for wide tables & landscape plates inside 2-column chapters
+ * - Authentic bottom-left short rule + Part-Page numbering (e.g. "7-18")
  */
 import fs from 'node:fs';
 import path from 'node:path';
 import http from 'node:http';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
+import { PDFDocument, StandardFonts, rgb, degrees } from 'pdf-lib';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require('@playwright/test');
@@ -28,55 +34,65 @@ const pdfFilename = 'Genesis-RPG-Original-Rulebook.pdf';
 fs.mkdirSync(outDir, { recursive: true });
 fs.mkdirSync(publicOutDir, { recursive: true });
 
-// Canonical book order matching the 2026-05-23 Original Canon (excluding /machina/, mcp/, star-systems/catalog/)
+// Canonical book order matching the Original Canon (excluding /machina/, mcp/, star-systems/catalog/, non-canon tapes)
 const BOOK_PARTS = [
   {
+    partNum: 1,
     partNumber: 'PART I',
     partTitle: 'About Genesis & Methods',
+    tabLabel: 'About',
     chapters: [
       { file: 'regulum/about/index.html', title: 'About Genesis' },
-      { file: 'regulum/about/forward/index.html', title: 'Foreword & Credits' },
+      { file: 'regulum/about/foreword/index.html', title: 'Foreword & Credits' },
       { file: 'regulum/about/copyright/index.html', title: 'Copyright & Edition Notice' },
       { file: 'regulum/about/methods/index.html', title: 'Methods & Dice Conventions' }
     ]
   },
   {
+    partNum: 2,
     partNumber: 'PART II',
     partTitle: 'Characters & Occupations',
+    tabLabel: 'Characters',
     chapters: [
       { file: 'regulum/characters/index.html', title: 'Characters Overview' },
       { file: 'regulum/characters/characters/index.html', title: 'Attributes & Skills' },
       { file: 'regulum/characters/character-generation/index.html', title: 'Character Generation' },
       { file: 'regulum/characters/char-gen-example/index.html', title: 'Character Generation Example' },
-      { file: 'regulum/characters/char-gen-tables/index.html', title: 'Character Generation Tables' },
-      { file: 'regulum/characters/character-sheet/index.html', title: 'Character Sheet' },
+      { file: 'regulum/characters/char-gen-tables/index.html', title: 'Character Generation Tables', layout: 'single-col' },
+      { file: 'regulum/characters/character-sheet/index.html', title: 'Character Sheet', layout: 'full-page-sheets' },
       { file: 'regulum/characters/occupations/index.html', title: 'Occupations' }
     ]
   },
   {
+    partNum: 3,
     partNumber: 'PART III',
     partTitle: 'Character Life & Star Travel',
+    tabLabel: 'Char Life',
     chapters: [
       { file: 'regulum/character-life/index.html', title: 'Character Life Overview' },
       { file: 'regulum/character-life/character-life/index.html', title: 'Character Life Rules' },
-      { file: 'regulum/character-life/char-life-tables/index.html', title: 'Character Life Tables' },
+      { file: 'regulum/character-life/char-life-tables/index.html', title: 'Character Life Tables', layout: 'single-col' },
       { file: 'regulum/character-life/star-travel/index.html', title: 'Star Travel Rules' }
     ]
   },
   {
+    partNum: 4,
     partNumber: 'PART IV',
     partTitle: 'Combat System',
+    tabLabel: 'Combat',
     chapters: [
       { file: 'regulum/combat/index.html', title: 'Combat Overview' },
       { file: 'regulum/combat/combat/index.html', title: 'Combat Rules' },
       { file: 'regulum/combat/combat-example/index.html', title: 'Combat Example' },
-      { file: 'regulum/combat/combat-tables/index.html', title: 'Combat Tables' },
-      { file: 'regulum/combat/combat-dam-tables/index.html', title: 'Combat Damage Tables' }
+      { file: 'regulum/combat/combat-tables/index.html', title: 'Combat Tables', layout: 'single-col' },
+      { file: 'regulum/combat/combat-dam-tables/index.html', title: 'Combat Damage Tables', layout: 'single-col' }
     ]
   },
   {
+    partNum: 5,
     partNumber: 'PART V',
     partTitle: 'Adventures',
+    tabLabel: 'Adventures',
     chapters: [
       { file: 'regulum/adventures/index.html', title: 'Adventures Overview' },
       { file: 'regulum/adventures/andromedianrose/index.html', title: 'The Andromedian Rose' },
@@ -84,8 +100,10 @@ const BOOK_PARTS = [
     ]
   },
   {
+    partNum: 6,
     partNumber: 'PART VI',
     partTitle: 'History, Politics & Economics',
+    tabLabel: 'History',
     chapters: [
       { file: 'centia/history/index.html', title: 'History of Known Space' },
       { file: 'centia/politics/index.html', title: 'Politics & Military' },
@@ -93,11 +111,11 @@ const BOOK_PARTS = [
     ]
   },
   {
+    partNum: 7,
     partNumber: 'PART VII',
     partTitle: 'Races of Known Space',
+    tabLabel: 'Races',
     chapters: [
-      { file: 'centia/player-races/index.html', title: 'Player Races' },
-      { file: 'centia/non-player-races/index.html', title: 'Non-Player Races' },
       { file: 'centia/races/aracnian/index.html', title: 'Aracnian' },
       { file: 'centia/races/eebek/index.html', title: 'Eebek' },
       { file: 'centia/races/faborian/index.html', title: 'Faborian' },
@@ -112,17 +130,21 @@ const BOOK_PARTS = [
     ]
   },
   {
+    partNum: 8,
     partNumber: 'PART VIII',
     partTitle: 'Star Systems',
+    tabLabel: 'Systems',
     chapters: [
       { file: 'centia/star-systems/index.html', title: 'Star Systems Overview' },
-      { file: 'centia/star-systems/first-sphere/index.html', title: 'The First Sphere' },
+      { file: 'centia/star-systems/first-sphere/index.html', title: 'The First Sphere', layout: 'single-col' },
       { file: 'centia/star-systems/sol/index.html', title: 'The Sol System' }
     ]
   },
   {
+    partNum: 9,
     partNumber: 'PART IX',
     partTitle: 'Technology & Equipment',
+    tabLabel: 'Technology',
     chapters: [
       { file: 'centia/technology/index.html', title: 'Technology Overview' },
       { file: 'centia/technology/clothing/index.html', title: 'Clothing & Suits' },
@@ -130,7 +152,7 @@ const BOOK_PARTS = [
       { file: 'centia/technology/computer/index.html', title: 'Computers & Implants' },
       { file: 'centia/technology/defense/index.html', title: 'Defense & Armour' },
       { file: 'centia/technology/equipment/index.html', title: 'General Equipment' },
-      { file: 'centia/technology/equipment-tables/index.html', title: 'Equipment Tables' },
+      { file: 'centia/technology/equipment-tables/index.html', title: 'Equipment Tables', layout: 'single-col' },
       { file: 'centia/technology/medical/index.html', title: 'Medical Technology' },
       { file: 'centia/technology/sensors/index.html', title: 'Sensors' },
       { file: 'centia/technology/starships/index.html', title: 'Starships' },
@@ -139,8 +161,10 @@ const BOOK_PARTS = [
     ]
   },
   {
+    partNum: 10,
     partNumber: 'PART X',
-    partTitle: 'Fiction & Universe Stories (Caudex Universum)',
+    partTitle: 'Fiction & Universe Stories',
+    tabLabel: 'Stories',
     chapters: [
       { file: 'universum/writersguidetogenesis/index.html', title: "Writers' Guide to Genesis" },
       { file: 'universum/aninterstellarchristmas/index.html', title: 'An Interstellar Christmas' },
@@ -164,11 +188,12 @@ function stripFrontmatter(raw) {
   return { meta, body: match[2] };
 }
 
-function slugify(str) {
-  return str
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-|-$/g, '');
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
 }
 
 const MIME = {
@@ -180,13 +205,13 @@ const MIME = {
   '.svg': 'image/svg+xml'
 };
 
-function startAssetServer(getBookHtml) {
+function startAssetServer(getCurrentHtml) {
   return new Promise((resolve) => {
     const server = http.createServer((req, res) => {
       const cleanUrl = decodeURIComponent((req.url || '/').split('?')[0]);
-      if (cleanUrl === '/book.html') {
+      if (cleanUrl === '/render.html') {
         res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
-        res.end(getBookHtml());
+        res.end(getCurrentHtml());
         return;
       }
       const rel = cleanUrl.replace(/^\/+/, '');
@@ -210,89 +235,97 @@ function startAssetServer(getBookHtml) {
   });
 }
 
-function buildBookHtml(baseUrl) {
-  const tocBlocks = [];
-  const bodyBlocks = [];
+// Authentic Genesis v3 calligraphic "g" emblem (extracted from gemini-svg.svg) for Part Dividers
+const GENESIS_SPIRAL_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="368 4 62 98" width="44" height="70" style="display:block;margin:0 auto;">
+  <g fill="#000000">
+    <path d="M 422.11 44.42 C 422.89 72.86 413.87 97.13 375.72 98.00 Q 383.87 93.84 389.08 86.03 C 406.42 81.01 416.82 68.52 419.25 52.74 C 413.87 57.94 407.28 60.54 399.65 60.54 C 385.38 60.54 373.82 48.89 373.82 34.53 C 373.82 19.88 385.38 8.00 399.65 8.00 C 412.14 8.00 419.77 16.84 422.11 29.50 L 421.76 29.59 C 419.08 19.62 411.45 13.55 401.04 13.55 C 389.65 13.55 380.40 23.10 380.40 34.88 C 380.40 46.84 389.80 56.55 401.39 56.55 C 411.10 56.55 418.21 51.53 421.81 44.42 Z" />
+    <circle cx="422.20" cy="37.31" r="3.99" />
+  </g>
+</svg>`;
 
-  for (const part of BOOK_PARTS) {
-    const partId = slugify(`${part.partNumber}-${part.partTitle}`);
-    const chapterLinks = [];
+/**
+ * Builds the authentic Genesis v3 SVG running header for every chapter page
+ * using the exact vector geometry from gemini-svg.svg.
+ */
+function buildChapterHeaderTemplate(chapterTitle, partTabLabel) {
+  const safeChapter = escapeHtml(chapterTitle);
+  const safePart = escapeHtml(partTabLabel);
+  const leftFontSize = chapterTitle.length > 26 ? 17 : chapterTitle.length > 18 ? 20 : 25;
+  const leftTextY = leftFontSize === 25 ? 62 : leftFontSize === 20 ? 60 : 59;
 
-    bodyBlocks.push(`
-      <section class="book-part-divider" id="${partId}">
-        <div class="part-kicker">${part.partNumber}</div>
-        <h1 class="part-title">${part.partTitle}</h1>
-        <div class="part-rule"></div>
-      </section>
-    `);
+  return `
+    <div style="width:100%;padding:8px 46px 0 56px;box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact;">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 90" style="width:100%;height:auto;display:block;">
+        <g id="left-panel">
+          <g stroke="#000000" stroke-width="0.75">
+            <line x1="10" y1="50" x2="31" y2="71" />
+            <line x1="30" y1="35" x2="66" y2="71" />
+            <line x1="65" y1="35" x2="101" y2="71" />
+            <line x1="100" y1="35" x2="136" y2="71" />
+            <line x1="135" y1="35" x2="171" y2="71" />
+            <line x1="170" y1="35" x2="206" y2="71" />
+            <line x1="205" y1="35" x2="241" y2="71" />
+            <line x1="240" y1="35" x2="276" y2="71" />
+            <line x1="275" y1="35" x2="311" y2="71" />
+            <line x1="310" y1="35" x2="346" y2="71" />
+            <line x1="345" y1="35" x2="375" y2="65" />
+          </g>
+          <rect x="10" y="35" width="365" height="36" fill="none" stroke="#000000" stroke-width="1" />
+          <line x1="10" y1="76.5" x2="375" y2="76.5" stroke="#000000" stroke-width="1.25" />
+          <text x="26" y="${leftTextY}" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="${leftFontSize}" font-weight="700" fill="#000000">${safeChapter}</text>
+        </g>
 
-    for (const ch of part.chapters) {
-      const fullPath = path.join(srcDir, ch.file);
-      if (!fs.existsSync(fullPath)) {
-        throw new Error(`Missing canonical chapter file: ${ch.file}`);
-      }
-      const raw = fs.readFileSync(fullPath, 'utf8');
-      const { meta, body } = stripFrontmatter(raw);
-      const chapterTitle = ch.title || meta.title || ch.file;
-      const chId = `ch-${slugify(ch.file.replace(/\/index\.html$/, ''))}`;
+        <g id="genesis-logo" fill="#000000" transform="translate(169.394, 25.199) scale(0.576389)">
+          <path id="genesis-g-body" d="M 422.11 44.42 C 422.89 72.86 413.87 97.13 375.72 98.00 Q 383.87 93.84 389.08 86.03 C 406.42 81.01 416.82 68.52 419.25 52.74 C 413.87 57.94 407.28 60.54 399.65 60.54 C 385.38 60.54 373.82 48.89 373.82 34.53 C 373.82 19.88 385.38 8.00 399.65 8.00 C 412.14 8.00 419.77 16.84 422.11 29.50 L 421.76 29.59 C 419.08 19.62 411.45 13.55 401.04 13.55 C 389.65 13.55 380.40 23.10 380.40 34.88 C 380.40 46.84 389.80 56.55 401.39 56.55 C 411.10 56.55 418.21 51.53 421.81 44.42 Z" />
+          <circle id="genesis-g-dot" cx="422.20" cy="37.31" r="3.99" />
+        </g>
 
-      chapterLinks.push(`<li><a href="#${chId}">${chapterTitle}</a></li>`);
+        <g id="right-panel">
+          <g stroke="#000000" stroke-width="0.75">
+            <line x1="425" y1="65" x2="455" y2="35" />
+            <line x1="454" y1="71" x2="490" y2="35" />
+            <line x1="489" y1="71" x2="525" y2="35" />
+            <line x1="524" y1="71" x2="560" y2="35" />
+            <line x1="559" y1="71" x2="595" y2="35" />
+            <line x1="594" y1="71" x2="630" y2="35" />
+            <line x1="629" y1="71" x2="665" y2="35" />
+            <line x1="664" y1="71" x2="700" y2="35" />
+            <line x1="699" y1="71" x2="735" y2="35" />
+            <line x1="734" y1="71" x2="770" y2="35" />
+            <line x1="769" y1="71" x2="790" y2="50" />
+          </g>
+          <rect x="425" y="35" width="365" height="36" fill="none" stroke="#000000" stroke-width="1" />
+          <line x1="425" y1="76.5" x2="790" y2="76.5" stroke="#000000" stroke-width="1.25" />
+          <text x="774" y="62" text-anchor="end" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="25" font-weight="700" fill="#000000">${safePart}</text>
+        </g>
+      </svg>
+    </div>
+  `;
+}
 
-      // Rewrite relative or root-relative image paths to the local static asset server
-      const normalizedBody = body
-        .replace(/(src=["'])(?:\.\.\/)+images\//gi, `$1${baseUrl}/images/`)
-        .replace(/(src=["'])\/images\//gi, `$1${baseUrl}/images/`)
-        .replace(/loading=["']lazy["']/gi, 'loading="eager"');
-
-      bodyBlocks.push(`
-        <article class="book-chapter" id="${chId}" data-source="${ch.file}">
-          <header class="chapter-header">
-            <div class="chapter-part-label">${part.partNumber} &bull; ${part.partTitle}</div>
-            <h2 class="chapter-title">${chapterTitle}</h2>
-          </header>
-          <div class="chapter-body">
-            ${normalizedBody}
-          </div>
-        </article>
-      `);
-    }
-
-    tocBlocks.push(`
+function buildFrontMatterHtml(baseUrl) {
+  const tocBlocks = BOOK_PARTS.map((part) => {
+    const items = part.chapters.map((ch) => `<li>${escapeHtml(ch.title)}</li>`).join('\n');
+    return `
       <div class="toc-part">
-        <h3><a href="#${partId}">${part.partNumber}: ${part.partTitle}</a></h3>
-        <ul>${chapterLinks.join('\n')}</ul>
+        <h3><span class="toc-part-num">${part.partNum}</span> ${escapeHtml(part.partNumber)}: ${escapeHtml(part.partTitle)}</h3>
+        <ul>${items}</ul>
       </div>
-    `);
-  }
+    `;
+  }).join('\n');
 
   return `<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <title>Genesis: The Role Playing Game — Original Canon Rulebook</title>
   <style>
-    @page {
-      size: letter portrait;
-      margin: 0.72in 0.65in 0.75in 0.65in;
-    }
-
+    @page { size: letter portrait; margin: 0.72in 0.65in; }
     * { box-sizing: border-box; }
-
-    body {
-      margin: 0;
-      padding: 0;
-      background: #ffffff;
-      color: #111111;
-      font-family: Georgia, "Times New Roman", serif;
-      font-size: 9.8pt;
-      line-height: 1.44;
-    }
-
-    /* Cover Page */
+    body { margin: 0; padding: 0; background: #ffffff; color: #111111; font-family: "Times New Roman", Times, Georgia, serif; }
     .book-cover {
       page-break-after: always;
       break-after: page;
-      min-height: 9.2in;
+      min-height: 9.4in;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -301,11 +334,7 @@ function buildBookHtml(baseUrl) {
       border: 3px double #111111;
       padding: 0.8in 0.65in;
     }
-    .cover-logo {
-      max-width: 3.4in;
-      height: auto;
-      margin-bottom: 0.45in;
-    }
+    .cover-logo { max-width: 3.4in; height: auto; margin-bottom: 0.42in; }
     .cover-kicker {
       font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
       font-size: 11pt;
@@ -317,25 +346,19 @@ function buildBookHtml(baseUrl) {
     }
     .cover-title {
       font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
-      font-size: 32pt;
+      font-size: 34pt;
       font-weight: 900;
       letter-spacing: 0.08em;
       margin: 0 0 0.14in 0;
       color: #000000;
     }
     .cover-subtitle {
-      font-family: Georgia, serif;
       font-size: 14pt;
       font-style: italic;
       color: #222222;
-      margin: 0 0 0.45in 0;
+      margin: 0 0 0.42in 0;
     }
-    .cover-rule {
-      width: 3in;
-      height: 2px;
-      background: #111111;
-      margin: 0 auto 0.45in auto;
-    }
+    .cover-rule { width: 3in; height: 2px; background: #111111; margin: 0 auto 0.42in auto; }
     .cover-edition-box {
       max-width: 4.9in;
       border: 1px solid #444444;
@@ -353,15 +376,10 @@ function buildBookHtml(baseUrl) {
       color: #444444;
       line-height: 1.5;
     }
-
-    /* Table of Contents */
-    .book-toc {
-      page-break-after: always;
-      break-after: page;
-    }
+    .book-toc { page-break-after: auto; }
     .toc-heading {
       font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
-      font-size: 20pt;
+      font-size: 18pt;
       font-weight: 800;
       letter-spacing: 0.06em;
       text-transform: uppercase;
@@ -369,189 +387,30 @@ function buildBookHtml(baseUrl) {
       padding-bottom: 6px;
       margin: 0 0 14px 0;
     }
-    .toc-grid {
-      column-count: 2;
-      column-gap: 0.35in;
-    }
-    .toc-part {
-      break-inside: avoid;
-      page-break-inside: avoid;
-      margin-bottom: 12px;
-    }
+    .toc-grid { column-count: 2; column-gap: 0.35in; }
+    .toc-part { break-inside: avoid; page-break-inside: avoid; margin-bottom: 12px; }
     .toc-part h3 {
       font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
-      font-size: 9.5pt;
+      font-size: 9.2pt;
       font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.04em;
       margin: 0 0 4px 0;
-      border-bottom: 1px solid #999999;
-      padding-bottom: 2px;
-    }
-    .toc-part ul {
-      margin: 0;
-      padding-left: 14px;
-      font-size: 8.8pt;
-      line-height: 1.38;
-    }
-    .toc-part a {
-      color: #111111;
-      text-decoration: none;
-    }
-
-    /* Part Dividers */
-    .book-part-divider {
-      page-break-before: always;
-      break-before: page;
-      page-break-after: always;
-      break-after: page;
-      min-height: 8.6in;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      border-top: 2px solid #111111;
-      border-bottom: 2px solid #111111;
-    }
-    .part-kicker {
-      font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
-      font-size: 12pt;
-      font-weight: 700;
-      letter-spacing: 0.25em;
-      color: #444444;
-      margin-bottom: 10px;
-    }
-    .part-title {
-      font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
-      font-size: 26pt;
-      font-weight: 900;
-      margin: 0 0 16px 0;
-      color: #000000;
-    }
-    .part-rule {
-      width: 2.2in;
-      height: 2px;
-      background: #111111;
-    }
-
-    /* Chapters */
-    .book-chapter {
-      page-break-before: always;
-      break-before: page;
-    }
-    .chapter-header {
-      border-bottom: 2px solid #111111;
-      padding-bottom: 6px;
-      margin-bottom: 12px;
-    }
-    .chapter-part-label {
-      font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
-      font-size: 7.5pt;
-      font-weight: 700;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: #555555;
-    }
-    .chapter-title {
-      font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
-      font-size: 17pt;
-      font-weight: 800;
-      margin: 2px 0 0 0;
-      color: #000000;
-    }
-
-    h2, h3, h4, h5 {
-      font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
-      color: #000000;
-      break-after: avoid;
-      page-break-after: avoid;
-    }
-    .chapter-body h2 {
-      font-size: 13pt;
       border-bottom: 1px solid #888888;
       padding-bottom: 2px;
-      margin-top: 14px;
-    }
-    .chapter-body h3 {
-      font-size: 11pt;
-      margin-top: 10px;
-    }
-
-    p, li, blockquote {
-      orphans: 3;
-      widows: 3;
-    }
-
-    a {
-      color: #111111;
-      text-decoration: none;
-    }
-
-    img {
-      max-width: 100%;
-      max-height: 7.2in;
-      height: auto;
-      display: block;
-      margin: 8px auto;
-      break-inside: avoid;
-      page-break-inside: avoid;
-    }
-
-    .psf-branch-emblem-block {
       display: flex;
-      flex-direction: row;
-      gap: 12px;
-      align-items: flex-start;
-      margin: 8px 0 12px 0;
+      align-items: center;
+      gap: 6px;
     }
-    .psf-branch-emblem-img {
-      width: 78px !important;
-      height: 78px !important;
-      margin: 0 !important;
-      flex-shrink: 0;
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      margin: 8px 0 12px 0;
+    .toc-part-num {
+      display: inline-block;
+      background: #111111;
+      color: #ffffff;
       font-size: 8pt;
-      line-height: 1.3;
+      padding: 1px 5px;
+      line-height: 1.2;
     }
-    thead {
-      display: table-header-group;
-    }
-    tr {
-      break-inside: avoid;
-      page-break-inside: avoid;
-    }
-    th, td {
-      border: 1px solid #333333;
-      padding: 3px 5px;
-      vertical-align: top;
-      text-align: left;
-    }
-    th {
-      background: #e9e9e9;
-      font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
-      font-weight: 700;
-    }
-    tbody tr:nth-child(even) td {
-      background: #fafafa;
-    }
-
-    hr {
-      border: none;
-      border-top: 1px solid #aaaaaa;
-      margin: 12px 0;
-    }
-
-    .forward-credits-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 16px;
-    }
+    .toc-part ul { margin: 0; padding-left: 16px; font-size: 8.8pt; line-height: 1.38; }
   </style>
 </head>
 <body>
@@ -559,11 +418,11 @@ function buildBookHtml(baseUrl) {
     <img src="${baseUrl}/images/Genesislogo1.webp" alt="Genesis RPG Logo" class="cover-logo" />
     <div class="cover-kicker">The Classic Paper-Based Science Fiction RPG</div>
     <h1 class="cover-title">GENESIS</h1>
-    <div class="cover-subtitle">The Role Playing Game — Original Canon Edition</div>
+    <div class="cover-subtitle">The Role Playing Game &mdash; Original Canon Edition</div>
     <div class="cover-rule"></div>
     <div class="cover-edition-box">
-      <strong>Print-Ready Tabletop Reference</strong><br />
-      Compiled directly from the original canon (<em>Caudex Regulum</em>, <em>Caudex Centia</em>, and <em>Caudex Universum</em>) with all OCR fixes, typographical corrections, and remastered anatomical reference plates preserved — free of digital <code>/machina/</code> web overlays.
+      <strong>Print-Ready 1988 Tabletop Edition</strong><br />
+      Compiled directly from the original canon (<em>Caudex Regulum</em>, <em>Caudex Centia</em>, and <em>Caudex Universum</em>) in the classic 1988 two-column print layout, with all OCR fixes, typographical corrections, and remastered anatomical reference plates preserved &mdash; free of digital <code>/machina/</code> web overlays.
     </div>
     <div class="cover-footer">
       &copy; Inkeptum Ultra Visio. All rights reserved.<br />
@@ -573,146 +432,996 @@ function buildBookHtml(baseUrl) {
 
   <section class="book-toc">
     <h1 class="toc-heading">Table of Contents</h1>
-    <div class="toc-grid">
-      ${tocBlocks.join('\n')}
-    </div>
+    <div class="toc-grid">${tocBlocks}</div>
   </section>
-
-  ${bodyBlocks.join('\n')}
 </body>
 </html>`;
 }
 
-async function main() {
-  let bookHtml = '';
-  const { server, baseUrl } = await startAssetServer(() => bookHtml);
-  bookHtml = buildBookHtml(baseUrl);
-  const browser = await chromium.launch();
-  try {
-    const page = await browser.newPage();
-    await page.goto(`${baseUrl}/book.html`, { waitUntil: 'networkidle', timeout: 120000 });
+function buildPartDividerHtml(part) {
+  return `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <style>
+    @page { size: letter portrait; margin: 0.72in 0.65in; }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 0; background: #ffffff; color: #111111; }
+    .book-part-divider {
+      min-height: 9.2in;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      border-top: 2px solid #111111;
+      border-bottom: 2px solid #111111;
+    }
+    .part-spiral { margin-bottom: 18px; transform: scale(1.45); }
+    .part-kicker {
+      font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+      font-size: 12pt;
+      font-weight: 700;
+      letter-spacing: 0.25em;
+      color: #333333;
+      margin-bottom: 10px;
+    }
+    .part-title {
+      font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+      font-size: 26pt;
+      font-weight: 900;
+      margin: 0 0 16px 0;
+      color: #000000;
+    }
+    .part-rule { width: 2.4in; height: 2px; background: #111111; }
+    .part-chapters {
+      margin-top: 24px;
+      font-family: "Times New Roman", Times, Georgia, serif;
+      font-size: 10pt;
+      color: #444444;
+      max-width: 4.8in;
+      line-height: 1.55;
+    }
+  </style>
+</head>
+<body>
+  <section class="book-part-divider">
+    <div class="part-spiral">${GENESIS_SPIRAL_SVG}</div>
+    <div class="part-kicker">${escapeHtml(part.partNumber)} &mdash; SECTION ${part.partNum}</div>
+    <h1 class="part-title">${escapeHtml(part.partTitle)}</h1>
+    <div class="part-rule"></div>
+    <div class="part-chapters">${part.chapters.map((c) => escapeHtml(c.title)).join(' &bull; ')}</div>
+  </section>
+</body>
+</html>`;
+}
 
-    // Strip all modern /machina/, interactive web widgets, and download galleries from DOM
-    // and re-encode raster images as print-optimized JPEGs so Chromium embeds DCTDecode streams
-    const stats = await page.evaluate(async () => {
-      const removeSelectors = [
-        '.machina-callout',
-        '.regulum-plus-block',
-        '.dramatis-personae',
-        '.universe-dossier-section',
-        '.universe-dossier-grid',
-        '.psf-subbranch-strip',
-        '.psf-heraldry-grid',
-        '.mcp-demo-hero',
-        '.mcp-snippet-bar',
-        'script',
-        'style:not(head style)'
-      ];
-      let removed = 0;
-      for (const sel of removeSelectors) {
-        for (const el of document.querySelectorAll(sel)) {
-          el.remove();
-          removed++;
-        }
-      }
+function buildFullPageSheetsHtml(baseUrl, normalizedBody) {
+  const imgTags = [...normalizedBody.matchAll(/<img\b[^>]*>/gi)].map((m) => m[0]);
+  const pages = imgTags
+    .map(
+      (tag, idx) =>
+        `<section class="sheet-page${idx < imgTags.length - 1 ? ' sheet-break' : ''}">${tag}</section>`
+    )
+    .join('\n');
 
-      // Remove modern heraldry gallery headings that preceded .psf-heraldry-grid
-      for (const id of ['psf-heraldry', 'occupation-heraldry']) {
-        const heading = document.getElementById(id);
-        if (heading) {
-          const next = heading.nextElementSibling;
-          if (next && next.tagName === 'P') next.remove();
-          heading.remove();
-          removed++;
-        }
-      }
+  return `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <style>
+    @page { size: letter portrait; margin: 0; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: #ffffff; }
+    .sheet-page {
+      width: 8.5in;
+      height: 11in;
+      padding: 0.25in;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .sheet-break {
+      page-break-after: always;
+      break-after: page;
+    }
+    .sheet-page img {
+      max-width: 100%;
+      max-height: 100%;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  ${pages}
+</body>
+</html>`;
+}
 
-      // Remove any broken images (e.g. legacy dead external URLs) and optimize raster images for print PDF
-      const imgs = Array.from(document.querySelectorAll('img'));
-      const broken = [];
-      let optimized = 0;
-      const MAX_DIM = 900;
-
-      for (const img of imgs) {
-        if (!img.complete || img.naturalWidth === 0) {
-          broken.push(img.src);
-          img.remove();
-          continue;
-        }
-        // Keep crisp vector SVGs as-is
-        if (/\.svg(\?|$)/i.test(img.src)) continue;
-
-        try {
-          const w = img.naturalWidth;
-          const h = img.naturalHeight;
-          const scale = Math.min(1, MAX_DIM / Math.max(w, h));
-          const tw = Math.max(1, Math.round(w * scale));
-          const th = Math.max(1, Math.round(h * scale));
-          const canvas = document.createElement('canvas');
-          canvas.width = tw;
-          canvas.height = th;
-          const ctx = canvas.getContext('2d');
-          ctx.fillStyle = '#ffffff';
-          ctx.fillRect(0, 0, tw, th);
-          ctx.drawImage(img, 0, 0, tw, th);
-          const dataUrl = canvas.toDataURL('image/jpeg', 0.72);
-          img.src = dataUrl;
-          optimized++;
-        } catch {
-          // Leave untouched if canvas export fails
-        }
-      }
-
-      // Remove empty <p> tags left behind
-      for (const p of document.querySelectorAll('p')) {
-        if (!p.textContent.trim() && p.querySelectorAll('img').length === 0) {
-          p.remove();
-        }
-      }
-
-      // Ensure all newly assigned data-URL images finish decoding
-      await Promise.all(
-        Array.from(document.querySelectorAll('img')).map((img) =>
-          img.decode ? img.decode().catch(() => {}) : Promise.resolve()
-        )
-      );
-
-      return {
-        chapters: document.querySelectorAll('.book-chapter').length,
-        images: document.querySelectorAll('img').length,
-        optimizedImages: optimized,
-        brokenImages: broken,
-        removedWidgets: removed
-      };
-    });
-
-    console.log(
-      `Assembled ${stats.chapters} canon chapters, ${stats.images} images (${stats.optimizedImages} print-optimized JPEGs, stripped ${stats.removedWidgets} web/machina widgets).`
-    );
-    if (stats.brokenImages.length > 0) {
-      console.warn('Removed unreachable legacy images:', stats.brokenImages);
+function buildChapterHtml(baseUrl, normalizedBody, layoutMode, isRaceChapter = false) {
+  const isTwoCol = layoutMode !== 'single-col';
+  const bodyClasses = [
+    'chapter-body',
+    isTwoCol ? 'two-col' : 'single-col',
+    isRaceChapter ? 'is-race-chapter' : ''
+  ].filter(Boolean).join(' ');
+  return `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <style>
+    @page {
+      size: letter portrait;
+      margin: 1.04in 0.68in 0.76in 0.86in;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 0;
+      background: #ffffff;
+      color: #111111;
+      font-family: "Times New Roman", Times, Georgia, serif;
+      font-size: 9.4pt;
+      line-height: 1.38;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
     }
 
-    const outPath = path.join(outDir, pdfFilename);
-    await page.pdf({
-      path: outPath,
+    .chapter-body.two-col {
+      column-count: 2;
+      column-gap: 0.28in;
+      column-fill: auto;
+    }
+
+    .chapter-body.single-col {
+      column-count: 1;
+    }
+
+    /* Classic 1988 subheadings: crisp thin rule ABOVE bold sans-serif heading */
+    .chapter-body h1,
+    .chapter-body h2,
+    .chapter-body h3,
+    .chapter-body h4,
+    .chapter-body h5 {
+      font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+      color: #111111;
+      text-align: left;
+      text-indent: 0;
+      break-inside: avoid;
+      page-break-inside: avoid;
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+
+    .chapter-body h2 {
+      font-size: 9.8pt;
+      font-weight: 700;
+      border-top: 0.8pt solid #111111;
+      padding-top: 3.5pt;
+      margin: 10pt 0 4.5pt 0;
+    }
+
+    .chapter-body h3 {
+      font-size: 9.2pt;
+      font-weight: 700;
+      border-top: 0.6pt solid #555555;
+      padding-top: 3pt;
+      margin: 8.5pt 0 4pt 0;
+    }
+
+    .chapter-body h4,
+    .chapter-body h5 {
+      font-size: 8.8pt;
+      font-weight: 700;
+      margin: 7pt 0 3pt 0;
+    }
+
+    .chapter-body > h2:first-child,
+    .chapter-body > h3:first-child {
+      margin-top: 0;
+    }
+
+    /* Justified classic book paragraphs with first-line indent */
+    .chapter-body p {
+      margin: 0 0 5.5pt 0;
+      text-align: justify;
+      hyphens: auto;
+      -webkit-hyphens: auto;
+      text-indent: 1.55em;
+      orphans: 3;
+      widows: 3;
+    }
+
+    /* Paragraphs that only contain an image or lead-in label shouldn't indent */
+    .chapter-body p.no-indent,
+    .chapter-body li p,
+    .chapter-body blockquote p,
+    .chapter-body td p,
+    .chapter-body th p,
+    .chapter-body figcaption p {
+      text-indent: 0;
+    }
+
+    .chapter-body ul,
+    .chapter-body ol {
+      margin: 3pt 0 6pt 0;
+      padding-left: 14pt;
+      text-align: left;
+    }
+    .chapter-body li {
+      margin-bottom: 2.5pt;
+      orphans: 2;
+      widows: 2;
+    }
+
+    .chapter-body blockquote {
+      margin: 6pt 0 7pt 0;
+      padding: 4pt 8pt;
+      border-left: 1.5pt solid #333333;
+      font-style: italic;
+      background: #f8f8f6;
+      break-inside: avoid;
+    }
+
+    a { color: #111111; text-decoration: none; }
+
+    img {
+      max-width: 100%;
+      max-height: 4.6in;
+      height: auto;
+      display: block;
+      margin: 6pt auto;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .single-col img {
+      max-height: 7.4in;
+    }
+
+    /* Race chapters: Hero in upper-right corner of Page 1, aligned to the 2-column grid */
+    .race-top-band {
+      column-span: all;
+      -webkit-column-span: all;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      column-gap: 0.28in;
+      align-items: start;
+      margin-bottom: 6pt;
+    }
+    .race-top-left > h2:first-child,
+    .race-top-left > h3:first-child {
+      margin-top: 0;
+    }
+    .race-top-right {
+      display: flex;
+      justify-content: flex-end;
+      align-items: flex-start;
+    }
+    .race-top-right .race-hero-image {
+      width: 100%;
+      margin: 0;
+      text-align: right;
+    }
+    .race-top-right .race-hero-image img {
+      width: 100%;
+      max-width: 100%;
+      max-height: 8.85in;
+      height: auto;
+      object-fit: contain;
+      margin: 0;
+      display: block;
+    }
+    .chapter-body.is-race-chapter img:not(.race-hero-img) {
+      max-height: 2.35in;
+      max-width: 82%;
+      margin: 5pt auto;
+    }
+    .chapter-body.is-race-chapter .span-all img:not(.race-hero-img) {
+      max-height: 2.1in;
+      max-width: 84%;
+    }
+
+    figure,
+    .note,
+    .figure-keep {
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    figcaption {
+      break-before: avoid;
+      page-break-before: avoid;
+      text-indent: 0;
+      font-size: 8.4pt;
+      margin-top: 4pt;
+    }
+
+    /* Elements that should span both columns cleanly */
+    .span-all {
+      column-span: all;
+      -webkit-column-span: all;
+    }
+    .span-all img {
+      max-height: 5.8in;
+    }
+    .span-all.full-width-plate img {
+      width: 100%;
+      max-width: 100%;
+      max-height: 7.6in;
+      height: auto;
+    }
+
+    .psf-branch-emblem-block {
+      display: flex;
+      flex-direction: row;
+      gap: 10px;
+      align-items: flex-start;
+      margin: 6pt 0 8pt 0;
+      break-inside: avoid;
+    }
+    .psf-branch-emblem-img {
+      width: 62px !important;
+      height: 62px !important;
+      margin: 0 !important;
+      flex-shrink: 0;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 6pt 0 9pt 0;
+      font-size: 7.8pt;
+      line-height: 1.28;
+      text-align: left;
+    }
+    table.keep-table-together,
+    .table-group.keep-table-together {
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    .table-heading-lock {
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+    table.table-after-heading {
+      break-before: avoid;
+      page-break-before: avoid;
+    }
+    table.table-after-heading tbody tr:nth-child(-n+2) {
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+    thead { display: table-header-group; }
+    tfoot { display: table-footer-group; }
+    tr { break-inside: avoid; page-break-inside: avoid; }
+    th, td {
+      border: 0.75pt solid #333333;
+      padding: 2.5pt 4pt;
+      vertical-align: top;
+      text-align: left;
+    }
+    th {
+      background: #e9e9e9;
+      font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+      font-weight: 700;
+    }
+    tbody tr:nth-child(even) td { background: #fafafa; }
+
+    hr {
+      border: none;
+      border-top: 0.75pt solid #888888;
+      margin: 8pt 0;
+    }
+
+    .forward-credits-grid {
+      column-span: all;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    /* Hide legacy web section link lists at bottom of overview pages */
+    #docs-section-items,
+    .docs-section-items {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="${bodyClasses}">
+    ${normalizedBody}
+  </div>
+</body>
+</html>`;
+}
+
+async function cleanAndOptimizeDom(page, isTwoCol) {
+  return page.evaluate(async (twoCol) => {
+    const removeSelectors = [
+      '.machina-callout',
+      '.regulum-plus-block',
+      '.dramatis-personae',
+      '.universe-dossier-section',
+      '.universe-dossiers-section',
+      '.universe-dossiers-header',
+      '.universe-dossiers-subhead',
+      '.universe-dossiers-all',
+      '.universe-dossier-grid',
+      '.psf-subbranch-strip',
+      '.psf-heraldry-grid',
+      '.mcp-demo-hero',
+      '.mcp-snippet-bar',
+      '#docs-section-items',
+      '.docs-section-items',
+      'script',
+      'style:not(head style)'
+    ];
+    let removed = 0;
+    for (const sel of removeSelectors) {
+      for (const el of document.querySelectorAll(sel)) {
+        el.remove();
+        removed++;
+      }
+    }
+
+    for (const id of ['psf-heraldry', 'occupation-heraldry']) {
+      const heading = document.getElementById(id);
+      if (heading) {
+        const next = heading.nextElementSibling;
+        if (next && next.tagName === 'P') next.remove();
+        heading.remove();
+        removed++;
+      }
+    }
+
+    // Remove broken images & print-optimize raster images to JPEG
+    const imgs = Array.from(document.querySelectorAll('img'));
+    const broken = [];
+    let optimized = 0;
+    const MAX_DIM = 900;
+
+    for (const img of imgs) {
+      if (!img.complete || img.naturalWidth === 0) {
+        broken.push(img.src);
+        img.remove();
+        continue;
+      }
+
+      const w = img.naturalWidth;
+      const h = img.naturalHeight;
+
+      // Explicit full-page-width illustrations (e.g. Thermozine / "We have the biotechnology" cartoon)
+      const isForcedFullWidth = /Wehavethebiotechnology\./i.test(img.src);
+
+      // Span wide landscape diagrams/maps (or explicit full-width plates) across both columns
+      if (twoCol && (isForcedFullWidth || (w >= 600 && w / Math.max(1, h) >= 1.55))) {
+        const parentNote = img.closest('.note');
+        const parentFig = img.closest('figure');
+        const parentP = img.closest('p');
+        if (parentNote) {
+          parentNote.classList.add('span-all', 'no-indent');
+          if (isForcedFullWidth) parentNote.classList.add('full-width-plate');
+        } else if (parentFig) {
+          parentFig.classList.add('span-all', 'no-indent');
+          if (isForcedFullWidth) parentFig.classList.add('full-width-plate');
+        } else if (parentP && parentP.textContent.trim().length === 0) {
+          parentP.classList.add('span-all', 'no-indent');
+          if (isForcedFullWidth) parentP.classList.add('full-width-plate');
+        } else if (parentP && parentP.parentNode) {
+          // Paragraph contains both prose AND a wide image: extract the image so prose stays in 2 columns!
+          const wrap = document.createElement('div');
+          wrap.className = isForcedFullWidth ? 'span-all no-indent full-width-plate' : 'span-all no-indent';
+          parentP.parentNode.insertBefore(wrap, parentP.nextSibling);
+          wrap.appendChild(img);
+        } else {
+          img.classList.add('span-all');
+          if (isForcedFullWidth) img.classList.add('full-width-plate');
+        }
+      }
+
+      if (/\.svg(\?|$)/i.test(img.src)) continue;
+
+      try {
+        const scale = Math.min(1, MAX_DIM / Math.max(w, h));
+        const tw = Math.max(1, Math.round(w * scale));
+        const th = Math.max(1, Math.round(h * scale));
+        const canvas = document.createElement('canvas');
+        canvas.width = tw;
+        canvas.height = th;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, tw, th);
+        ctx.drawImage(img, 0, 0, tw, th);
+        img.src = canvas.toDataURL('image/jpeg', 0.72);
+        optimized++;
+      } catch {
+        // Leave untouched if canvas export fails
+      }
+    }
+
+    // Normalize all tables for print pagination:
+    // 1. Ensure leading header rows live inside <thead> so Chromium repeats them on page splits
+    // 2. Keep any table that fits on a single page intact (break-inside: avoid)
+    // 3. In 2-column mode, auto-span wide tables (>= 4 columns) so data isn't cramped
+    for (const table of document.querySelectorAll('table')) {
+      if (!table.querySelector('thead')) {
+        const tbody = table.querySelector('tbody') || table;
+        const rows = Array.from(tbody.children).filter((el) => el.tagName === 'TR');
+        if (rows.length >= 2) {
+          const headerRows = [];
+          for (const row of rows) {
+            const cells = Array.from(row.children).filter((c) => c.tagName === 'TH' || c.tagName === 'TD');
+            const isThRow = cells.length > 0 && cells.every((c) => c.tagName === 'TH');
+            const isBoldFirstRow =
+              headerRows.length === 0 &&
+              cells.length > 0 &&
+              cells.every((c) => {
+                const text = c.textContent.trim();
+                if (!text) return true;
+                const bold = c.querySelector('strong, b');
+                return bold && bold.textContent.trim().length >= text.length * 0.8;
+              });
+            if (isThRow || isBoldFirstRow) {
+              headerRows.push(row);
+            } else {
+              break;
+            }
+          }
+          if (headerRows.length > 0 && headerRows.length < rows.length) {
+            const thead = document.createElement('thead');
+            for (const hr of headerRows) {
+              thead.appendChild(hr);
+            }
+            table.insertBefore(thead, table.firstChild);
+          }
+        }
+      }
+
+      if (twoCol) {
+        const firstRow = table.querySelector('tr');
+        const colCount = firstRow ? firstRow.children.length : 0;
+        if (colCount >= 4) {
+          const wrapper = table.closest('.responsive-table, .table-wrapper');
+          if (wrapper) {
+            wrapper.classList.add('span-all');
+          } else {
+            table.classList.add('span-all');
+          }
+        }
+      }
+
+      // If the table fits within one printable page (~8.2in / 790px), keep all its rows together
+      // AND group any immediately preceding table heading(s) with the table so titles are never orphaned
+      const tableContainer = table.closest('.responsive-table, .table-wrapper') || table;
+      const tableRect = tableContainer.getBoundingClientRect();
+      const precedingHeadings = [];
+      let prev = tableContainer.previousElementSibling;
+      while (prev && /^H[1-5]$/.test(prev.tagName)) {
+        precedingHeadings.unshift(prev);
+        prev = prev.previousElementSibling;
+      }
+
+      const headingsHeight = precedingHeadings.reduce(
+        (sum, h) => sum + (h.getBoundingClientRect().height || 0),
+        0
+      );
+
+      if (tableRect.height > 0 && tableRect.height + headingsHeight <= 790) {
+        if (precedingHeadings.length > 0 && tableContainer.parentNode) {
+          const group = document.createElement('div');
+          group.className = 'table-group keep-table-together';
+          if (tableContainer.classList.contains('span-all')) {
+            group.classList.add('span-all');
+          }
+          tableContainer.parentNode.insertBefore(group, precedingHeadings[0]);
+          for (const h of precedingHeadings) {
+            h.classList.add('table-heading-lock');
+            group.appendChild(h);
+          }
+          group.appendChild(tableContainer);
+        } else {
+          table.classList.add('keep-table-together');
+        }
+      } else if (precedingHeadings.length > 0) {
+        // Multi-page table: lock the heading(s) to the table header and first few rows
+        for (const h of precedingHeadings) {
+          h.classList.add('table-heading-lock');
+        }
+        table.classList.add('table-after-heading');
+      }
+    }
+
+    // Remove empty <p> tags, stray "---" separators, "Here are the sections of this book:" web artifacts,
+    // and mark image-only <p> as no-indent
+    const bodyElForClean = document.querySelector('.chapter-body');
+    if (bodyElForClean) {
+      for (const node of Array.from(bodyElForClean.childNodes)) {
+        if (node.nodeType === Node.TEXT_NODE && /^[-–—_]{2,}$/.test(node.textContent.trim())) {
+          node.remove();
+        }
+      }
+    }
+    for (const p of document.querySelectorAll('p')) {
+      const hasImg = p.querySelectorAll('img').length > 0;
+      const txt = p.textContent.trim();
+      if (
+        (!txt && !hasImg) ||
+        (!hasImg && /^[-–—_]{2,}$/.test(txt)) ||
+        (!hasImg && /^here are the sections of this (?:book|section|chapter)\s*:?$/i.test(txt))
+      ) {
+        p.remove();
+        removed++;
+      } else if (hasImg && !txt) {
+        p.classList.add('no-indent');
+      }
+    }
+
+    // Remove trailing <hr> elements at the very end of a chapter to prevent blank trailing pages
+    if (bodyElForClean) {
+      while (bodyElForClean.lastElementChild && bodyElForClean.lastElementChild.tagName === 'HR') {
+        bodyElForClean.lastElementChild.remove();
+      }
+    }
+
+    // Keep short caption/note <p> elements glued to their preceding image block so they never orphan
+    for (const p of Array.from(document.querySelectorAll('.chapter-body > p.no-indent'))) {
+      if (p.querySelectorAll('img').length === 0) continue;
+      const next = p.nextElementSibling;
+      if (
+        next &&
+        next.tagName === 'P' &&
+        next.querySelectorAll('img').length === 0 &&
+        next.textContent.trim().length > 0 &&
+        next.textContent.trim().length <= 160 &&
+        p.parentNode
+      ) {
+        const wrap = document.createElement('div');
+        wrap.className = 'figure-keep';
+        if (p.classList.contains('span-all')) wrap.classList.add('span-all');
+        p.parentNode.insertBefore(wrap, p);
+        wrap.appendChild(p);
+        next.classList.add('no-indent');
+        wrap.appendChild(next);
+      }
+    }
+
+    // Ensure all newly assigned data-URL images finish decoding BEFORE measuring hero height
+    await Promise.all(
+      Array.from(document.querySelectorAll('img')).map((img) =>
+        img.decode ? img.decode().catch(() => {}) : Promise.resolve()
+      )
+    );
+
+    // For race chapters, place .race-hero-image in the upper-right corner of Page 1
+    // aligned to Column 2 beside the opening Physiology prose, with secondary images smaller than Hero
+    const heroBox = document.querySelector('.chapter-body.is-race-chapter .race-hero-image');
+    if (heroBox) {
+      const heroImg = heroBox.querySelector('img');
+      if (heroImg) heroImg.classList.add('race-hero-img');
+
+      const bodyEl = document.querySelector('.chapter-body');
+      const band = document.createElement('div');
+      band.className = 'race-top-band';
+      const leftCol = document.createElement('div');
+      leftCol.className = 'race-top-left';
+      const rightCol = document.createElement('div');
+      rightCol.className = 'race-top-right';
+
+      heroBox.remove();
+      rightCol.appendChild(heroBox);
+      band.appendChild(leftCol);
+      band.appendChild(rightCol);
+      bodyEl.insertBefore(band, bodyEl.firstChild);
+
+      // Wrap any bare text nodes at the top of .chapter-body into <p> so layout flows cleanly
+      for (const node of Array.from(bodyEl.childNodes)) {
+        if (node.nodeType === Node.TEXT_NODE && node.textContent.trim()) {
+          const p = document.createElement('p');
+          p.textContent = node.textContent.trim();
+          bodyEl.replaceChild(p, node);
+        }
+      }
+
+      // Measure actual decoded full-column hero height and balance leftCol alongside it
+      const targetHeight = Math.max(520, Math.min(845, rightCol.getBoundingClientRect().height || 760));
+      let nextEl = band.nextElementSibling;
+      while (nextEl && leftCol.getBoundingClientRect().height < targetHeight - 20) {
+        if (nextEl.querySelector && nextEl.querySelector('img')) break;
+        const candidate = nextEl;
+        nextEl = candidate.nextElementSibling;
+
+        leftCol.appendChild(candidate);
+        if (candidate.tagName === 'P' && leftCol.getBoundingClientRect().height > targetHeight + 16) {
+          const fullText = candidate.textContent.replace(/\s+/g, ' ').trim();
+          const sentences = fullText.split(/(?<=[.!?])\s+/);
+          if (sentences.length > 2) {
+            let kept = [];
+            let splitIdx = 0;
+            candidate.textContent = '';
+            for (let i = 0; i < sentences.length; i++) {
+              kept.push(sentences[i]);
+              candidate.textContent = kept.join(' ');
+              if (leftCol.getBoundingClientRect().height > targetHeight + 8 && i > 0) {
+                kept.pop();
+                candidate.textContent = kept.join(' ');
+                splitIdx = i;
+                break;
+              }
+              splitIdx = i + 1;
+            }
+            if (splitIdx > 0 && splitIdx < sentences.length) {
+              const remainder = document.createElement('p');
+              remainder.className = 'no-indent';
+              remainder.textContent = sentences.slice(splitIdx).join(' ');
+              bodyEl.insertBefore(remainder, nextEl);
+            }
+          }
+          break;
+        }
+      }
+    }
+
+    const finalBodyEl = document.querySelector('.chapter-body');
+    const hasContent = Boolean(
+      finalBodyEl &&
+      (finalBodyEl.textContent.trim().length > 0 || finalBodyEl.querySelectorAll('img, table').length > 0)
+    );
+
+    return {
+      hasContent,
+      images: document.querySelectorAll('img').length,
+      optimizedImages: optimized,
+      brokenImages: broken,
+      removedWidgets: removed
+    };
+  }, isTwoCol);
+}
+
+/**
+ * Stamps the authentic 1988 left-edge black thumb-index tab (e.g. "7 Races")
+ * and bottom-left short horizontal rule + Part-Page number (e.g. "7-18")
+ * directly onto a merged chapter page using pdf-lib.
+ */
+function stamp1988PageChrome(pdfPage, { partNum, tabLabel, pageInPart, fontBold, fontRegular, fontSerif }) {
+  // Letter page = 612 x 792 pt
+  const tabWidth = 28;
+  const tabHeight = 104;
+  const tabX = 12;
+  // Step progressively down the left edge across Parts 1..10
+  const tabY = Math.max(96, 566 - (partNum - 1) * 48);
+
+  // Solid black thumb-index rectangle
+  pdfPage.drawRectangle({
+    x: tabX,
+    y: tabY,
+    width: tabWidth,
+    height: tabHeight,
+    color: rgb(0.08, 0.08, 0.08)
+  });
+
+  // Rotated 90deg counterclockwise white Part Number (bottom of tab) + Part Label (above number)
+  const numStr = String(partNum);
+  const numSize = 18;
+  const labelSize = 9.5;
+  const numWidth = fontBold.widthOfTextAtSize(numStr, numSize);
+
+  pdfPage.drawText(numStr, {
+    x: tabX + 20,
+    y: tabY + 10,
+    size: numSize,
+    font: fontBold,
+    color: rgb(1, 1, 1),
+    rotate: degrees(90)
+  });
+
+  pdfPage.drawText(tabLabel, {
+    x: tabX + 19,
+    y: tabY + 16 + numWidth,
+    size: labelSize,
+    font: fontRegular,
+    color: rgb(1, 1, 1),
+    rotate: degrees(90)
+  });
+
+  // Bottom-left short horizontal rule + "Part-Page" number (e.g. "7-18")
+  const footerRuleX = 62;
+  const footerRuleY = 44;
+  pdfPage.drawLine({
+    start: { x: footerRuleX, y: footerRuleY },
+    end: { x: footerRuleX + 74, y: footerRuleY },
+    thickness: 0.75,
+    color: rgb(0.1, 0.1, 0.1)
+  });
+
+  pdfPage.drawText(`${partNum}-${pageInPart}`, {
+    x: footerRuleX + 8,
+    y: footerRuleY - 12,
+    size: 9.5,
+    font: fontSerif,
+    color: rgb(0.1, 0.1, 0.1)
+  });
+}
+
+async function appendPdfBytes(mergedPdf, bytes, onEachPage) {
+  const srcDoc = await PDFDocument.load(bytes);
+  const indices = srcDoc.getPageIndices();
+  const copiedPages = await mergedPdf.copyPages(srcDoc, indices);
+  for (const p of copiedPages) {
+    if (onEachPage) onEachPage(p);
+    mergedPdf.addPage(p);
+  }
+  return copiedPages.length;
+}
+
+async function main() {
+  let currentHtml = '';
+  const { server, baseUrl } = await startAssetServer(() => currentHtml);
+  const browser = await chromium.launch();
+
+  try {
+    const page = await browser.newPage();
+    const mergedPdf = await PDFDocument.create();
+    mergedPdf.setTitle('Genesis: The Role Playing Game — Original Canon Edition');
+    mergedPdf.setAuthor('Inkeptum Ultra Visio');
+    mergedPdf.setSubject('Classic 1988 Two-Column Print-Ready Rulebook');
+
+    const fontBold = await mergedPdf.embedFont(StandardFonts.HelveticaBold);
+    const fontRegular = await mergedPdf.embedFont(StandardFonts.Helvetica);
+    const fontSerif = await mergedPdf.embedFont(StandardFonts.TimesRoman);
+
+    // 1. Render Cover + Table of Contents (no running header/thumb tab)
+    currentHtml = buildFrontMatterHtml(baseUrl);
+    await page.goto(`${baseUrl}/render.html`, { waitUntil: 'networkidle', timeout: 60000 });
+    const frontBytes = await page.pdf({
       format: 'Letter',
       printBackground: true,
-      displayHeaderFooter: true,
-      headerTemplate:
-        '<div style="width:100%;font-family:Helvetica,Arial,sans-serif;font-size:7pt;color:#666666;text-align:center;letter-spacing:0.12em;padding:0 0.65in;">GENESIS: THE ROLE PLAYING GAME &mdash; ORIGINAL CANON EDITION</div>',
-      footerTemplate:
-        '<div style="width:100%;font-family:Helvetica,Arial,sans-serif;font-size:7.5pt;color:#555555;display:flex;justify-content:space-between;padding:0 0.65in;"><span>&copy; Inkeptum Ultra Visio &bull; genesisrpg.com</span><span>Page <span class="pageNumber"></span> of <span class="totalPages"></span></span></div>',
-      margin: {
-        top: '0.72in',
-        bottom: '0.72in',
-        left: '0.65in',
-        right: '0.65in'
-      }
+      displayHeaderFooter: false,
+      margin: { top: '0.72in', bottom: '0.72in', left: '0.65in', right: '0.65in' }
     });
+    await appendPdfBytes(mergedPdf, frontBytes);
 
+    let totalChapters = 0;
+    let totalImages = 0;
+    let totalOptimized = 0;
+    let totalRemoved = 0;
+    const allBroken = [];
+
+    // 2. Render each Part Divider + Chapters with authentic 1988 chrome
+    for (const part of BOOK_PARTS) {
+      currentHtml = buildPartDividerHtml(part);
+      await page.goto(`${baseUrl}/render.html`, { waitUntil: 'networkidle', timeout: 60000 });
+      const dividerBytes = await page.pdf({
+        format: 'Letter',
+        printBackground: true,
+        displayHeaderFooter: false,
+        margin: { top: '0.72in', bottom: '0.72in', left: '0.65in', right: '0.65in' }
+      });
+      await appendPdfBytes(mergedPdf, dividerBytes);
+
+      let pageInPart = 1;
+
+      for (const ch of part.chapters) {
+        const fullPath = path.join(srcDir, ch.file);
+        if (!fs.existsSync(fullPath)) {
+          throw new Error(`Missing canonical chapter file: ${ch.file}`);
+        }
+        const raw = fs.readFileSync(fullPath, 'utf8');
+        const { meta, body } = stripFrontmatter(raw);
+        const chapterTitle = ch.title || meta.title || ch.file;
+        const layoutMode = ch.layout || 'two-col';
+
+        const normalizedBody = body
+          .replace(/(src=["'])(?:\.\.\/)+images\//gi, `$1${baseUrl}/images/`)
+          .replace(/(src=["'])\/images\//gi, `$1${baseUrl}/images/`)
+          .replace(/loading=["']lazy["']/gi, 'loading="eager"');
+
+        const isRaceChapter = ch.file.startsWith('centia/races/');
+        const isFullPageSheets = layoutMode === 'full-page-sheets';
+
+        if (isFullPageSheets) {
+          currentHtml = buildFullPageSheetsHtml(baseUrl, normalizedBody);
+          await page.goto(`${baseUrl}/render.html`, { waitUntil: 'networkidle', timeout: 90000 });
+          const sheetImgs = await page.evaluate(async () => {
+            const imgs = Array.from(document.querySelectorAll('img'));
+            let optimized = 0;
+            const MAX_DIM = 1600;
+            for (const img of imgs) {
+              if (!img.complete || img.naturalWidth === 0) continue;
+              try {
+                const scale = Math.min(1, MAX_DIM / Math.max(img.naturalWidth, img.naturalHeight));
+                const tw = Math.max(1, Math.round(img.naturalWidth * scale));
+                const th = Math.max(1, Math.round(img.naturalHeight * scale));
+                const canvas = document.createElement('canvas');
+                canvas.width = tw;
+                canvas.height = th;
+                const ctx = canvas.getContext('2d');
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, 0, tw, th);
+                ctx.drawImage(img, 0, 0, tw, th);
+                img.src = canvas.toDataURL('image/jpeg', 0.85);
+                optimized++;
+              } catch {
+                // Keep original
+              }
+            }
+            await Promise.all(
+              imgs.map((img) => (img.decode ? img.decode().catch(() => {}) : Promise.resolve()))
+            );
+            return { images: imgs.length, optimizedImages: optimized };
+          });
+          totalChapters++;
+          totalImages += sheetImgs.images;
+          totalOptimized += sheetImgs.optimizedImages;
+
+          const sheetBytes = await page.pdf({
+            format: 'Letter',
+            printBackground: true,
+            displayHeaderFooter: false,
+            margin: { top: '0in', bottom: '0in', left: '0in', right: '0in' }
+          });
+
+          const addedCount = await appendPdfBytes(mergedPdf, sheetBytes);
+          pageInPart += addedCount;
+          continue;
+        }
+
+        currentHtml = buildChapterHtml(baseUrl, normalizedBody, layoutMode, isRaceChapter);
+        await page.goto(`${baseUrl}/render.html`, { waitUntil: 'networkidle', timeout: 90000 });
+
+        const stats = await cleanAndOptimizeDom(page, layoutMode === 'two-col');
+        if (!stats.hasContent) {
+          continue;
+        }
+        totalChapters++;
+        totalImages += stats.images;
+        totalOptimized += stats.optimizedImages;
+        totalRemoved += stats.removedWidgets;
+        allBroken.push(...stats.brokenImages);
+
+        const chapterBytes = await page.pdf({
+          format: 'Letter',
+          printBackground: true,
+          displayHeaderFooter: true,
+          headerTemplate: buildChapterHeaderTemplate(chapterTitle, part.tabLabel),
+          footerTemplate: '<div></div>',
+          margin: {
+            top: '1.04in',
+            bottom: '0.76in',
+            left: '0.86in',
+            right: '0.68in'
+          }
+        });
+
+        await appendPdfBytes(mergedPdf, chapterBytes, (pdfPage) => {
+          stamp1988PageChrome(pdfPage, {
+            partNum: part.partNum,
+            tabLabel: part.tabLabel,
+            pageInPart,
+            fontBold,
+            fontRegular,
+            fontSerif
+          });
+          pageInPart++;
+        });
+      }
+    }
+
+    const finalBytes = await mergedPdf.save({ useObjectStreams: true });
+    const outPath = path.join(outDir, pdfFilename);
+    fs.writeFileSync(outPath, finalBytes);
     fs.copyFileSync(outPath, path.join(publicOutDir, pdfFilename));
-    const sizeMb = (fs.statSync(outPath).size / (1024 * 1024)).toFixed(2);
+
+    const sizeMb = (finalBytes.length / (1024 * 1024)).toFixed(2);
+    console.log(
+      `Assembled ${totalChapters} canon chapters (${mergedPdf.getPageCount()} pages), ${totalImages} images (${totalOptimized} print-optimized JPEGs, stripped ${totalRemoved} web/machina widgets).`
+    );
+    if (allBroken.length > 0) {
+      console.warn('Removed unreachable legacy images:', allBroken);
+    }
     console.log(`Generated ${outPath} (${sizeMb} MB)`);
   } finally {
     await browser.close();
