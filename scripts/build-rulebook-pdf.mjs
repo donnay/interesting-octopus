@@ -911,8 +911,8 @@ async function cleanAndOptimizeDom(page, isTwoCol) {
       const w = img.naturalWidth;
       const h = img.naturalHeight;
 
-      // Explicit full-page-width illustrations (e.g. Thermozine / "We have the biotechnology" cartoon)
-      const isForcedFullWidth = /Wehavethebiotechnology\./i.test(img.src);
+      // Explicit full-page-width illustrations (e.g. Thermozine cartoon & Combat Example "Noel" cartoon)
+      const isForcedFullWidth = /(?:Wehavethebiotechnology|Noel)\./i.test(img.src);
       // Explicit full-column-height portrait illustrations (e.g. Character Generation eye-patch portrait on 2-10)
       if (/Genesis-v2-Scan-178\./i.test(img.src)) {
         img.classList.add('tall-column-plate');
