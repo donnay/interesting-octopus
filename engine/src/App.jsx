@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useState, useEffect } from 'react';
+import React, { Suspense, lazy, useState, useEffect, useRef } from 'react';
 import { Routes, Route, useNavigate, useLocation, useParams, useSearchParams } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import SiteHeader from './components/SiteHeader';
@@ -269,6 +269,7 @@ function AppContent() {
   const [tutorialState, setTutorialState] = useState(() => loadTutorialState());
   const [tutorialMode, setTutorialMode] = useState(null); // null | 'welcome' | 'jit' | 'tour' | 'hub'
   const [tourIndex, setTourIndex] = useState(0);
+  const lastTrackedTutorialKeyRef = useRef('');
   const tutorialToolId = resolveTutorialToolId(location.pathname);
 
   const isTutorialSuppressed =
@@ -299,18 +300,73 @@ function AppContent() {
     tutorialMode
   ]);
 
+  // GA4 screen/step impression tracking (deduplicated per active tutorial surface)
+  useEffect(() => {
+    if (!tutorialMode || isTutorialSuppressed) {
+      lastTrackedTutorialKeyRef.current = '';
+      return;
+    }
+    const activeStop = tutorialMode === 'tour' ? TUTORIAL_STOPS[tourIndex] : null;
+    const key =
+      tutorialMode === 'tour'
+        ? `tour:${tourIndex}:${activeStop?.id || ''}`
+        : `${tutorialMode}:${tutorialToolId || ''}`;
+    if (lastTrackedTutorialKeyRef.current === key) return;
+    lastTrackedTutorialKeyRef.current = key;
+
+    if (tutorialMode === 'welcome') {
+      trackEvent('machina_tutorial_welcome_view', {
+        tool_id: tutorialToolId || 'generator'
+      });
+    } else if (tutorialMode === 'jit' && tutorialToolId) {
+      trackEvent('machina_tutorial_step', {
+        mode: 'jit',
+        tool_id: tutorialToolId,
+        step_index: TUTORIAL_STOPS.findIndex((s) => s.id === tutorialToolId) + 1,
+        action: 'view'
+      });
+    } else if (tutorialMode === 'tour' && activeStop) {
+      trackEvent('machina_tutorial_step', {
+        mode: 'tour',
+        tool_id: activeStop.id,
+        step_index: tourIndex + 1,
+        action: 'view'
+      });
+    }
+  }, [tutorialMode, tourIndex, tutorialToolId, isTutorialSuppressed]);
+
   const markToolSeen = (toolId, extra = {}) => {
     setTutorialState((prev) => {
+      const wasAllSeen = prev.seenTools.length >= TUTORIAL_STOPS.length;
       const seenTools = toolId && !prev.seenTools.includes(toolId)
         ? [...prev.seenTools, toolId]
         : prev.seenTools;
       const next = { ...prev, ...extra, seenTools };
       saveTutorialState(next);
+      if (!wasAllSeen && seenTools.length >= TUTORIAL_STOPS.length) {
+        trackEvent('tutorial_complete', {
+          mode: tutorialMode === 'tour' ? 'tour' : 'jit',
+          seen_count: seenTools.length
+        });
+      }
       return next;
     });
   };
 
+  const handleOpenTutorialHub = (source = 'context_bar') => {
+    trackEvent('machina_tutorial_hub_open', {
+      source,
+      seen_count: tutorialState.seenTools.length
+    });
+    setTutorialMode('hub');
+  };
+
   const handleEnableJit = () => {
+    trackEvent('tutorial_begin', {
+      mode: 'jit',
+      entry_point: 'welcome_modal',
+      tool_id: tutorialToolId || 'generator'
+    });
     setTutorialState((prev) => {
       const next = { ...prev, hasSeenWelcome: true, jitEnabled: true };
       saveTutorialState(next);
@@ -320,6 +376,12 @@ function AppContent() {
   };
 
   const handleSkipWelcome = () => {
+    trackEvent('machina_tutorial_step', {
+      mode: 'welcome',
+      tool_id: tutorialToolId || 'generator',
+      step_index: 0,
+      action: 'skip'
+    });
     setTutorialState((prev) => {
       const next = { ...prev, hasSeenWelcome: true, jitEnabled: false };
       saveTutorialState(next);
@@ -329,7 +391,13 @@ function AppContent() {
   };
 
   const handleStartTour = () => {
+    const entryPoint = tutorialMode === 'hub' ? 'tour_hub' : 'welcome_modal';
     const first = TUTORIAL_STOPS[0];
+    trackEvent('tutorial_begin', {
+      mode: 'tour',
+      entry_point: entryPoint,
+      tool_id: first.id
+    });
     markToolSeen(first.id, { hasSeenWelcome: true });
     setTourIndex(0);
     setTutorialMode('tour');
@@ -339,6 +407,12 @@ function AppContent() {
   const handleTourStep = (nextIdx) => {
     const clamped = Math.max(0, Math.min(nextIdx, TUTORIAL_STOPS.length - 1));
     const stop = TUTORIAL_STOPS[clamped];
+    trackEvent('machina_tutorial_step', {
+      mode: 'tour',
+      tool_id: stop.id,
+      step_index: clamped + 1,
+      action: clamped >= tourIndex ? 'next' : 'back'
+    });
     markToolSeen(stop.id, { hasSeenWelcome: true });
     setTourIndex(clamped);
     navigate(stop.route);
@@ -346,15 +420,40 @@ function AppContent() {
 
   const handleDismissTutorialCard = () => {
     if (tutorialMode === 'jit' && tutorialToolId) {
+      trackEvent('machina_tutorial_step', {
+        mode: 'jit',
+        tool_id: tutorialToolId,
+        step_index: TUTORIAL_STOPS.findIndex((s) => s.id === tutorialToolId) + 1,
+        action: 'got_it'
+      });
       markToolSeen(tutorialToolId);
     } else if (tutorialMode === 'tour') {
       const stop = TUTORIAL_STOPS[tourIndex];
       if (stop) markToolSeen(stop.id);
+      if (tourIndex === TUTORIAL_STOPS.length - 1) {
+        trackEvent('tutorial_complete', {
+          mode: 'tour',
+          seen_count: Math.min(TUTORIAL_STOPS.length, tutorialState.seenTools.length + 1)
+        });
+      } else {
+        trackEvent('machina_tutorial_step', {
+          mode: 'tour',
+          tool_id: stop?.id || 'unknown',
+          step_index: tourIndex + 1,
+          action: 'skip'
+        });
+      }
     }
     setTutorialMode(null);
   };
 
   const handleJumpToTutorialTool = (stop) => {
+    trackEvent('machina_tutorial_step', {
+      mode: 'jit',
+      tool_id: stop.id,
+      step_index: TUTORIAL_STOPS.findIndex((s) => s.id === stop.id) + 1,
+      action: 'jump'
+    });
     setTutorialState((prev) => {
       const next = { ...prev, hasSeenWelcome: true };
       saveTutorialState(next);
@@ -365,6 +464,7 @@ function AppContent() {
   };
 
   const handleToggleJit = (enabled) => {
+    trackEvent('machina_tutorial_jit_toggle', { enabled: Boolean(enabled) });
     setTutorialState((prev) => {
       const next = { ...prev, hasSeenWelcome: true, jitEnabled: enabled };
       saveTutorialState(next);
@@ -373,6 +473,9 @@ function AppContent() {
   };
 
   const handleResetTips = () => {
+    trackEvent('machina_tutorial_reset', {
+      previous_seen_count: tutorialState.seenTools.length
+    });
     const fresh = resetTutorialState();
     setTutorialState(fresh);
     setTutorialMode(tutorialToolId ? 'jit' : null);
@@ -582,7 +685,7 @@ function AppContent() {
         <div className="inner">
           <MachinaContextBar
             pathname={location.pathname}
-            onOpenTutorial={() => setTutorialMode('hub')}
+            onOpenTutorial={() => handleOpenTutorialHub('context_bar')}
           />
           <Suspense fallback={<RouteLoadingFallback />}>
             <Routes>
@@ -788,7 +891,7 @@ function AppContent() {
       )}
 
       {/* Site Footer matching genesisrpg.com */}
-      <SiteFooter onOpenTutorial={() => setTutorialMode('hub')} />
+      <SiteFooter onOpenTutorial={() => handleOpenTutorialHub('footer')} />
 
       {/* Just-in-Time Machina Tutorial (Welcome Modal, Coach Cards, Tutorial Hub) */}
       <MachinaTutorial
@@ -801,7 +904,7 @@ function AppContent() {
         onSkipWelcome={handleSkipWelcome}
         onDismissCard={handleDismissTutorialCard}
         onTourStep={handleTourStep}
-        onOpenHub={() => setTutorialMode('hub')}
+        onOpenHub={() => handleOpenTutorialHub('jit_card')}
         onCloseHub={() => setTutorialMode(null)}
         onJumpToTool={handleJumpToTutorialTool}
         onToggleJit={handleToggleJit}
