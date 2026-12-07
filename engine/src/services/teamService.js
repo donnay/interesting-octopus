@@ -1,4 +1,5 @@
-import { db } from '../firebase';
+import { db, functions } from '../firebase';
+import { httpsCallable } from 'firebase/functions';
 import {
   collection,
   doc,
@@ -483,7 +484,20 @@ export async function inviteUserToTeam(teamId, inviterUser, targetEmail) {
   });
 
   invalidateTeamCaches(teamId);
-  return newInvitation;
+
+  // Trigger Mailgun email notification via authenticated Cloud Function
+  let emailSent = false;
+  let emailError = null;
+  try {
+    const callSendInvite = httpsCallable(functions, 'sendTeamInviteEmail');
+    await callSendInvite({ teamId, targetEmail: normalizedEmail });
+    emailSent = true;
+  } catch (err) {
+    console.warn('Team invite saved in Firestore, but email delivery failed:', err);
+    emailError = err?.message || 'Email delivery failed.';
+  }
+
+  return { ...newInvitation, emailSent, emailError };
 }
 
 export async function cancelInvitation(teamId, invitationId) {

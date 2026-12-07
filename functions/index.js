@@ -20,6 +20,7 @@ const {
 } = require("./ga4MeasurementProtocol");
 
 const { createSendContactEmail } = require("./src/contact");
+const { createSendTeamInviteEmail } = require("./src/teamInviteEmail");
 const { createShareHandlers } = require("./src/shareMeta");
 const { createPublicDirectoryFeed } = require("./src/directoryFeed");
 const { createAdminHandlers } = require("./src/adminCleanup");
@@ -39,6 +40,13 @@ const mailgun = new Mailgun(formData);
 
 exports.sendContactEmail = createSendContactEmail({
   functions,
+  mailgun,
+  sendServerGa4Event
+});
+
+exports.sendTeamInviteEmail = createSendTeamInviteEmail({
+  functions,
+  admin,
   mailgun,
   sendServerGa4Event
 });

@@ -470,20 +470,27 @@ export default function TeamsDirectory({ onSelectCharacter, onOpenAuth, initialT
 
     setInviteStatus('Transmitting invitation...');
     try {
-      const newInv = await inviteUserToTeam(selectedTeam.id, user, inviteEmail.trim());
+      const { emailSent, emailError, ...storedInv } = await inviteUserToTeam(selectedTeam.id, user, inviteEmail.trim());
       const updated = {
         ...selectedTeam,
-        invitations: [...(selectedTeam.invitations || []), newInv]
+        invitations: [...(selectedTeam.invitations || []), storedInv]
       };
       setSelectedTeam(updated);
       setTeams(prev => prev.map(t => t.id === updated.id ? updated : t));
-      trackEvent('squad_invite_send', { engine_module: 'teams' });
-      setInviteStatus(`Invitation successfully transmitted to ${inviteEmail.trim()}!`);
-      setInviteEmail('');
-      setTimeout(() => {
-        setIsInviteOpen(false);
-        setInviteStatus('');
-      }, 2000);
+      trackEvent('squad_invite_send', { engine_module: 'teams', email_sent: Boolean(emailSent) });
+      if (emailSent) {
+        setInviteStatus(`Invitation saved & email sent to ${inviteEmail.trim()}!`);
+        setInviteEmail('');
+        setTimeout(() => {
+          setIsInviteOpen(false);
+          setInviteStatus('');
+        }, 2000);
+      } else {
+        setInviteStatus(
+          `In-app invitation saved for ${inviteEmail.trim()}, but email delivery failed (${emailError || 'mail service error'}). They can still accept by signing in at genesisrpg.com/machina/teams.`
+        );
+        setInviteEmail('');
+      }
     } catch (err) {
       console.error('Invite error:', err);
       setInviteStatus(`Error: ${err.message}`);

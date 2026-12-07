@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+### Added
+- **Squad Invitation Email Delivery via Mailgun** (`functions/src/teamInviteEmail.js`, `functions/index.js`, `functions/test/functions.test.js`, `engine/src/services/teamService.js`, `engine/src/components/TeamsDirectory.jsx`):
+  - Added the authenticated callable Cloud Function `sendTeamInviteEmail` verifying registered (non-anonymous) team-owner or staff clearance plus a matching pending invitation in Firestore before dispatching a branded HTML + plain-text Mailgun invitation email with a direct link to `/machina/teams`.
+  - Updated `inviteUserToTeam()` and `TeamsDirectory` to invoke `sendTeamInviteEmail` and accurately report email delivery vs. in-app fallback status.
+
 ## [1.47.0] - 2026-12-07
 
 ### Added

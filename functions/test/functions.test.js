@@ -8,6 +8,7 @@ const {
   resolveImageResponse
 } = require("../src/shared");
 const { createSendContactEmail } = require("../src/contact");
+const { createSendTeamInviteEmail } = require("../src/teamInviteEmail");
 const { createShareHandlers } = require("../src/shareMeta");
 const { createPublicDirectoryFeed } = require("../src/directoryFeed");
 const { createAdminHandlers } = require("../src/adminCleanup");
@@ -424,4 +425,115 @@ test("sendContactEmail emits contact_form_error when Mailgun rejects", async () 
   assert.equal(gaEvents.length, 1);
   assert.equal(gaEvents[0].name, "contact_form_error");
   assert.equal(gaEvents[0].params.http_status, 503);
+});
+
+test("sendTeamInviteEmail enforces auth, ownership, pending invite, and sends via Mailgun", async () => {
+  const mockFn = createMockFunctions();
+  const sentMessages = [];
+  const gaEvents = [];
+
+  const mockAdmin = {
+    firestore: () => ({
+      collection: () => ({
+        doc: (id) => ({
+          get: async () => ({
+            exists: id === "team-1",
+            data: () => ({
+              name: "E.S. Icarus Boarding Squad",
+              ownerId: "owner-uid",
+              invitations: [
+                {
+                  id: "inv_1",
+                  targetEmail: "recruit@example.com",
+                  invitedBy: "leader@genesisrpg.com",
+                  status: "pending"
+                }
+              ]
+            })
+          })
+        })
+      })
+    })
+  };
+
+  const fn = createSendTeamInviteEmail({
+    functions: mockFn,
+    admin: mockAdmin,
+    mailgun: {
+      client: () => ({
+        messages: {
+          create: async (domain, msg) => {
+            sentMessages.push({ domain, msg });
+            return { id: "mg-invite-123" };
+          }
+        }
+      })
+    },
+    sendServerGa4Event: async (_req, name, params) => gaEvents.push({ name, params })
+  });
+
+  process.env.MAILGUN_API_KEY = "test-key";
+  process.env.MAILGUN_DOMAIN = "mg.genesisrpg.com";
+
+  // 1. Unauthenticated caller rejected
+  await assert.rejects(
+    () => fn._handler({ teamId: "team-1", targetEmail: "recruit@example.com" }, {}),
+    (err) => err.code === "unauthenticated"
+  );
+
+  // 2. Anonymous caller rejected
+  await assert.rejects(
+    () =>
+      fn._handler(
+        { teamId: "team-1", targetEmail: "recruit@example.com" },
+        { auth: { uid: "anon-1", token: { firebase: { sign_in_provider: "anonymous" } } } }
+      ),
+    (err) => err.code === "permission-denied"
+  );
+
+  // 3. Non-owner caller rejected
+  await assert.rejects(
+    () =>
+      fn._handler(
+        { teamId: "team-1", targetEmail: "recruit@example.com" },
+        { auth: { uid: "other-uid", token: { email: "other@example.com", firebase: { sign_in_provider: "password" } } } }
+      ),
+    (err) => err.code === "permission-denied"
+  );
+
+  // 4. Missing pending invitation rejected
+  await assert.rejects(
+    () =>
+      fn._handler(
+        { teamId: "team-1", targetEmail: "uninvited@example.com" },
+        { auth: { uid: "owner-uid", token: { email: "leader@genesisrpg.com", firebase: { sign_in_provider: "google.com" } } } }
+      ),
+    (err) => err.code === "failed-precondition"
+  );
+
+  // 5. Valid owner + matching pending invitation sends Mailgun email & logs GA4 event
+  const res = await fn._handler(
+    { teamId: "team-1", targetEmail: "RECRUIT@example.com" },
+    {
+      auth: {
+        uid: "owner-uid",
+        token: {
+          name: "Captain Vance",
+          email: "leader@genesisrpg.com",
+          firebase: { sign_in_provider: "google.com" }
+        }
+      },
+      rawRequest: {}
+    }
+  );
+
+  assert.deepEqual(res, { success: true, id: "mg-invite-123" });
+  assert.equal(sentMessages.length, 1);
+  assert.equal(sentMessages[0].domain, "mg.genesisrpg.com");
+  assert.deepEqual(sentMessages[0].msg.to, ["recruit@example.com"]);
+  assert.match(sentMessages[0].msg.subject, /E\.S\. Icarus Boarding Squad/);
+  assert.match(sentMessages[0].msg.html, /https:\/\/genesisrpg\.com\/machina\/teams/);
+  assert.equal(sentMessages[0].msg["h:Reply-To"], "leader@genesisrpg.com");
+  assert.equal(gaEvents.length, 1);
+  assert.equal(gaEvents[0].name, "squad_invite_email_sent");
 });
