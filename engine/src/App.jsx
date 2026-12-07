@@ -4,7 +4,15 @@ import { AuthProvider, useAuth } from './context/AuthContext';
 import SiteHeader from './components/SiteHeader';
 import SiteFooter from './components/SiteFooter';
 import MachinaContextBar from './components/MachinaContextBar';
+import MachinaTutorial from './components/MachinaTutorial';
 import FloatingDiceTray from './components/FloatingDiceTray';
+import {
+  TUTORIAL_STOPS,
+  loadTutorialState,
+  saveTutorialState,
+  resetTutorialState,
+  resolveTutorialToolId
+} from './data/machinaTutorial';
 import { setUserProperties, trackEnginePageView, trackEvent } from './utils/analytics';
 
 const AuthModal = lazy(() => import('./components/AuthModal'));
@@ -257,6 +265,118 @@ function AppContent() {
   const currentPath = location.pathname.replace(/^\//, '') || 'generator';
   const activeTab = currentPath.split('/')[0] || 'generator';
 
+  // Just-in-Time Machina Tutorial state (localStorage only)
+  const [tutorialState, setTutorialState] = useState(() => loadTutorialState());
+  const [tutorialMode, setTutorialMode] = useState(null); // null | 'welcome' | 'jit' | 'tour' | 'hub'
+  const [tourIndex, setTourIndex] = useState(0);
+  const tutorialToolId = resolveTutorialToolId(location.pathname);
+
+  const isTutorialSuppressed =
+    (activeTab === 'dice' && searchParams.get('popup') === '1') ||
+    activeTab === 'share' ||
+    activeTab === 'admin';
+
+  useEffect(() => {
+    if (isTutorialSuppressed) return;
+    if (!tutorialState.hasSeenWelcome) {
+      setTutorialMode('welcome');
+      return;
+    }
+    if (tutorialMode === 'tour' || tutorialMode === 'hub') return;
+    if (tutorialState.jitEnabled && tutorialToolId && !tutorialState.seenTools.includes(tutorialToolId)) {
+      setTutorialMode('jit');
+    } else if (tutorialMode === 'jit') {
+      setTutorialMode(null);
+    }
+  }, [
+    location.pathname,
+    isTutorialSuppressed,
+    tutorialState.hasSeenWelcome,
+    tutorialState.jitEnabled,
+    tutorialState.seenTools,
+    tutorialToolId,
+    tutorialMode
+  ]);
+
+  const markToolSeen = (toolId, extra = {}) => {
+    setTutorialState((prev) => {
+      const seenTools = toolId && !prev.seenTools.includes(toolId)
+        ? [...prev.seenTools, toolId]
+        : prev.seenTools;
+      const next = { ...prev, ...extra, seenTools };
+      saveTutorialState(next);
+      return next;
+    });
+  };
+
+  const handleEnableJit = () => {
+    setTutorialState((prev) => {
+      const next = { ...prev, hasSeenWelcome: true, jitEnabled: true };
+      saveTutorialState(next);
+      return next;
+    });
+    setTutorialMode(tutorialToolId ? 'jit' : null);
+  };
+
+  const handleSkipWelcome = () => {
+    setTutorialState((prev) => {
+      const next = { ...prev, hasSeenWelcome: true, jitEnabled: false };
+      saveTutorialState(next);
+      return next;
+    });
+    setTutorialMode(null);
+  };
+
+  const handleStartTour = () => {
+    const first = TUTORIAL_STOPS[0];
+    markToolSeen(first.id, { hasSeenWelcome: true });
+    setTourIndex(0);
+    setTutorialMode('tour');
+    navigate(first.route);
+  };
+
+  const handleTourStep = (nextIdx) => {
+    const clamped = Math.max(0, Math.min(nextIdx, TUTORIAL_STOPS.length - 1));
+    const stop = TUTORIAL_STOPS[clamped];
+    markToolSeen(stop.id, { hasSeenWelcome: true });
+    setTourIndex(clamped);
+    navigate(stop.route);
+  };
+
+  const handleDismissTutorialCard = () => {
+    if (tutorialMode === 'jit' && tutorialToolId) {
+      markToolSeen(tutorialToolId);
+    } else if (tutorialMode === 'tour') {
+      const stop = TUTORIAL_STOPS[tourIndex];
+      if (stop) markToolSeen(stop.id);
+    }
+    setTutorialMode(null);
+  };
+
+  const handleJumpToTutorialTool = (stop) => {
+    setTutorialState((prev) => {
+      const next = { ...prev, hasSeenWelcome: true };
+      saveTutorialState(next);
+      return next;
+    });
+    navigate(stop.route);
+    setTutorialMode('jit');
+  };
+
+  const handleToggleJit = (enabled) => {
+    setTutorialState((prev) => {
+      const next = { ...prev, hasSeenWelcome: true, jitEnabled: enabled };
+      saveTutorialState(next);
+      return next;
+    });
+  };
+
+  const handleResetTips = () => {
+    const fresh = resetTutorialState();
+    setTutorialState(fresh);
+    setTutorialMode(tutorialToolId ? 'jit' : null);
+  };
+
   // Sync theme with document class and localStorage
   useEffect(() => {
     const isDark = theme === 'theme-dark';
@@ -459,7 +579,10 @@ function AppContent() {
       {/* Main Content Area via React Router Routes */}
       <main className="flex-1 outer py-8">
         <div className="inner">
-          <MachinaContextBar pathname={location.pathname} />
+          <MachinaContextBar
+            pathname={location.pathname}
+            onOpenTutorial={() => setTutorialMode('hub')}
+          />
           <Suspense fallback={<RouteLoadingFallback />}>
             <Routes>
             <Route
@@ -664,7 +787,25 @@ function AppContent() {
       )}
 
       {/* Site Footer matching genesisrpg.com */}
-      <SiteFooter />
+      <SiteFooter onOpenTutorial={() => setTutorialMode('hub')} />
+
+      {/* Just-in-Time Machina Tutorial (Welcome Modal, Coach Cards, Tutorial Hub) */}
+      <MachinaTutorial
+        mode={tutorialMode}
+        activeToolId={tutorialToolId}
+        tourIndex={tourIndex}
+        tutorialState={tutorialState}
+        onStartTour={handleStartTour}
+        onEnableJit={handleEnableJit}
+        onSkipWelcome={handleSkipWelcome}
+        onDismissCard={handleDismissTutorialCard}
+        onTourStep={handleTourStep}
+        onOpenHub={() => setTutorialMode('hub')}
+        onCloseHub={() => setTutorialMode(null)}
+        onJumpToTool={handleJumpToTutorialTool}
+        onToggleJit={handleToggleJit}
+        onResetTips={handleResetTips}
+      />
 
       {/* Persistent Draggable Floating Dice Tray */}
       <FloatingDiceTray suppressed={isDicePopupWindow} />

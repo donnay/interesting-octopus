@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { BookOpen } from 'lucide-react';
+import { BookOpen, Compass } from 'lucide-react';
 
 const TOOL_CONTEXT_MAP = {
   generator: {
@@ -128,7 +128,7 @@ export function resolveMachinaContext(pathname = '/') {
   return TOOL_CONTEXT_MAP[firstSegment] || TOOL_CONTEXT_MAP.generator;
 }
 
-export default function MachinaContextBar({ pathname }) {
+export default function MachinaContextBar({ pathname, onOpenTutorial }) {
   const ctx = resolveMachinaContext(pathname);
 
   return (
@@ -149,14 +149,27 @@ export default function MachinaContextBar({ pathname }) {
         </ol>
       </nav>
 
-      <a
-        href={ctx.rulebookUrl}
-        className="machina-rulebook-link"
-        title={`Open Rulebook Reference: ${ctx.rulebookLabel}`}
-      >
-        <BookOpen className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-        <span>Rulebook Reference: {ctx.rulebookLabel} &rarr;</span>
-      </a>
+      <div className="flex items-center gap-2 flex-wrap">
+        {onOpenTutorial && (
+          <button
+            type="button"
+            onClick={onOpenTutorial}
+            className="machina-rulebook-link cursor-pointer"
+            title="Open Caudex Machina Tutorial & Guided Tour"
+          >
+            <Compass className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+            <span>? Tour</span>
+          </button>
+        )}
+        <a
+          href={ctx.rulebookUrl}
+          className="machina-rulebook-link"
+          title={`Open Rulebook Reference: ${ctx.rulebookLabel}`}
+        >
+          <BookOpen className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+          <span>Rulebook Reference: {ctx.rulebookLabel} &rarr;</span>
+        </a>
+      </div>
     </div>
   );
 }

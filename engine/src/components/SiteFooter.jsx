@@ -2,7 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { openFloatingDiceTray } from '../services/rollLogService';
 
-export default function SiteFooter() {
+export default function SiteFooter({ onOpenTutorial }) {
   return (
     <footer id="colophon" className="site-footer outer">
       <div className="inner">
@@ -175,6 +175,17 @@ export default function SiteFooter() {
                 <li>
                   <a href="/regulum/about/mcp/index.html">MCP &amp; Agent API</a>
                 </li>
+                {onOpenTutorial && (
+                  <li>
+                    <button
+                      type="button"
+                      onClick={onOpenTutorial}
+                      className="text-left hover:underline bg-transparent border-0 p-0 cursor-pointer text-inherit font-inherit"
+                    >
+                      Machina Tutorial &amp; Tour
+                    </button>
+                  </li>
+                )}
               </ul>
             </div>
           </div>
