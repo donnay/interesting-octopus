@@ -6,9 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+## [1.47.0] - 2026-12-07
+
 ### Added
 - **Just-in-Time Caudex Machina Tutorial & Guided Tour** (`engine/src/data/machinaTutorial.js`, `engine/src/components/MachinaTutorial.jsx`, `engine/src/components/MachinaContextBar.jsx`, `engine/src/components/SiteFooter.jsx`, `engine/src/App.jsx`, `engine/src/components/__tests__/MachinaTutorial.test.jsx`):
-  - Added a first-visit Welcome Modal on `/machina/` (suppressed on `?popup=1` dice tray pop-outs, `/share/`, and `/admin`) offering **Just-in-Time Tips as I Explore**, a **2-Minute Guided Tour**, or **Skip for now**.
+  - Added a first-visit Welcome Modal on `/machina/` (suppressed on `?popup=1` dice tray pop-outs, `/share/`, `/character/`, and `/admin`) offering **Just-in-Time Tips as I Explore**, a **2-Minute Guided Tour**, or **Skip for now**.
   - Added non-blocking floating bottom-right coach cards covering all 12 `/machina/` tools (*Character Generator*, *Manual Creator*, *Vault*, *Outfitter & Shop*, *Squads*, *Personalities*, *Adventure Setup*, *Character Life*, *Combat Wizard*, *Flight Calculator*, *Dice Tray*, and *AI Key & MCP Agent API*) with `localStorage` persistence.
   - Added a **`? Tour`** button in `MachinaContextBar` and **`Machina Tutorial & Tour`** link in `SiteFooter` to open the Tutorial Hub anytime, track explored tools, restart the Guided Tour, or reset all tips.
   - Instrumented all tutorial screens and actions with zero-PII GA4 telemetry (`tutorial_begin`, `tutorial_complete`, `machina_tutorial_welcome_view`, `machina_tutorial_step`, `machina_tutorial_hub_open`, `machina_tutorial_jit_toggle`, and `machina_tutorial_reset`).
@@ -16,6 +18,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
   - Hosted two standalone, mobile-first non-canon QR-code tabletop aids via Eleventy passthrough at `https://genesisrpg.com/play/` (*MOTHER OS v3.88 Tabletop QR Terminal & Dice Deck*) and `https://genesisrpg.com/uplink/` (*UPLINK: Welcome to Caudex Machina*).
   - Added two non-canon cassette-zine mini-adventure pages under `Caudex Regulum → Adventures` (`hideCanonPrintBar: true`, excluded from the Original Canon Rulebook PDF): **GENESIS Tape 01 — Dead Signal at Sedna Zine & Crew Kit** (nested under *Sedna Rendezvous*, with printable Zine PDF & Retail Cassette J-Card PDF) and **GENESIS Tape 02 — The Andromedian Rose Zine & Crew Kit** (nested under *The Andromedian Rose*, with printable Zine PDF).
   - Extended `getBreadcrumbs()` in `src/_data/binderPages.js` to support 4-level nested pages (`Home › Caudex Regulum › Adventures › <Adventure> › <Tape Zine>`).
+- **Privacy Policy & Terms of Service under About (#186)** (`src/regulum/about/privacy/index.md`, `src/regulum/about/terms/index.md`, `src/regulum/about/index.html`, `src/_includes/partials/regulum-sidebar.njk`, `src/_data/binderPages.js`, `src/_includes/partials/footer.njk`, `engine/src/components/SiteFooter.jsx`, `firebase.json`): Moved Privacy Policy and Terms of Service into `Caudex Regulum → About` (`layouts/regulum.njk` with breadcrumbs & sidebar) while keeping `https://genesisrpg.com/privacy` and `https://genesisrpg.com/terms` served as HTTP 200 via Firebase Hosting rewrites for OAuth branding.
+- **Donate Page under About** (`src/regulum/about/donate/index.html`, `src/regulum/about/index.html`, `src/_includes/partials/regulum-sidebar.njk`, `src/_data/binderPages.js`): Added a discrete `Donate` page under `Caudex Regulum → About` with a PayPal link to `kevin@theengine.com`.
 
 ### Changed
 - **Performance, Security & Slow-Connection UX Pass** (`.eleventy.js`, `firebase.json`, `src/sw.js`, `src/assets/qr/play/index.html`, `src/assets/qr/uplink/index.html`, `src/assets/css/site-chrome.css`, `src/assets/images/*.webp`, `src/_includes/`, `engine/src/components/SiteFooter.jsx`):
@@ -25,18 +29,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
   - Added `Strict-Transport-Security`, `Permissions-Policy`, and `Content-Security-Policy-Report-Only` headers in `firebase.json`.
   - Labeled Original Rulebook PDF download links with `(18 MB)` and added horizontal scroll-edge shadow cues on `.responsive-table` for mobile screens.
 - **1988 Two-Column Print Layout for Original Canon Rulebook PDF** (`scripts/build-rulebook-pdf.mjs`, `src/assets/downloads/Genesis-RPG-Original-Rulebook.pdf`, `package.json`):
-  - Rebuilt the Original Canon Rulebook PDF generator to match the classic 1988 print page layout: full-width hatched running header with Chapter Title (left), calligraphic Genesis spiral SVG emblem (center), and Section/Part Title (right); stepped solid-black left-edge thumb-index tabs (`1 About` through `10 Stories`) stamped per Part via `pdf-lib`; 2-column justified serif prose with first-line paragraph indents and thin top-ruled sans-serif subheadings on all 52 prose/rules/race/adventure/story chapters; single-column layout for wide table/character-sheet chapters with automatic `column-span: all` for wide tables and landscape plates; and authentic bottom-left short rule + `Part-Page` numbering (e.g., `7-38`).
-  - Removed the non-canon `PLAZMA.webp` image from the *Fusion Rifle* section of `src/centia/technology/weapons/index.html` (and deleted the unused asset).
-  - Placed each race's Hero portrait full-height in the right-hand column of Page 1, scaled all secondary race illustrations smaller than the Hero, rendered the front & back Character Sheets as clean headerless full-page Letter sheets, stripped `"Here are the sections of this book:"` web artifacts and empty web-only overview pages, excluded the 2021 web-only Race Showcase pages (`Player Races` and `Non-Player Races`), and fixed the legacy `regulum/about/forward/index.html` path to `regulum/about/foreword/index.html`.
+  - Rebuilt the Original Canon Rulebook PDF generator (`278 pages`, `58 canon chapters`) to match the classic 1988 print page layout: full-width 10%-overhang Genesis v3 SVG running header, stepped solid-black left-edge thumb-index tabs (`1 About` through `10 Stories`) stamped per Part via `pdf-lib`, 2-column justified serif prose with first-line paragraph indents and thin top-ruled sans-serif subheadings, smart table pagination (single-page tables kept intact with their headings/subtitles; multi-page tables repeating `<thead>`; compact worked-example tables kept in-column), and authentic bottom-left `Part-Page` numbering.
+  - Placed each race's Hero portrait full-height in the right-hand column of Page 1, scaled all secondary race illustrations smaller than the Hero, rendered the front & back Character Sheets as clean headerless full-page Letter sheets, expanded *Thermozine (-)* (`Wehavethebiotechnology.webp`) and *Combat Example* (`Noel.webp`) to full page width, stripped `"Here are the sections of this book:"` and `"Dramatis Personae"` web artifacts, excluded the 2021 web-only Race Showcase pages, removed the non-canon `PLAZMA.webp` image from *Fusion Rifle*, and fixed `regulum/about/forward/index.html` → `foreword/index.html`.
 - **Require Registered Account (Non-Anonymous) for Saving Characters, Creating Squads & Configuring Gemini API Keys** (`engine/src/context/AuthContext.jsx`, `engine/src/components/AuthModal.jsx`, `engine/src/components/CharacterGenerator.jsx`, `engine/src/components/ManualCharacterCreator.jsx`, `engine/src/components/TeamsDirectory.jsx`, `engine/src/components/GeminiKeyPage.jsx`, `engine/src/components/GeminiKeyModal.jsx`, `engine/src/App.jsx`, `engine/src/services/teamService.js`, `firestore.rules`, `storage.rules`):
   - Removed the anonymous **Continue as Guest** sign-in option from `AuthModal` and added `isRegisteredUser(user)` gating across character saves, squad creation, and Gemini API key configuration (page & modal).
   - Hardened `firestore.rules` (`isNonAnonymousAuth()`) and `storage.rules` (`sign_in_provider != 'anonymous'`) so anonymous Firebase sessions are also rejected server-side for character/team writes and portrait uploads.
 - **Updated Favicon Bundle & Web App Manifest** (`src/assets/images/favicon/`, `engine/public/favicon.ico`, `.eleventy.js`, `src/_includes/layouts/base.njk`, `engine/index.html`): Installed the new Genesis RPG favicon set (`favicon.ico` also served at site root, `16x16`, `32x32`, `48x48`, `120x120`, `apple-touch-icon.png`, `android-chrome-192x192.png`, `android-chrome-512x512.png`, and updated `site.webmanifest` with `#0b132b` theme color).
 - **Same-Origin Firebase Auth Domain (`genesisrpg.com`)** (`engine/src/firebase.js`): Switched Firebase `authDomain` from `genesisrpg-site.firebaseapp.com` to `genesisrpg.com` so Google Sign-In displays `genesisrpg.com` and runs same-origin via `https://genesisrpg.com/__/auth/handler` on mobile Safari.
 
-### Added
-- **Privacy Policy & Terms of Service under About (#186)** (`src/regulum/about/privacy/index.md`, `src/regulum/about/terms/index.md`, `src/regulum/about/index.html`, `src/_includes/partials/regulum-sidebar.njk`, `src/_data/binderPages.js`, `src/_includes/partials/footer.njk`, `engine/src/components/SiteFooter.jsx`, `firebase.json`): Moved Privacy Policy and Terms of Service into `Caudex Regulum → About` (`layouts/regulum.njk` with breadcrumbs & sidebar) while keeping `https://genesisrpg.com/privacy` and `https://genesisrpg.com/terms` served as HTTP 200 via Firebase Hosting rewrites for OAuth branding.
-- **Donate Page under About** (`src/regulum/about/donate/index.html`, `src/regulum/about/index.html`, `src/_includes/partials/regulum-sidebar.njk`, `src/_data/binderPages.js`): Added a discrete `Donate` page under `Caudex Regulum → About` with a PayPal link to `kevin@theengine.com`.
+### Fixed
+- **Tape 01 Breacher Species Correction** (`src/regulum/adventures/sednarendezvous/tape-01-dead-signal/index.md`, `src/assets/qr/play/index.html`): Corrected the Tape 01 Security Officer / Breacher species from *Low Kaa* to *Krane* on both the zine web page and the `/play/` MOTHER OS QR Dice Deck preset.
 
 ## [1.46.0] - 2026-12-05
 
@@ -1510,7 +1512,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **Firebase Deployment**: Initial setup and deployment to Firebase Hosting.
 - **Multi-Remote Support**: Configured concurrent synchronization with GitHub and GitLab.
 
-[unreleased]: https://gitlab.com/theengine-public/interesting-octopus/-/compare/v1.46.0...HEAD
+[unreleased]: https://gitlab.com/theengine-public/interesting-octopus/-/compare/v1.47.0...HEAD
+[1.47.0]: https://gitlab.com/theengine-public/interesting-octopus/-/compare/v1.46.0...v1.47.0
 [1.46.0]: https://gitlab.com/theengine-public/interesting-octopus/-/compare/v1.42.0...v1.46.0
 [1.41.3]: https://gitlab.com/theengine-public/interesting-octopus/-/compare/v1.41.2...v1.41.3
 [1.41.2]: https://gitlab.com/theengine-public/interesting-octopus/-/compare/v1.41.1...v1.41.2

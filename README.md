@@ -27,7 +27,7 @@
 - [Tech Stack & Architecture](#tech-stack--architecture)
 - [Local Development, Testing & Deployment](#local-development-testing--deployment)
 - [Security, Authentication & Privacy](#security-authentication--privacy)
-- [Changelog Summary (`v1.0.0` – `v1.41.6`)](#changelog-summary-v100--v1416)
+- [Changelog Summary (`v1.0.0` – `v1.47.0`)](#changelog-summary-v100--v1470)
 - [Contributing & Issue Tracking](#contributing--issue-tracking)
 - [Copyright & Dual License](#copyright--dual-license)
 
@@ -42,9 +42,10 @@ Genesis is organized into four interconnected books ("caudex") unified under `ht
 | **Caudex Regulum** | [genesisrpg.com/regulum](https://genesisrpg.com/regulum/) | The Book of Rules: core percentile mechanics, character generation, Character Life, 5-step trauma combat across Procedures 1–3, Star Travel, adventures, and print-ready Paper Mode + downloadable Canon PDF. |
 | **Caudex Centia** | [genesisrpg.com/centia](https://genesisrpg.com/centia/) | The Book of Knowledge: 11 player species with anatomical reference plates, PSF branch seals, economics & 605 equipment items, technology, and the 55-system 3D Star Catalog. |
 | **Caudex Universum** | [genesisrpg.com/universum](https://genesisrpg.com/universum/) | The Book of Stories: canonical sci-fi short fiction and historical vignettes cross-linked directly to interactive operative dossiers and combat scenarios. |
-| **Caudex Machina (`theEngine`)** | [genesisrpg.com/machina](https://genesisrpg.com/machina/) | Interactive React SPA suite: Character Generator, Manual Character Creator (`/machina/manual`), Outfitter & Shop, Adventure Setup, Character Life, 5-Step Combat Wizard, Flight Calculator, Universe Personalities, Squads (`pc` & `aiPC`), Floating Dice Tray, and Admin Console. |
+| **Caudex Machina (`theEngine`)** | [genesisrpg.com/machina](https://genesisrpg.com/machina/) | Interactive React SPA suite with Just-in-Time Tutorial & Guided Tour (`? Tour`): Character Generator, Manual Character Creator (`/machina/manual`), Outfitter & Shop, Adventure Setup, Character Life, 5-Step Combat Wizard, Flight Calculator, Universe Personalities, Squads (`pc` & `aiPC`), Floating Dice Tray, and Admin Console. |
+| **QR Tabletop Aids (Non-Canon)** | [`/play/`](https://genesisrpg.com/play/) & [`/uplink/`](https://genesisrpg.com/uplink/) | Offline-ready, mobile-first cassette mini-adventure companion aids (*MOTHER OS v3.88 QR Dice Deck* & *New Player Uplink*) paired with the non-canon Tape 01 & Tape 02 zines under *Caudex Regulum → Adventures*. |
 | **Public MCP Endpoint** | [genesisrpg.com/mcp](https://genesisrpg.com/mcp) | Zero-auth Streamable HTTP MCP endpoint running the *Carakuss Dawn* combat showcase with HMAC-signed stateless `stateToken` continuity (`com.genesisrpg/the-engine`). Guide at [`/regulum/about/mcp/`](https://genesisrpg.com/regulum/about/mcp/). |
-| **Print & LLM Indexes** | [`/downloads/Genesis-RPG-Original-Rulebook.pdf`](https://genesisrpg.com/downloads/Genesis-RPG-Original-Rulebook.pdf) | Print-ready canonical rulebook PDF, plus machine-readable [`/llms.txt`](https://genesisrpg.com/llms.txt), [`/llms-full.txt`](https://genesisrpg.com/llms-full.txt), and [`/search-index.json`](https://genesisrpg.com/search-index.json). |
+| **Print & LLM Indexes** | [`/downloads/Genesis-RPG-Original-Rulebook.pdf`](https://genesisrpg.com/downloads/Genesis-RPG-Original-Rulebook.pdf) | Print-ready 1988 two-column Original Canon Rulebook PDF (`18 MB`), plus machine-readable [`/llms.txt`](https://genesisrpg.com/llms.txt), [`/llms-full.txt`](https://genesisrpg.com/llms-full.txt), and [`/search-index.json`](https://genesisrpg.com/search-index.json). |
 
 ---
 
@@ -175,13 +176,20 @@ npm run test:e2e
 
 - **Staff & Admin RBAC:** Administrative privileges (Admin Dashboard `/machina/admin`, upper-right Admin Menu, `system_catalogs` writes, anonymous record cleanup) require both a staff email (`*@theengine.com` or `kevindclarke@gmail.com`) **and** `emailVerified === true`, enforced server-side in [`firestore.rules`](./firestore.rules) (`isEngineStaff()`) and [`functions/src/shared.js`](./functions/src/shared.js) (`assertStaffAuth()`), and mirrored client-side in [`engine/src/context/AuthContext.jsx`](./engine/src/context/AuthContext.jsx) and [`src/assets/js/main.js`](./src/assets/js/main.js).
 - **BYOK Gemini Keys & Rate Limits:** Gemini API keys remain user-supplied in browser storage; public `/mcp` requests use stateless HMAC-SHA256 `stateToken`s (`timingSafeEqual`, 24h TTL) with per-IP rate limiting and capped Cloud Function concurrency.
-- **Anonymous Session Lifecycle:** Temporary guest records (`createdByAnonymous: true`) are soft-deleted after 48 hours and purged after 7 days by scheduled Cloud Functions while leaving signed-in/upgraded accounts untouched.
+- **Registered Accounts & Transport Security:** Saving characters, creating squads, and configuring Gemini API keys require a registered (non-anonymous) Firebase account on same-origin `genesisrpg.com` (`isNonAnonymousAuth()` in `firestore.rules` and `storage.rules`); Firebase Hosting serves `Strict-Transport-Security`, `Permissions-Policy`, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, and `Content-Security-Policy-Report-Only` headers.
+- **Anonymous Session Lifecycle:** Legacy temporary guest records (`createdByAnonymous: true`) are soft-deleted after 48 hours and purged after 7 days by scheduled Cloud Functions while leaving signed-in/upgraded accounts untouched.
 
 ---
 
-## Changelog Summary (`v1.0.0` – `v1.46.0`)
+## Changelog Summary (`v1.0.0` – `v1.47.0`)
 
-Currently at **v1.46.0** (2026-12-05). See [CHANGELOG.md](./CHANGELOG.md) for file-by-file details across every release.
+Currently at **v1.47.0** (2026-12-07). See [CHANGELOG.md](./CHANGELOG.md) for file-by-file details across every release.
+
+- **`v1.47.0` (2026-12-07) — Just-in-Time Machina Tutorial, 1988 Two-Column Canon PDF, Cassette Mini-Adventures & QR Aids, and Performance/Security Hardening:**
+  - Shipped the **Just-in-Time Caudex Machina Tutorial & Guided Tour** (`MachinaTutorial`) with first-visit Welcome Modal, non-blocking bottom-right coach cards across all 12 tools, **`? Tour`** Hub, and zero-PII GA4 telemetry (`tutorial_begin`, `tutorial_complete`, `machina_tutorial_step`).
+  - Rebuilt the **Original Canon Rulebook PDF** (`278 pages`, `58 canon chapters`) in the classic 1988 two-column print layout with the Genesis v3 SVG running header, stepped black left-edge thumb-index tabs (`1 About`–`10 Stories`), full-column race hero portraits, headerless full-page Character Sheets, and smart table pagination.
+  - Added two non-canon cassette-zine mini-adventures under *Caudex Regulum → Adventures* (**Tape 01: Dead Signal at Sedna** & **Tape 02: The Andromedian Rose**) plus offline-capable QR tabletop aids at **`/play/`** and **`/uplink/`** (pre-compiled ~11 KB Tailwind + `sw.js`).
+  - Compressed 26 oversized WebP illustrations (`-3.94 MB`), enabled Eleventy `esbuild` CSS/JS minification + automatic `loading="lazy"`, added HSTS/`Permissions-Policy`/CSP-Report-Only headers, enforced registered accounts in `firestore.rules`/`storage.rules`, moved Privacy/Terms/Donate under *About*, and switched Firebase Auth to same-origin `genesisrpg.com`.
 
 - **`v1.42.0` – `v1.46.0` (2026-12-04 to 2026-12-05) — Navigation & Wayfinding Upgrade, WebP Portrait Pipeline, `Regulum+` Cold Tables, Sol & Propulsion Lore, and Carakuss Dawn Personalities:**
   - Added unified global navigation, persistent header **`Search (/ or ⌘K)`**, visible breadcrumbs across all 2-/3-level pages and `theEngine` (`MachinaContextBar` with contextual **Rulebook Reference** links), `Navigate Universum` story sidebar, collapsible mobile `Jump to Section` TOC, canonical spelling cleanup, and 301 redirects for legacy slugs & `https://engine.genesisrpg.com/` (`v1.46.0`).
