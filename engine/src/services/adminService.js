@@ -1312,3 +1312,14 @@ export async function executeAdminJsonImport(
     results
   };
 }
+
+/**
+ * Fetches live Cloud Monitoring usage metrics (Agent/MCP requests, Cloud Functions,
+ * Firestore reads/writes/deletes, Cloud Storage bytes) and estimated Blaze cost
+ * from the staff-only `getAdminUsageMetrics` callable Cloud Function.
+ */
+export async function getAdminUsageMetrics(window = 'mtd', { forceRefresh = false } = {}) {
+  const callable = httpsCallable(functions, 'getAdminUsageMetrics');
+  const result = await callable({ window, forceRefresh });
+  return result?.data || null;
+}

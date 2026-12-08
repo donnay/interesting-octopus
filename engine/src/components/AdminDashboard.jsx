@@ -34,6 +34,7 @@ import AdminRecordModal, { buildDefaultRecordForDomain } from './AdminRecordModa
 import AdminExportImportTab from './admin/AdminExportImportTab';
 import AdminStarsTab from './admin/AdminStarsTab';
 import AdminReferenceTab from './admin/AdminReferenceTab';
+import AdminUsageWidget from './admin/AdminUsageWidget';
 import {
   Shield,
   Users,
@@ -780,6 +781,9 @@ export default function AdminDashboard({ onSelectCharacter, onOpenAuth }) {
             </div>
           </div>
         </div>
+
+        {/* Live Firebase Usage, Agent / MCP Activity & Estimated Blaze Cost */}
+        <AdminUsageWidget />
 
         {/* Navigation Sub-Tabs & Search Bar */}
         <div className="mt-5 pt-4 border-t border-slate-800/80 flex flex-col xl:flex-row xl:items-center justify-between gap-4">

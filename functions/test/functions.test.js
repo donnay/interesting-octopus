@@ -537,3 +537,139 @@ test("sendTeamInviteEmail enforces auth, ownership, pending invite, and sends vi
   assert.equal(gaEvents.length, 1);
   assert.equal(gaEvents[0].name, "squad_invite_email_sent");
 });
+
+test("getAdminUsageMetrics enforces staff auth, aggregates Cloud Monitoring metrics, caches 5m, and estimates Blaze cost", async () => {
+  const { createAdminUsageHandlers, estimateBlazeCosts } = require("../src/adminUsage");
+
+  let fetchCalls = 0;
+  const mockFetch = async (url) => {
+    fetchCalls += 1;
+    const decoded = decodeURIComponent(url);
+    let timeSeries = [];
+
+    if (decoded.includes("run.googleapis.com/request_count")) {
+      timeSeries = [
+        {
+          resource: { labels: { service_name: "genesismcpdemo" } },
+          metric: { labels: { response_code_class: "2xx" } },
+          points: [{ value: { int64Value: "120" } }, { value: { int64Value: "30" } }]
+        },
+        {
+          resource: { labels: { service_name: "genesismcpdemo" } },
+          metric: { labels: { response_code_class: "4xx" } },
+          points: [{ value: { int64Value: "10" } }]
+        }
+      ];
+    } else if (decoded.includes("run.googleapis.com/container/billable_instance_time")) {
+      timeSeries = [
+        {
+          resource: { labels: { service_name: "genesismcpdemo" } },
+          points: [{ value: { doubleValue: 45.6 } }]
+        }
+      ];
+    } else if (decoded.includes("cloudfunctions.googleapis.com/function/execution_count")) {
+      timeSeries = [
+        {
+          resource: { labels: { function_name: "getAdminOverview" } },
+          metric: { labels: { status: "ok" } },
+          points: [{ value: { int64Value: "25" } }]
+        },
+        {
+          resource: { labels: { function_name: "sendTeamInviteEmail" } },
+          metric: { labels: { status: "error" } },
+          points: [{ value: { int64Value: "2" } }]
+        }
+      ];
+    } else if (decoded.includes("firestore.googleapis.com/document/read_count")) {
+      timeSeries = [{ points: [{ value: { int64Value: "4200" } }] }];
+    } else if (decoded.includes("firestore.googleapis.com/document/write_count")) {
+      timeSeries = [{ points: [{ value: { int64Value: "150" } }] }];
+    } else if (decoded.includes("firestore.googleapis.com/document/delete_count")) {
+      timeSeries = [{ points: [{ value: { int64Value: "12" } }] }];
+    } else if (decoded.includes("storage.googleapis.com/storage/total_bytes")) {
+      timeSeries = [
+        {
+          resource: { labels: { bucket_name: "genesisrpg-site.firebasestorage.app" } },
+          points: [{ value: { doubleValue: 6343884 } }, { value: { doubleValue: 43747758 } }]
+        }
+      ];
+    }
+
+    return {
+      ok: true,
+      status: 200,
+      json: async () => ({ timeSeries })
+    };
+  };
+
+  let fakeNowMs = Date.parse("2026-12-08T17:00:00Z");
+  const { getAdminUsageMetrics } = createAdminUsageHandlers({
+    functions: createMockFunctions(),
+    fetchImpl: mockFetch,
+    getAccessToken: async () => "fake-token",
+    projectId: "genesisrpg-site",
+    nowFn: () => new Date(fakeNowMs)
+  });
+
+  // 1. Unauthenticated caller rejected
+  await assert.rejects(
+    () => getAdminUsageMetrics._handler({ window: "mtd" }, {}),
+    (err) => err.code === "unauthenticated"
+  );
+
+  // 2. Non-staff caller rejected
+  await assert.rejects(
+    () =>
+      getAdminUsageMetrics._handler(
+        { window: "mtd" },
+        { auth: { uid: "u1", token: { email: "player@example.com" } } }
+      ),
+    (err) => err.code === "permission-denied"
+  );
+
+  // 3. Staff caller gets aggregated metrics
+  const staffCtx = {
+    auth: { uid: "admin-1", token: { email: "kevindclarke@gmail.com", email_verified: true } }
+  };
+  const result = await getAdminUsageMetrics._handler({ window: "mtd" }, staffCtx);
+
+  assert.equal(result.cached, false);
+  assert.equal(result.window, "mtd");
+  assert.equal(result.agent.requests, 160);
+  assert.equal(result.agent.clientErrors, 10);
+  assert.equal(result.agent.billableSeconds, 46);
+  assert.equal(result.functions.totalInvocations, 27);
+  assert.equal(result.functions.errorInvocations, 2);
+  assert.equal(result.firestore.reads, 4200);
+  assert.equal(result.firestore.writes, 150);
+  assert.equal(result.firestore.deletes, 12);
+  assert.equal(result.storage.totalBytes, 6343884);
+  assert.equal(result.cost.totalEstimatedUsd, 0);
+  assert.equal(fetchCalls, 7);
+
+  // 4. Second call within 5m hits cache
+  const cachedRes = await getAdminUsageMetrics._handler({ window: "mtd" }, staffCtx);
+  assert.equal(cachedRes.cached, true);
+  assert.equal(fetchCalls, 7);
+
+  // 5. forceRefresh bypasses cache
+  const freshRes = await getAdminUsageMetrics._handler({ window: "mtd", forceRefresh: true }, staffCtx);
+  assert.equal(freshRes.cached, false);
+  assert.equal(fetchCalls, 14);
+
+  // 6. Verify Blaze overage math when exceeding free tier
+  const overage = estimateBlazeCosts({
+    daysInWindow: 30,
+    agentRequests: 2_500_000,
+    agentBillableSeconds: 200_000,
+    functionInvocations: 500_000,
+    firestoreReads: 2_500_000, // 1.5M free (50k * 30), 1M billable => $0.60
+    firestoreWrites: 0,
+    firestoreDeletes: 0,
+    storageBytes: 15 * 1024 * 1024 * 1024 // 10 GiB overage => $0.26
+  });
+  assert.ok(overage.breakdown.firestoreUsd > 0.59 && overage.breakdown.firestoreUsd < 0.61);
+  assert.ok(overage.breakdown.storageUsd > 0.25 && overage.breakdown.storageUsd < 0.27);
+  assert.ok(overage.breakdown.agentAndFunctionsUsd > 0.8);
+  assert.ok(overage.totalEstimatedUsd > 1.7);
+});

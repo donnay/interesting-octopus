@@ -15,7 +15,8 @@ vi.mock('../services/adminService', async (importOriginal) => {
     adminDeleteCharacterRecord: vi.fn(),
     adminSaveTeamRecord: vi.fn(),
     adminDeleteTeamRecord: vi.fn(),
-    adminRunAnonymousCleanup: vi.fn()
+    adminRunAnonymousCleanup: vi.fn(),
+    getAdminUsageMetrics: vi.fn().mockResolvedValue(null)
   };
 });
 

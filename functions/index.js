@@ -24,6 +24,7 @@ const { createSendTeamInviteEmail } = require("./src/teamInviteEmail");
 const { createShareHandlers } = require("./src/shareMeta");
 const { createPublicDirectoryFeed } = require("./src/directoryFeed");
 const { createAdminHandlers } = require("./src/adminCleanup");
+const { createAdminUsageHandlers } = require("./src/adminUsage");
 
 if (!getApps().length) {
   firebaseAdmin.initializeApp();
@@ -87,6 +88,12 @@ const adminHandlers = createAdminHandlers({
 exports.getAdminOverview = adminHandlers.getAdminOverview;
 exports.scheduledAnonymousRecordCleanup = adminHandlers.scheduledAnonymousRecordCleanup;
 exports.runAnonymousRecordCleanup = adminHandlers.runAnonymousRecordCleanup;
+
+const adminUsageHandlers = createAdminUsageHandlers({
+  functions
+});
+
+exports.getAdminUsageMetrics = adminUsageHandlers.getAdminUsageMetrics;
 
 /**
  * Public Stateless "Free Taste of Combat" MCP Endpoint (`https://genesisrpg.com/mcp`).
