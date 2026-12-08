@@ -7,9 +7,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 ## [Unreleased]
 
 ### Added
+- **Mobile Bottom Navigation Bar for `/machina/`** (`engine/src/components/MachinaMobileNav.jsx`, `engine/src/App.jsx`): Added a sticky `md:hidden` bottom thumb-bar with 5 core tabletop actions (*Create*, *Vault*, *Shop*, *Combat*, *Dice*) and iPhone safe-area inset support (`env(safe-area-inset-bottom)`).
+- **Offline Rulebook Caching in Service Worker** (`src/sw.js`, `src/_includes/layouts/base.njk`): Upgraded the Service Worker (`genesis-offline-v2`) to cache visited rulebook pages (`/regulum/`, `/centia/`, `/universum/`, `/css/`, `/js/`) with a network-first offline fallback alongside stale-while-revalidate for `/play/` and `/uplink/`, and registered `/sw.js` across portal pages.
 - **Squad Invitation Email Delivery via Mailgun** (`functions/src/teamInviteEmail.js`, `functions/index.js`, `functions/test/functions.test.js`, `engine/src/services/teamService.js`, `engine/src/components/TeamsDirectory.jsx`):
   - Added the authenticated callable Cloud Function `sendTeamInviteEmail` verifying registered (non-anonymous) team-owner or staff clearance plus a matching pending invitation in Firestore before dispatching a branded HTML + plain-text Mailgun invitation email with a direct link to `/machina/teams`.
   - Updated `inviteUserToTeam()` and `TeamsDirectory` to invoke `sendTeamInviteEmail` and accurately report email delivery vs. in-app fallback status.
+
+### Changed
+- **Mobile UX Polish Across Portal & `/machina/`** (`src/assets/css/site-chrome.css`, `src/_includes/layouts/base.njk`, `engine/index.html`, `src/assets/qr/play/index.html`, `src/assets/qr/uplink/index.html`, `engine/src/components/MachinaContextBar.jsx`, `engine/src/components/MachinaTutorial.jsx`):
+  - Set `font-size: 16px` on form inputs (`input`, `select`, `textarea`) on viewports `<= 768px` to prevent iOS Safari auto-zoom on focus.
+  - Made the first column of `.responsive-table` sticky on mobile (`position: sticky; left: 0;`) across light and dark themes so species, weapon, and skill labels remain visible during horizontal scroll.
+  - Enforced `44×44px` minimum touch targets on coarse-pointer devices (`@media (pointer: coarse)`) for `.machina-rulebook-link`, `.utility-search-btn`, `.canon-print-btn`, `.canon-pdf-link`, and `.docs-submenu-toggle`.
+  - Added `viewport-fit=cover` across portal, `/machina/`, `/play/`, and `/uplink/` and offset `MachinaTutorial` floating coach cards (`bottom-[5.25rem] md:bottom-4` + `env(safe-area-inset-bottom)`) to prevent bottom-bar and home-indicator collisions.
+  - Compacted the `MachinaContextBar` Rulebook pill to `Rulebook →` on `< 640px` (`sm:hidden`) so `/machina/` tools start above the fold on mobile.
 
 ## [1.47.0] - 2026-12-07
 

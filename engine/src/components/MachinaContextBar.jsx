@@ -167,7 +167,8 @@ export default function MachinaContextBar({ pathname, onOpenTutorial }) {
           title={`Open Rulebook Reference: ${ctx.rulebookLabel}`}
         >
           <BookOpen className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-          <span>Rulebook Reference: {ctx.rulebookLabel} &rarr;</span>
+          <span className="sm:hidden">Rulebook &rarr;</span>
+          <span className="hidden sm:inline">Rulebook Reference: {ctx.rulebookLabel} &rarr;</span>
         </a>
       </div>
     </div>

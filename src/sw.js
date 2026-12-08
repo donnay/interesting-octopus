@@ -1,5 +1,5 @@
-/* Genesis RPG Offline Service Worker for QR Tabletop Aids (/play, /uplink) */
-const CACHE_NAME = 'genesis-qr-offline-v1';
+/* Genesis RPG Offline Service Worker — QR Tabletop Aids + Visited Rulebook Pages */
+const CACHE_NAME = 'genesis-offline-v2';
 const PRECACHE_URLS = ['/play/', '/uplink/', '/favicon.ico'];
 
 self.addEventListener('install', (event) => {
@@ -24,11 +24,14 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  const isQrAid =
-    url.pathname === '/play' ||
-    url.pathname === '/play/' ||
-    url.pathname === '/uplink' ||
-    url.pathname === '/uplink/';
+  const p = url.pathname;
+  const isQrAid = p === '/play' || p === '/play/' || p === '/uplink' || p === '/uplink/';
+  const isRulebookPage =
+    p.startsWith('/regulum/') ||
+    p.startsWith('/centia/') ||
+    p.startsWith('/universum/') ||
+    p.startsWith('/css/') ||
+    p.startsWith('/js/');
 
   if (isQrAid) {
     // Stale-while-revalidate: instant offline boot + silent background refresh
@@ -44,6 +47,22 @@ self.addEventListener('fetch', (event) => {
           return cached || networkFetch;
         })
       )
+    );
+    return;
+  }
+
+  if (isRulebookPage) {
+    // Network-first with offline cache fallback for visited rulebook pages & portal assets
+    event.respondWith(
+      fetch(req)
+        .then((res) => {
+          if (res && res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(req, copy)).catch(() => {});
+          }
+          return res;
+        })
+        .catch(() => caches.match(req))
     );
   }
 });

@@ -273,7 +273,8 @@ export default function MachinaTutorial({
 
   return (
     <aside
-      className="fixed bottom-4 right-4 left-4 sm:left-auto sm:w-[24rem] z-40 rounded-2xl border border-cyan-500/50 bg-slate-900/95 text-slate-100 shadow-2xl backdrop-blur-md overflow-hidden"
+      className="fixed bottom-[5.25rem] md:bottom-4 right-4 left-4 sm:left-auto sm:w-[24rem] z-50 rounded-2xl border border-cyan-500/50 bg-slate-900/95 text-slate-100 shadow-2xl backdrop-blur-md overflow-hidden"
+      style={{ marginBottom: 'env(safe-area-inset-bottom, 0px)' }}
       role="region"
       aria-label={`${isTour ? 'Guided Tour' : 'Just-in-Time Tip'}: ${stop.title}`}
     >

@@ -3946,3 +3946,59 @@ html.dark .responsive-table {
   background-repeat: no-repeat;
   background-attachment: local, local, scroll, scroll;
 }
+
+/* ==========================================================================
+   Mobile UX Polish (~50% mobile traffic):
+   - Prevent iOS Safari auto-zoom on form controls (<16px)
+   - Sticky first column on wide .responsive-table tables
+   - 44x44px touch targets on coarse pointers
+   - iOS safe-area-inset support
+   ========================================================================== */
+@media only screen and (max-width: 768px) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+
+  .responsive-table table th:first-child,
+  .responsive-table table td:first-child {
+    position: sticky;
+    left: 0;
+    z-index: 2;
+    background-color: #ffffff;
+    box-shadow: 2px 0 6px -2px rgba(15, 23, 42, 0.14);
+  }
+
+  .responsive-table table thead th:first-child {
+    z-index: 3;
+    background-color: #f1f5f9;
+  }
+
+  html.theme-dark .responsive-table table th:first-child,
+  html.theme-dark .responsive-table table td:first-child,
+  html.dark .responsive-table table th:first-child,
+  html.dark .responsive-table table td:first-child {
+    background-color: #0f172a;
+    box-shadow: 2px 0 8px -2px rgba(0, 0, 0, 0.55);
+  }
+
+  html.theme-dark .responsive-table table thead th:first-child,
+  html.dark .responsive-table table thead th:first-child {
+    background-color: #1e293b;
+  }
+}
+
+@media (pointer: coarse) {
+  .machina-rulebook-link,
+  .utility-search-btn,
+  .canon-print-btn,
+  .canon-pdf-link,
+  .docs-submenu-toggle {
+    min-height: 44px;
+    min-width: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+}

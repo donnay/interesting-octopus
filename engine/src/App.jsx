@@ -4,6 +4,7 @@ import { AuthProvider, useAuth } from './context/AuthContext';
 import SiteHeader from './components/SiteHeader';
 import SiteFooter from './components/SiteFooter';
 import MachinaContextBar from './components/MachinaContextBar';
+import MachinaMobileNav from './components/MachinaMobileNav';
 import MachinaTutorial from './components/MachinaTutorial';
 import FloatingDiceTray from './components/FloatingDiceTray';
 import {
@@ -681,7 +682,7 @@ function AppContent() {
       />
 
       {/* Main Content Area via React Router Routes */}
-      <main className="flex-1 outer py-8">
+      <main className="flex-1 outer py-6 md:py-8 pb-24 md:pb-8">
         <div className="inner">
           <MachinaContextBar
             pathname={location.pathname}
@@ -913,6 +914,9 @@ function AppContent() {
 
       {/* Persistent Draggable Floating Dice Tray */}
       <FloatingDiceTray suppressed={isDicePopupWindow} />
+
+      {/* Mobile Bottom Thumb-Zone Navigation Bar (md:hidden) */}
+      <MachinaMobileNav activeTab={activeTab} />
 
       {/* Authentication Modal */}
       {isAuthOpen && (
