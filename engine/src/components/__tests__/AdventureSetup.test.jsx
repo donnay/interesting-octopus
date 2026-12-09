@@ -70,9 +70,9 @@ describe('AdventureSetup Component (Team -> Adventure -> Scene)', () => {
       </MemoryRouter>
     );
 
-    // Step 1: Select Team
+    // Step 1: Select Squad
     expect(screen.getByRole('heading', { level: 1, name: /Adventure Setup/i })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { level: 2, name: /1\. Select a Team/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 2, name: /1\. Select a Squad/i })).toBeInTheDocument();
 
     const customTeamBtn = await screen.findByText('Foundation Strike Team');
     fireEvent.click(customTeamBtn);

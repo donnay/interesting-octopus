@@ -414,7 +414,7 @@ export default function AdminRecordModal({
                 <>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                      <label className={labelCls}>Team ID</label>
+                      <label className={labelCls}>Squad ID</label>
                       <input
                         type="text"
                         value={draft.id || ''}
@@ -424,7 +424,7 @@ export default function AdminRecordModal({
                       />
                     </div>
                     <div>
-                      <label className={labelCls}>Squad / Team Name *</label>
+                      <label className={labelCls}>Squad Name *</label>
                       <input
                         type="text"
                         required

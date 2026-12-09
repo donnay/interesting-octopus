@@ -283,4 +283,41 @@ test.describe('Universe Personalities & Story Cross-Links (#168–#171)', () => 
     await expect(page.locator('#mcp-live-json')).toContainText('"shots"');
     await expect(nextBtn).toHaveText("Step 5 Triage: Attach Grim Reaper (K'tchk) →");
   });
+
+  test('hides web chrome & unclips tables in print mode (#191) and shows Caudex hints on mobile (#190)', async ({ page }) => {
+    await page.goto('/centia/technology/equipment-tables/index.html');
+
+    // #190: verify Caudex parenthetical hints exist in nav markup
+    const nav = page.locator('#main-navigation');
+    await expect(nav).toContainText('Caudex Regulum (Rules)');
+    await expect(nav).toContainText('Caudex Centia (World)');
+    await expect(nav).toContainText('Caudex Universum (Stories)');
+    await expect(nav).toContainText('Caudex Machina (Tools)');
+
+    // #191: verify print media hides web chrome & unclips responsive tables
+    await page.emulateMedia({ media: 'print' });
+
+    const printCheck = await page.evaluate(() => {
+      const hiddenIds = ['#masthead', '#back-to-top'];
+      const hiddenStatus = hiddenIds.map((sel) => {
+        const el = document.querySelector(sel);
+        return { sel, display: el ? getComputedStyle(el).display : 'missing' };
+      });
+      const respTable = document.querySelector('.responsive-table');
+      const tableStyle = respTable ? getComputedStyle(respTable) : null;
+      return {
+        hiddenStatus,
+        tableOverflowX: tableStyle ? tableStyle.overflowX : 'none',
+        tableBgImage: tableStyle ? tableStyle.backgroundImage : 'none'
+      };
+    });
+
+    for (const item of printCheck.hiddenStatus) {
+      expect(item.display).toBe('none');
+    }
+    if (printCheck.tableOverflowX !== 'none') {
+      expect(printCheck.tableOverflowX).toBe('visible');
+      expect(printCheck.tableBgImage).toBe('none');
+    }
+  });
 });

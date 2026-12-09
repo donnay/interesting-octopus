@@ -237,7 +237,7 @@ export default function CharacterLifeRosterPanel({
           onClick={onOpenAuth}
           className="w-full py-2.5 rounded-xl border border-cyan-500/30 bg-cyan-500/10 hover:bg-cyan-500/20 text-xs font-semibold text-cyan-300"
         >
-          Sign In to Load Saved Vault Teams
+          Sign In to Load Saved Vault Squads
         </button>
       )}
     </section>

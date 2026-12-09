@@ -757,7 +757,7 @@ export default function AdminDashboard({ onSelectCharacter, onOpenAuth }) {
 
           <div className="bg-[#111726] border border-slate-800 rounded-xl p-4">
             <div className="flex items-center justify-between text-xs font-mono text-slate-400">
-              <span>OPERATIVE TEAMS</span>
+              <span>OPERATIVE SQUADS</span>
               <Layers className="w-4 h-4 text-purple-400" />
             </div>
             <div className="text-2xl sm:text-3xl font-black font-['Orbitron'] text-white mt-1">
@@ -791,7 +791,7 @@ export default function AdminDashboard({ onSelectCharacter, onOpenAuth }) {
             {[
               { id: 'users', label: `USERS & RECORDS (${users.length})`, icon: Users },
               { id: 'characters', label: `ALL CHARACTERS (${characters.length})`, icon: FileText },
-              { id: 'teams', label: `ALL TEAMS (${teams.length})`, icon: Layers },
+              { id: 'teams', label: `ALL SQUADS (${teams.length})`, icon: Layers },
               { id: 'equipment', label: `EQUIPMENT (${equipmentRows.length})`, icon: Package },
               { id: 'adventures', label: `ADVENTURES (${adventureTemplateRows.length})`, icon: BookOpen },
               { id: 'stars', label: `STARS (${starRows.length})`, icon: Globe },
@@ -1017,7 +1017,7 @@ export default function AdminDashboard({ onSelectCharacter, onOpenAuth }) {
                               : 'bg-slate-900 border-slate-800 text-slate-500'
                           }`}
                         >
-                          {u.ownedTeams.length} Team{u.ownedTeams.length === 1 ? '' : 's'}
+                          {u.ownedTeams.length} Squad{u.ownedTeams.length === 1 ? '' : 's'}
                           {u.memberTeams.length > 0 ? ` (+${u.memberTeams.length} joined)` : ''}
                         </span>
                       </div>
@@ -1065,7 +1065,7 @@ export default function AdminDashboard({ onSelectCharacter, onOpenAuth }) {
                             <div>
                               <span className="text-slate-500 block text-[10px]">RECORD SUMMARY</span>
                               <span className="text-cyan-300">
-                                {u.vaultCount} Vault • {u.publicCount} Universe • {u.ownedTeams.length} Teams
+                                {u.vaultCount} Vault • {u.publicCount} Universe • {u.ownedTeams.length} Squads
                               </span>
                             </div>
                           </div>
@@ -1207,7 +1207,7 @@ export default function AdminDashboard({ onSelectCharacter, onOpenAuth }) {
                             <h4 className="text-xs font-mono uppercase tracking-wider text-slate-300 mb-3 flex items-center space-x-2">
                               <Layers className="w-3.5 h-3.5 text-purple-400" />
                               <span>
-                                Operative Teams ({u.ownedTeams.length} Created, {u.memberTeams.length} Joined)
+                                Operative Squads ({u.ownedTeams.length} Created, {u.memberTeams.length} Joined)
                               </span>
                             </h4>
 
@@ -1252,7 +1252,7 @@ export default function AdminDashboard({ onSelectCharacter, onOpenAuth }) {
                                         type="button"
                                         onClick={(e) => {
                                           e.stopPropagation();
-                                          openEditor('teams', 'Team / Squad', team, false);
+                                          openEditor('teams', 'Squad', team, false);
                                         }}
                                         className="text-xs font-mono text-amber-300 hover:text-amber-200"
                                       >
@@ -1262,7 +1262,7 @@ export default function AdminDashboard({ onSelectCharacter, onOpenAuth }) {
                                         type="button"
                                         onClick={(e) => handleDeleteTeam(team, e)}
                                         className="p-1 text-slate-500 hover:text-rose-400 transition"
-                                        title="Delete Team"
+                                        title="Delete Squad"
                                       >
                                         <Trash2 className="w-3.5 h-3.5" />
                                       </button>
@@ -1415,7 +1415,7 @@ export default function AdminDashboard({ onSelectCharacter, onOpenAuth }) {
             </span>
             <button
               type="button"
-              onClick={() => openEditor('teams', 'Team / Squad', null, true)}
+              onClick={() => openEditor('teams', 'Squad', null, true)}
               className="px-3.5 py-1.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs font-mono inline-flex items-center gap-1.5 cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5" />
@@ -1428,7 +1428,7 @@ export default function AdminDashboard({ onSelectCharacter, onOpenAuth }) {
               <table className="w-full text-left border-collapse font-mono text-xs">
                 <thead>
                   <tr className="border-b border-slate-800 bg-[#111726] text-slate-400 uppercase text-[11px]">
-                    <th className="py-3.5 px-4">Squad / Team Name</th>
+                    <th className="py-3.5 px-4">Squad Name</th>
                     <th className="py-3.5 px-4">Mission Profile</th>
                     <th className="py-3.5 px-4">Owner</th>
                     <th className="py-3.5 px-4">Operatives</th>
@@ -1481,7 +1481,7 @@ export default function AdminDashboard({ onSelectCharacter, onOpenAuth }) {
                             type="button"
                             onClick={(e) => {
                               e.stopPropagation();
-                              openEditor('teams', 'Team / Squad', team, false);
+                              openEditor('teams', 'Squad', team, false);
                             }}
                             className="text-amber-300 hover:text-amber-200 font-bold"
                           >
@@ -1501,7 +1501,7 @@ export default function AdminDashboard({ onSelectCharacter, onOpenAuth }) {
                             type="button"
                             onClick={(e) => handleDeleteTeam(team, e)}
                             className="text-slate-500 hover:text-rose-400"
-                            title="Delete Team"
+                            title="Delete Squad"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>

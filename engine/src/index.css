@@ -447,6 +447,9 @@ html.light .bg-slate-800:hover {
   nav,
   button,
   .print\:hidden,
+  .machina-context-bar,
+  .machina-mobile-nav,
+  .machina-tutorial-card,
   input[type="file"],
   [role="dialog"] {
     display: none !important;

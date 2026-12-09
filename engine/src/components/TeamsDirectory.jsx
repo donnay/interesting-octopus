@@ -435,7 +435,7 @@ export default function TeamsDirectory({ onSelectCharacter, onOpenAuth, initialT
     if (!selectedTeam || !user) return;
     const isSelf = memberUserId === user.uid;
     if (!isSelf && !canManageMembers) {
-      alert('Only the Team Owner or an Admin can dismiss other operatives.');
+      alert('Only the Squad Owner or an Admin can dismiss other operatives.');
       return;
     }
 
@@ -643,7 +643,7 @@ export default function TeamsDirectory({ onSelectCharacter, onOpenAuth, initialT
       setSelectedTeam(updated);
       setTeams(prev => prev.map(t => t.id === updated.id ? updated : t));
       trackEvent('squad_portrait_upload', { engine_module: 'teams' });
-      setPhotoStatus('Team image updated successfully!');
+      setPhotoStatus('Squad image updated successfully!');
     } catch (err) {
       console.error('Failed to save uploaded image:', err);
       setPhotoStatus(`Failed to upload image: ${err.message}`);
@@ -664,7 +664,7 @@ export default function TeamsDirectory({ onSelectCharacter, onOpenAuth, initialT
         await navigator.clipboard.writeText(shareUrl);
         setCopyStatus('Copied share link!');
       } else {
-        window.prompt('Team URL:', shareUrl);
+        window.prompt('Squad URL:', shareUrl);
         setCopyStatus('Ready!');
       }
     } catch (err) {
@@ -686,7 +686,7 @@ export default function TeamsDirectory({ onSelectCharacter, onOpenAuth, initialT
               <span>Genesis TTRPG • Operative Taskforces & Squads</span>
             </div>
             <h2 className="text-2xl sm:text-3xl font-black font-['Orbitron'] text-white tracking-wider flex items-center space-x-3">
-              <span>CHARACTER TEAMS</span>
+              <span>CHARACTER SQUADS</span>
               <span className="text-xs font-mono px-2 py-0.5 rounded-md bg-cyan-950/80 border border-cyan-500/40 text-cyan-300">
                 Squad Registry
               </span>
@@ -704,7 +704,7 @@ export default function TeamsDirectory({ onSelectCharacter, onOpenAuth, initialT
                 className="px-4 py-2.5 bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-black font-bold font-mono text-xs uppercase rounded-xl transition flex items-center space-x-2 shadow-lg shadow-cyan-950/50 cursor-pointer"
               >
                 <Plus className="w-4 h-4" />
-                <span>Form New Team</span>
+                <span>Form New Squad</span>
               </button>
             ) : (
               <div className="text-xs font-mono text-slate-500 italic">
@@ -728,7 +728,7 @@ export default function TeamsDirectory({ onSelectCharacter, onOpenAuth, initialT
               }`}
           >
             <Globe className="w-3.5 h-3.5 text-cyan-400" />
-            <span>Universal Teams</span>
+            <span>Universal Squads</span>
           </button>
 
           {user && (
@@ -744,7 +744,7 @@ export default function TeamsDirectory({ onSelectCharacter, onOpenAuth, initialT
                 }`}
             >
               <Shield className="w-3.5 h-3.5 text-cyan-400" />
-              <span>My Teams</span>
+              <span>My Squads</span>
             </button>
           )}
 
@@ -753,7 +753,7 @@ export default function TeamsDirectory({ onSelectCharacter, onOpenAuth, initialT
             onClick={fetchTeams}
             disabled={loading}
             className="p-1.5 text-slate-400 hover:text-white rounded-lg transition ml-auto"
-            title="Refresh Teams List"
+            title="Refresh Squads List"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin text-cyan-400' : ''}`} />
           </button>
@@ -773,7 +773,7 @@ export default function TeamsDirectory({ onSelectCharacter, onOpenAuth, initialT
               onClick={() => setSelectedTeam(null)}
               className="text-xs font-mono text-cyan-400 hover:text-cyan-300 flex items-center space-x-1.5 transition cursor-pointer self-start"
             >
-              <span>← Back to Teams Roster</span>
+              <span>← Back to Squads Roster</span>
             </button>
 
             <div className="flex flex-wrap items-center gap-2">
@@ -796,10 +796,10 @@ export default function TeamsDirectory({ onSelectCharacter, onOpenAuth, initialT
                     ? 'bg-emerald-950/80 border-emerald-500/50 text-emerald-300 hover:bg-emerald-900/80'
                     : 'bg-slate-900 border-slate-700 text-slate-400 hover:text-slate-200'
                     }`}
-                  title={selectedTeam.isPublic ? 'Publicly listed in Universal Teams' : 'Private Team (click to make Universal)'}
+                  title={selectedTeam.isPublic ? 'Publicly listed in Universal Squads' : 'Private Squad (click to make Universal)'}
                 >
                   <Globe className="w-3.5 h-3.5 text-emerald-400" />
-                  <span>{selectedTeam.isPublic ? 'Universal Team' : 'Make Universal'}</span>
+                  <span>{selectedTeam.isPublic ? 'Universal Squad' : 'Make Universal'}</span>
                 </button>
               )}
 
@@ -821,7 +821,7 @@ export default function TeamsDirectory({ onSelectCharacter, onOpenAuth, initialT
                   type="button"
                   onClick={() => setIsTransferOpen(true)}
                   className="px-3 py-1.5 bg-[#121828] hover:bg-amber-950/80 border border-amber-500/40 text-amber-300 text-xs font-mono rounded-lg transition flex items-center space-x-1.5 cursor-pointer"
-                  title="Transfer Team Ownership"
+                  title="Transfer Squad Ownership"
                 >
                   <Crown className="w-3.5 h-3.5 text-amber-400" />
                   <span>Transfer Owner</span>
@@ -834,7 +834,7 @@ export default function TeamsDirectory({ onSelectCharacter, onOpenAuth, initialT
                   type="button"
                   onClick={handleDeleteTeam}
                   className="px-3 py-1.5 bg-rose-950/60 hover:bg-rose-900 border border-rose-500/40 text-rose-300 text-xs font-mono rounded-lg transition flex items-center space-x-1.5 cursor-pointer"
-                  title="Disband Team"
+                  title="Disband Squad"
                 >
                   <Trash2 className="w-3.5 h-3.5 text-rose-400" />
                   <span>Disband</span>
@@ -870,7 +870,7 @@ export default function TeamsDirectory({ onSelectCharacter, onOpenAuth, initialT
 
                 <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between text-[11px] font-mono text-cyan-300 pointer-events-none">
                   <span className="bg-black/70 px-2 py-0.5 rounded border border-cyan-500/30">
-                    {selectedTeam.imageUrl ? '🍌 Team Group Portrait' : 'Genesis Insignia'}
+                    {selectedTeam.imageUrl ? '🍌 Squad Group Portrait' : 'Genesis Insignia'}
                   </span>
                   <span className="text-slate-400">
                     {selectedTeam.members?.length || 0} Operatives
@@ -985,7 +985,7 @@ export default function TeamsDirectory({ onSelectCharacter, onOpenAuth, initialT
                   <div className="bg-[#111726]/80 border border-slate-800 rounded-xl p-4">
                     <div className="flex items-center space-x-1.5 text-xs font-mono text-cyan-400 uppercase tracking-wider mb-2">
                       <FileText className="w-3.5 h-3.5" />
-                      <span>Operational Notes & Team Dossier</span>
+                      <span>Operational Notes & Squad Dossier</span>
                     </div>
                     {selectedTeam.notes ? (
                       <MarkdownRenderer content={selectedTeam.notes} />
@@ -1001,7 +1001,7 @@ export default function TeamsDirectory({ onSelectCharacter, onOpenAuth, initialT
                 <div className="space-y-4 bg-[#111726]/90 border border-cyan-500/40 rounded-xl p-4 animate-fadeIn">
                   <div className="flex items-center justify-between pb-2 border-b border-slate-800">
                     <span className="text-xs font-mono text-cyan-400 font-bold uppercase">
-                      Edit Team Records
+                      Edit Squad Records
                     </span>
                     <div className="flex items-center space-x-2">
                       <button
@@ -1024,7 +1024,7 @@ export default function TeamsDirectory({ onSelectCharacter, onOpenAuth, initialT
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                      <label className="text-[11px] font-mono text-slate-400 block mb-1">Team Name</label>
+                      <label className="text-[11px] font-mono text-slate-400 block mb-1">Squad Name</label>
                       <input
                         type="text"
                         value={editName}
@@ -1056,7 +1056,7 @@ export default function TeamsDirectory({ onSelectCharacter, onOpenAuth, initialT
 
                   <div>
                     <div className="flex items-center justify-between mb-1">
-                      <label className="text-[11px] font-mono text-slate-400">Team Dossier / Notes (Markdown supported)</label>
+                      <label className="text-[11px] font-mono text-slate-400">Squad Dossier / Notes (Markdown supported)</label>
                       <div className="flex space-x-1 text-xs font-mono">
                         <button
                           type="button"
@@ -1311,7 +1311,7 @@ export default function TeamsDirectory({ onSelectCharacter, onOpenAuth, initialT
                           type="button"
                           onClick={() => handleRemoveMember(m.characterId, m.userId)}
                           className="p-1.5 bg-slate-900 hover:bg-rose-950 border border-slate-700 hover:border-rose-500 text-slate-400 hover:text-rose-400 rounded-lg transition"
-                          title={isUserChar ? 'Leave Team' : 'Dismiss Operative'}
+                          title={isUserChar ? 'Leave Squad' : 'Dismiss Operative'}
                         >
                           <UserMinus className="w-3.5 h-3.5" />
                         </button>
@@ -1367,11 +1367,11 @@ export default function TeamsDirectory({ onSelectCharacter, onOpenAuth, initialT
             <div className="p-12 text-center bg-[#0b0f19] border border-slate-800 rounded-2xl space-y-3">
               <Users className="w-12 h-12 text-slate-600 mx-auto" />
               <h4 className="text-lg font-bold font-['Orbitron'] text-white">
-                {activeSubTab === 'my' ? 'No Teams Found in Your Vault' : 'No Universal Teams Registered'}
+                {activeSubTab === 'my' ? 'No Squads Found in Your Vault' : 'No Universal Squads Registered'}
               </h4>
               <p className="text-xs font-mono text-slate-400 max-w-md mx-auto">
                 {activeSubTab === 'my'
-                  ? 'You have not formed or joined any character teams yet. Click "Form New Team" above to begin.'
+                  ? 'You have not formed or joined any character squads yet. Click "Form New Squad" above to begin.'
                   : 'Be the first crew to publish a squad into the Genesis Universe directory!'}
               </p>
               {isRegistered && (
@@ -1380,7 +1380,7 @@ export default function TeamsDirectory({ onSelectCharacter, onOpenAuth, initialT
                   onClick={() => setIsCreateOpen(true)}
                   className="mt-2 px-4 py-2 bg-cyan-950 border border-cyan-500/50 text-cyan-300 font-mono text-xs font-bold uppercase rounded-xl hover:bg-cyan-900 transition"
                 >
-                  Form Team Now
+                  Form Squad Now
                 </button>
               )}
             </div>
@@ -1497,7 +1497,7 @@ export default function TeamsDirectory({ onSelectCharacter, onOpenAuth, initialT
             <form onSubmit={handleCreateTeam} className="space-y-4">
               <div>
                 <label className="text-xs font-mono text-slate-300 block mb-1">
-                  Team / Squad Name <span className="text-rose-400">*</span>
+                  Squad Name <span className="text-rose-400">*</span>
                 </label>
                 <input
                   type="text"
@@ -1556,7 +1556,7 @@ export default function TeamsDirectory({ onSelectCharacter, onOpenAuth, initialT
 
               <div>
                 <label className="text-xs font-mono text-slate-300 block mb-1">
-                  Team Dossier / Protocols (Optional)
+                  Squad Dossier / Protocols (Optional)
                 </label>
                 <textarea
                   value={newNotes}
@@ -1580,7 +1580,7 @@ export default function TeamsDirectory({ onSelectCharacter, onOpenAuth, initialT
                   disabled={isCreating}
                   className="px-5 py-2 bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 text-black font-bold font-mono text-xs uppercase rounded-xl transition"
                 >
-                  {isCreating ? 'Creating...' : 'Form Team'}
+                  {isCreating ? 'Creating...' : 'Form Squad'}
                 </button>
               </div>
             </form>

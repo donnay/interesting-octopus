@@ -25,7 +25,7 @@ import { trackEvent } from '../utils/analytics';
 const ADMIN_MENU_LINKS = [
   { tab: 'users', label: 'Overview & Users', icon: Users },
   { tab: 'characters', label: 'Characters CRUD', icon: User },
-  { tab: 'teams', label: 'Teams CRUD', icon: Layers },
+  { tab: 'teams', label: 'Squads CRUD', icon: Layers },
   { tab: 'equipment', label: 'Equipment Catalog', icon: Package },
   { tab: 'adventures', label: 'Adventures & Sessions', icon: BookOpen },
   { tab: 'stars', label: 'Stars & Dossiers', icon: Globe },
@@ -420,7 +420,7 @@ export default function SiteHeader({
                     }}
                   >
                     <Users className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
-                    <span>My Teams</span>
+                    <span>My Squads</span>
                   </a>
 
                   <a
@@ -495,7 +495,9 @@ export default function SiteHeader({
 
                 {/* Caudex Regulum */}
                 <li className={`menu-item has-children ${activeSubmenus['regulum'] ? 'active' : ''}`}>
-                  <a href="/regulum/index.html">Caudex Regulum</a>
+                  <a href="/regulum/index.html" title="Caudex Regulum (Rules)">
+                    Caudex Regulum <span className="nav-caudex-hint">(Rules)</span>
+                  </a>
                   <button
                     className="submenu-toggle"
                     aria-expanded={activeSubmenus['regulum'] ? 'true' : 'false'}
@@ -529,7 +531,9 @@ export default function SiteHeader({
 
                 {/* Caudex Centia */}
                 <li className={`menu-item has-children ${activeSubmenus['centia'] ? 'active' : ''}`}>
-                  <a href="/centia/index.html">Caudex Centia</a>
+                  <a href="/centia/index.html" title="Caudex Centia (World)">
+                    Caudex Centia <span className="nav-caudex-hint">(World)</span>
+                  </a>
                   <button
                     className="submenu-toggle"
                     aria-expanded={activeSubmenus['centia'] ? 'true' : 'false'}
@@ -569,7 +573,9 @@ export default function SiteHeader({
 
                 {/* Caudex Universum */}
                 <li className={`menu-item has-children ${activeSubmenus['universum'] ? 'active' : ''}`}>
-                  <a href="/universum/index.html">Caudex Universum</a>
+                  <a href="/universum/index.html" title="Caudex Universum (Stories)">
+                    Caudex Universum <span className="nav-caudex-hint">(Stories)</span>
+                  </a>
                   <button
                     className="submenu-toggle"
                     aria-expanded={activeSubmenus['universum'] ? 'true' : 'false'}
@@ -606,8 +612,12 @@ export default function SiteHeader({
 
                 {/* Caudex Machina (Genesis Engine tools) */}
                 <li className={`menu-item has-children current ${activeSubmenus['machina'] ? 'active' : ''}`}>
-                  <a href="/machina/" onClick={(e) => { e.preventDefault(); handleEngineTabClick('generator'); }}>
-                    Caudex Machina
+                  <a
+                    href="/machina/"
+                    title="Caudex Machina (Tools)"
+                    onClick={(e) => { e.preventDefault(); handleEngineTabClick('generator'); }}
+                  >
+                    Caudex Machina <span className="nav-caudex-hint">(Tools)</span>
                   </a>
                   <button
                     className="submenu-toggle"

@@ -330,8 +330,8 @@ export default function CharacterLife({ onSelectCharacter, onOpenAuth }) {
       list.push({ ...t, _sourceLabel: label });
     };
     if (savedCtx.team) push(savedCtx.team, 'Active Session');
-    userTeams.forEach((t) => push(t, 'My Team'));
-    publicTeams.forEach((t) => push(t, 'Universe Team'));
+    userTeams.forEach((t) => push(t, 'My Squad'));
+    publicTeams.forEach((t) => push(t, 'Universe Squad'));
     STARTER_TEAMS.forEach((t) => push(t, 'Canonical Squad'));
     return list;
   }, [savedCtx.team, userTeams, publicTeams]);
@@ -773,7 +773,7 @@ export default function CharacterLife({ onSelectCharacter, onOpenAuth }) {
               Resolve canonical Genesis <em>Character Life</em> checks—encumbered marches,
               heat &amp; cold exposure, alien gravity, wounds, and racial aging—for{' '}
               <strong>One</strong>, <strong>Some</strong>, or <strong>All</strong> operatives using
-              your active Team, Adventure, and Scene.
+              your active Squad, Adventure, and Scene.
             </p>
           </div>
 
@@ -805,7 +805,7 @@ export default function CharacterLife({ onSelectCharacter, onOpenAuth }) {
               className="text-xs font-mono uppercase tracking-wider text-cyan-300 flex items-center gap-1.5"
             >
               <Users className="w-3.5 h-3.5" />
-              <span>Active Operative Team</span>
+              <span>Active Operative Squad</span>
             </label>
             <select
               id={teamSelectId}

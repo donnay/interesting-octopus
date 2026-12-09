@@ -196,8 +196,8 @@ describe('AdminDashboard Component', () => {
     fireEvent.click(screen.getByRole('button', { name: /ALL CHARACTERS/i }));
     expect(screen.getByText('Commander Vance')).toBeInTheDocument();
 
-    // Switch to ALL TEAMS tab
-    fireEvent.click(screen.getByRole('button', { name: /ALL TEAMS/i }));
+    // Switch to ALL SQUADS tab
+    fireEvent.click(screen.getByRole('button', { name: /ALL SQUADS/i }));
     expect(screen.getByText('Alpha Horizon Squad')).toBeInTheDocument();
   });
 

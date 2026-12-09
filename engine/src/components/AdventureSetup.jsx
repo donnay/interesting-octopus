@@ -327,8 +327,8 @@ export default function AdventureSetup({ onSelectCharacter, onOpenAuth }) {
       combined.push({ ...t, _sourceBadge: sourceBadge });
     };
 
-    userTeams.forEach((t) => pushTeam(t, 'My Team'));
-    publicTeams.forEach((t) => pushTeam(t, 'Universe Team'));
+    userTeams.forEach((t) => pushTeam(t, 'My Squad'));
+    publicTeams.forEach((t) => pushTeam(t, 'Universe Squad'));
     STARTER_TEAMS.forEach((t) => pushTeam(t, 'Canonical Squad'));
 
     const q = teamQuery.trim().toLowerCase();
@@ -506,7 +506,7 @@ export default function AdventureSetup({ onSelectCharacter, onOpenAuth }) {
     TERRAIN_CLASSES.find((t) => t.cls === currentScene?.terrainClass) || TERRAIN_CLASSES[0];
 
   const PROGRESS_STEPS = [
-    { num: 1, title: 'Step 1: Select Team', detail: selectedTeam?.name || 'Choose squad' },
+    { num: 1, title: 'Step 1: Select Squad', detail: selectedTeam?.name || 'Choose squad' },
     { num: 2, title: 'Step 2: Select Adventure', detail: currentAdventure?.title || 'Choose module' },
     { num: 3, title: 'Step 3: Select Scene', detail: currentScene?.title || 'Configure & Launch' }
   ];
@@ -525,7 +525,7 @@ export default function AdventureSetup({ onSelectCharacter, onOpenAuth }) {
               Adventure Setup &amp; Scene Briefing
             </h1>
             <p className="text-sm text-slate-300 max-w-3xl">
-              Prepare your tabletop session in three steps: assemble your Operative Team with full
+              Prepare your tabletop session in three steps: assemble your Operative Squad with full
               Genesis stats, choose a canonical Genesis Adventure module, and pick the opening Scene
               to launch straight into the Caudex Machina Combat Wizard or copy for an AI Game Master.
             </p>
@@ -538,7 +538,7 @@ export default function AdventureSetup({ onSelectCharacter, onOpenAuth }) {
               className="px-4 py-2.5 rounded-xl border border-cyan-500/40 bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 text-xs font-semibold flex items-center gap-2"
             >
               <Lock className="w-4 h-4" />
-              <span>Sign In to Load Your Saved Teams</span>
+              <span>Sign In to Load Your Saved Squads</span>
             </button>
           )}
         </div>
@@ -618,7 +618,7 @@ export default function AdventureSetup({ onSelectCharacter, onOpenAuth }) {
                   className="text-xl font-bold text-white flex items-center gap-2 outline-none"
                 >
                   <Users className="w-5 h-5 text-cyan-400" />
-                  <span>1. Select a Team</span>
+                  <span>1. Select a Squad</span>
                 </h2>
                 {loadingTeams && (
                   <span className="text-xs font-mono text-cyan-400">Syncing teams...</span>
@@ -654,7 +654,7 @@ export default function AdventureSetup({ onSelectCharacter, onOpenAuth }) {
               {filteredTeams.length === 0 ? (
                 <div className="p-4 rounded-xl border border-slate-800 bg-slate-950/60 text-sm text-slate-400">
                   No teams match &ldquo;{teamQuery}&rdquo;. Clear the search to see Canonical Squads
-                  and Universe Teams.
+                  and Universe Squads.
                 </div>
               ) : (
                 <ul role="list" className="space-y-2.5 max-h-[520px] overflow-y-auto pr-1">
@@ -680,9 +680,9 @@ export default function AdventureSetup({ onSelectCharacter, onOpenAuth }) {
                             <span className="font-bold text-sm text-white">{team.name}</span>
                             <span
                               className={`text-[10px] font-mono font-bold px-2 py-0.5 rounded uppercase shrink-0 ${
-                                team._sourceBadge === 'My Team'
+                                team._sourceBadge === 'My Squad'
                                   ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
-                                  : team._sourceBadge === 'Universe Team'
+                                  : team._sourceBadge === 'Universe Squad'
                                   ? 'bg-indigo-500/20 text-indigo-300 border border-indigo-500/30'
                                   : 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/30'
                               }`}
@@ -718,7 +718,7 @@ export default function AdventureSetup({ onSelectCharacter, onOpenAuth }) {
                       SELECTED SQUAD ROSTER
                     </span>
                     <h3 className="text-lg font-bold text-white">
-                      {selectedTeam?.name || 'No Team Selected'}
+                      {selectedTeam?.name || 'No Squad Selected'}
                     </h3>
                   </div>
                   <span className="text-xs font-mono px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-800 text-emerald-300">
@@ -961,7 +961,7 @@ export default function AdventureSetup({ onSelectCharacter, onOpenAuth }) {
 
               <div className="pt-3 border-t border-slate-800 flex flex-wrap items-center justify-between gap-3">
                 <span className="text-xs text-slate-400">
-                  Team operatives carry their exact Table #1.5 segment DP into combat.
+                  Squad operatives carry their exact Table #1.5 segment DP into combat.
                 </span>
                 <button
                   type="button"
@@ -1106,7 +1106,7 @@ export default function AdventureSetup({ onSelectCharacter, onOpenAuth }) {
               className="px-4 py-2.5 min-h-[48px] rounded-xl border border-slate-700 hover:border-cyan-400 text-slate-200 text-sm font-semibold flex items-center gap-1.5"
             >
               <ChevronLeft className="w-4 h-4" />
-              <span>Back to Step 1: Team</span>
+              <span>Back to Step 1: Squad</span>
             </button>
             <button
               type="button"

@@ -1203,7 +1203,7 @@ export default function CharacterSheetView({ character: initialChar, onClose, on
               title="Squads Registry"
             >
               <Users className="w-4 h-4 text-cyan-400" />
-              <span>Teams</span>
+              <span>Squads</span>
             </a>
 
             {onClose && (
@@ -1769,7 +1769,7 @@ export default function CharacterSheetView({ character: initialChar, onClose, on
                           <a
                             href={`/?teamId=${team.id}#teams`}
                             className="font-bold text-white hover:text-cyan-300 transition truncate block"
-                            title="View Squad in Team Directory"
+                            title="View Squad in Squads Directory"
                           >
                             {team.name}
                           </a>
@@ -1821,7 +1821,7 @@ export default function CharacterSheetView({ character: initialChar, onClose, on
                           className="text-[11px] text-cyan-400 hover:text-cyan-300 underline flex items-center space-x-1"
                         >
                           <Plus className="w-3 h-3" />
-                          <span>Form a new Squad in Team Registry</span>
+                          <span>Form a new Squad in Squads Registry</span>
                         </a>
                       );
                     }
