@@ -9,9 +9,15 @@
   background-color: #000000 !important;
   border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
   box-sizing: border-box;
-  height: 35px;
+  height: auto !important;
+  min-height: calc(35px + env(safe-area-inset-top, 0px));
+  padding-top: env(safe-area-inset-top, 0px) !important;
   position: relative;
   z-index: 60;
+}
+
+.site-utility-bar > .inner {
+  min-height: 35px;
 }
 
 html.theme-light .site-utility-bar,
@@ -71,11 +77,23 @@ html.light .site-utility-bar {
 
 @media only screen and (max-width: 640px), (pointer: coarse) {
   .site-utility-bar {
-    height: 40px !important;
+    height: auto !important;
+    min-height: calc(40px + env(safe-area-inset-top, 0px)) !important;
+  }
+
+  .site-utility-bar > .inner {
+    min-height: 40px;
   }
 
   .site-utility-bar .utility-actions-group {
     gap: 6px !important;
+  }
+
+  /* Anchor Admin Menu dropdown to the left edge on mobile so it never clips off-screen */
+  .admin-menu-dropdown {
+    left: 0 !important;
+    right: auto !important;
+    max-width: calc(100vw - 24px);
   }
 
   .site-utility-bar .utility-admin-btn,

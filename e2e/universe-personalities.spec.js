@@ -321,6 +321,18 @@ test.describe('Universe Personalities & Story Cross-Links (#168–#171)', () => 
     expect(utilityCheck.label).toBe('KC');
     expect(new Set(utilityCheck.heights).size).toBe(1);
 
+    // Verify Admin Menu dropdown never clips off the left edge on mobile viewports
+    const adminBtn = page.locator('#portal-admin-menu-btn');
+    if (await adminBtn.isVisible()) {
+      await adminBtn.click();
+      const adminDropdownLeft = await page.evaluate(() => {
+        const dd = document.querySelector('#portal-admin-menu-dropdown');
+        return dd ? dd.getBoundingClientRect().left : -1;
+      });
+      expect(adminDropdownLeft).toBeGreaterThanOrEqual(0);
+      await adminBtn.click();
+    }
+
     // #192: print-only brand header must be hidden on screen
     const screenBrandDisplay = await page.evaluate(() => {
       const el = document.querySelector('.print-only-brand-header');

@@ -17,6 +17,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
   - Updated `inviteUserToTeam()` and `TeamsDirectory` to invoke `sendTeamInviteEmail` and accurately report email delivery vs. in-app fallback status.
 
 ### Changed
+- **iOS Home Screen Bookmark (PWA) Utility Bar & Admin Dropdown Fixes** (`src/assets/css/site-chrome.css`, `src/_includes/layouts/base.njk`, `engine/index.html`):
+  - Added `padding-top: env(safe-area-inset-top, 0px)` to `.site-utility-bar` and set `apple-mobile-web-app-status-bar-style="black"` + `theme-color="#000000"` so iOS Home Screen bookmarks no longer overlap or blur the utility bar behind the status bar / Dynamic Island.
+  - Left-aligned `.admin-menu-dropdown` (`left: 0; right: auto; max-width: calc(100vw - 24px)`) on mobile viewports so Admin Menu items are never clipped off the left edge.
 - **High-Contrast Dark-Mode Print Output Fix** (`src/assets/css/main.css`, `e2e/universe-personalities.spec.js`):
   - Added a universal `@media print` high-contrast reset at the end of `main.css` so all 70+ `html.theme-dark` text rules and inline light-text styles (such as `th` subheaders) always render as crisp `#111111` / `#000000` ink on white/light-gray paper when printing from dark mode.
 - **Uniform Utility Bar Heights & Compact User Initials Badge** (`src/assets/css/site-chrome.css`, `src/_includes/partials/header.njk`, `src/assets/js/main.js`, `engine/src/components/SiteHeader.jsx`):
