@@ -17,6 +17,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
   - Updated `inviteUserToTeam()` and `TeamsDirectory` to invoke `sendTeamInviteEmail` and accurately report email delivery vs. in-app fallback status.
 
 ### Changed
+- **High-Contrast Dark-Mode Print Output Fix** (`src/assets/css/main.css`, `e2e/universe-personalities.spec.js`):
+  - Added a universal `@media print` high-contrast reset at the end of `main.css` so all 70+ `html.theme-dark` text rules and inline light-text styles (such as `th` subheaders) always render as crisp `#111111` / `#000000` ink on white/light-gray paper when printing from dark mode.
 - **Uniform Utility Bar Heights & Compact User Initials Badge** (`src/assets/css/site-chrome.css`, `src/_includes/partials/header.njk`, `src/assets/js/main.js`, `engine/src/components/SiteHeader.jsx`):
   - Standardized vertical height across all top utility bar buttons (`ADMIN MENU`, `Search`, `DICE`, theme toggle, and User Login) to `24px` on desktop and `30px` inside a `40px` bar on mobile/coarse pointers (fixing the `44px` Search button height mismatch).
   - Replaced the signed-in user's full name in the utility bar pill with compact 2-letter First+Last initials (e.g. `KC`), while preserving the full name and email in the dropdown header and hover tooltip.

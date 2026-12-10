@@ -1528,6 +1528,93 @@ html.dark .distance-matrix-table tbody th {
   opacity: 0.45;
 }
 
+/* =========================================================================
+   Universal High-Contrast Print Reset (loaded last so it overrides all
+   70+ html.theme-dark rules in main.css and inline light text styles)
+   ========================================================================= */
+@media print {
+  html,
+  html.theme-dark,
+  html.dark,
+  body,
+  html.theme-dark body,
+  html.dark body,
+  #page,
+  .site,
+  .site-content,
+  html.theme-dark .site,
+  html.theme-dark .site-content {
+    background: #ffffff !important;
+    background-color: #ffffff !important;
+    color: #111111 !important;
+  }
+
+  /* Guarantee dark readable ink on every printable element inside .site-content (beats palette-gold & theme-dark) */
+  html body .site-content *,
+  html body .site-content *::before,
+  html body .site-content *::after,
+  html body.palette-gold .site-content a,
+  html body.palette-gold .site-content a:not(.button),
+  html.theme-dark body .site-content a,
+  html.theme-dark body .site-content a:not(.button) {
+    color: #111111 !important;
+    text-shadow: none !important;
+  }
+
+  /* Neutralize dark-mode/tinted containers and inline backgrounds to light paper surfaces */
+  .site-content .note,
+  .site-content .important,
+  .site-content .formula-card,
+  .site-content .regulum-plus-block,
+  .site-content .regulum-plus-banner,
+  .site-content .regulum-plus-badge,
+  .site-content ins,
+  .site-content mark,
+  .site-content blockquote,
+  .site-content pre,
+  .site-content code,
+  .site-content details,
+  .site-content summary,
+  .site-content .catalog-plot-link {
+    background: #f8fafc !important;
+    background-color: #f8fafc !important;
+    color: #111111 !important;
+    border-color: #475569 !important;
+  }
+
+  /* Crisp light-gray table headers with solid black text (overrides inline #4f5153 / #fff) */
+  .site-content th,
+  .site-content thead th,
+  .site-content tr th,
+  .site-content .distance-matrix-table tbody th {
+    position: static !important;
+    background: #e5e7eb !important;
+    background-color: #e5e7eb !important;
+    color: #000000 !important;
+  }
+
+  .site-content td {
+    background: #ffffff !important;
+    background-color: #ffffff !important;
+    color: #111111 !important;
+  }
+
+  /* Ensure dimmed matrix/caption elements remain legible on paper */
+  .site-content .matrix-zero,
+  .site-content caption,
+  .site-content .forward-image-caption {
+    opacity: 1 !important;
+    color: #333333 !important;
+  }
+
+  /* Preserve the black pill behind the yellow-and-black Genesis print logo */
+  .print-only-brand-header img {
+    background: #000000 !important;
+    background-color: #000000 !important;
+  }
+}
+
+
 
 
 

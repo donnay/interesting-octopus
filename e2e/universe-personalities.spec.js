@@ -328,7 +328,11 @@ test.describe('Universe Personalities & Story Cross-Links (#168–#171)', () => 
     });
     expect(screenBrandDisplay).toBe('none');
 
-    // #191 & #192: verify print media hides big black header/footer & shows upper-left Genesis logo
+    // #191 & #192: verify print media hides big black header/footer, shows upper-left Genesis logo,
+    // and enforces high-contrast dark ink even when the user was browsing in dark mode
+    await page.evaluate(() => {
+      document.documentElement.classList.add('theme-dark');
+    });
     await page.emulateMedia({ media: 'print' });
 
     const printCheck = await page.evaluate(() => {
@@ -341,12 +345,30 @@ test.describe('Universe Personalities & Story Cross-Links (#168–#171)', () => 
       const brandImg = brand ? brand.querySelector('img') : null;
       const respTable = document.querySelector('.responsive-table');
       const tableStyle = respTable ? getComputedStyle(respTable) : null;
+
+      // Sample visible text elements in .site-content to ensure none have light/white text in print
+      const lightInkOffenders = [];
+      const nodes = document.querySelectorAll('.site-content h1, .site-content h2, .site-content h3, .site-content p, .site-content li, .site-content th, .site-content td, .site-content a');
+      for (const el of nodes) {
+        const cs = getComputedStyle(el);
+        const rect = el.getBoundingClientRect();
+        if (cs.display === 'none' || cs.visibility === 'hidden' || rect.height === 0 || rect.width === 0) continue;
+        const m = cs.color.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
+        if (m) {
+          const lum = (0.299 * +m[1] + 0.587 * +m[2] + 0.114 * +m[3]) / 255;
+          if (lum > 0.45) {
+            lightInkOffenders.push({ tag: el.tagName, color: cs.color, text: (el.textContent || '').trim().slice(0, 30) });
+          }
+        }
+      }
+
       return {
         hiddenStatus,
         brandDisplay: brand ? getComputedStyle(brand).display : 'missing',
         brandImgSrc: brandImg ? brandImg.getAttribute('src') : '',
         tableOverflowX: tableStyle ? tableStyle.overflowX : 'none',
-        tableBgImage: tableStyle ? tableStyle.backgroundImage : 'none'
+        tableBgImage: tableStyle ? tableStyle.backgroundImage : 'none',
+        lightInkOffenders
       };
     });
 
@@ -355,6 +377,7 @@ test.describe('Universe Personalities & Story Cross-Links (#168–#171)', () => 
     }
     expect(printCheck.brandDisplay).toBe('block');
     expect(printCheck.brandImgSrc).toContain('Genesislogo1.webp');
+    expect(printCheck.lightInkOffenders).toEqual([]);
     if (printCheck.tableOverflowX !== 'none') {
       expect(printCheck.tableOverflowX).toBe('visible');
       expect(printCheck.tableBgImage).toBe('none');
