@@ -17,6 +17,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
   - Updated `inviteUserToTeam()` and `TeamsDirectory` to invoke `sendTeamInviteEmail` and accurately report email delivery vs. in-app fallback status.
 
 ### Changed
+- **Uniform Utility Bar Heights & Compact User Initials Badge** (`src/assets/css/site-chrome.css`, `src/_includes/partials/header.njk`, `src/assets/js/main.js`, `engine/src/components/SiteHeader.jsx`):
+  - Standardized vertical height across all top utility bar buttons (`ADMIN MENU`, `Search`, `DICE`, theme toggle, and User Login) to `24px` on desktop and `30px` inside a `40px` bar on mobile/coarse pointers (fixing the `44px` Search button height mismatch).
+  - Replaced the signed-in user's full name in the utility bar pill with compact 2-letter First+Last initials (e.g. `KC`), while preserving the full name and email in the dropdown header and hover tooltip.
 - **Print Header/Footer Cleanup & Upper-Left Genesis Logo (#192)** (`src/assets/css/main.css`, `src/assets/css/site-chrome.css`, `src/_includes/layouts/base.njk`, `e2e/universe-personalities.spec.js`):
   - Removed the conflicting legacy `@media print` block from `main.css` (which loaded after `site-chrome.css` and forced dark header/footer styling and grayscale filters).
   - Hid `.site-utility-bar`, `#masthead`, and `#colophon` completely in print preview and added a clean print-only upper-left yellow-and-black `Genesislogo1.webp` header (`max-height: 84px`).

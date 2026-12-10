@@ -23,18 +23,79 @@ html.light .site-utility-bar {
 }
 
 .utility-login-btn {
-  padding: 2px 10px;
+  height: 24px;
+  padding: 0 7px;
+  margin: 0;
+  box-sizing: border-box;
   background: #000000;
-  border: 1px solid rgba(6, 182, 212, 0.3);
+  border: 1px solid rgba(6, 182, 212, 0.35);
   color: #67e8f9;
-  border-radius: 8px;
-  font-size: 11px;
-  font-family: monospace;
+  border-radius: 6px;
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  justify-content: center;
+  gap: 4px;
   text-decoration: none;
+  white-space: nowrap;
   transition: all 0.2s ease;
+}
+
+.site-utility-bar .theme-toggle-btn {
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.site-utility-bar .utility-admin-btn,
+.site-utility-bar .utility-search-btn,
+.site-utility-bar .utility-dice-btn,
+.site-utility-bar .utility-login-btn,
+.site-utility-bar .theme-toggle-btn {
+  height: 24px;
+  min-height: 24px;
+  line-height: 1;
+  box-sizing: border-box;
+  flex-shrink: 0;
+}
+
+@media only screen and (max-width: 640px), (pointer: coarse) {
+  .site-utility-bar {
+    height: 40px !important;
+  }
+
+  .site-utility-bar .utility-actions-group {
+    gap: 6px !important;
+  }
+
+  .site-utility-bar .utility-admin-btn,
+  .site-utility-bar .utility-search-btn,
+  .site-utility-bar .utility-dice-btn,
+  .site-utility-bar .utility-login-btn {
+    height: 30px !important;
+    min-height: 30px !important;
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+    padding-left: 7px !important;
+    padding-right: 7px !important;
+  }
+
+  .site-utility-bar .theme-toggle-btn {
+    width: 30px !important;
+    height: 30px !important;
+    min-width: 30px !important;
+    min-height: 30px !important;
+  }
 }
 
 .utility-login-btn:hover {
@@ -3991,7 +4052,6 @@ html.dark .responsive-table {
 
 @media (pointer: coarse) {
   .machina-rulebook-link,
-  .utility-search-btn,
   .canon-print-btn,
   .canon-pdf-link,
   .docs-submenu-toggle {

@@ -294,6 +294,33 @@ test.describe('Universe Personalities & Story Cross-Links (#168–#171)', () => 
     await expect(nav).toContainText('Caudex Universum (Stories)');
     await expect(nav).toContainText('Caudex Machina (Tools)');
 
+    // Verify uniform height across all visible utility-bar controls & 2-letter user initials
+    await page.evaluate(() => {
+      localStorage.setItem(
+        'genesis_auth_user',
+        JSON.stringify({ uid: 'u-1', displayName: 'Kevin Clarke', email: 'kevindclarke@gmail.com' })
+      );
+      window.dispatchEvent(new Event('storage'));
+    });
+
+    const utilityCheck = await page.evaluate(() => {
+      const sels = [
+        '#portal-admin-menu-btn',
+        '#utility-search-btn',
+        '#utility-dice-tray-toggle',
+        '#theme-toggle',
+        '#portal-user-menu-btn'
+      ];
+      const heights = sels
+        .map((sel) => document.querySelector(sel))
+        .filter((el) => el && getComputedStyle(el).display !== 'none' && el.getBoundingClientRect().height > 0)
+        .map((el) => Math.round(el.getBoundingClientRect().height));
+      const label = document.querySelector('#portal-user-menu-label')?.textContent?.trim() || '';
+      return { heights, label };
+    });
+    expect(utilityCheck.label).toBe('KC');
+    expect(new Set(utilityCheck.heights).size).toBe(1);
+
     // #192: print-only brand header must be hidden on screen
     const screenBrandDisplay = await page.evaluate(() => {
       const el = document.querySelector('.print-only-brand-header');

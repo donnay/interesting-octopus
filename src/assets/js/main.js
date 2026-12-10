@@ -503,17 +503,43 @@ document.addEventListener('DOMContentLoaded', function() {
 
     if (!wrapper || !btn || !dropdown) return;
 
+    function getUserInitials(parsed) {
+      const displayName = typeof parsed.displayName === 'string' ? parsed.displayName.trim() : '';
+      if (displayName) {
+        const parts = displayName.split(/\s+/).filter(Boolean);
+        if (parts.length >= 2) {
+          return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+        }
+        return parts[0].slice(0, 2).toUpperCase();
+      }
+      const email = typeof parsed.email === 'string' ? parsed.email.trim() : '';
+      if (email) {
+        const local = email.split('@')[0] || '';
+        const parts = local.split(/[._-]+/).filter(Boolean);
+        if (parts.length >= 2) {
+          return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+        }
+        if (local.length >= 2) return local.slice(0, 2).toUpperCase();
+        if (local.length === 1) return local.toUpperCase();
+      }
+      return parsed.isAnonymous ? 'GU' : 'AG';
+    }
+
     function syncAuthUserFromStorage() {
       try {
         const raw = localStorage.getItem('genesis_auth_user');
         if (raw) {
           const parsed = JSON.parse(raw);
           if (parsed && parsed.uid) {
-            const shortName =
+            const fullName =
               parsed.displayName ||
               (parsed.email ? parsed.email.split('@')[0] : null) ||
-              (parsed.isAnonymous ? 'Guest' : 'Agent');
-            if (label) label.textContent = shortName;
+              (parsed.isAnonymous ? 'Guest Agent' : 'Authenticated Agent');
+            if (label) label.textContent = getUserInitials(parsed);
+            if (btn) {
+              btn.title = fullName;
+              btn.setAttribute('aria-label', 'User Account Menu: ' + fullName);
+            }
             if (headerBox) headerBox.style.display = 'block';
             if (nameEl) {
               nameEl.textContent =

@@ -33,6 +33,29 @@ const ADMIN_MENU_LINKS = [
   { tab: 'io', label: 'Data Export / Import (.json)', icon: FileJson }
 ];
 
+function getUserInitials(user) {
+  if (!user) return 'SIGN IN';
+  const displayName = typeof user.displayName === 'string' ? user.displayName.trim() : '';
+  if (displayName) {
+    const parts = displayName.split(/\s+/).filter(Boolean);
+    if (parts.length >= 2) {
+      return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+    }
+    return parts[0].slice(0, 2).toUpperCase();
+  }
+  const email = typeof user.email === 'string' ? user.email.trim() : '';
+  if (email) {
+    const local = email.split('@')[0] || '';
+    const parts = local.split(/[._-]+/).filter(Boolean);
+    if (parts.length >= 2) {
+      return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+    }
+    if (local.length >= 2) return local.slice(0, 2).toUpperCase();
+    if (local.length === 1) return local.toUpperCase();
+  }
+  return user.isAnonymous ? 'GU' : 'AG';
+}
+
 export default function SiteHeader({
   theme,
   toggleTheme,
@@ -213,14 +236,14 @@ export default function SiteHeader({
   return (
     <>
       {/* Top Utility Bar for Account Authentication */}
-      <div className="site-utility-bar bg-black border-b border-white/10 text-slate-400 py-1.5 px-4 text-xs outer h-[35px] box-border">
+      <div className="site-utility-bar bg-black border-b border-white/10 text-slate-400 py-0 px-4 text-xs outer h-[35px] box-border">
         <div className="inner flex items-center justify-between h-full">
           <div className="flex items-center space-x-2 text-[11px] font-mono text-slate-400">
             <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse"></span>
             <span className="hidden sm:inline">Genesis Engine System Network</span>
           </div>
 
-          <div className="flex items-center space-x-3">
+          <div className="utility-actions-group flex items-center gap-2.5">
             {/* Upper-Right Admin Menu (visible only when signed in as Administrator) */}
             {isAdmin && (
               <div
@@ -331,7 +354,7 @@ export default function SiteHeader({
             <button
               id="theme-toggle"
               type="button"
-              className="theme-toggle-btn !w-6 !h-6 !m-0"
+              className="theme-toggle-btn"
               aria-label="Toggle dark and light theme"
               title="Toggle theme"
               onClick={toggleTheme}
@@ -361,14 +384,13 @@ export default function SiteHeader({
               <button
                 onClick={() => setUserMenuOpen((prev) => !prev)}
                 className="utility-login-btn cursor-pointer"
-                title="User Account Menu"
+                title={user ? (user.displayName || user.email || 'User Account Menu') : 'User Account Menu'}
+                aria-label={user ? `User Account Menu: ${user.displayName || user.email || 'Agent'}` : 'User Account Menu'}
                 aria-expanded={userMenuOpen ? 'true' : 'false'}
                 type="button"
               >
                 <User className="w-3 h-3 text-cyan-400 shrink-0" />
-                <span className="max-w-[140px] truncate">
-                  {user ? (user.displayName || user.email?.split('@')[0] || (user.isAnonymous ? 'Guest' : 'Agent')) : 'SIGN IN'}
-                </span>
+                <span>{user ? getUserInitials(user) : 'SIGN IN'}</span>
                 <ChevronDown className="w-3 h-3 text-cyan-400 shrink-0" />
               </button>
 
