@@ -294,19 +294,30 @@ test.describe('Universe Personalities & Story Cross-Links (#168–#171)', () => 
     await expect(nav).toContainText('Caudex Universum (Stories)');
     await expect(nav).toContainText('Caudex Machina (Tools)');
 
-    // #191: verify print media hides web chrome & unclips responsive tables
+    // #192: print-only brand header must be hidden on screen
+    const screenBrandDisplay = await page.evaluate(() => {
+      const el = document.querySelector('.print-only-brand-header');
+      return el ? getComputedStyle(el).display : 'missing';
+    });
+    expect(screenBrandDisplay).toBe('none');
+
+    // #191 & #192: verify print media hides big black header/footer & shows upper-left Genesis logo
     await page.emulateMedia({ media: 'print' });
 
     const printCheck = await page.evaluate(() => {
-      const hiddenIds = ['#masthead', '#back-to-top'];
-      const hiddenStatus = hiddenIds.map((sel) => {
+      const hiddenSels = ['.site-utility-bar', '#masthead', '#colophon', '#back-to-top'];
+      const hiddenStatus = hiddenSels.map((sel) => {
         const el = document.querySelector(sel);
         return { sel, display: el ? getComputedStyle(el).display : 'missing' };
       });
+      const brand = document.querySelector('.print-only-brand-header');
+      const brandImg = brand ? brand.querySelector('img') : null;
       const respTable = document.querySelector('.responsive-table');
       const tableStyle = respTable ? getComputedStyle(respTable) : null;
       return {
         hiddenStatus,
+        brandDisplay: brand ? getComputedStyle(brand).display : 'missing',
+        brandImgSrc: brandImg ? brandImg.getAttribute('src') : '',
         tableOverflowX: tableStyle ? tableStyle.overflowX : 'none',
         tableBgImage: tableStyle ? tableStyle.backgroundImage : 'none'
       };
@@ -315,6 +326,8 @@ test.describe('Universe Personalities & Story Cross-Links (#168–#171)', () => 
     for (const item of printCheck.hiddenStatus) {
       expect(item.display).toBe('none');
     }
+    expect(printCheck.brandDisplay).toBe('block');
+    expect(printCheck.brandImgSrc).toContain('Genesislogo1.webp');
     if (printCheck.tableOverflowX !== 'none') {
       expect(printCheck.tableOverflowX).toBe('visible');
       expect(printCheck.tableBgImage).toBe('none');

@@ -17,6 +17,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
   - Updated `inviteUserToTeam()` and `TeamsDirectory` to invoke `sendTeamInviteEmail` and accurately report email delivery vs. in-app fallback status.
 
 ### Changed
+- **Print Header/Footer Cleanup & Upper-Left Genesis Logo (#192)** (`src/assets/css/main.css`, `src/assets/css/site-chrome.css`, `src/_includes/layouts/base.njk`, `e2e/universe-personalities.spec.js`):
+  - Removed the conflicting legacy `@media print` block from `main.css` (which loaded after `site-chrome.css` and forced dark header/footer styling and grayscale filters).
+  - Hid `.site-utility-bar`, `#masthead`, and `#colophon` completely in print preview and added a clean print-only upper-left yellow-and-black `Genesislogo1.webp` header (`max-height: 84px`).
+- **Accreditation by Version on Foreword (#188)** (`src/regulum/about/foreword/index.html`):
+  - Added an **Accreditation by Version** (v1–v5) section crediting v1 (Kevin D. Clarke, Noel W. Clarke, Reese Etheridge, Chris Bretz), v2 (adding Mike Helms), v3 (adding Adrian Kleinbergen & Mark Holmes), v4 (web publication at `genesis.theengine.com` / `genesisrpg.com`), and v5 (Kevin D. Clarke with Google, Google Gemini, and Google Antigravity).
 - **Print Preview & Print Output Format Polish (#191)** (`src/assets/css/site-chrome.css`, `engine/src/index.css`, `engine/src/components/MachinaTutorial.jsx`, `e2e/universe-personalities.spec.js`):
   - Consolidated `@media print` overrides to hide remaining web-only overlays (`#back-to-top`, mobile bottom nav, tutorial coach cards, search/user/admin menus, catalog search bars), suppress legacy raw URL suffixes (`a[href^="http"]:after`), normalize dark hero banners and section-index cards to black-on-white, and unclip `.responsive-table` tables (`overflow: visible`, `background: none`, `position: static`, `page-break-inside: auto`, `8.25pt` wrapping cells).
 - **Demystifying the Caudex Navigation Hints (#190)** (`src/_includes/partials/header.njk`, `engine/src/components/SiteHeader.jsx`, `src/assets/css/site-chrome.css`):

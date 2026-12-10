@@ -269,6 +269,9 @@
 <body class="palette-gold">
   <div id="page" class="site">
     {% include "partials/header.njk" %}
+    <div class="print-only-brand-header" aria-hidden="true">
+      <img src="/images/Genesislogo1.webp" alt="Genesis: The Role-Playing Game" width="670" height="170">
+    </div>
     <main id="content" class="site-content">
       {{ content | safe }}
       {% if not binderPagerInLayout %}

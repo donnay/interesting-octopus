@@ -4023,8 +4023,13 @@ html.dark .responsive-table {
   }
 }
 
+/* Print-only brand header (hidden on screen, upper-left yellow/black Genesis logo in print) */
+.print-only-brand-header {
+  display: none;
+}
+
 /* ==========================================================================
-   High-Quality Print Output Overrides (#191):
+   High-Quality Print Output Overrides (#191, #192):
    Consolidates and overrides legacy main.css print rules so every Regulum,
    Centia, Universum, and index page produces crisp tabletop paper printouts.
    ========================================================================== */
@@ -4034,7 +4039,13 @@ html.dark .responsive-table {
     margin: 0.65in 0.65in;
   }
 
-  /* Hide all web-only chrome, floating controls, dropdowns, and search bars */
+  /* Hide all web-only chrome, header bar, footer, floating controls, dropdowns, and search bars */
+  .site-utility-bar,
+  #masthead,
+  .site-header,
+  #colophon,
+  .site-footer,
+  .sub-footer,
   #back-to-top,
   .back-to-top-btn,
   #search-modal,
@@ -4048,6 +4059,39 @@ html.dark .responsive-table {
   .machina-tutorial-card,
   nav[aria-label="Mobile quick navigation"] {
     display: none !important;
+  }
+
+  /* Upper-left yellow-and-black Genesis logo header for printed pages (#192) */
+  .print-only-brand-header {
+    display: block !important;
+    background: transparent !important;
+    margin: 0 0 0.75rem 0 !important;
+    padding: 0 0 0.5rem 0 !important;
+    border-bottom: 1.5pt solid #111111 !important;
+    text-align: left !important;
+  }
+
+  .print-only-brand-header img {
+    display: block !important;
+    height: auto !important;
+    max-height: 84px !important;
+    max-width: 330px !important;
+    width: auto !important;
+    margin: 0 !important;
+    padding: 4px 8px !important;
+    background: #000000 !important;
+    border-radius: 3px !important;
+    filter: none !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .line-left:before {
+    display: none !important;
+  }
+
+  .character-sheet {
+    page-break-after: always;
   }
 
   /* Suppress legacy main.css raw URL suffixes after links */
