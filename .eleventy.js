@@ -33,6 +33,7 @@ module.exports = function(eleventyConfig) {
 
   eleventyConfig.addPassthroughCopy({ "src/assets/images": "images" });
   eleventyConfig.addPassthroughCopy({ "src/assets/images/favicon/favicon.ico": "favicon.ico" });
+  eleventyConfig.addPassthroughCopy({ "src/assets/images/favicon/site.webmanifest": "site.webmanifest" });
   eleventyConfig.addPassthroughCopy({ "src/assets/downloads": "downloads" });
   eleventyConfig.addPassthroughCopy({ "src/assets/qr/play": "play" });
   eleventyConfig.addPassthroughCopy({ "src/assets/qr/uplink": "uplink" });
