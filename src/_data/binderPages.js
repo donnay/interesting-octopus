@@ -2,6 +2,7 @@ const BINDER_PAGES = [
   // Caudex Regulum (25 pages)
   { path: "/regulum/", url: "/regulum/index.html", title: "Introduction", book: "Caudex Regulum" },
   { path: "/regulum/about/", url: "/regulum/about/index.html", title: "About", book: "Caudex Regulum" },
+  { path: "/regulum/about/updates/", url: "/regulum/about/updates/index.html", title: "Feature Updates & Tool Guides", book: "Caudex Regulum" },
   { path: "/regulum/about/foreword/", url: "/regulum/about/foreword/index.html", title: "Foreword", book: "Caudex Regulum" },
   { path: "/regulum/about/copyright/", url: "/regulum/about/copyright/index.html", title: "Copyright", book: "Caudex Regulum" },
   { path: "/regulum/about/methods/", url: "/regulum/about/methods/index.html", title: "Methods", book: "Caudex Regulum" },

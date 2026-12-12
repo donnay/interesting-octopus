@@ -321,9 +321,10 @@ test.describe('Universe Personalities & Story Cross-Links (#168–#171)', () => 
     expect(utilityCheck.label).toBe('KC');
     expect(new Set(utilityCheck.heights).size).toBe(1);
 
-    // Verify Admin Menu dropdown never clips off the left edge on mobile viewports
+    // Verify Admin Menu dropdown never clips off the left edge on mobile viewports & says "ADMIN" (#193)
     const adminBtn = page.locator('#portal-admin-menu-btn');
     if (await adminBtn.isVisible()) {
+      await expect(adminBtn).toHaveText(/^\s*ADMIN\s*$/);
       await adminBtn.click();
       const adminDropdownLeft = await page.evaluate(() => {
         const dd = document.querySelector('#portal-admin-menu-dropdown');
@@ -332,6 +333,11 @@ test.describe('Universe Personalities & Story Cross-Links (#168–#171)', () => 
       expect(adminDropdownLeft).toBeGreaterThanOrEqual(0);
       await adminBtn.click();
     }
+
+    // #193: Footer must NOT have Admin Menu link and MUST link to What's New & Guides (#195)
+    const footer = page.locator('#colophon');
+    await expect(footer.locator('.admin-footer-link')).toHaveCount(0);
+    await expect(footer).toContainText("What's New & Guides");
 
     // #192: print-only brand header must be hidden on screen
     const screenBrandDisplay = await page.evaluate(() => {
@@ -394,5 +400,12 @@ test.describe('Universe Personalities & Story Cross-Links (#168–#171)', () => 
       expect(printCheck.tableOverflowX).toBe('visible');
       expect(printCheck.tableBgImage).toBe('none');
     }
+
+    // #195: Verify Feature Updates & Tool Guides page renders roadmap, posts, and all 12 Machina guides
+    await page.emulateMedia({ media: 'screen' });
+    await page.goto('/regulum/about/updates/index.html');
+    await expect(page.locator('#coming-soon')).toBeVisible();
+    await expect(page.locator('#whats-new')).toBeVisible();
+    await expect(page.locator('#machina-guides .updates-guide-card')).toHaveCount(12);
   });
 });

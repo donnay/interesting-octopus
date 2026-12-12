@@ -276,7 +276,7 @@ export default function SiteHeader({
                   }}
                 >
                   <Shield className="w-3 h-3 text-amber-400 shrink-0" />
-                  <span>ADMIN MENU</span>
+                  <span>ADMIN</span>
                   <ChevronDown className="w-3 h-3 text-amber-400 shrink-0" />
                 </button>
 

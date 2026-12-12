@@ -1,0 +1,294 @@
+{
+  "lastUpdated": "2026-12-12",
+  "inProgress": [
+    {
+      "issueId": 183,
+      "title": "Revise Radiation Burns & Heat Example",
+      "status": "In Progress",
+      "category": "Rules Errata",
+      "summary": "Clarifying the radiation burns table and Bixx's Tahri heat-exposure worked example in Character Life Tables so GMs can resolve environmental modifiers cleanly at the table.",
+      "issueUrl": "https://gitlab.com/theengine-public/interesting-octopus/-/work_items/183",
+      "targetUrl": "/regulum/character-life/char-life-tables/index.html"
+    },
+    {
+      "issueId": 174,
+      "title": "Illustrated Scenes for Caudex Universum Stories",
+      "status": "Coming Soon",
+      "category": "Art & Lore",
+      "summary": "Creating bespoke illustrated scenes and multi-panel story artwork across Caudex Universum short fiction.",
+      "issueUrl": "https://gitlab.com/theengine-public/interesting-octopus/-/work_items/174",
+      "targetUrl": "/universum/index.html"
+    },
+    {
+      "issueId": 173,
+      "title": "Full Equipment & Vehicle Illustration Catalog",
+      "status": "Coming Soon",
+      "category": "Art & Gear",
+      "summary": "Expanding visual illustrations for weapons, armor, field gear, and starship/planetary vehicles across Caudex Centia and the Outfitter Shop.",
+      "issueUrl": "https://gitlab.com/theengine-public/interesting-octopus/-/work_items/173",
+      "targetUrl": "/centia/technology/index.html"
+    }
+  ],
+  "posts": [
+    {
+      "id": "2026-12-11-feature-updates-hub",
+      "date": "2026-12-11",
+      "version": "v1.48",
+      "category": "Shipped",
+      "title": "Feature Updates Hub, Caudex Navigation Hints & Print Polish",
+      "summary": "Launched this What's New & Tool Guides hub, added plain-English mobile menu cues (Rules, World, Stories, Tools), standardized Squads terminology across theEngine, and overhauled printouts for dark-mode contrast and a clean upper-left Genesis logo.",
+      "highlights": [
+        "Mobile hamburger drawer now clarifies Caudex Regulum (Rules), Centia (World), Universum (Stories), and Machina (Tools).",
+        "Print preview strips web chrome/footers, fixes wide-table clipping, and guarantees dark ink even when printing from Dark Mode.",
+        "Added Accreditation by Version (v1 through v5) on the Foreword page."
+      ],
+      "links": [
+        {
+          "label": "View Foreword Credits",
+          "url": "/regulum/about/foreword/index.html"
+        },
+        {
+          "label": "Open Caudex Machina",
+          "url": "/machina/"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-10-mobile-ux-pwa-polish",
+      "date": "2026-12-10",
+      "version": "v1.48",
+      "category": "Shipped",
+      "title": "Mobile UX Polish, Bottom Thumb-Bar & Offline Rulebook Caching",
+      "summary": "Tailored genesisrpg.com and theEngine for phones (~50% of traffic): added a 5-action mobile bottom thumb-bar in Caudex Machina, sticky first columns on wide tables, iOS Home Screen safe-area support, and offline rulebook caching.",
+      "highlights": [
+        "New mobile bottom nav in /machina/ for one-thumb access to Create, Vault, Shop, Combat, and Dice.",
+        "Sticky first column on wide .responsive-table tables so species, weapon, and skill names stay visible while swiping.",
+        "Service Worker now caches visited Regulum, Centia, and Universum pages for offline tabletop reference."
+      ],
+      "links": [
+        {
+          "label": "Try Machina on Mobile",
+          "url": "/machina/generator"
+        },
+        {
+          "label": "Browse Equipment Tables",
+          "url": "/centia/technology/equipment-tables/index.html"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-08-squad-invites-and-telemetry",
+      "date": "2026-12-08",
+      "version": "v1.47",
+      "category": "Shipped",
+      "title": "Squad Email Invitations & Guided Tutorial Tour",
+      "summary": "Squad leaders can now send real email invitations via Mailgun directly from Squads, and new players get a Just-in-Time Tutorial & 2-Minute Guided Tour covering all 12 tools in Caudex Machina.",
+      "highlights": [
+        "Click '? Tour' in the Caudex Machina context bar anytime to explore all 12 interactive tools.",
+        "Invite teammates by email from /machina/teams with instant delivery confirmation and direct join link."
+      ],
+      "links": [
+        {
+          "label": "Open Squads",
+          "url": "/machina/teams"
+        },
+        {
+          "label": "Launch Character Generator",
+          "url": "/machina/generator"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-06-cassette-mini-adventures-and-canon-pdf",
+      "date": "2026-12-06",
+      "version": "v1.47",
+      "category": "Shipped",
+      "title": "Cassette-Zine Mini-Adventures, /play/ QR Deck & 1988 Canon PDF",
+      "summary": "Published two printable non-canon cassette-zine mini-adventures (Tape 01: Dead Signal at Sedna & Tape 02: The Andromedian Rose), standalone offline QR tabletop terminals (/play/ & /uplink/), and a rebuilt 278-page 1988 two-column Original Canon Rulebook PDF.",
+      "highlights": [
+        "Download printable cassette zines and J-cards under Caudex Regulum → Adventures.",
+        "Rebuilt Genesis-RPG-Original-Rulebook.pdf with stepped black left-edge thumb-index tabs and full-page character sheets."
+      ],
+      "links": [
+        {
+          "label": "Browse Adventures",
+          "url": "/regulum/adventures/index.html"
+        },
+        {
+          "label": "Open /play/ QR Terminal",
+          "url": "/play/"
+        }
+      ]
+    }
+  ],
+  "toolGuides": [
+    {
+      "order": 1,
+      "id": "generator",
+      "title": "Character Generator",
+      "tagline": "Roll a full 1988-canon operative in minutes.",
+      "route": "/machina/generator",
+      "tips": [
+        "Choose any of the 11 sentient species to apply authentic racial bases, dice variances, and body-segment damage boxes.",
+        "Step through IGAL schooling, occupation prerequisites, and starting Dits—or toggle AI portrait generation.",
+        "Sign in with a registered account to save operatives to your Cloud Vault and share read-only character links."
+      ],
+      "rulebookPath": null,
+      "rulebookLabel": "Character Generation Rules"
+    },
+    {
+      "order": 2,
+      "id": "manual",
+      "title": "Manual Character Creator",
+      "tagline": "Transcribe paper binders or hand-craft exact stats.",
+      "route": "/machina/manual",
+      "tips": [
+        "Enter custom Primary Attributes directly; Secondary Attributes (AIM, BRAWL, MOVE) and CO-scaled damage boxes auto-calculate.",
+        "Ideal for digitizing tabletop sheets from original 1988 sessions or building bespoke NPCs for your campaign.",
+        "Save directly into your Cloud Vault to use with Outfitter, Character Life, and Combat Wizard."
+      ],
+      "rulebookPath": null,
+      "rulebookLabel": "Character Generation Rules"
+    },
+    {
+      "order": 3,
+      "id": "vault",
+      "title": "My Characters (Vault)",
+      "tagline": "Manage, print, export, and share your saved operatives.",
+      "route": "/machina/vault",
+      "tips": [
+        "Open any saved character for a full live sheet with AIM/BRAWL/MOVE math, anatomical trauma boxes, and inventory.",
+        "Export clean Markdown dossiers for tabletop prep or share public read-only links with your Game Master.",
+        "Upload or generate compressed WebP portraits that sync across Squads and Adventure Setup."
+      ],
+      "rulebookPath": null,
+      "rulebookLabel": "Character Sheet"
+    },
+    {
+      "order": 4,
+      "id": "shop",
+      "title": "Outfitter & Shop",
+      "tagline": "Browse and equip all 605 canonical Genesis items.",
+      "route": "/machina/shop",
+      "tips": [
+        "Filter across Clothing, Weapons, Defense, Sensors, Medical, Computers, and Transport with live Dit pricing.",
+        "Assign gear directly to a Vault character to track real-time kg encumbrance and movement penalties.",
+        "Use 1-click aiPC loadouts to kit out an operative for vacuum, frontier, or boarding missions fast."
+      ],
+      "rulebookPath": null,
+      "rulebookLabel": "Technology & Equipment"
+    },
+    {
+      "order": 5,
+      "id": "teams",
+      "title": "Squads & Teams",
+      "tagline": "Assemble crews and boarding parties for campaign play.",
+      "route": "/machina/teams",
+      "tips": [
+        "Group Vault operatives and canonical Universe Personalities into a single active squad.",
+        "Share squad links with your table so everyone can inspect crew rosters and roles at a glance.",
+        "Load any squad directly into Adventure Setup, Character Life, or Combat Wizard in one click."
+      ],
+      "rulebookPath": null,
+      "rulebookLabel": "Adventures & Squads"
+    },
+    {
+      "order": 6,
+      "id": "universe",
+      "title": "Universe Personalities",
+      "tagline": "Explore 17 canonical figures from Known Space.",
+      "route": "/machina/universe",
+      "tips": [
+        "Inspect canon characters from Caudex Universum stories—like Nixole, Vaughn Marie Pendleton, and K’tchk.",
+        "Use them as instant pre-generated PCs, rival NPCs, or guest crew members in your adventures.",
+        "Open any personality card to view full stats, lore background, and shareable dossier links."
+      ],
+      "rulebookPath": null,
+      "rulebookLabel": "All Races & Lore"
+    },
+    {
+      "order": 7,
+      "id": "adventure",
+      "title": "Adventure Setup",
+      "tagline": "Run pre-loaded 1988 modules or custom missions.",
+      "route": "/machina/adventure",
+      "tips": [
+        "Load Sedna Rendezvous or The Andromedian Rose with pre-built scenes, NPC rosters, and read-aloud briefings.",
+        "Assign your boarding squad, track mission milestones, and trigger pacing events at the table.",
+        "Escalate any encounter directly into the Combat Wizard or Character Life simulator with one click."
+      ],
+      "rulebookPath": null,
+      "rulebookLabel": "Adventures Chapter"
+    },
+    {
+      "order": 8,
+      "id": "life",
+      "title": "Character Life",
+      "tagline": "Resolve day-to-day survival, healing, and skill trials.",
+      "route": "/machina/life",
+      "tips": [
+        "Run 1:100sd attribute and skill checks, encumbered marches, gravity shifts, and extreme heat/cold exposure.",
+        "Track wound stabilization, Sickbay healing recovery, Performance Points, and multi-year aging.",
+        "Apply trials to a single operative or across an entire active squad at once."
+      ],
+      "rulebookPath": null,
+      "rulebookLabel": "Character Life Rules"
+    },
+    {
+      "order": 9,
+      "id": "combat",
+      "title": "Combat Wizard",
+      "tagline": "Step through Genesis’s 5-step ballistic & trauma combat.",
+      "route": "/machina/combat",
+      "tips": [
+        "Follow the guided sequence: Surprise → Primary Attack → Action Points → To-Hit & Range → Hit-Location Trauma.",
+        "Preview exact To-Hit modifiers (AIM vs. range and adversity) before committing each shot.",
+        "Track per-limb damage, organ-system percentages, and field triage without flipping through five tables."
+      ],
+      "rulebookPath": null,
+      "rulebookLabel": "Combat Rules"
+    },
+    {
+      "order": 10,
+      "id": "flight",
+      "title": "Flight Calculator",
+      "tagline": "Plot Delta-Warp jumps and sublight system transits.",
+      "route": "/machina/flight",
+      "tips": [
+        "Calculate interstellar Delta-Warp travel times across the First Sphere and Sol System star catalog.",
+        "Compare sublight propulsion drives (Chemical, Ion, Fusion, and Tanaian Reactionless) with transit timelines.",
+        "Jump straight to the 3D Star Catalog or Sol System Astrography from the Rulebook Reference link above."
+      ],
+      "rulebookPath": null,
+      "rulebookLabel": "Star Travel & Systems"
+    },
+    {
+      "order": 11,
+      "id": "dice",
+      "title": "Dice Roller Tray",
+      "tagline": "Fast 1:100sd, 1:10sd, and custom dice with roll history.",
+      "route": "/machina/dice",
+      "tips": [
+        "Roll percentile (1:100sd), 1:10sd hit locations, or multi-die attribute spreads with instant history logging.",
+        "Pop out the standalone compact Dice Tray window (?popup=1) to keep beside your notes or virtual tabletop.",
+        "Use quick presets for common Genesis checks during live sessions."
+      ],
+      "rulebookPath": null,
+      "rulebookLabel": "Dice & Mechanics"
+    },
+    {
+      "order": 12,
+      "id": "mcp",
+      "title": "AI Key & MCP Agent API",
+      "tagline": "Connect AI Game Masters or bring your own Gemini key.",
+      "route": "/machina/mcp",
+      "tips": [
+        "Connect Claude, Gemini CLI, or Antigravity directly to theEngine rules via the public MCP server (com.genesisrpg/the-engine).",
+        "Optional: add your own Gemini API key in AI Key Configuration (/machina/ai-key) to unlock custom AI portrait generation.",
+        "All core Genesis tabletop tools work 100% free without any API key."
+      ],
+      "rulebookPath": null,
+      "rulebookLabel": "MCP Documentation"
+    }
+  ]
+}

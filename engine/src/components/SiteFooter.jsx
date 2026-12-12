@@ -18,6 +18,9 @@ export default function SiteFooter({ onOpenTutorial }) {
                   <a href="/index.html">Overview</a>
                 </li>
                 <li>
+                  <a href="/regulum/about/updates/index.html">What's New &amp; Guides</a>
+                </li>
+                <li>
                   <a href="/contact/index.html">Contact Us</a>
                 </li>
                 <li>
@@ -225,12 +228,6 @@ export default function SiteFooter({ onOpenTutorial }) {
                 <a href="/regulum/about/privacy/index.html">Privacy Policy</a>
                 <span aria-hidden="true"> · </span>
                 <a href="/regulum/about/terms/index.html">Terms of Service</a>
-              </span>
-              <span className="admin-footer-link-wrap">
-                <span className="admin-footer-sep" aria-hidden="true">·</span>
-                <Link to="/admin" className="admin-footer-link" title="Site Administration">
-                  Admin Menu
-                </Link>
               </span>
             </p>
           </div>

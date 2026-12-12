@@ -7,6 +7,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 ## [Unreleased]
 
 ### Added
+- **Feature Updates & Caudex Machina Tool Guides Hub (#195)** (`src/regulum/about/updates/index.njk`, `src/_data/featureUpdates.json`, `scripts/sync-feature-updates.mjs`, `package.json`, `src/regulum/about/index.html`, `src/_includes/partials/regulum-sidebar.njk`, `src/_data/binderPages.js`, `src/_includes/partials/footer.njk`, `engine/src/components/SiteFooter.jsx`, `src/assets/css/site-chrome.css`):
+  - Launched `/regulum/about/updates/` (*Feature Updates & Tool Guides*) featuring **Coming Soon & In Development** roadmap items, a **What's New (Shipped to Production)** news feed, and **How to Use Caudex Machina** quick-start guides for all 12 `theEngine` tools with direct launch links.
+  - Added `npm run updates:sync` (`scripts/sync-feature-updates.mjs`) to keep the 12 tool guides automatically synced with `engine/src/data/machinaTutorial.js` and scaffold new update posts.
+  - Linked **What's New & Guides** from the portal & `/machina/` footers, About index, and Regulum sidebar.
 - **Firebase Usage, Agent Activity & Estimated Blaze Cost Widget on `/machina/admin`** (`functions/src/adminUsage.js`, `functions/index.js`, `functions/test/functions.test.js`, `engine/src/services/adminService.js`, `engine/src/components/admin/AdminUsageWidget.jsx`, `engine/src/components/admin/__tests__/AdminUsageWidget.test.jsx`, `engine/src/components/AdminDashboard.jsx`):
   - Added the staff-only callable Cloud Function `getAdminUsageMetrics` (5-minute per-window cache, `roles/monitoring.viewer` on `genesisrpg-site@appspot.gserviceaccount.com`) querying Cloud Monitoring for `24h`, `7d`, and `mtd` Agent/MCP (`genesismcpdemo`) requests & billable compute seconds, Cloud Functions invocations, Firestore reads/writes/deletes, and GCS bucket storage bytes, plus estimated Firebase Blaze overage costs and free-tier headroom percentages.
   - Added a compact `AdminUsageWidget` summary card at the top of `/machina/admin` with `24H` / `7D` / `MTD` switching, manual refresh, GCP Billing Console link, and an expandable breakdown drawer (free-tier progress bars, per-function invocations, per-bucket storage, and cost subtotals).
@@ -17,6 +21,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
   - Updated `inviteUserToTeam()` and `TeamsDirectory` to invoke `sendTeamInviteEmail` and accurately report email delivery vs. in-app fallback status.
 
 ### Changed
+- **Admin Utility Button & Footer Cleanup (#193) & Repo Descriptions (#194)** (`src/_includes/partials/header.njk`, `engine/src/components/SiteHeader.jsx`, `src/_includes/partials/footer.njk`, `engine/src/components/SiteFooter.jsx`):
+  - Renamed the utility bar button from `ADMIN MENU` to `ADMIN` and removed the `Admin Menu` link from both portal and `/machina/` footers.
+  - Updated both GitLab (`theengine-public/interesting-octopus`) and GitHub (`donnay/interesting-octopus`) project descriptions to reflect Genesis RPG + `theEngine` (`Caudex Machina`) + deterministic MCP server positioning.
 - **iOS Home Screen Bookmark (PWA) Utility Bar & Admin Dropdown Fixes** (`src/assets/css/site-chrome.css`, `src/_includes/layouts/base.njk`, `engine/index.html`):
   - Added `padding-top: env(safe-area-inset-top, 0px)` to `.site-utility-bar` and set `apple-mobile-web-app-status-bar-style="black"` + `theme-color="#000000"` so iOS Home Screen bookmarks no longer overlap or blur the utility bar behind the status bar / Dynamic Island.
   - Left-aligned `.admin-menu-dropdown` (`left: 0; right: auto; max-width: calc(100vw - 24px)`) on mobile viewports so Admin Menu items are never clipped off the left edge.

@@ -1,0 +1,111 @@
+---
+layout: layouts/regulum.njk
+title: "Feature Updates & Tool Guides"
+description: "What's new in Genesis RPG and theEngine (Caudex Machina), upcoming features in development, and step-by-step quick-start guides for all 12 interactive tools."
+hideCanonPrintBar: true
+---
+
+<div class="updates-hub">
+  <p class="updates-intro">
+    Follow what is actively being built for <strong>Genesis RPG</strong> and <strong>theEngine (Caudex Machina)</strong>,
+    browse features recently pushed to production, and learn how to get the most out of every interactive tool.
+    <span class="updates-meta-note">Last updated: {{ featureUpdates.lastUpdated }}.</span>
+  </p>
+
+  <nav class="updates-jump-pills" aria-label="Jump to updates section">
+    <a href="#coming-soon" class="updates-pill">Coming Soon ({{ featureUpdates.inProgress.length }})</a>
+    <a href="#whats-new" class="updates-pill">What's New ({{ featureUpdates.posts.length }})</a>
+    <a href="#machina-guides" class="updates-pill">Caudex Machina Tool Guides ({{ featureUpdates.toolGuides.length }})</a>
+  </nav>
+
+  <section id="coming-soon" class="updates-section">
+    <h2>Coming Soon &amp; In Development</h2>
+    <p>Active work items currently tracked in our <a href="https://gitlab.com/theengine-public/interesting-octopus/-/issues" target="_blank" rel="noopener">GitLab issue tracker</a>.</p>
+    <div class="updates-grid">
+      {% for item in featureUpdates.inProgress %}
+      <article class="updates-card updates-card--roadmap">
+        <div class="updates-card-top">
+          <span class="updates-badge updates-badge--roadmap">{{ item.status }}</span>
+          <span class="updates-badge updates-badge--cat">{{ item.category }}</span>
+        </div>
+        <h3 class="updates-card-title">{{ item.title }}</h3>
+        <p class="updates-card-summary">{{ item.summary }}</p>
+        <div class="updates-card-actions">
+          {% if item.targetUrl %}
+          <a href="{{ item.targetUrl }}" class="updates-link-btn">View Related Section →</a>
+          {% endif %}
+          {% if item.issueUrl %}
+          <a href="{{ item.issueUrl }}" target="_blank" rel="noopener" class="updates-link-muted">GitLab #{{ item.issueId }}</a>
+          {% endif %}
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+  </section>
+
+  <hr>
+
+  <section id="whats-new" class="updates-section">
+    <h2>What's New (Shipped to Production)</h2>
+    <p>Recent updates, fixes, and new capabilities now live on <strong>genesisrpg.com</strong>.</p>
+    <div class="updates-feed">
+      {% for post in featureUpdates.posts %}
+      <article id="{{ post.id }}" class="updates-post-card">
+        <div class="updates-card-top">
+          <span class="updates-badge updates-badge--shipped">{{ post.category }}</span>
+          <span class="updates-badge updates-badge--version">{{ post.version }}</span>
+          <time class="updates-date" datetime="{{ post.date }}">{{ post.date }}</time>
+        </div>
+        <h3 class="updates-card-title">{{ post.title }}</h3>
+        <p class="updates-card-summary">{{ post.summary }}</p>
+        {% if post.highlights and post.highlights.length %}
+        <ul class="updates-highlights">
+          {% for h in post.highlights %}
+          <li>{{ h }}</li>
+          {% endfor %}
+        </ul>
+        {% endif %}
+        {% if post.links and post.links.length %}
+        <div class="updates-card-actions">
+          {% for link in post.links %}
+          <a href="{{ link.url }}" class="updates-link-btn">{{ link.label }} →</a>
+          {% endfor %}
+        </div>
+        {% endif %}
+      </article>
+      {% endfor %}
+    </div>
+  </section>
+
+  <hr>
+
+  <section id="machina-guides" class="updates-section">
+    <h2>How to Use Caudex Machina (Tool Guides)</h2>
+    <p>
+      Quick-start tutorials for all <strong>{{ featureUpdates.toolGuides.length }} interactive tools</strong> in
+      <a href="/machina/">Caudex Machina (theEngine)</a>. You can also launch the interactive walkthrough anytime inside the app by clicking <strong>? Tour</strong>.
+    </p>
+    <div class="updates-guides-grid">
+      {% for guide in featureUpdates.toolGuides %}
+      <article id="guide-{{ guide.id }}" class="updates-guide-card">
+        <div class="updates-card-top">
+          <span class="updates-guide-num">{{ guide.order }}</span>
+          <h3 class="updates-guide-title">{{ guide.title }}</h3>
+        </div>
+        <p class="updates-guide-tagline">{{ guide.tagline }}</p>
+        <ul class="updates-highlights">
+          {% for tip in guide.tips %}
+          <li>{{ tip }}</li>
+          {% endfor %}
+        </ul>
+        <div class="updates-card-actions">
+          <a href="{{ guide.route }}" class="updates-link-btn">Launch Tool →</a>
+          {% if guide.rulebookPath %}
+          <a href="{{ guide.rulebookPath }}" class="updates-link-muted">{{ guide.rulebookLabel or 'Rulebook' }}</a>
+          {% endif %}
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+  </section>
+</div>
