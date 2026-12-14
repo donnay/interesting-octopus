@@ -13,6 +13,37 @@
   ],
   "posts": [
     {
+      "id": "2026-12-14-mathaudit-universum-art-heat-rewrite",
+      "date": "2026-12-14",
+      "version": "v1.49",
+      "category": "Shipped",
+      "title": "Universal MathAudit Inspector, Universum Story Scenes & Heat Rules Rewrite",
+      "summary": "Every dice-rolling tool in theEngine and the Caudex Machina MCP server now exposes full step-by-step MathAudit telemetry. Also shipped bespoke sequential story illustrations across Caudex Universum and a clarified Radiation Burns & Heat Exposure worked example.",
+      "highlights": [
+        "Added canonical mathAudit payloads to all 6 combat MCP tools and a collapsible MathAudit inspector (raw rolls, table citations, modifiers, formulas, and Copy JSON) across Character Generator, Character Life, Flight Calculator, Combat Wizard, and the Dice Roller / Floating Dice Tray.",
+        "Illustrated three Caudex Universum stories with bespoke widescreen scenes: Welcome to Talemeed, Hell of a Way to Die (4 sequential scenes), and Between the Rocks! (4 sequential scenes).",
+        "Rewrote the Radiation Burns table and Bixx's Tahri heat-exposure worked example in Character Life Tables, fixing legacy OCR errors and laying out the step-by-step Table #2.11 and #2.10 math."
+      ],
+      "links": [
+        {
+          "label": "Try Combat Wizard MathAudit",
+          "url": "/machina/combat"
+        },
+        {
+          "label": "Read Hell of a Way to Die",
+          "url": "/universum/hellofawaytodie/index.html"
+        },
+        {
+          "label": "Read Between the Rocks!",
+          "url": "/universum/betweentherocks/index.html"
+        },
+        {
+          "label": "View Heat Exposure Example",
+          "url": "/regulum/character-life/char-life-tables/index.html"
+        }
+      ]
+    },
+    {
       "id": "2026-12-11-feature-updates-hub",
       "date": "2026-12-11",
       "version": "v1.48",
