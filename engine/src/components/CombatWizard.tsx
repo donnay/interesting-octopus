@@ -2860,7 +2860,7 @@ export default function CombatWizard() {
                         rollSource: diceMode === 'tabletop' ? 'manual' : 'random',
                         rollsUsed: [
                           {
-                            label: `To-Hit (${hitOutcome.weapon.name})`,
+                            label: `To-Hit (${hitOutcome.weapon?.name || (WEAPONS[attacker?.weaponId] || WEAPONS.autolaser).name})`,
                             sides: 100,
                             value: hitOutcome.roll,
                             source: diceMode === 'tabletop' ? 'manual' : 'random'
