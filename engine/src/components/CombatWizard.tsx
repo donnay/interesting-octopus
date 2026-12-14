@@ -3,6 +3,7 @@ import { ADVENTURE_HANDOFF_STORAGE_KEY } from '../data/adventuresCatalog';
 import { trackEvent } from '../utils/analytics';
 import { formatCombatLogRedditMarkdown } from '../utils/redditMarkdown';
 import { recordDiceRoll } from '../services/rollLogService';
+import MathAuditPanel from './MathAuditPanel';
 import {
   Shield,
   Crosshair,
@@ -43,6 +44,8 @@ import {
   MELEE_MANEUVERS,
   RACES,
   SEGMENT_LABELS,
+  buildPrimaryAttackMathAudit,
+  buildSurpriseMathAudit,
   STANCES,
   TERRAIN_CLASSES,
   WEAPONS,
@@ -2293,6 +2296,15 @@ export default function CombatWizard() {
                         <span className={`font-mono ${ui.subtle}`}>{r.note}</span>
                       </div>
                     ))}
+                    <MathAuditPanel
+                      mathAudit={buildSurpriseMathAudit({
+                        procedure,
+                        entries: surpriseResults,
+                        winnerId: surpriseWinnerId
+                      })}
+                      label="Step 1 Surprise MathAudit"
+                      compact
+                    />
                   </div>
                 )}
 
@@ -2413,6 +2425,15 @@ export default function CombatWizard() {
                         </div>
                       );
                     })}
+                    <MathAuditPanel
+                      mathAudit={buildPrimaryAttackMathAudit({
+                        procedure,
+                        rolls: initiativeRolls,
+                        lockedOutIds: combatants.filter((c) => c.lockedOut).map((c) => c.id)
+                      })}
+                      label="Step 2 Initiative MathAudit"
+                      compact
+                    />
                   </div>
                 )}
 
@@ -2832,6 +2853,60 @@ export default function CombatWizard() {
                         </button>
                       </div>
                     )}
+                    <MathAuditPanel
+                      mathAudit={{
+                        engine: 'theEngine',
+                        ruleset: 'Caudex Regulum',
+                        rollSource: diceMode === 'tabletop' ? 'manual' : 'random',
+                        rollsUsed: [
+                          {
+                            label: `To-Hit (${hitOutcome.weapon.name})`,
+                            sides: 100,
+                            value: hitOutcome.roll,
+                            source: diceMode === 'tabletop' ? 'manual' : 'random'
+                          },
+                          ...(hitOutcome.randomDetails
+                            ? [
+                                {
+                                  label: 'Random Hit Location (1:100sd)',
+                                  sides: 100,
+                                  value: hitOutcome.randomDetails.locD100,
+                                  source: diceMode === 'tabletop' ? 'manual' : 'random'
+                                },
+                                {
+                                  label: `Side (${hitOutcome.randomDetails.side})`,
+                                  sides: 10,
+                                  value: hitOutcome.randomDetails.sideD10,
+                                  source: diceMode === 'tabletop' ? 'manual' : 'random'
+                                },
+                                {
+                                  label: `Facing (${hitOutcome.randomDetails.facing})`,
+                                  sides: 10,
+                                  value: hitOutcome.randomDetails.faceD10,
+                                  source: diceMode === 'tabletop' ? 'manual' : 'random'
+                                }
+                              ]
+                            : [])
+                        ],
+                        tablesConsulted: [
+                          'Table #3.1 (Base To-Hit)',
+                          ...(procedure === 3 ? ['Table #3.2 (Percent Against)', 'Tables #3.4.1-#3.4.5 (Adversity)'] : []),
+                          ...(hitOutcome.randomDetails ? ['Table #3.3.3 (Random Hit Location)'] : [])
+                        ],
+                        modifiers: [
+                          { label: 'Marksmanship', value: toHitMath.marksmanship },
+                          { label: 'Base To-Hit', value: `${toHitMath.baseToHit}%`, source: 'Table #3.1' },
+                          { label: 'Percent Against', value: `-${toHitMath.percentAgainst}%`, source: 'Table #3.2' }
+                        ],
+                        formulas: [
+                          ...toHitMath.breakdown,
+                          `To-Hit: 1:100sd = ${hitOutcome.roll} vs ${hitOutcome.netToHit}% => ${hitOutcome.isHit ? `HIT (margin ${hitOutcome.marginUnder})` : 'MISS'}`
+                        ],
+                        effectiveTarget: hitOutcome.netToHit
+                      }}
+                      label="Step 4 Attack MathAudit"
+                      compact
+                    />
                   </div>
                 )}
               </div>
@@ -2924,6 +2999,51 @@ export default function CombatWizard() {
                             !damageOutcome.prismReflected &&
                             'FLESH / MINOR WOUND (<50%): Painful burn/graze, but limb remains functional.'}
                         </p>
+                        <MathAuditPanel
+                          mathAudit={{
+                            engine: 'theEngine',
+                            ruleset: 'Caudex Regulum',
+                            rollSource: diceMode === 'tabletop' ? 'manual' : 'random',
+                            rollsUsed: [],
+                            tablesConsulted: [
+                              'Table #3.3 (Tissue Damage)',
+                              'Table #1.5 (Body Segment Damage)',
+                              ...(damageOutcome.armorAbsorbed > 0 || damageOutcome.prismReflected
+                                ? ['Table #3.5 (Armor Mitigation)']
+                                : []),
+                              ...(damageOutcome.organRisk ? ['Table #3.3.1 (Organ Trauma)'] : [])
+                            ],
+                            modifiers: [
+                              {
+                                label: 'Weapon Mod',
+                                value: hitOutcome.weapon.wepMod,
+                                source: hitOutcome.weapon.name
+                              },
+                              { label: 'Range', value: `${encounter.rangeM}m` },
+                              { label: 'Raw Tissue DP', value: damageOutcome.rawDamage, source: 'Table #3.3' },
+                              {
+                                label: 'Armor Soak',
+                                value: damageOutcome.prismReflected
+                                  ? '100% (Prism Reflect)'
+                                  : -damageOutcome.armorAbsorbed,
+                                source: (ARMORS[target.armorId] || ARMORS.none).name
+                              },
+                              {
+                                label: 'Struck Segment',
+                                value: `${SEGMENT_LABELS[damageOutcome.struckSegmentKey]} (${damageOutcome.newTaken}/${damageOutcome.maxDP} DP)`,
+                                source: 'Table #1.5'
+                              }
+                            ],
+                            formulas: [
+                              `Table #3.3 (${hitOutcome.weapon.wepMod} @ ${encounter.rangeM}m): ${damageOutcome.tableParts.map((p) => `col ${p.col} -> ${p.dmg}`).join(' + ')} = ${damageOutcome.rawDamage} DP`,
+                              `Net DP = max(0, ${damageOutcome.rawDamage} - ${damageOutcome.armorAbsorbed}) = ${damageOutcome.netDamage} DP${damageOutcome.prismReflected ? ' (Prism Suit reflected)' : ''}`,
+                              `Segment Trauma = (${damageOutcome.prevTaken} + ${damageOutcome.netDamage}) / ${damageOutcome.maxDP} = ${damageOutcome.pctDamage}%${damageOutcome.organRisk ? ' [ORGAN TRAUMA]' : damageOutcome.disabled ? ' [DISABLED]' : damageOutcome.severe ? ' [SEVERE]' : ''}`
+                            ],
+                            effectiveTarget: damageOutcome.maxDP
+                          }}
+                          label="Step 5 Damage MathAudit"
+                          compact
+                        />
                       </div>
                     )}
 

@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
+import MathAuditPanel from './MathAuditPanel';
 import { classifyPortraitError, setUserProperties, trackEvent } from '../utils/analytics';
 import { 
   rollDie, 
@@ -363,6 +364,50 @@ export default function CharacterGenerator({ onSaveSuccess, onOpenAuth, onOpenSh
     });
   };
 
+  const chargenMathAudit = useMemo(() => {
+    if (!rollHistory || !attributes || !secondaryStats) return null;
+    const raceAvg = RACIAL_AVERAGES[selectedRaceKey] || RACIAL_AVERAGES.human;
+    const quotient = raceAvg.co > 0 ? (attributes.co / raceAvg.co) : 1;
+    const rollsUsed = [
+      ...(rollHistory.psRoll?.rolls || []).map((v, i) => ({ label: `PS#${i + 1}`, sides: 10, value: v, source: 'random' })),
+      ...(rollHistory.agRoll?.rolls || []).map((v, i) => ({ label: `AG#${i + 1}`, sides: 10, value: v, source: 'random' })),
+      ...(rollHistory.coRoll?.rolls || []).map((v, i) => ({ label: `CO#${i + 1}`, sides: 10, value: v, source: 'random' })),
+      ...(rollHistory.prRoll?.rolls || []).map((v, i) => ({ label: `PR#${i + 1}`, sides: 10, value: v, source: 'random' })),
+      ...(rollHistory.wsRoll?.rolls || []).map((v, i) => ({ label: `WS#${i + 1}`, sides: 10, value: v, source: 'random' })),
+      ...(rollHistory.itRoll?.rolls || []).map((v, i) => ({ label: `IT#${i + 1}`, sides: 10, value: v, source: 'random' })),
+      ...(rollHistory.mcRoll?.rolls || []).map((v, i) => ({ label: `MC#${i + 1}`, sides: 10, value: v, source: 'random' })),
+      ...(rollHistory.inRoll?.rolls || []).map((v, i) => ({ label: `IN#${i + 1}`, sides: 10, value: v, source: 'random' })),
+      { label: 'Appearance (1:100sd)', sides: 100, value: rollHistory.appRoll, source: 'random' },
+      ...(vitals?.heightRoll ? [{ label: 'Height Variation (1:10sd)', sides: 10, value: vitals.heightRoll, source: 'random' }] : [])
+    ];
+    return {
+      engine: 'theEngine',
+      ruleset: 'Caudex Regulum',
+      rollSource: 'random',
+      rollsUsed,
+      tablesConsulted: [
+        'Table #1.1 (Races)',
+        'Table #1.3 (Attributes)',
+        'Table #1.5 (Damage Points)',
+        'Table #1.11 (Height)',
+        'Table #1.13 (Age)',
+        'Table #1.14 (Occupations & Wealth)'
+      ],
+      modifiers: [
+        { label: 'Species', value: selectedRaceKey },
+        { label: 'DP Quotient (CO / Avg CO)', value: quotient.toFixed(2) },
+        { label: 'Influence Mod', value: appearanceInfo?.mod || '0' }
+      ],
+      formulas: [
+        `AIM = round((AG ${attributes.ag} + IT ${attributes.it} + MC ${attributes.mc}) / 3) = ${secondaryStats.aim}`,
+        `BRAWL = round((PS ${attributes.ps} + AG ${attributes.ag} + CO ${attributes.co} + PR ${attributes.pr}) / 4) = ${secondaryStats.brawl}`,
+        `MOVE = round((PS ${attributes.ps} + AG ${attributes.ag} + CO ${attributes.co}) / 3) = ${secondaryStats.move}`,
+        `Segment DP = round(Table #1.5 Base × ${quotient.toFixed(2)})`
+      ],
+      effectiveTarget: null
+    };
+  }, [rollHistory, attributes, secondaryStats, vitals, selectedRaceKey, appearanceInfo]);
+
   // Full Character Auto-Gen
   const handleGenerateFullCharacter = () => {
     rollAllAttributes(selectedRaceKey);
@@ -585,6 +630,8 @@ export default function CharacterGenerator({ onSaveSuccess, onOpenAuth, onOpenSh
             </button>
           </div>
         </div>
+
+        <MathAuditPanel mathAudit={chargenMathAudit} label="Character Generation MathAudit" />
 
         {saveStatus && (
           <div className={`mt-4 p-3 rounded-xl text-xs font-mono border ${saveStatus === 'auth_required' || saveStatus.includes('Error') || saveStatus.includes('Please generate') ? 'bg-amber-950/40 border-amber-600/50 text-amber-300' : 'bg-emerald-950/40 border-emerald-600/50 text-emerald-300'}`}>
@@ -1313,6 +1360,8 @@ export default function CharacterGenerator({ onSaveSuccess, onOpenAuth, onOpenSh
             </button>
           </div>
         </div>
+
+        <MathAuditPanel mathAudit={chargenMathAudit} label="Character Generation MathAudit" />
 
         {saveStatus && (
           <div className={`p-3 rounded-xl text-xs font-mono border ${saveStatus === 'auth_required' || saveStatus.includes('Error') || saveStatus.includes('Please generate') ? 'bg-amber-950/40 border-amber-600/50 text-amber-300' : 'bg-emerald-950/40 border-emerald-600/50 text-emerald-300'}`}>

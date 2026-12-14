@@ -87,6 +87,12 @@ describe('MCP Server Integration (Prompts, Resources, Tools & HTTP/OpenAPI Disco
     });
     const surpriseJson = JSON.parse((surprise.content as Array<{ text: string }>)[0].text);
     expect(surpriseJson.winner_id).toBe('vaughn');
+    expect(surpriseJson.mathAudit).toMatchObject({
+      engine: 'theEngine',
+      ruleset: 'Caudex Regulum',
+      tablesConsulted: expect.arrayContaining([expect.stringContaining('Surprise')])
+    });
+    expect(surpriseJson.mathAudit.rollsUsed.length).toBeGreaterThanOrEqual(2);
 
     const preview = await client.callTool({
       name: 'machina_step4_preview_to_hit',
@@ -97,6 +103,12 @@ describe('MCP Server Integration (Prompts, Resources, Tools & HTTP/OpenAPI Disco
     expect(previewJson.preview.baseToHit).toBe(78);
     expect(previewJson.preview.percentAgainst).toBe(15);
     expect(previewJson.preview.netToHit).toBe(63);
+    expect(previewJson.mathAudit).toMatchObject({
+      engine: 'theEngine',
+      ruleset: 'Caudex Regulum',
+      effectiveTarget: 63
+    });
+    expect(previewJson.mathAudit.tablesConsulted.length).toBeGreaterThan(0);
 
     const attack = await client.callTool({
       name: 'machina_step4_and_5_resolve_attack',
@@ -118,6 +130,18 @@ describe('MCP Server Integration (Prompts, Resources, Tools & HTTP/OpenAPI Disco
     expect(attackJson.damage.disabled).toBe(true);
     expect(attackJson.damage.organDamage.circulatoryPct).toBe(308);
     expect(attackJson.damage.organDamage.clinicallyDead).toBe(true);
+    expect(attackJson.mathAudit).toMatchObject({
+      engine: 'theEngine',
+      ruleset: 'Caudex Regulum',
+      rollSource: 'manual',
+      effectiveTarget: 63
+    });
+    expect(attackJson.mathAudit.rollsUsed).toEqual(
+      expect.arrayContaining([expect.objectContaining({ sides: 100, value: 35, source: 'manual' })])
+    );
+    expect(attackJson.mathAudit.tablesConsulted).toEqual(
+      expect.arrayContaining([expect.stringContaining('Table #3.3')])
+    );
 
     // Incompatible Grim Reaper on Low Kaa should succeed at MCP transport level but report applied=false
     const grim = await client.callTool({
@@ -127,6 +151,10 @@ describe('MCP Server Integration (Prompts, Resources, Tools & HTTP/OpenAPI Disco
     const grimJson = JSON.parse((grim.content as Array<{ text: string }>)[0].text);
     expect(grimJson.applied).toBe(false);
     expect(grimJson.rejected_reason).toBe('XENOBIOLOGY_INCOMPATIBLE');
+    expect(grimJson.mathAudit).toMatchObject({
+      engine: 'theEngine',
+      ruleset: 'Caudex Regulum'
+    });
 
     const nextRound = await client.callTool({
       name: 'machina_advance_turn_or_round',

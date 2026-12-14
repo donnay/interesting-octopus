@@ -1,24 +1,6 @@
 {
-  "lastUpdated": "2026-12-12",
+  "lastUpdated": "2026-12-14",
   "inProgress": [
-    {
-      "issueId": 183,
-      "title": "Revise Radiation Burns & Heat Example",
-      "status": "In Progress",
-      "category": "Rules Errata",
-      "summary": "Clarifying the radiation burns table and Bixx's Tahri heat-exposure worked example in Character Life Tables so GMs can resolve environmental modifiers cleanly at the table.",
-      "issueUrl": "https://gitlab.com/theengine-public/interesting-octopus/-/work_items/183",
-      "targetUrl": "/regulum/character-life/char-life-tables/index.html"
-    },
-    {
-      "issueId": 174,
-      "title": "Illustrated Scenes for Caudex Universum Stories",
-      "status": "Coming Soon",
-      "category": "Art & Lore",
-      "summary": "Creating bespoke illustrated scenes and multi-panel story artwork across Caudex Universum short fiction.",
-      "issueUrl": "https://gitlab.com/theengine-public/interesting-octopus/-/work_items/174",
-      "targetUrl": "/universum/index.html"
-    },
     {
       "issueId": 173,
       "title": "Full Equipment & Vehicle Illustration Catalog",

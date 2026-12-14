@@ -33,6 +33,7 @@ import {
 import { updateFlightCalculatorMeta, updateCharacterShareMeta } from '../utils/seoMeta';
 import { trackEvent } from '../utils/analytics';
 import { recordDiceRoll } from '../services/rollLogService';
+import MathAuditPanel from './MathAuditPanel';
 import { useMergedCatalog } from '../services/catalogOverlayService';
 
 function resolveInitialEndpoints() {
@@ -979,13 +980,14 @@ export default function FlightCalculator() {
                   ) : (
                     <XCircle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
                   )}
-                  <div className="space-y-1">
+                  <div className="space-y-1 flex-1 min-w-0">
                     <div className="font-bold">
                       Rolled 1:100sd = {astrogationPreview.roll}
                       {astroProcedure === 1 ? ` (+${astrogationPreview.totalAdversity} = ${astrogationPreview.modifiedRoll})` : ''}{' '}
                       vs {astrogationPreview.effectiveTarget}% &mdash; {astrogationPreview.passed ? 'VECTOR LOCKED' : 'PLOT FAILED'}
                     </div>
                     <p className="text-[11px] leading-relaxed opacity-90">{astrogationPreview.outcomeSummary}</p>
+                    <MathAuditPanel mathAudit={astrogationPreview.mathAudit} label="Astrogation MathAudit" compact />
                   </div>
                 </div>
               )}

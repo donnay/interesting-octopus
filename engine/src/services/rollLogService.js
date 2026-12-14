@@ -280,6 +280,58 @@ export function normalizeRollEntry(partial = {}) {
   });
 }
 
+/**
+ * Builds a canonical theEngine MathAudit object for any unified dice roll entry.
+ */
+export function buildRollMathAudit(entry) {
+  if (!entry || typeof entry !== 'object') return null;
+  const rolls = Array.isArray(entry.rolls) && entry.rolls.length > 0 ? entry.rolls : [Number(entry.sum) || 0];
+  const sides = Number(entry.sides) || 100;
+  const labelPrefix = entry.label || entry.notation || `1:${sides}sd`;
+  const rollsUsed = rolls.map((v, idx) => ({
+    label: rolls.length > 1 ? `${labelPrefix} #${idx + 1}` : labelPrefix,
+    sides,
+    value: Number(v) || 0,
+    source: 'random'
+  }));
+  const formulas = [
+    rolls.length > 1
+      ? `${entry.notation || `${rolls.length}:${sides}sd`} = [ ${rolls.join(' + ')} ] = ${entry.sum}`
+      : `${entry.notation || `1:${sides}sd`} = ${entry.sum}`
+  ];
+  if (entry.target !== null && entry.target !== undefined) {
+    formulas.push(
+      `Check: ${entry.sum} <= ${entry.target}% => ${entry.outcomeLabel || (entry.passed ? 'SUCCESS' : 'FAILURE')}${
+        entry.margin !== null && entry.margin !== undefined
+          ? ` (margin ${entry.margin >= 0 ? `+${entry.margin}` : entry.margin})`
+          : ''
+      }`
+    );
+  }
+  return {
+    engine: 'theEngine',
+    ruleset: 'Caudex Regulum',
+    rollSource: 'random',
+    rollsUsed,
+    tablesConsulted: [
+      entry.source === 'combat'
+        ? 'Caudex Regulum — Combat Tables'
+        : entry.source === 'flight'
+          ? 'Caudex Regulum — Star Travel & Astrogation'
+          : entry.source === 'life'
+            ? 'Caudex Regulum — Character Life'
+            : 'Caudex Regulum — Standard Dice Mechanics'
+    ],
+    modifiers: [
+      { label: 'Notation', value: entry.notation || `${rolls.length}:${sides}sd` },
+      { label: 'Sum', value: entry.sum },
+      ...(entry.critical ? [{ label: 'Critical', value: entry.critical }] : [])
+    ],
+    formulas,
+    effectiveTarget: entry.target !== null && entry.target !== undefined ? entry.target : null
+  };
+}
+
 export function getRollerDisplayName(entry) {
   if (!entry) return 'Operative';
   if (entry.characterName) {

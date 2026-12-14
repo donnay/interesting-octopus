@@ -4603,11 +4603,12 @@ description: "This section contains the tables to help the GM during game play d
                       </p>
                       <h3>Burns</h3>
                       <p>
-                        In areas of intense radiation there is a base 10% chance
-                        of contracting a burn for every hour flesh is exposed
-                        (5% IF FLESH IS EXSO-SKELETON).
+                        In areas of intense radiation, exposed flesh has a
+                        <strong>base 10% chance per hour</strong> of suffering a
+                        radiation burn (<strong>5% per hour</strong> for species
+                        with an exoskeleton).
                       </p>
-                      
+
                       <div class="responsive-table" tabindex="0" role="region" aria-label="Burns">
                         <table>
                           <thead>
@@ -4620,56 +4621,76 @@ description: "This section contains the tables to help the GM during game play d
                           <tbody>
                             <tr>
                               <td style="text-align: center;">01–25</td>
-                              <td style="text-align: left;">Head, face</td>
-                              <td style="text-align: left;">Trouble eating, AP –5, IN –5, PR –5</td>
+                              <td style="text-align: left;">Head &amp; face</td>
+                              <td style="text-align: left;">Difficulty eating; AP –5, IN –5, PR –5</td>
                             </tr>
                             <tr>
                               <td style="text-align: center;">26–50</td>
-                              <td style="text-align: left;">Arms, hands</td>
-                              <td style="text-align: left;">Lifting, AIM –5, –10</td>
+                              <td style="text-align: left;">Arms &amp; hands</td>
+                              <td style="text-align: left;">Impaired lifting; AIM –5 (minor) / –10 (severe)</td>
                             </tr>
                             <tr>
                               <td style="text-align: center;">51–75</td>
-                              <td style="text-align: left;">Torso, back</td>
-                              <td style="text-align: left;">Bending, stretching, BRAWL –10, –15</td>
+                              <td style="text-align: left;">Torso &amp; back</td>
+                              <td style="text-align: left;">Painful bending &amp; stretching; BRAWL –10 (minor) / –15 (severe)</td>
                             </tr>
                             <tr>
                               <td style="text-align: center;">76–00</td>
-                              <td style="text-align: left;">Legs, feet</td>
-                              <td style="text-align: left;">Movement –10, –20</td>
+                              <td style="text-align: left;">Legs &amp; feet</td>
+                              <td style="text-align: left;">Movement –10% (minor) / –20% (severe)</td>
                             </tr>
                           </tbody>
                         </table>
                       </div>
 
                       <p>
-                        Burns are cumulative: 1 * 10% for 1 intensity. Intensity
-                        2.3 would be 23% , etc. Burns take an average of 5 days
-                        ES to heal (per severity)
+                        <strong>Radiation Intensity &amp; Healing:</strong> Burn
+                        chance is cumulative and scales directly with radiation
+                        intensity (<code>Base 10% &times; Intensity</code> per
+                        hour; e.g., Intensity 1.0 = 10%, Intensity 2.3 = 23%).
+                        Burns take an average of <strong>5 days (Earth Standard)</strong>
+                        per severity level to heal.
                       </p>
-                      <h4>Example:</h4>
+
+                      <h4>Worked Example: Heat Exposure on Tahri</h4>
                       <p>
-                        Out character, Bixx ,is crossing a hinded plain on
-                        Tahri. The actual air temperature that day is 43℃ and
-                        the humidity is 71%. Bixx's perceived temperature base
-                        is 43 + «(71) and -20, Because Bixx is human.<br>
-                        The result is 58.5 °C. Fortunately Bixx is wearing light
-                        clothing (-5) and there is a 30 Km/hr wind (-15), Also
-                        he is covered with some small shade and is rubbing on
-                        alcohol for maxium effect ( -5 and -5 ), These modifiers
-                        bring his total down to 28.5°C. Equally as fortunate he
-                        is only carrying 10kg of equipment (+5) and is walking
-                        (0).
+                        Our character, <strong>Bixx</strong> (Human, racial heat
+                        buffer –20°C), is crossing a humid plain on
+                        <strong>Tahri</strong>. The air temperature is
+                        <strong>43°C</strong> with <strong>71% humidity</strong>.
+                        Using Table #2.11 (<code>Air °C + &frac12;(Humidity %) &minus; Racial Buffer</code>):
                       </p>
-                      Bixx's final perceived total is 33.5°C,
-                      <br>The effects of which are:
-                      <p></p>
                       <ul>
-                        <li>Movement -35%</li>
-                        <li>Reaction and perception -30</li>
-                        <li>AIM -25</li>
-                        <li>BRAWL -20</li>
-                        <li>H₂O x1.5 = 1.5 litres/hr</li>
+                        <li>
+                          <strong>Base Perceived Temperature:</strong>
+                          <code>43 + &frac12;(71) &minus; 20 = 43 + 35.5 &minus; 20 = 58.5°C</code>
+                        </li>
+                        <li>
+                          <strong>Cooling Modifiers:</strong> Light clothing
+                          (–5°C), a 30 km/h wind (–15°C), light shade (–5°C),
+                          and 0.5 L of alcohol rubbed onto exposed skin for
+                          maximum evaporative cooling (–5°C) reduce the total by
+                          <strong>–30°C</strong>, bringing it down to
+                          <strong>28.5°C</strong>.
+                        </li>
+                        <li>
+                          <strong>Load &amp; Activity Modifiers:</strong>
+                          Carrying 10 kg of gear (+5°C) while walking at a
+                          normal pace (0°C) adds <strong>+5°C</strong>.
+                        </li>
+                      </ul>
+                      <p>
+                        Bixx's final perceived temperature is
+                        <strong>33.5°C</strong>. Rounding up to the
+                        <strong>35°C</strong> row on <strong>Table #2.10</strong>,
+                        Bixx suffers the following effects:
+                      </p>
+                      <ul>
+                        <li><strong>Movement:</strong> –35%</li>
+                        <li><strong>Perception &amp; Reaction (PER):</strong> –30%</li>
+                        <li><strong>AIM:</strong> –25%</li>
+                        <li><strong>BRAWL:</strong> –20%</li>
+                        <li><strong>Water (H<sub>2</sub>O) Consumption:</strong> &times;1.5 (e.g., 1.5 L/hr on a 1.0 L/hr baseline)</li>
                       </ul>
 
                       <section class="regulum-plus-block" data-canon="regulum-plus" id="regulum-plus-cold-exposure" aria-labelledby="table-2-10-plus-cold">

@@ -7,6 +7,7 @@ import { hydrateCharacter, STARTING_AGE_TABLE_13 } from '../data/chargenRules';
 import { AIPC_DOCTRINE_MAP } from '../data/aipcDoctrines';
 import { trackEvent } from '../utils/analytics';
 import { recordDiceRoll } from '../services/rollLogService';
+import MathAuditPanel from './MathAuditPanel';
 import { useMergedCatalog } from '../services/catalogOverlayService';
 import {
   ADVENTURE_HANDOFF_STORAGE_KEY,
@@ -1720,6 +1721,26 @@ export default function CharacterLife({ onSelectCharacter, onOpenAuth }) {
                       <div className="text-[11px] font-mono text-slate-400">
                         {res.formulaBreakdown}
                       </div>
+
+                      <MathAuditPanel
+                        mathAudit={
+                          res.mathAudit || {
+                            engine: 'theEngine',
+                            ruleset: 'Caudex Regulum',
+                            rollSource: res.manualRoll ? 'manual' : 'random',
+                            rollsUsed:
+                              typeof res.roll === 'number'
+                                ? [{ label: `${res.eventTitle || 'Life Check'} (1:100sd)`, sides: 100, value: res.roll, source: res.manualRoll ? 'manual' : 'random' }]
+                                : [],
+                            tablesConsulted: [res.tableCitation || 'Caudex Regulum (Character Life)'],
+                            modifiers: (res.metrics || []).map((m) => ({ label: m.label, value: m.value })),
+                            formulas: res.formulaBreakdown ? [res.formulaBreakdown] : [],
+                            effectiveTarget: typeof res.targetPct === 'number' ? res.targetPct : null
+                          }
+                        }
+                        label="Character Life MathAudit"
+                        compact
+                      />
                     </article>
                   );
                 })}

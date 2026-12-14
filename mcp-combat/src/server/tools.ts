@@ -3,6 +3,12 @@ import type { z } from 'zod';
 import {
   advanceTurnOrRound,
   applyTriage,
+  buildActionApMathAudit,
+  buildAttackResolutionMathAudit,
+  buildPrimaryAttackMathAudit,
+  buildSurpriseMathAudit,
+  buildToHitPreviewMathAudit,
+  buildTriageMathAudit,
   createCustomEncounter,
   createPresetEncounter,
   getWoundStats,
@@ -176,6 +182,13 @@ export const COMBAT_TOOL_DEFINITIONS: ToolDefinition<any>[] = [
           : 'machina_step2_primary_attack',
         summary: res.summary,
         surprise_results: res.entries,
+        mathAudit: buildSurpriseMathAudit({
+          procedure: committed.procedure,
+          entries: res.entries,
+          winnerId: res.winnerId,
+          manualRolls: input.manual_rolls,
+          useCanonicalExample: input.useCanonicalExample
+        }),
         encounter_state: committed
       };
     }
@@ -206,6 +219,13 @@ export const COMBAT_TOOL_DEFINITIONS: ToolDefinition<any>[] = [
         locked_out_ids: res.lockedOutIds,
         next_recommended_tool: 'machina_step3_action_ap',
         summary: res.summary,
+        mathAudit: buildPrimaryAttackMathAudit({
+          procedure: committed.procedure,
+          rolls: res.rolls,
+          lockedOutIds: res.lockedOutIds,
+          manualRolls: input.manual_rolls,
+          useCanonicalExample: input.useCanonicalExample
+        }),
         encounter_state: committed
       };
     }
@@ -274,6 +294,14 @@ export const COMBAT_TOOL_DEFINITIONS: ToolDefinition<any>[] = [
         rangeM: res.rangeM,
         description: res.description,
         next_recommended_tool: 'machina_step4_preview_to_hit',
+        mathAudit: buildActionApMathAudit({
+          procedure: committed.procedure,
+          action: res.action,
+          apSpent: res.apSpent,
+          apRemaining: res.apRemaining,
+          rangeM: res.rangeM,
+          description: res.description
+        }),
         encounter_state: committed
       };
     }
@@ -301,6 +329,7 @@ export const COMBAT_TOOL_DEFINITIONS: ToolDefinition<any>[] = [
       return {
         encounter_id: state.id,
         preview,
+        mathAudit: buildToHitPreviewMathAudit(preview),
         next_recommended_tool: 'machina_step4_and_5_resolve_attack'
       };
     }
@@ -342,6 +371,7 @@ export const COMBAT_TOOL_DEFINITIONS: ToolDefinition<any>[] = [
         target_wound_stats_after: res.targetWoundStatsAfter,
         sensory_cues: res.sensoryCues,
         active_guardrails: res.activeGuardrails,
+        mathAudit: buildAttackResolutionMathAudit(res, input.manual_rolls),
         next_recommended_tool: 'machina_advance_turn_or_round',
         encounter_state: committed
       };
@@ -375,6 +405,7 @@ export const COMBAT_TOOL_DEFINITIONS: ToolDefinition<any>[] = [
         target_race: res.targetRace,
         heal_amount: res.healAmount,
         message: res.message,
+        mathAudit: buildTriageMathAudit(res),
         encounter_state: committed
       };
     }

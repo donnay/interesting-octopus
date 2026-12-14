@@ -22,8 +22,10 @@ import {
   downloadRollLogExport,
   getRollerDisplayName,
   getRollerFilterKey,
-  getDefaultRollerName
+  getDefaultRollerName,
+  buildRollMathAudit
 } from '../services/rollLogService';
+import MathAuditPanel from './MathAuditPanel';
 
 const SOURCE_LABELS = {
   tray: 'TRAY',
@@ -434,6 +436,15 @@ export function DiceRollerPanel({ compact = false, isPopupWindow = false, onPopO
                 {latestRoll.sum}
               </span>
             </div>
+          </div>
+        )}
+        {latestRoll && (
+          <div className="mt-2">
+            <MathAuditPanel
+              mathAudit={buildRollMathAudit(latestRoll)}
+              label="Roll MathAudit"
+              compact={compact}
+            />
           </div>
         )}
       </div>
