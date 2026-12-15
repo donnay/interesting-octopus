@@ -1,0 +1,50 @@
+{
+  "10-1-38-thermal-suit": {
+    "id": "10-1-38-thermal-suit",
+    "name": "Thermal Suit",
+    "displayName": "Thermal Suit",
+    "subcategory": "",
+    "categoryGroup": "clothing_armor",
+    "tableId": "10.1",
+    "tableTitle": "Table #10.1 - Clothing",
+    "centiaPage": "clothing",
+    "path": "/images/equipment/10-1-38-thermal-suit.webp",
+    "width": 512,
+    "height": 512,
+    "bytes": 11740,
+    "alt": "Year 2239 Genesis RPG Thermal / CHIL Suit technical plate",
+    "generatedAt": "2026-12-15T01:50:32.734Z"
+  },
+  "10-10-19-laser": {
+    "id": "10-10-19-laser",
+    "name": "Laser",
+    "displayName": "Laser (Swords)",
+    "subcategory": "Swords",
+    "categoryGroup": "weapons_ammo",
+    "tableId": "10.10",
+    "tableTitle": "Table #10.10 - Weaponry",
+    "centiaPage": "weapons",
+    "path": "/images/equipment/10-10-19-laser.webp",
+    "width": 512,
+    "height": 512,
+    "bytes": 7198,
+    "alt": "Year 2239 Genesis RPG Laser Sword technical plate",
+    "generatedAt": "2026-12-15T01:50:32.573Z"
+  },
+  "10-10-61-fusion-plaser": {
+    "id": "10-10-61-fusion-plaser",
+    "name": "Fusion / Plaser",
+    "displayName": "Fusion / Plaser (Rifles)",
+    "subcategory": "Rifles",
+    "categoryGroup": "weapons_ammo",
+    "tableId": "10.10",
+    "tableTitle": "Table #10.10 - Weaponry",
+    "centiaPage": "weapons",
+    "path": "/images/equipment/10-10-61-fusion-plaser.webp",
+    "width": 512,
+    "height": 512,
+    "bytes": 5140,
+    "alt": "Year 2239 Genesis RPG Fusion / Plaser Rifle technical plate",
+    "generatedAt": "2026-12-15T01:50:32.652Z"
+  }
+}

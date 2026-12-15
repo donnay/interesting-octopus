@@ -7,6 +7,7 @@ import { AIPC_DOCTRINE_MAP } from '../data/aipcDoctrines';
 import { trackEvent } from '../utils/analytics';
 import { useMergedCatalog, registerCanonicalShoppingItems } from '../services/catalogOverlayService';
 import ShopMarketModal from './shop/ShopMarketModal';
+import equipmentImages from '../data/equipmentImages.json';
 import {
   ACTIVE_ADVENTURE_CONTEXT_KEY,
   STARTER_TEAMS,
@@ -207,6 +208,7 @@ export default function GenesisShop({ onSelectCharacter, onOpenAuth }) {
   const [displayCurrency, setDisplayCurrency] = useState('DIT');
   const [sortConfig, setSortConfig] = useState({ col: 'name', dir: 'ascending' });
   const [visibleLimit, setVisibleLimit] = useState(75);
+  const [previewPlate, setPreviewPlate] = useState(null);
 
   // Trade / Economics Modal State
   const [tradeMode, setTradeMode] = useState('equilibrium');
@@ -1419,37 +1421,59 @@ export default function GenesisShop({ onSelectCharacter, onOpenAuth }) {
                     const { mode, unitCost } = getItemUnitCost(item);
                     const hasBothBuyAndRent = item.buyCostDits != null && item.rentCostDits != null;
                     const isUnlisted = item.buyCostDits == null && item.rentCostDits == null;
+                    const plate = equipmentImages[item.id] || null;
 
                     return (
                       <tr key={item.id} className="hover:bg-slate-900/60 transition-colors">
                         <th scope="row" className="px-3 py-3 font-normal align-top">
-                          <div className="font-semibold text-sm text-white">
-                            {item.name}
-                          </div>
-                          {(item.subcategory || item.combatWeaponId || item.combatArmorId) && (
-                            <div className="flex flex-wrap gap-1.5 mt-1">
-                              {item.subcategory && (
-                                <span className="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 font-mono text-[10px]">
-                                  {item.subcategory}
-                                </span>
+                          <div className="flex items-start gap-2.5">
+                            {plate && (
+                              <button
+                                type="button"
+                                onClick={() => setPreviewPlate({ item, plate })}
+                                aria-label={`Inspect ${item.name} illustration`}
+                                className="shrink-0 w-11 h-11 rounded-lg overflow-hidden border border-cyan-500/30 bg-[#0b1120] hover:border-cyan-400 transition-colors cursor-pointer"
+                              >
+                                <img
+                                  src={plate.path}
+                                  alt={plate.alt}
+                                  width={44}
+                                  height={44}
+                                  loading="lazy"
+                                  className="w-full h-full object-cover"
+                                />
+                              </button>
+                            )}
+                            <div className="min-w-0">
+                              <div className="font-semibold text-sm text-white">
+                                {item.name}
+                              </div>
+                              {(item.subcategory || item.combatWeaponId || item.combatArmorId) && (
+                                <div className="flex flex-wrap gap-1.5 mt-1">
+                                  {item.subcategory && (
+                                    <span className="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 font-mono text-[10px]">
+                                      {item.subcategory}
+                                    </span>
+                                  )}
+                                  {item.combatWeaponId && (
+                                    <span className="px-1.5 py-0.5 rounded bg-amber-950/60 border border-amber-500/30 text-amber-300 font-mono text-[10px]">
+                                      Combat: {WEAPONS[item.combatWeaponId]?.name}
+                                    </span>
+                                  )}
+                                  {item.combatArmorId && (
+                                    <span className="px-1.5 py-0.5 rounded bg-cyan-950/60 border border-cyan-500/30 text-cyan-300 font-mono text-[10px]">
+                                      Armour: {ARMORS[item.combatArmorId]?.name}
+                                    </span>
+                                  )}
+                                </div>
                               )}
-                              {item.combatWeaponId && (
-                                <span className="px-1.5 py-0.5 rounded bg-amber-950/60 border border-amber-500/30 text-amber-300 font-mono text-[10px]">
-                                  Combat: {WEAPONS[item.combatWeaponId]?.name}
-                                </span>
-                              )}
-                              {item.combatArmorId && (
-                                <span className="px-1.5 py-0.5 rounded bg-cyan-950/60 border border-cyan-500/30 text-cyan-300 font-mono text-[10px]">
-                                  Armour: {ARMORS[item.combatArmorId]?.name}
-                                </span>
+                              {item.details && (
+                                <p className="text-[11px] text-slate-400 mt-1 leading-snug">
+                                  {item.details}
+                                </p>
                               )}
                             </div>
-                          )}
-                          {item.details && (
-                            <p className="text-[11px] text-slate-400 mt-1 leading-snug">
-                              {item.details}
-                            </p>
-                          )}
+                          </div>
                         </th>
                         <td data-label="Table" className="px-3 py-3 font-mono text-slate-400 align-top whitespace-nowrap">
                           #{item.tableId}
@@ -1840,6 +1864,53 @@ export default function GenesisShop({ onSelectCharacter, onOpenAuth }) {
         setTransitClassId={setTransitClassId}
         addTransitTicketToCart={addTransitTicketToCart}
       />
+
+      {previewPlate && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={`${previewPlate.item.name} Technical Plate`}
+          onClick={() => setPreviewPlate(null)}
+          className="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-md rounded-2xl bg-[#0b1120] border border-cyan-500/40 shadow-2xl overflow-hidden"
+          >
+            <div className="flex items-center justify-between px-4 py-3 border-b border-slate-800">
+              <div className="min-w-0">
+                <div className="text-[10px] font-mono uppercase tracking-wider text-cyan-400">
+                  {previewPlate.plate.tableTitle || `Table #${previewPlate.item.tableId}`}
+                </div>
+                <h3 className="text-sm font-bold text-white truncate">
+                  {previewPlate.plate.displayName || previewPlate.item.name}
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setPreviewPlate(null)}
+                className="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-mono cursor-pointer"
+              >
+                Close
+              </button>
+            </div>
+            <div className="p-4 bg-[#0b1120] flex justify-center">
+              <img
+                src={previewPlate.plate.path}
+                alt={previewPlate.plate.alt}
+                width={512}
+                height={512}
+                className="w-full max-w-[384px] aspect-square object-contain rounded-xl border border-slate-800"
+              />
+            </div>
+            {previewPlate.item.details && (
+              <div className="px-4 py-3 border-t border-slate-800 text-xs font-mono text-slate-300">
+                {previewPlate.item.details}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

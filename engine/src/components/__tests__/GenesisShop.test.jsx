@@ -182,4 +182,27 @@ describe('GenesisShop UI Component (/machina/shop)', () => {
     expect(await screen.findByText(/OPERATIVE LOCKER \(0\)/i)).toBeInTheDocument();
     expect(screen.getAllByText(/820 Đ/).length).toBeGreaterThan(0);
   });
+
+  it('renders equipment illustration thumbnail from equipmentImages.json and opens preview dialog', () => {
+    render(
+      <MemoryRouter initialEntries={['/shop']}>
+        <Routes>
+          <Route path="/shop" element={<GenesisShop onSelectCharacter={vi.fn()} onOpenAuth={vi.fn()} />} />
+        </Routes>
+      </MemoryRouter>
+    );
+
+    const searchInput = screen.getByLabelText(/Search Equipment, Weapons, Vehicles & Services/i);
+    fireEvent.change(searchInput, { target: { value: 'Fusion / Plaser' } });
+
+    const thumbBtn = screen.getByRole('button', { name: /Inspect Fusion \/ Plaser illustration/i });
+    expect(thumbBtn).toBeInTheDocument();
+
+    fireEvent.click(thumbBtn);
+    const dialog = screen.getByRole('dialog', { name: /Fusion \/ Plaser Technical Plate/i });
+    expect(dialog).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /^Close$/i }));
+    expect(screen.queryByRole('dialog', { name: /Fusion \/ Plaser Technical Plate/i })).not.toBeInTheDocument();
+  });
 });

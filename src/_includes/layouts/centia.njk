@@ -25,6 +25,7 @@ binderPagerInLayout: true
         </header>
         <div class="post-content">
           {{ content | safe }}
+          {% include "partials/centia-equipment-gallery.njk" %}
         </div>
         {% include "partials/binder-pager.njk" %}
       </div>

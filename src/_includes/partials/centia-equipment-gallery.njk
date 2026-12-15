@@ -1,0 +1,43 @@
+{% if page.url and '/centia/technology/' in page.url and equipmentImages %}
+  {% set urlParts = page.url.split('/') %}
+  {% set techSlug = '' %}
+  {% for part in urlParts %}
+    {% if part and part != 'centia' and part != 'technology' and part != 'index.html' %}
+      {% set techSlug = part %}
+    {% endif %}
+  {% endfor %}
+  {% if techSlug %}
+    {% set matchingPlates = [] %}
+    {% for key, plate in equipmentImages %}
+      {% if plate.centiaPage == techSlug %}
+        {% set _ = matchingPlates.push(plate) %}
+      {% endif %}
+    {% endfor %}
+    {% if matchingPlates.length > 0 %}
+      <section class="centia-equipment-gallery" aria-labelledby="centia-equipment-gallery-heading" style="margin-top: 2.25rem; padding-top: 1.5rem; border-top: 1px solid rgba(148, 163, 184, 0.25);">
+        <h2 id="centia-equipment-gallery-heading">Illustrated Technical Plates (Year 2239)</h2>
+        <p style="font-size: 0.9rem; opacity: 0.85; margin-bottom: 1rem;">
+          Visual reference plates synced with the <a href="/machina/shop">Caudex Machina Outfitter Shop</a> ({{ matchingPlates.length }} illustrated).
+        </p>
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 1rem;">
+          {% for plate in matchingPlates %}
+            <figure style="margin: 0; padding: 0.75rem; border-radius: 10px; border: 1px solid rgba(56, 189, 248, 0.22); background: rgba(11, 17, 32, 0.72);">
+              <img
+                src="{{ plate.path }}"
+                alt="{{ plate.alt }}"
+                width="512"
+                height="512"
+                loading="lazy"
+                style="width: 100%; height: auto; aspect-ratio: 1 / 1; object-fit: cover; border-radius: 6px; display: block;"
+              >
+              <figcaption style="margin-top: 0.5rem; font-size: 0.82rem; line-height: 1.35;">
+                <strong>{{ plate.displayName or plate.name }}</strong>
+                <div style="opacity: 0.72; font-size: 0.75rem;">Table #{{ plate.tableId }}</div>
+              </figcaption>
+            </figure>
+          {% endfor %}
+        </div>
+      </section>
+    {% endif %}
+  {% endif %}
+{% endif %}
