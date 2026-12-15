@@ -1,7 +1,7 @@
 {
   "version": 1,
   "styleEra": "Year 2239 Hard-Sci-Fi Technical Plate (512x512 WebP, #0b1120)",
-  "updatedAt": "2026-12-15T01:50:32.734Z",
+  "updatedAt": "2026-12-15T09:03:29.021Z",
   "totalPhysicalItems": 572,
   "items": [
     {
@@ -16,10 +16,10 @@
       "details": "Length: 1 m • Power: 5",
       "massDisplay": "5.5 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-10-1-battle-axe.webp"
     },
     {
       "order": 2,
@@ -33,10 +33,10 @@
       "details": "Length: 5+ m • Power: 4",
       "massDisplay": "13 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-10-10-pike.webp"
     },
     {
       "order": 3,
@@ -50,10 +50,10 @@
       "details": "Length: .6 m • Shots Per Clip: 1 • Power: 4",
       "massDisplay": "2.7 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-10-100-light.webp"
     },
     {
       "order": 4,
@@ -67,10 +67,10 @@
       "details": "Length: .8 m • Shots Per Clip: 1 • Power: 4",
       "massDisplay": "3.1 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-10-101-heavy.webp"
     },
     {
       "order": 5,
