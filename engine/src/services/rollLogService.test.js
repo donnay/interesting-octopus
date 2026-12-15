@@ -10,7 +10,8 @@ import {
   toggleFloatingDiceTray,
   formatRollLogAsCsv,
   formatRollLogAsJson,
-  getRollerDisplayName
+  getRollerDisplayName,
+  buildRollMathAudit
 } from './rollLogService';
 
 describe('rollLogService', () => {
@@ -131,5 +132,45 @@ describe('rollLogService', () => {
     const json = JSON.parse(formatRollLogAsJson());
     expect(json).toHaveLength(1);
     expect(json[0].id).toBe('roll_csv_1');
+  });
+
+  it('buildRollMathAudit returns null for missing entries and canonical MathAudit for multi-die & percentile rolls', () => {
+    expect(buildRollMathAudit(null)).toBeNull();
+
+    const multiAudit = buildRollMathAudit({
+      notation: '3:10sd',
+      sides: 10,
+      rolls: [4, 7, 9],
+      sum: 20,
+      label: 'Attribute Roll',
+      target: null,
+      source: 'tray'
+    });
+    expect(multiAudit).toMatchObject({
+      engine: 'theEngine',
+      ruleset: 'Caudex Regulum',
+      rollSource: 'random',
+      effectiveTarget: null
+    });
+    expect(multiAudit.rollsUsed).toHaveLength(3);
+    expect(multiAudit.formulas[0]).toContain('[ 4 + 7 + 9 ] = 20');
+
+    const checkAudit = buildRollMathAudit({
+      notation: '1:100sd',
+      sides: 100,
+      rolls: [28],
+      sum: 28,
+      label: 'Astrogation',
+      target: 65,
+      passed: true,
+      margin: 37,
+      outcomeLabel: 'PASS',
+      source: 'flight'
+    });
+    expect(checkAudit.effectiveTarget).toBe(65);
+    expect(checkAudit.rollsUsed).toEqual([
+      expect.objectContaining({ sides: 100, value: 28, source: 'random' })
+    ]);
+    expect(checkAudit.formulas.some((f) => f.includes('28 <= 65% => PASS (margin +37)'))).toBe(true);
   });
 });

@@ -137,4 +137,28 @@ describe('CombatWizard UI (shared mcp-combat engine)', () => {
       randomSpy.mockRestore();
     }
   });
+
+  it('resolves Step 4 HIT -> Step 5 Tissue Damage and renders Step 5 Damage MathAudit', () => {
+    const randomSpy = vi.spyOn(Math, 'random').mockReturnValue(0.1); // forces rollD100() = 11 (guaranteed Placed Shot HIT vs 63%)
+    try {
+      render(<CombatWizard />);
+
+      fireEvent.click(screen.getByText('Proc 3: Hardcore Sim'));
+      fireEvent.click(screen.getByText('4. Percent to Hit'));
+
+      fireEvent.click(screen.getByRole('button', { name: /Fire \/ Execute Attack/i }));
+
+      // Proceed to Step 5 and apply tissue damage
+      fireEvent.click(screen.getByRole('button', { name: /Step 5: Roll Damage/i }));
+      fireEvent.click(screen.getByRole('button', { name: /Apply Tissue Damage/i }));
+
+      const dmgAuditToggle = screen.getByRole('button', { name: /Step 5 Damage MathAudit/i });
+      fireEvent.click(dmgAuditToggle);
+
+      expect(screen.getByText(/Table #3\.3 \(Tissue Damage\)/i)).toBeInTheDocument();
+      expect(screen.getByText(/Net DP = max\(0,/i)).toBeInTheDocument();
+    } finally {
+      randomSpy.mockRestore();
+    }
+  });
 });
