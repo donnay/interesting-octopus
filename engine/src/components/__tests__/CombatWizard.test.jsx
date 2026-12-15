@@ -114,4 +114,27 @@ describe('CombatWizard UI (shared mcp-combat engine)', () => {
       share_method: 'reddit_markdown'
     });
   });
+
+  it('renders Step 4 MISS outcome and Step 4 Attack MathAudit safely when hitOutcome.weapon is undefined', () => {
+    const randomSpy = vi.spyOn(Math, 'random').mockReturnValue(0.98); // forces rollD100() = 99 (guaranteed MISS)
+    try {
+      render(<CombatWizard />);
+
+      fireEvent.click(screen.getByText('Proc 3: Hardcore Sim'));
+      fireEvent.click(screen.getByText('4. Percent to Hit'));
+
+      const rollBtn = screen.getByRole('button', { name: /Fire \/ Execute Attack/i });
+      fireEvent.click(rollBtn);
+
+      expect(screen.getByText('MISSED')).toBeInTheDocument();
+
+      const auditToggle = screen.getByRole('button', { name: /Step 4 Attack MathAudit/i });
+      fireEvent.click(auditToggle);
+
+      expect(screen.getByText(/To-Hit \(Fusion Rifle\)/i)).toBeInTheDocument();
+      expect(screen.getByText(/1:100sd = 99 vs 63% => MISS/i)).toBeInTheDocument();
+    } finally {
+      randomSpy.mockRestore();
+    }
+  });
 });
