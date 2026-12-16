@@ -1,7 +1,7 @@
 {
   "version": 1,
   "styleEra": "Year 2239 Hard-Sci-Fi Technical Plate (512x512 WebP, #0b1120)",
-  "updatedAt": "2026-12-15T09:03:29.021Z",
+  "updatedAt": "2026-12-16T19:02:56.149Z",
   "totalPhysicalItems": 572,
   "items": [
     {
@@ -84,10 +84,10 @@
       "details": "Length: 1.5 m • Shots Per Clip: 1 • Power: 4",
       "massDisplay": "1.2 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-10-102-javelin.webp"
     },
     {
       "order": 6,
@@ -101,10 +101,10 @@
       "details": "Length: .9 m • Shots Per Clip: 1 • Power: 2",
       "massDisplay": ".3 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-10-103-sling.webp"
     },
     {
       "order": 7,
@@ -118,10 +118,10 @@
       "details": "Length: 1.3 m • Shots Per Clip: 1 • Power: 4",
       "massDisplay": "6.9 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-10-104-speargun.webp"
     },
     {
       "order": 8,
@@ -135,10 +135,10 @@
       "details": "Length: .2 m • Shots Per Clip: 30 • Power: 7",
       "massDisplay": ".4 kg",
       "loreHint": "Producing an extremely high pitched sound waves, the banshee uses compression of the gaseous molecules in the air to effect damage on a target. Burning Weapons",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-10-105-banshee.webp"
     },
     {
       "order": 9,
@@ -152,10 +152,10 @@
       "details": "Length: .6 m • Shots Per Clip: 17 • Power: 8",
       "massDisplay": "2.8 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-10-106-demolisher.webp"
     },
     {
       "order": 10,
@@ -169,10 +169,10 @@
       "details": "Length: 1.7 m • Shots Per Clip: 9 • Power: 9",
       "massDisplay": "4.1 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-10-107-sonic-disintegrator.webp"
     },
     {
       "order": 11,
@@ -186,10 +186,10 @@
       "details": "Length: .3 m • Shots Per Clip: 5 • Power: 2",
       "massDisplay": "1.8 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-10-108-conk-gun.webp"
     },
     {
       "order": 12,
@@ -203,10 +203,10 @@
       "details": "Length: .2 m • Shots Per Clip: 48 • Power: 1",
       "massDisplay": ".6 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-10-109-screamer.webp"
     },
     {
       "order": 13,
@@ -220,10 +220,10 @@
       "details": "Length: 2 m • Power: 4",
       "massDisplay": "4 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-10-11-spear.webp"
     },
     {
       "order": 14,
@@ -237,10 +237,10 @@
       "details": "Length: .3 m • Shots Per Clip: 22 • Power: 1",
       "massDisplay": ".8 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-10-110-staser-neurostunner.webp"
     },
     {
       "order": 15,
