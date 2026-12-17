@@ -1,7 +1,7 @@
 {
   "version": 1,
   "styleEra": "Year 2239 Hard-Sci-Fi Technical Plate (512x512 WebP, #0b1120)",
-  "updatedAt": "2026-12-16T19:02:56.149Z",
+  "updatedAt": "2026-12-17T07:03:40.950Z",
   "totalPhysicalItems": 572,
   "items": [
     {
@@ -254,10 +254,10 @@
       "details": "Length: .6 m • Shots Per Clip: 20 • Power: 2",
       "massDisplay": "1.8 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-10-111-screamer.webp"
     },
     {
       "order": 16,
@@ -271,10 +271,10 @@
       "details": "Length: .8 m • Shots Per Clip: 10 • Power: 2",
       "massDisplay": "1.9 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-10-112-staser-electra-gun.webp"
     },
     {
       "order": 17,
@@ -288,10 +288,10 @@
       "details": "Length: .4 m • Shots Per Clip: 64 • Power: 1",
       "massDisplay": "1.9 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-10-113-paralysis-rod.webp"
     },
     {
       "order": 18,
@@ -305,10 +305,10 @@
       "details": "Length: .2 m • Power: 3",
       "massDisplay": "5 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-10-114-stun-pac.webp"
     },
     {
       "order": 19,
@@ -322,10 +322,10 @@
       "details": "Length: hand • Shots Per Clip: 17 • Power: 2",
       "massDisplay": "1.8 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-10-115-volt-fingers.webp"
     },
     {
       "order": 20,
@@ -339,10 +339,10 @@
       "details": "Length: 2.5+ m • Power: 4",
       "massDisplay": "2.5 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-10-12-septum.webp"
     },
     {
       "order": 21,
@@ -356,10 +356,10 @@
       "details": "Length: 2 m • Power: 4",
       "massDisplay": "5 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-10-13-trident.webp"
     },
     {
       "order": 22,
@@ -373,10 +373,10 @@
       "details": "Length: 2.5+ m • Power: 4",
       "massDisplay": "5.5 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-10-14-voulge.webp"
     },
     {
       "order": 23,
@@ -390,10 +390,10 @@
       "details": "Length: hand • Power: 4",
       "massDisplay": ".7 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-10-15-razer-knuckles.webp"
     },
     {
       "order": 24,
@@ -407,10 +407,10 @@
       "details": "Length: .2 m • Power: 4",
       "massDisplay": ".1 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-10-16-switchblade-knife.webp"
     },
     {
       "order": 25,
