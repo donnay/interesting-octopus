@@ -1,7 +1,7 @@
 {
   "version": 1,
   "styleEra": "Year 2239 Hard-Sci-Fi Technical Plate (512x512 WebP, #0b1120)",
-  "updatedAt": "2026-12-17T07:03:40.950Z",
+  "updatedAt": "2026-12-17T19:02:15.635Z",
   "totalPhysicalItems": 572,
   "items": [
     {
@@ -424,10 +424,10 @@
       "details": "Length: 1 m • Power: 5",
       "massDisplay": "3 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-10-17-broad.webp"
     },
     {
       "order": 26,
@@ -441,10 +441,10 @@
       "details": "Length: 1 m • Power: 5",
       "massDisplay": "2.5 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-10-18-katana.webp"
     },
     {
       "order": 27,
@@ -475,10 +475,10 @@
       "details": "Length: .2 m • Power: 4",
       "massDisplay": ".4 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-10-2-dagger-stiletto.webp"
     },
     {
       "order": 29,
@@ -492,10 +492,10 @@
       "details": "Length: 1.2 m • Power: 5",
       "massDisplay": "3 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-10-20-long.webp"
     },
     {
       "order": 30,
@@ -509,10 +509,10 @@
       "details": "Length: .9 m • Power: 5",
       "massDisplay": "2 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-10-21-scimitar.webp"
     },
     {
       "order": 31,
@@ -526,10 +526,10 @@
       "details": "Length: .7 m • Power: 5",
       "massDisplay": "1.5 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-10-22-short.webp"
     },
     {
       "order": 32,
@@ -543,10 +543,10 @@
       "details": "Length: .5 m • Power: 5",
       "massDisplay": "1 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-10-23-sonic.webp"
     },
     {
       "order": 33,
@@ -560,10 +560,10 @@
       "details": "Length: 3.5 m • Power: 3",
       "massDisplay": "10 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-10-24-whip.webp"
     },
     {
       "order": 34,
@@ -577,10 +577,10 @@
       "details": "Length: .6 m • Shots Per Clip: 12 • Power: 9",
       "massDisplay": "6 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-10-25-force-rifle.webp"
     },
     {
       "order": 35,
@@ -594,10 +594,10 @@
       "details": "Length: 1.3 m • Power: 3",
       "massDisplay": "7 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-10-26-flail.webp"
     },
     {
       "order": 36,
