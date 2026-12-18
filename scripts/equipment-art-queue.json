@@ -1,7 +1,7 @@
 {
   "version": 1,
   "styleEra": "Year 2239 Hard-Sci-Fi Technical Plate (512x512 WebP, #0b1120)",
-  "updatedAt": "2026-12-17T19:02:15.635Z",
+  "updatedAt": "2026-12-18T07:01:31.221Z",
   "totalPhysicalItems": 572,
   "items": [
     {
@@ -628,10 +628,10 @@
       "details": "Length: .1 m • Power: 10",
       "massDisplay": "1 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-10-28-gravitic-mine.webp"
     },
     {
       "order": 38,
@@ -645,10 +645,10 @@
       "details": "Length: 1.5 m • Power: 3",
       "massDisplay": "2 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-10-29-kau-sin-ke.webp"
     },
     {
       "order": 39,
@@ -662,10 +662,10 @@
       "details": "Length: .3 m • Power: 5",
       "massDisplay": "1.6 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-10-3-fighting-blades.webp"
     },
     {
       "order": 40,
