@@ -1,7 +1,7 @@
 {
   "version": 1,
   "styleEra": "Year 2239 Hard-Sci-Fi Technical Plate (512x512 WebP, #0b1120)",
-  "updatedAt": "2026-12-18T19:02:03.802Z",
+  "updatedAt": "2026-12-19T07:01:18.668Z",
   "totalPhysicalItems": 572,
   "items": [
     {
@@ -883,10 +883,10 @@
       "details": "Length: G • Power: 8",
       "massDisplay": ".1 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-10-41-explosive-disk.webp"
     },
     {
       "order": 53,

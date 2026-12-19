@@ -783,6 +783,22 @@
     "alt": "Year 2239 Genesis RPG Napalm Pac technical plate",
     "generatedAt": "2026-12-18T19:02:03.800Z"
   },
+  "10-10-41-explosive-disk": {
+    "id": "10-10-41-explosive-disk",
+    "name": "Explosive Disk",
+    "displayName": "Explosive Disk (Explosives)",
+    "subcategory": "Explosives",
+    "categoryGroup": "weapons_ammo",
+    "tableId": "10.10",
+    "tableTitle": "Table #10.10 - Weaponry",
+    "centiaPage": "weapons",
+    "path": "/images/equipment/10-10-41-explosive-disk.webp",
+    "width": 512,
+    "height": 512,
+    "bytes": 19128,
+    "alt": "Year 2239 Genesis RPG Explosive Disk technical plate",
+    "generatedAt": "2026-12-19T07:01:18.666Z"
+  },
   "10-10-61-fusion-plaser": {
     "id": "10-10-61-fusion-plaser",
     "name": "Fusion / Plaser",
