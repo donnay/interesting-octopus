@@ -1,7 +1,7 @@
 {
   "version": 1,
   "styleEra": "Year 2239 Hard-Sci-Fi Technical Plate (512x512 WebP, #0b1120)",
-  "updatedAt": "2026-12-19T07:01:18.668Z",
+  "updatedAt": "2026-12-19T22:05:45.762Z",
   "totalPhysicalItems": 572,
   "items": [
     {
@@ -832,10 +832,10 @@
       "details": "Length: G • Power: 9",
       "massDisplay": "1 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-10-39-thermite-charge.webp"
     },
     {
       "order": 50,
@@ -849,10 +849,10 @@
       "details": "Length: .5 m • Power: 4",
       "massDisplay": "—",
       "loreHint": "Two rings connected by a microscopic wire, a garotte is wrapped around the victims neck and pulled taunt. This action cuts several major arteries and veins in the victim's' neck and the victim bleeds to death. The length and mass are 50 cm and 2g respectively.",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-10-4-garotte.webp"
     },
     {
       "order": 51,
@@ -866,10 +866,10 @@
       "details": "Length: .2 m • Power: 10",
       "massDisplay": "3 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-10-40-concussion-pac.webp"
     },
     {
       "order": 52,
@@ -900,10 +900,10 @@
       "details": "Length: .3 m • Power: 10",
       "massDisplay": "7 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-10-42-hed-pac.webp"
     },
     {
       "order": 54,
@@ -917,10 +917,10 @@
       "details": "Length: G • Power: 9",
       "massDisplay": ".1 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-10-43-kb4-charge.webp"
     },
     {
       "order": 55,
@@ -934,10 +934,10 @@
       "details": "Length: G • Power: 10",
       "massDisplay": ".2 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-10-44-concussion.webp"
     },
     {
       "order": 56,

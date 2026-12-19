@@ -1,9 +1,13 @@
 #!/usr/bin/env node
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
+import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { SHOPPING_ITEMS } from '../engine/src/data/shoppingCatalog.js';
+
+const require = createRequire(import.meta.url);
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -299,6 +303,82 @@ function cmdStatus() {
   }
 }
 
+async function cmdGenerateVertex(limit = 10, model = 'gemini-2.5-flash-image', location = 'global', project = 'genesisrpg-site') {
+  const queue = loadJson(QUEUE_PATH, null);
+  if (!queue) {
+    console.error('Queue not initialized. Run: node scripts/equipment-art-queue.mjs init');
+    process.exit(1);
+  }
+  const pending = queue.items.filter((i) => i.status === 'pending').slice(0, limit);
+  if (pending.length === 0) {
+    console.log('No pending items remaining!');
+    cmdStatus();
+    return;
+  }
+
+  const { GoogleAuth } = require(path.join(REPO_ROOT, 'functions', 'node_modules', 'google-auth-library'));
+  const auth = new GoogleAuth({ scopes: ['https://www.googleapis.com/auth/cloud-platform'] });
+  const client = await auth.getClient();
+  const { token } = await client.getAccessToken();
+
+  const host = location === 'global' ? 'aiplatform.googleapis.com' : `${location}-aiplatform.googleapis.com`;
+  const endpoint = `https://${host}/v1/projects/${project}/locations/${location}/publishers/google/models/${model}:generateContent`;
+  let succeeded = 0;
+
+  for (let idx = 0; idx < pending.length; idx++) {
+    const item = pending[idx];
+    if (idx > 0) {
+      await new Promise((r) => setTimeout(r, 12000));
+    }
+    const displayName = item.subcategory ? `${item.name} (${item.subcategory})` : item.name;
+    const prompt = buildYear2239Prompt(item).replace(/\nReturn the saved image file path\.$/, '');
+    console.log(`[Vertex ${model}] Generating ${item.id} (${displayName})...`);
+    const res = await fetch(endpoint, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        contents: [{ role: 'user', parts: [{ text: prompt }] }],
+        generationConfig: {
+          responseModalities: ['IMAGE'],
+          imageConfig: { aspectRatio: '1:1' }
+        }
+      })
+    });
+    const json = await res.json();
+    if (!res.ok) {
+      const msg = json?.error?.message || `HTTP ${res.status}`;
+      console.error(`Vertex error for ${item.id}: ${msg}`);
+      if (res.status === 429 || res.status === 503) {
+        console.error('Stopping batch early due to quota/capacity status.');
+        break;
+      }
+      cmdFail(item.id, msg.slice(0, 200));
+      continue;
+    }
+    const imgPart = json?.candidates?.[0]?.content?.parts?.find((p) => p.inlineData?.data);
+    const b64 = imgPart?.inlineData?.data;
+    if (!b64) {
+      cmdFail(item.id, 'No image returned by Vertex AI (possibly safety filtered)');
+      continue;
+    }
+    const ext = (imgPart.inlineData.mimeType || '').includes('jpeg') ? 'jpg' : 'png';
+    const tmpFile = path.join(os.tmpdir(), `${item.id}-${Date.now()}.${ext}`);
+    fs.writeFileSync(tmpFile, Buffer.from(b64, 'base64'));
+    try {
+      cmdComplete(item.id, tmpFile, `Year 2239 Genesis RPG ${displayName} technical plate`);
+      succeeded++;
+    } finally {
+      if (fs.existsSync(tmpFile)) fs.unlinkSync(tmpFile);
+    }
+  }
+
+  console.log(`\nVertex batch finished: ${succeeded}/${pending.length} succeeded.`);
+  cmdStatus();
+}
+
 const [, , cmd, ...args] = process.argv;
 if (cmd === 'init') {
   cmdInit();
@@ -314,7 +394,16 @@ if (cmd === 'init') {
   cmdFail(args[0], args.slice(1).join(' '));
 } else if (cmd === 'status') {
   cmdStatus();
+} else if (cmd === 'generate-vertex') {
+  const limitIdx = args.indexOf('--limit');
+  const limit = limitIdx !== -1 ? Math.max(1, parseInt(args[limitIdx + 1], 10) || 10) : 10;
+  const modelIdx = args.indexOf('--model');
+  const model = modelIdx !== -1 ? args[modelIdx + 1] : 'gemini-2.5-flash-image';
+  cmdGenerateVertex(limit, model).catch((err) => {
+    console.error(err);
+    process.exit(1);
+  });
 } else {
-  console.log('Usage: node scripts/equipment-art-queue.mjs <init|next|complete|fail|status>');
+  console.log('Usage: node scripts/equipment-art-queue.mjs <init|next|complete|fail|status|generate-vertex>');
   process.exit(1);
 }
