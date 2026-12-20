@@ -1,7 +1,7 @@
 {
   "version": 1,
   "styleEra": "Year 2239 Hard-Sci-Fi Technical Plate (512x512 WebP, #0b1120)",
-  "updatedAt": "2026-12-19T22:05:45.762Z",
+  "updatedAt": "2026-12-20T07:02:27.090Z",
   "totalPhysicalItems": 572,
   "items": [
     {
@@ -951,10 +951,10 @@
       "details": "Length: G • Power: 10",
       "massDisplay": ".2 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-10-45-fragmentation.webp"
     },
     {
       "order": 57,
@@ -968,10 +968,10 @@
       "details": "Length: G • Power: 1",
       "massDisplay": ".2 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-10-46-glue.webp"
     },
     {
       "order": 58,
@@ -985,10 +985,10 @@
       "details": "Length: G • Power: 10",
       "massDisplay": ".2 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-10-47-incendiary.webp"
     },
     {
       "order": 59,
@@ -1002,10 +1002,10 @@
       "details": "Length: G • Power: 10",
       "massDisplay": ".2 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-10-48-phosphorus.webp"
     },
     {
       "order": 60,
@@ -1019,10 +1019,10 @@
       "details": "Length: G • Power: 1",
       "massDisplay": ".2 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-10-49-sleep.webp"
     },
     {
       "order": 61,
@@ -1036,10 +1036,10 @@
       "details": "Length: 2.5+ m • Power: 4",
       "massDisplay": "3 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-10-5-fauchard.webp"
     },
     {
       "order": 62,
@@ -1053,10 +1053,10 @@
       "details": "Length: G • Power: 10",
       "massDisplay": ".2 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-10-50-stick.webp"
     },
     {
       "order": 63,
