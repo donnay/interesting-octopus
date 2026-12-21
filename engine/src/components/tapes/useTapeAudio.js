@@ -101,6 +101,25 @@ export function useTapeAudio() {
           gain.connect(ctx.destination);
           osc.start(now);
           osc.stop(now + 0.23);
+        } else if (cue === 'ROLL') {
+          // Staggered 5-tap polyhedral d10 clatter settling over ~480ms
+          const offsets = [0, 0.065, 0.145, 0.245, 0.37];
+          const freqs = [920, 740, 1080, 660, 520];
+          offsets.forEach((off, i) => {
+            const tapOsc = ctx.createOscillator();
+            const tapGain = ctx.createGain();
+            tapOsc.type = 'triangle';
+            tapOsc.frequency.setValueAtTime(freqs[i], now + off);
+            tapOsc.frequency.exponentialRampToValueAtTime(220, now + off + 0.035);
+            tapGain.gain.setValueAtTime(0.055 - i * 0.007, now + off);
+            tapGain.gain.exponentialRampToValueAtTime(0.001, now + off + 0.04);
+            tapOsc.connect(tapGain);
+            tapGain.connect(ctx.destination);
+            tapOsc.start(now + off);
+            tapOsc.stop(now + off + 0.045);
+          });
+          osc.disconnect();
+          gain.disconnect();
         } else {
           // Relay click / dot-matrix chirp
           osc.type = 'sine';

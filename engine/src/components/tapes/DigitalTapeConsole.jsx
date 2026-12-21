@@ -20,7 +20,8 @@ import {
   BookOpen,
   ChevronDown,
   ChevronUp,
-  Share2
+  Share2,
+  Dices
 } from 'lucide-react';
 import { auth, db } from '../../firebase';
 import { useAuth } from '../../context/AuthContext';
@@ -74,6 +75,8 @@ export default function DigitalTapeConsole({
   const [joinCodeInput, setJoinCodeInput] = useState(searchParams.get('join') || '');
   const [joinInputWarning, setJoinInputWarning] = useState('');
   const [busy, setBusy] = useState(false);
+  const [rollingActionLabel, setRollingActionLabel] = useState('');
+  const [rollingDigits, setRollingDigits] = useState([0, 0]);
   const [initializing, setInitializing] = useState(!initialSessionOverride);
   const [error, setError] = useState('');
   const [copiedCode, setCopiedCode] = useState(false);
@@ -209,6 +212,15 @@ export default function DigitalTapeConsole({
     return () => unsub();
   }, [session?.sessionId, initialSessionOverride]);
 
+  // Animate spinning 1:100sd LED dice digits while a turn is resolving
+  useEffect(() => {
+    if (!busy) return undefined;
+    const id = setInterval(() => {
+      setRollingDigits([Math.floor(Math.random() * 10), Math.floor(Math.random() * 10)]);
+    }, 65);
+    return () => clearInterval(id);
+  }, [busy]);
+
   // Auto-collapse mission briefing once player takes Turn 1; auto-scroll story feed
   useEffect(() => {
     if ((session?.turnNumber || 0) >= 1) {
@@ -217,13 +229,14 @@ export default function DigitalTapeConsole({
     if (feedEndRef.current?.scrollIntoView) {
       feedEndRef.current.scrollIntoView({ behavior: 'smooth', block: 'end' });
     }
-  }, [session?.recentHistory?.length, session?.turnNumber]);
+  }, [session?.recentHistory?.length, session?.turnNumber, busy]);
 
   const handleActionButton = async (intent) => {
     if (!session || busy) return;
     setBusy(true);
+    setRollingActionLabel(intent?.label || 'Executing tactical action...');
     setError('');
-    audio.playCue('CLICK');
+    audio.playCue('ROLL');
     try {
       const data = await callTapeApi('/turn', {
         sessionId: session.sessionId,
@@ -241,6 +254,7 @@ export default function DigitalTapeConsole({
       setError(err?.message || 'Turn execution failed.');
     } finally {
       setBusy(false);
+      setRollingActionLabel('');
     }
   };
 
@@ -249,9 +263,10 @@ export default function DigitalTapeConsole({
     const trimmed = stuntText.trim();
     if (!session || !trimmed || busy) return;
     setBusy(true);
+    setRollingActionLabel(trimmed);
     setError('');
     setStuntText('');
-    audio.playCue('CLICK');
+    audio.playCue('ROLL');
     try {
       const data = await callTapeApi('/turn', {
         sessionId: session.sessionId,
@@ -269,6 +284,7 @@ export default function DigitalTapeConsole({
       setError(err?.message || 'Freeform stunt execution failed.');
     } finally {
       setBusy(false);
+      setRollingActionLabel('');
     }
   };
 
@@ -652,6 +668,51 @@ export default function DigitalTapeConsole({
                     {entry.mathAudit && <MathAuditPanel mathAudit={entry.mathAudit} compact />}
                   </article>
                 ))}
+
+                {busy && (
+                  <div
+                    className={`rounded-lg border p-3.5 space-y-2.5 animate-pulse ${
+                      zineMode
+                        ? 'bg-amber-50 border-stone-500 text-stone-900'
+                        : 'bg-amber-500/10 border-amber-400/50 text-amber-200'
+                    }`}
+                    role="status"
+                    aria-live="polite"
+                    data-testid="dice-rolling-indicator"
+                  >
+                    <div className="flex items-center justify-between gap-3 flex-wrap">
+                      <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider">
+                        <Dices className="w-4 h-4 text-amber-400 animate-spin" aria-hidden="true" />
+                        <span>ROLLING 1:100sd VIA theEngine • MOTHER TRANSMITTING...</span>
+                      </div>
+                      <div className="flex items-center gap-1.5 font-mono">
+                        <span
+                          className={`inline-flex items-center justify-center w-7 h-7 rounded border text-sm font-black ${
+                            zineMode
+                              ? 'bg-stone-900 text-amber-300 border-stone-700'
+                              : 'bg-slate-950 text-amber-300 border-amber-400/60 shadow-[0_0_8px_rgba(251,191,36,0.35)]'
+                          }`}
+                        >
+                          {rollingDigits[0]}
+                        </span>
+                        <span
+                          className={`inline-flex items-center justify-center w-7 h-7 rounded border text-sm font-black ${
+                            zineMode
+                              ? 'bg-stone-900 text-cyan-300 border-stone-700'
+                              : 'bg-slate-950 text-cyan-300 border-cyan-400/60 shadow-[0_0_8px_rgba(34,211,238,0.35)]'
+                          }`}
+                        >
+                          {rollingDigits[1]}
+                        </span>
+                      </div>
+                    </div>
+                    {rollingActionLabel && (
+                      <div className={`text-[11px] truncate ${zineMode ? 'text-stone-700' : 'text-amber-100/80'}`}>
+                        &gt; {rollingActionLabel}
+                      </div>
+                    )}
+                  </div>
+                )}
                 <div ref={feedEndRef} />
               </div>
 
