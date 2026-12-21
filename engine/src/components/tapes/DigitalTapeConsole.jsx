@@ -19,7 +19,8 @@ import {
   AlertTriangle,
   BookOpen,
   ChevronDown,
-  ChevronUp
+  ChevronUp,
+  Share2
 } from 'lucide-react';
 import { auth, db } from '../../firebase';
 import { useAuth } from '../../context/AuthContext';
@@ -76,6 +77,7 @@ export default function DigitalTapeConsole({
   const [initializing, setInitializing] = useState(!initialSessionOverride);
   const [error, setError] = useState('');
   const [copiedCode, setCopiedCode] = useState(false);
+  const [copiedLink, setCopiedLink] = useState(false);
   const [showBriefing, setShowBriefing] = useState(true);
   const [showSideFlip, setShowSideFlip] = useState(false);
   const [showObituary, setShowObituary] = useState(false);
@@ -315,6 +317,28 @@ export default function DigitalTapeConsole({
     }
   };
 
+  const handleShareInviteLink = async () => {
+    if (!session?.shipJoinCode) return;
+    const url = `${window.location.origin}/tapes/tape-01?join=${session.shipJoinCode}`;
+    try {
+      if (navigator?.share) {
+        await navigator.share({
+          title: `Genesis RPG Tape 01 — Board Ship ${session.shipJoinCode}`,
+          text: `Join my 1988 hard sci-fi Co-op crew on Tape 01 (Ship Code: ${session.shipJoinCode}):`,
+          url
+        });
+        return;
+      }
+      if (navigator?.clipboard?.writeText) {
+        await navigator.clipboard.writeText(url);
+        setCopiedLink(true);
+        setTimeout(() => setCopiedLink(false), 2000);
+      }
+    } catch {
+      // Ignore cancelled share sheet or clipboard errors
+    }
+  };
+
   const handleUnlockSideB = async () => {
     if (!session) return;
     setUnlocking(true);
@@ -386,20 +410,36 @@ export default function DigitalTapeConsole({
 
         <div className="flex items-center gap-1.5 flex-wrap">
           {session?.shipJoinCode && (
-            <button
-              type="button"
-              onClick={handleCopyInvite}
-              title="Copy 4-letter Co-op ship code"
-              className={`inline-flex items-center gap-1 px-2 py-1 rounded border text-[10px] font-bold cursor-pointer ${
-                zineMode
-                  ? 'bg-white border-stone-400 text-stone-900'
-                  : 'bg-cyan-950/50 border-cyan-500/40 text-cyan-300 hover:bg-cyan-900/50'
-              }`}
-            >
-              <Users className="w-3 h-3" aria-hidden="true" />
-              CO-OP: {session.shipJoinCode}
-              {copiedCode ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
-            </button>
+            <div className="inline-flex items-center gap-1">
+              <button
+                type="button"
+                onClick={handleCopyInvite}
+                title="Copy 4-letter Co-op ship code"
+                className={`inline-flex items-center gap-1 px-2 py-1 rounded border text-[10px] font-bold cursor-pointer ${
+                  zineMode
+                    ? 'bg-white border-stone-400 text-stone-900'
+                    : 'bg-cyan-950/50 border-cyan-500/40 text-cyan-300 hover:bg-cyan-900/50'
+                }`}
+              >
+                <Users className="w-3 h-3" aria-hidden="true" />
+                CO-OP: {session.shipJoinCode}
+                {copiedCode ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
+              </button>
+              <button
+                type="button"
+                onClick={handleShareInviteLink}
+                title="Share or copy direct Co-op invite link"
+                data-testid="coop-share-link-btn"
+                className={`inline-flex items-center gap-1 px-2 py-1 rounded border text-[10px] font-bold cursor-pointer ${
+                  zineMode
+                    ? 'bg-white border-stone-400 text-stone-900 hover:bg-stone-200'
+                    : 'bg-slate-900 border-cyan-500/35 text-cyan-200 hover:bg-cyan-950/60'
+                }`}
+              >
+                {copiedLink ? <Check className="w-3 h-3 text-emerald-400" /> : <Share2 className="w-3 h-3" />}
+                <span>{copiedLink ? 'LINK COPIED' : 'SHARE LINK'}</span>
+              </button>
+            </div>
           )}
 
           <button
