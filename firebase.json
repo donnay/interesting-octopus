@@ -411,6 +411,10 @@
           "function": "characterShareMeta"
         },
         {
+          "source": "/api/stripe/**",
+          "function": "stripeBilling"
+        },
+        {
           "source": "/api/tape/**",
           "function": "tapeOrchestrator"
         },

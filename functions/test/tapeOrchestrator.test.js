@@ -153,7 +153,7 @@ test("tapeOrchestrator creates session, joins Co-op by 4-letter code, executes t
   assert.equal(dayMetric.promptTokens, 2500);
   assert.ok(dayMetric.estimatedCostUsd > 0);
 
-  // 4. Unlock Side B fails for anonymous, succeeds for registered user
+  // 4. Unlock Side B fails for anonymous (403) and unentitled user (402), succeeds once entitled
   const anonUnlock = await runReq(handleRequest, {
     method: "POST",
     path: "/api/tape/unlock",
@@ -162,6 +162,20 @@ test("tapeOrchestrator creates session, joins Co-op by 4-letter code, executes t
   });
   assert.equal(anonUnlock.status, 403);
 
+  const unpaidUnlock = await runReq(handleRequest, {
+    method: "POST",
+    path: "/api/tape/unlock",
+    token: "valid-user",
+    body: { sessionId: session.sessionId }
+  });
+  assert.equal(unpaidUnlock.status, 402);
+
+  db.store.set("tapeEntitlements/reg-user-2", {
+    uid: "reg-user-2",
+    tier: "tape_01",
+    active: true,
+    unlockedTapes: ["tape_01_sedna"]
+  });
   const regUnlock = await runReq(handleRequest, {
     method: "POST",
     path: "/api/tape/unlock",

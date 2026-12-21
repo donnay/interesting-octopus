@@ -215,9 +215,11 @@ function createAdminUsageHandlers({
       const mm = String(nowDate.getUTCMonth() + 1).padStart(2, "0");
       const dd = String(nowDate.getUTCDate()).padStart(2, "0");
       const db = admin.firestore();
-      const [daySnap, monthSnap] = await Promise.all([
+      const [daySnap, monthSnap, revDaySnap, revMonthSnap] = await Promise.all([
         db.collection("adminMetrics").doc(`tapeUsage_${yyyy}-${mm}-${dd}`).get(),
-        db.collection("adminMetrics").doc(`tapeUsage_${yyyy}-${mm}`).get()
+        db.collection("adminMetrics").doc(`tapeUsage_${yyyy}-${mm}`).get(),
+        db.collection("adminMetrics").doc(`tapeRevenue_${yyyy}-${mm}-${dd}`).get(),
+        db.collection("adminMetrics").doc(`tapeRevenue_${yyyy}-${mm}`).get()
       ]);
       const mapDoc = (snap) => {
         if (!snap?.exists) return emptyBucket;
@@ -235,7 +237,25 @@ function createAdminUsageHandlers({
           updatedAt: d.updatedAt || null
         };
       };
-      return { today: mapDoc(daySnap), mtd: mapDoc(monthSnap) };
+      const emptyRev = { grossUsd: 0, taxUsd: 0, refundedUsd: 0, netUsd: 0, ordersCount: 0, subscribersDelta: 0 };
+      const mapRev = (snap) => {
+        if (!snap?.exists) return emptyRev;
+        const d = snap.data() || {};
+        return {
+          grossUsd: roundUsd(d.grossUsd),
+          taxUsd: roundUsd(d.taxUsd),
+          refundedUsd: roundUsd(d.refundedUsd),
+          netUsd: roundUsd(d.netUsd),
+          ordersCount: Number(d.ordersCount) || 0,
+          subscribersDelta: Number(d.subscribersDelta) || 0
+        };
+      };
+      return {
+        today: mapDoc(daySnap),
+        mtd: mapDoc(monthSnap),
+        revenueToday: mapRev(revDaySnap),
+        revenueMtd: mapRev(revMonthSnap)
+      };
     } catch (err) {
       console.warn("Unable to read digitalTapesAi metrics:", err?.message || err);
       return { today: emptyBucket, mtd: emptyBucket };

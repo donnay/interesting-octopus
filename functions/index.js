@@ -26,6 +26,7 @@ const { createPublicDirectoryFeed } = require("./src/directoryFeed");
 const { createAdminHandlers } = require("./src/adminCleanup");
 const { createAdminUsageHandlers } = require("./src/adminUsage");
 const { createTapeOrchestratorHandlers } = require("./src/tapeOrchestrator");
+const { createStripeBillingHandlers } = require("./src/stripeBilling");
 
 if (!getApps().length) {
   firebaseAdmin.initializeApp();
@@ -118,6 +119,30 @@ exports.tapeOrchestrator = onRequest(
   },
   async (req, res) => {
     await tapeOrchestratorHandlers.handleRequest(req, res);
+  }
+);
+
+const stripeBillingHandlers = createStripeBillingHandlers({
+  admin,
+  sendServerGa4Event
+});
+
+/**
+ * Stripe Live Billing & Webhooks (`/api/stripe/checkout`, `/api/stripe/portal`, `/api/stripe/webhook`).
+ * Verifies Stripe webhook signatures on rawBody, unlocks `tapeEntitlements/{uid}` + `tapeSessions/{sessionId}`,
+ * and updates near real-time revenue rollups in `adminMetrics/tapeRevenue_*`.
+ */
+exports.stripeBilling = onRequest(
+  {
+    memory: "256MiB",
+    timeoutSeconds: 30,
+    maxInstances: 4,
+    concurrency: 40,
+    cors: false,
+    secrets: ["STRIPE_SECRET_KEY", "STRIPE_WEBHOOK_SECRET", "GA4_MP_API_SECRET"]
+  },
+  async (req, res) => {
+    await stripeBillingHandlers.handleRequest(req, res);
   }
 );
 

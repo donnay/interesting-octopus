@@ -85,6 +85,11 @@ rules_version = '2';
 // Description: Near real-time operational & AI cost rollup counters written strictly server-side
 //              by tapeOrchestrator. Readable exclusively by Engine Staff / Super Admins; all client writes denied.
 //
+// Collection: stripeEvents/{eventId}
+// Document ID: Stripe webhook event ID (e.g., evt_...)
+// Description: Server-side Stripe webhook idempotency ledger written strictly via Firebase Admin SDK.
+//              All client reads and writes are denied.
+//
 // Common Character Fields:
 //   - id: string (optional on create, but if present must equal characterId; immutable on update if present)
 //   - name: string (required, 1 to 100 characters) - Character name
@@ -951,6 +956,14 @@ service cloud.firestore {
 
       // Written strictly server-side by tapeOrchestrator for near real-time cost tracking
       allow write: if false;
+    }
+
+    // ===============================================================
+    // Stripe Webhook Idempotency Events (Server-Only)
+    // ===============================================================
+    match /stripeEvents/{eventId} {
+      // Strictly server-side idempotency ledger via Firebase Admin SDK; no client access
+      allow read, write: if false;
     }
   }
 }

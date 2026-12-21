@@ -21,7 +21,8 @@ import {
   ChevronDown,
   ChevronUp,
   Share2,
-  Dices
+  Dices,
+  CreditCard
 } from 'lucide-react';
 import { auth, db } from '../../firebase';
 import { useAuth } from '../../context/AuthContext';
@@ -86,6 +87,12 @@ export default function DigitalTapeConsole({
   const [showObituary, setShowObituary] = useState(false);
   const [unlocking, setUnlocking] = useState(false);
   const [unlockError, setUnlockError] = useState('');
+  const [checkoutBanner, setCheckoutBanner] = useState(() => {
+    const status = searchParams.get('checkout');
+    if (status === 'success') return 'Payment confirmed — flipping cassette to Side B!';
+    if (status === 'cancelled') return 'Checkout cancelled — your Act I progress is still saved.';
+    return '';
+  });
   const [byokKey, setByokKey] = useState(() => {
     try {
       return localStorage.getItem('genesis_gemini_api_key') || '';
@@ -159,7 +166,29 @@ export default function DigitalTapeConsole({
       setInitializing(true);
       setError('');
       try {
+        const resumeSessionId = (searchParams.get('session') || '').trim();
         const joinParam = (searchParams.get('join') || '').trim().toUpperCase();
+        if (resumeSessionId && db) {
+          // Returning from Stripe Checkout: attach directly to the saved tapeSession
+          const snap = await new Promise((resolve) => {
+            const unsub = onSnapshot(
+              doc(db, 'tapeSessions', resumeSessionId),
+              (s) => {
+                unsub();
+                resolve(s);
+              },
+              () => {
+                unsub();
+                resolve(null);
+              }
+            );
+          });
+          if (!cancelled && snap?.exists()) {
+            setSession(snap.data());
+            setInitializing(false);
+            return;
+          }
+        }
         if (joinParam.length === 4) {
           const data = await callTapeApi('/join', { shipJoinCode: joinParam });
           if (!cancelled && data.session) {
@@ -355,19 +384,55 @@ export default function DigitalTapeConsole({
     }
   };
 
-  const handleUnlockSideB = async () => {
+  const handleStartCheckout = async (plan) => {
     if (!session) return;
     setUnlocking(true);
     setUnlockError('');
     try {
-      const data = await callTapeApi('/unlock', { sessionId: session.sessionId });
-      if (data.session) setSession(data.session);
-      audio.playCue('FLIP');
-      setShowSideFlip(false);
+      const token = await getBearerToken();
+      const res = await fetch('/api/stripe/checkout', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`
+        },
+        body: JSON.stringify({
+          plan,
+          sessionId: session.sessionId,
+          tapeId: session.tapeId,
+          returnOrigin: window.location.origin
+        })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.url) {
+        throw new Error(data.error || 'Unable to start Stripe Checkout.');
+      }
+      window.location.assign(data.url);
     } catch (err) {
-      setUnlockError(err?.message || 'Unable to unlock Side B.');
-    } finally {
+      setUnlockError(err?.message || 'Unable to launch Stripe Checkout.');
       setUnlocking(false);
+    }
+  };
+
+  const handleOpenBillingPortal = async () => {
+    setError('');
+    try {
+      const token = await getBearerToken();
+      const res = await fetch('/api/stripe/portal', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`
+        },
+        body: JSON.stringify({ returnOrigin: window.location.origin })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.url) {
+        throw new Error(data.error || 'No billing profile found yet.');
+      }
+      window.location.assign(data.url);
+    } catch (err) {
+      setError(err?.message || 'Unable to open Stripe Billing Portal.');
     }
   };
 
@@ -411,6 +476,22 @@ export default function DigitalTapeConsole({
               TAPE 01 [{session?.isUnlockedSideB ? 'SIDE B' : 'SIDE A'}]
             </span>
           </div>
+          {!isAnonymous && (
+            <button
+              type="button"
+              onClick={handleOpenBillingPortal}
+              title="Manage Stripe subscription or invoices"
+              className={`inline-flex items-center gap-1 px-2 py-1 rounded border text-[10px] cursor-pointer ${
+                zineMode
+                  ? 'bg-white border-stone-400 text-stone-700'
+                  : 'bg-slate-900 border-slate-700 text-slate-300 hover:border-amber-500/40'
+              }`}
+            >
+              <CreditCard className="w-3 h-3" aria-hidden="true" />
+              BILLING
+            </button>
+          )}
+
           {session && (
             <div className="hidden sm:flex items-center gap-1.5 text-[10px]">
               <span className="text-cyan-400 font-bold">
@@ -502,6 +583,22 @@ export default function DigitalTapeConsole({
             >
               <KeyRound className="w-3 h-3" />
               {byokKey ? 'BYOK ON' : 'BYOK'}
+            </button>
+          )}
+
+          {!isAnonymous && (
+            <button
+              type="button"
+              onClick={handleOpenBillingPortal}
+              title="Manage Stripe subscription or invoices"
+              className={`inline-flex items-center gap-1 px-2 py-1 rounded border text-[10px] cursor-pointer ${
+                zineMode
+                  ? 'bg-white border-stone-400 text-stone-700'
+                  : 'bg-slate-900 border-slate-700 text-slate-300 hover:border-amber-500/40'
+              }`}
+            >
+              <CreditCard className="w-3 h-3" aria-hidden="true" />
+              BILLING
             </button>
           )}
 
@@ -718,6 +815,19 @@ export default function DigitalTapeConsole({
                 <div ref={feedEndRef} />
               </div>
 
+              {checkoutBanner && (
+                <div className="p-2.5 rounded-lg border border-emerald-500/50 bg-emerald-950/40 text-xs text-emerald-200 flex items-center justify-between gap-2">
+                  <span>{checkoutBanner}</span>
+                  <button
+                    type="button"
+                    onClick={() => setCheckoutBanner('')}
+                    className="text-emerald-400 hover:text-white text-[10px] cursor-pointer"
+                  >
+                    DISMISS
+                  </button>
+                </div>
+              )}
+
               {error && (
                 <div className="p-2.5 rounded-lg border border-red-500/50 bg-red-950/40 text-xs text-red-200 flex items-center gap-2">
                   <AlertTriangle className="w-4 h-4 shrink-0" />
@@ -871,7 +981,7 @@ export default function DigitalTapeConsole({
         unlocking={unlocking}
         error={unlockError}
         onSignInAndUnlock={handleSignInAndUnlock}
-        onUnlockEarlyAccess={handleUnlockSideB}
+        onStartCheckout={handleStartCheckout}
         onClose={() => setShowSideFlip(false)}
       />
 

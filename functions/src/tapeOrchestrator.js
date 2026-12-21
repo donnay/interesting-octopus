@@ -6,6 +6,12 @@ const ANONYMOUS_TTL_MS = 24 * 60 * 60 * 1000;
 const REGISTERED_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 const MOTHER_MODEL = "gemini-3-flash-preview";
 
+function isEngineStaffDecoded(decoded) {
+  if (!decoded || decoded.email_verified !== true || typeof decoded.email !== "string") return false;
+  const email = decoded.email.trim().toLowerCase();
+  return email.endsWith("@theengine.com") || email === "kevindclarke@gmail.com";
+}
+
 function escapeXml(str = "") {
   return String(str)
     .replace(/&/g, "&amp;")
@@ -331,10 +337,18 @@ function createTapeOrchestratorHandlers({
           nowIso: now.toISOString()
         });
 
-        // Check existing entitlement for registered users
-        if (!isAnonymous) {
+        // Check staff bypass or existing Stripe entitlement for registered users
+        if (isEngineStaffDecoded(decoded)) {
+          session.isUnlockedSideB = true;
+        } else if (!isAnonymous) {
           const entSnap = await db.collection("tapeEntitlements").doc(uid).get();
-          if (entSnap.exists && entSnap.data()?.active !== false) {
+          const ent = entSnap.exists ? entSnap.data() : null;
+          if (
+            ent &&
+            ent.active === true &&
+            (ent.allTapesUnlocked === true ||
+              (Array.isArray(ent.unlockedTapes) && ent.unlockedTapes.includes(cartridge.tapeId)))
+          ) {
             session.isUnlockedSideB = true;
           }
         }
@@ -428,7 +442,7 @@ function createTapeOrchestratorHandlers({
         return;
       }
 
-      // 5. POST /api/tape/unlock — Phase 1 Early Access Founder Pass (registered users)
+      // 5. POST /api/tape/unlock — Unlock Side B for entitled Stripe buyers or verified Engine Staff
       if (req.method === "POST" && rawPath.endsWith("/unlock")) {
         if (isAnonymous) {
           res.status(403).json({
@@ -438,18 +452,22 @@ function createTapeOrchestratorHandlers({
         }
         const sessionId = String(body.sessionId || "");
         const nowIso = nowFn().toISOString();
+        const isStaff = isEngineStaffDecoded(decoded);
+        const entSnap = await db.collection("tapeEntitlements").doc(uid).get();
+        const ent = entSnap.exists ? entSnap.data() : null;
+        const hasPaidEntitlement =
+          Boolean(ent && ent.active === true) &&
+          (ent.allTapesUnlocked === true ||
+            (Array.isArray(ent.unlockedTapes) && ent.unlockedTapes.includes("tape_01_sedna")));
 
-        await db.collection("tapeEntitlements").doc(uid).set(
-          {
-            uid,
-            tier: "early_access_founder",
-            active: true,
-            unlockedTapes: ["tape_01_sedna"],
-            grantedAtIso: nowIso,
-            updatedAtIso: nowIso
-          },
-          { merge: true }
-        );
+        if (!isStaff && !hasPaidEntitlement) {
+          res.status(402).json({
+            error: "Active Tape 01 unlock or Poly Solar Uplink Pass required. Complete Stripe Checkout to flip to Side B."
+          });
+          return;
+        }
+
+        const effectiveTier = isStaff ? "engine_staff" : ent?.tier || "tape_01";
 
         let updatedSession = null;
         if (sessionId) {
@@ -494,8 +512,8 @@ function createTapeOrchestratorHandlers({
         }
 
         await recordTapeUsageMetrics({ db, isByok: false, usage: {}, costUsd: 0, isSideBUnlock: true });
-        await sendServerGa4Event(req, "tape_side_b_unlocked", { tier: "early_access_founder" }).catch(() => {});
-        res.status(200).json({ unlocked: true, tier: "early_access_founder", session: updatedSession });
+        await sendServerGa4Event(req, "tape_side_b_unlocked", { tier: effectiveTier }).catch(() => {});
+        res.status(200).json({ unlocked: true, tier: effectiveTier, session: updatedSession });
         return;
       }
 
