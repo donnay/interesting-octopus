@@ -68,6 +68,7 @@ export default function DigitalTapeConsole({
   const [zineMode, setZineMode] = useState(false);
   const [stuntText, setStuntText] = useState('');
   const [joinCodeInput, setJoinCodeInput] = useState(searchParams.get('join') || '');
+  const [joinInputWarning, setJoinInputWarning] = useState('');
   const [busy, setBusy] = useState(false);
   const [initializing, setInitializing] = useState(!initialSessionOverride);
   const [error, setError] = useState('');
@@ -262,12 +263,24 @@ export default function DigitalTapeConsole({
     }
   };
 
+  const handleJoinCodeChange = (rawVal) => {
+    const trimmed = String(rawVal || '').trim();
+    if (/^https?:\/\//i.test(trimmed) || /[/.:?]/.test(trimmed)) {
+      setJoinInputWarning('URLs are not accepted — type only the 4-letter ship code (e.g. ICRS).');
+      return;
+    }
+    setJoinInputWarning('');
+    const cleaned = trimmed.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4);
+    setJoinCodeInput(cleaned);
+  };
+
   const handleJoinCodeSubmit = async (e) => {
     e.preventDefault();
     const code = joinCodeInput.trim().toUpperCase();
     if (code.length !== 4 || busy) return;
     setBusy(true);
     setError('');
+    setJoinInputWarning('');
     try {
       const data = await callTapeApi('/join', { shipJoinCode: code });
       if (data.session) {
@@ -284,10 +297,9 @@ export default function DigitalTapeConsole({
 
   const handleCopyInvite = async () => {
     if (!session?.shipJoinCode) return;
-    const url = `${window.location.origin}/tapes/tape-01?join=${session.shipJoinCode}`;
     try {
       if (navigator?.clipboard?.writeText) {
-        await navigator.clipboard.writeText(url);
+        await navigator.clipboard.writeText(session.shipJoinCode);
         setCopiedCode(true);
         setTimeout(() => setCopiedCode(false), 2000);
       }
@@ -370,7 +382,7 @@ export default function DigitalTapeConsole({
             <button
               type="button"
               onClick={handleCopyInvite}
-              title="Copy 4-letter Co-op invite link"
+              title="Copy 4-letter Co-op ship code"
               className={`inline-flex items-center gap-1 px-2 py-1 rounded border text-[10px] font-bold cursor-pointer ${
                 zineMode
                   ? 'bg-white border-stone-400 text-stone-900'
@@ -622,13 +634,24 @@ export default function DigitalTapeConsole({
             <div className="text-[10px] font-bold uppercase tracking-wider text-cyan-400">
               Drop-In Co-op (Join Friend&apos;s Ship)
             </div>
+            <p className={`text-[10px] ${zineMode ? 'text-stone-600' : 'text-slate-400'}`}>
+              Type the 4-letter ship code (e.g. ICRS). Do not paste a URL.
+            </p>
             <div className="flex items-center gap-2">
               <input
                 type="text"
-                maxLength={4}
                 value={joinCodeInput}
-                onChange={(e) => setJoinCodeInput(e.target.value.toUpperCase())}
+                onChange={(e) => handleJoinCodeChange(e.target.value)}
+                onPaste={(e) => {
+                  const pasted = e.clipboardData?.getData('text') || '';
+                  if (/^https?:\/\//i.test(pasted.trim()) || /[/.:?]/.test(pasted.trim())) {
+                    e.preventDefault();
+                    setJoinInputWarning('URLs are not accepted — type only the 4-letter ship code (e.g. ICRS).');
+                  }
+                }}
                 placeholder="4-LETTER CODE"
+                aria-label="4-letter Co-op ship code"
+                data-testid="coop-join-input"
                 className={`w-36 px-2.5 py-1.5 rounded border text-xs uppercase tracking-widest ${
                   zineMode ? 'bg-white border-stone-400 text-stone-900' : 'bg-slate-900 border-slate-700 text-amber-200'
                 }`}
@@ -641,6 +664,11 @@ export default function DigitalTapeConsole({
                 BOARD SHIP
               </button>
             </div>
+            {joinInputWarning && (
+              <p className="text-[10px] text-amber-400" role="alert" data-testid="coop-join-warning">
+                {joinInputWarning}
+              </p>
+            )}
           </form>
         </aside>
       </main>

@@ -89,6 +89,14 @@ describe('DigitalTapeConsole', () => {
     fireEvent.click(themeBtn);
     expect(themeBtn.textContent).toContain('CRT AMBER');
 
+    // Co-op join input rejects URLs and accepts clean 4-letter codes
+    const joinInput = screen.getByTestId('coop-join-input');
+    fireEvent.change(joinInput, { target: { value: 'https://genesisrpg.com/tapes/tape-01?join=ICRS' } });
+    expect(joinInput.value).toBe('');
+    expect(screen.getByTestId('coop-join-warning').textContent).toContain('URLs are not accepted');
+    fireEvent.change(joinInput, { target: { value: 'icrs' } });
+    expect(joinInput.value).toBe('ICRS');
+
     // Open Dot-Matrix Obituary & Social Share modal
     fireEvent.click(screen.getByTestId('open-obituary-btn'));
     const modal = screen.getByTestId('obituary-modal');
