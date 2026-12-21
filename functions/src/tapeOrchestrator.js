@@ -4,7 +4,7 @@ const { getTapeCartridge, createInitialTapeSession, resolveTapeTurn, buildCompac
 const ANONYMOUS_FREE_TURN_CAP_24H = 20;
 const ANONYMOUS_TTL_MS = 24 * 60 * 60 * 1000;
 const REGISTERED_TTL_MS = 30 * 24 * 60 * 60 * 1000;
-const MOTHER_MODEL = "gemini-2.5-flash";
+const MOTHER_MODEL = "gemini-3-flash-preview";
 
 function escapeXml(str = "") {
   return String(str)

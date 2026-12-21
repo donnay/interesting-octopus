@@ -344,7 +344,7 @@ export default function AdminUsageWidget() {
                 <Disc className="w-4 h-4 text-amber-400 shrink-0" aria-hidden="true" />
                 <div>
                   <div className="text-[11px] font-mono font-bold text-amber-300 uppercase tracking-wider flex items-center gap-1.5">
-                    <span>Digital Tapes AI (Gemini 2.5 Flash)</span>
+                    <span>Digital Tapes AI (Gemini 3 Flash)</span>
                     <span className="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 text-[9px] border border-emerald-500/30">
                       LIVE
                     </span>
