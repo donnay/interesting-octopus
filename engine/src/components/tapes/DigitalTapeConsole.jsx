@@ -683,7 +683,9 @@ export default function DigitalTapeConsole({
                     <div className="flex items-center justify-between gap-3 flex-wrap">
                       <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider">
                         <Dices className="w-4 h-4 text-amber-400 animate-spin" aria-hidden="true" />
-                        <span>ROLLING 1:100sd VIA theEngine • MOTHER TRANSMITTING...</span>
+                        <span>
+                          ROLLING 1:100sd VIA <span className="normal-case">theEngine</span> • MOTHER TRANSMITTING...
+                        </span>
                       </div>
                       <div className="flex items-center gap-1.5 font-mono">
                         <span
