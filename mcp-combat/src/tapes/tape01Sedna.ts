@@ -25,7 +25,7 @@ HARD RULES YOU MUST NEVER BREAK:
       species: 'Eebek',
       role: 'Chief Engineer',
       callsign: 'CH. ENG. EEBEK',
-      portraitUrl: '/images/races/eebek.webp',
+      portraitUrl: '/images/Eebek_grey.webp',
       alienEdgeName: 'Four-Arm Rigging',
       alienEdgeSummary:
         'Four independent arms let you ignore your first Upper/Lower Arm graze penalty while welding or firing.',
@@ -49,7 +49,7 @@ HARD RULES YOU MUST NEVER BREAK:
       species: 'Fenbin',
       role: 'Exo-Scout & Comms',
       callsign: 'SCOUT FENBIN',
-      portraitUrl: '/images/races/fenbin.webp',
+      portraitUrl: '/images/Fenbin_grey.webp',
       alienEdgeName: 'Compact Hex-Limb Frame',
       alienEdgeSummary:
         '0.9 m, 35 kg insectoid frame fits inside 0.5 m maintenance ducts and crushed hull gaps no pirate can enter.',
@@ -73,7 +73,7 @@ HARD RULES YOU MUST NEVER BREAK:
       species: 'Krane',
       role: 'Security Officer (Breacher)',
       callsign: 'SEC. KRANE',
-      portraitUrl: '/images/races/krane.webp',
+      portraitUrl: '/images/Krane_grey.webp',
       alienEdgeName: 'Boarding Shield Intercept',
       alienEdgeSummary:
         'Heavy-gravity reflexes: once per scene, absorb an incoming laser/flechette hit onto your alloy boarding shield.',
@@ -97,7 +97,7 @@ HARD RULES YOU MUST NEVER BREAK:
       species: 'Human',
       role: 'Flight Pilot & Medic',
       callsign: 'PILOT HUMAN',
-      portraitUrl: '/images/races/human.webp',
+      portraitUrl: '/images/Human_grey.webp',
       alienEdgeName: 'Adrenaline Surge',
       alienEdgeSummary:
         'Once per Act, flip the tens and ones digits on a failed Piloting or Field Medicine roll (e.g., 83 -> 38).',

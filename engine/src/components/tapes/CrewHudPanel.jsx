@@ -1,5 +1,12 @@
 import React from 'react';
-import { ShieldAlert, User, Bot, Package } from 'lucide-react';
+import { ShieldAlert, User, Bot, Package, ExternalLink } from 'lucide-react';
+
+const CANON_RACE_MAP = {
+  eebek: { portrait: '/images/Eebek_grey.webp', loreUrl: '/centia/races/eebek/' },
+  fenbin: { portrait: '/images/Fenbin_grey.webp', loreUrl: '/centia/races/fenbin/' },
+  krane: { portrait: '/images/Krane_grey.webp', loreUrl: '/centia/races/krane/' },
+  human: { portrait: '/images/Human_grey.webp', loreUrl: '/centia/races/human/' }
+};
 
 const LIMB_META = [
   { key: 'head', label: 'HEAD / VISOR (1-2)', penalty: '-20%' },
@@ -85,23 +92,58 @@ export default function CrewHudPanel({
         })}
       </div>
 
-      {/* Active Specialist Header */}
-      <div className="flex items-center gap-3 pt-1">
-        <img
-          src={active.portraitUrl}
-          alt={`${active.species} ${active.role}`}
-          className={`w-14 h-14 rounded-lg object-cover border shrink-0 ${
-            zineMode ? 'border-stone-500 grayscale contrast-125' : 'border-amber-500/40 bg-slate-900'
-          }`}
-        />
-        <div className="min-w-0">
-          <div className="text-xs font-bold tracking-wide truncate">{active.callsign}</div>
-          <div className={`text-[11px] ${mutedText}`}>{active.role}</div>
-          <div className="text-[10px] text-cyan-400 mt-0.5">
-            Edge: {active.alienEdgeName}
+      {/* Active Specialist Header (links to Canonical Race Lore in new tab) */}
+      {(() => {
+        const canonRace = CANON_RACE_MAP[active.slotId] || {};
+        const portraitSrc =
+          active.portraitUrl && !active.portraitUrl.startsWith('/images/races/')
+            ? active.portraitUrl
+            : canonRace.portrait || active.portraitUrl;
+        const loreUrl = canonRace.loreUrl || `/centia/races/${active.slotId}/`;
+        return (
+          <div className="flex items-center gap-3 pt-1">
+            <a
+              href={loreUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              title={`Open canonical ${active.species} lore in a new tab`}
+              className="shrink-0 group relative rounded-lg overflow-hidden"
+            >
+              <img
+                src={portraitSrc}
+                alt={`${active.species} ${active.role}`}
+                className={`w-16 h-16 rounded-lg object-cover object-top border transition-transform group-hover:scale-105 ${
+                  zineMode
+                    ? 'border-stone-500 grayscale contrast-125'
+                    : 'border-amber-500/40 bg-slate-900 group-hover:border-cyan-400'
+                }`}
+              />
+            </a>
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center justify-between gap-1.5">
+                <div className="text-xs font-bold tracking-wide truncate">{active.callsign}</div>
+                <a
+                  href={loreUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={`inline-flex items-center gap-1 text-[10px] font-bold shrink-0 px-1.5 py-0.5 rounded border transition-colors ${
+                    zineMode
+                      ? 'border-stone-400 text-stone-800 hover:bg-stone-200'
+                      : 'border-cyan-500/40 text-cyan-300 bg-cyan-950/40 hover:bg-cyan-900/50'
+                  }`}
+                >
+                  <span>{active.species} Lore</span>
+                  <ExternalLink className="w-2.5 h-2.5" aria-hidden="true" />
+                </a>
+              </div>
+              <div className={`text-[11px] ${mutedText}`}>{active.role}</div>
+              <div className="text-[10px] text-cyan-400 mt-0.5">
+                Edge: {active.alienEdgeName}
+              </div>
+            </div>
           </div>
-        </div>
-      </div>
+        );
+      })()}
 
       {/* 6-Zone 1:10sd Body-Segment SVG Wireframe */}
       <div
