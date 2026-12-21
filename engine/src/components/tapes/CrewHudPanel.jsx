@@ -10,7 +10,7 @@ const CANON_RACE_MAP = {
 
 const LIMB_META = [
   { key: 'head', label: 'HEAD / VISOR (1-2)', penalty: '-20%' },
-  { key: 'torso', label: 'TORSO / RIG (3-4)', penalty: '-10% / O2' },
+  { key: 'torso', label: 'TORSO / RIG (3-4)', penalty: '-10% / O₂' },
   { key: 'rArm', label: 'R. ARM (5-6)', penalty: '-20%' },
   { key: 'lArm', label: 'L. ARM (7-8)', penalty: '-20%' },
   { key: 'rLeg', label: 'R. LEG (9)', penalty: '-20%' },

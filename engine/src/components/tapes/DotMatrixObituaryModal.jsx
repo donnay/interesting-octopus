@@ -56,7 +56,7 @@ function drawDotMatrixObituary(canvas, session) {
   ctx.fillStyle = '#334155';
   ctx.font = '16px monospace';
   ctx.fillText(
-    `TAPE 01: DEAD SIGNAL AT SEDNA   |   SHIP CODE: ${session.shipJoinCode || 'ICRS'}   |   TURNS: ${session.turnNumber || 0}   |   O2: ${session.oxygenRemaining || 0}/${session.maxOxygenTicks || 24}`,
+    `TAPE 01: DEAD SIGNAL AT SEDNA   |   SHIP CODE: ${session.shipJoinCode || 'ICRS'}   |   TURNS: ${session.turnNumber || 0}   |   O₂: ${session.oxygenRemaining || 0}/${session.maxOxygenTicks || 24}`,
     74,
     140
   );
@@ -133,7 +133,7 @@ export default function DotMatrixObituaryModal({ open, session, onClose }) {
           ? 'LOST THE CREW'
           : `REACHED ACT ${session.currentAct}`;
 
-  const shareText = `Ship ${session.shipJoinCode} ${outcomeWord} on Tape 01: Dead Signal at Sedna (${session.turnNumber} turns, O2 ${session.oxygenRemaining}/${session.maxOxygenTicks}) in 1988 hard sci-fi Genesis RPG! Play free solo or Co-op:`;
+  const shareText = `Ship ${session.shipJoinCode} ${outcomeWord} on Tape 01: Dead Signal at Sedna (${session.turnNumber} turns, O₂ ${session.oxygenRemaining}/${session.maxOxygenTicks}) in 1988 hard sci-fi Genesis RPG! Play free solo or Co-op:`;
 
   const handleDownloadPng = () => {
     const canvas = canvasRef.current;

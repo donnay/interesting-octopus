@@ -33,14 +33,14 @@ const BODY_ZONE_TABLE: Record<
   3: {
     zone: 'torso',
     label: 'TORSO / RIG',
-    grazedText: 'Suit rig scorched; pressure warning blares (-10% physical, -2 O2).',
+    grazedText: 'Suit rig scorched; pressure warning blares (-10% physical, -2 O₂).',
     crippledText: 'Internal trauma! Collapsed to deck; requires stabilization.',
     o2Leak: 2
   },
   4: {
     zone: 'torso',
     label: 'TORSO / RIG',
-    grazedText: 'Suit rig scorched; pressure warning blares (-10% physical, -2 O2).',
+    grazedText: 'Suit rig scorched; pressure warning blares (-10% physical, -2 O₂).',
     crippledText: 'Internal trauma! Collapsed to deck; requires stabilization.',
     o2Leak: 2
   },

@@ -126,10 +126,10 @@ function buildFallbackNarration(resolution, updatedSession, cartridge) {
       ? `${resolution.actorLabel} executes the maneuver with cold 1988 precision (doubles ${resolution.finalRoll} <= ${resolution.effectiveTarget}%). Systems surge green across the bulkhead.`
       : resolution.outcome === "PASS"
       ? `${resolution.actorLabel} clears the check (${resolution.finalRoll} <= ${resolution.effectiveTarget}%). Relays clack shut in the dark hull as the crew presses forward.`
-      : `${resolution.actorLabel} misses the mark (${resolution.finalRoll} > ${resolution.effectiveTarget}%). Sparks shower across the deckplates and O2 valves hiss.${hitClause}`;
+      : `${resolution.actorLabel} misses the mark (${resolution.finalRoll} > ${resolution.effectiveTarget}%). Sparks shower across the deckplates and O₂ valves hiss.${hitClause}`;
 
   return {
-    narration: `${outcomeText} Current zone: ${node?.locationLabel || updatedSession.currentNodeId}. O2 remaining: ${updatedSession.oxygenRemaining}/${updatedSession.maxOxygenTicks}.`,
+    narration: `${outcomeText} Current zone: ${node?.locationLabel || updatedSession.currentNodeId}. O₂ remaining: ${updatedSession.oxygenRemaining}/${updatedSession.maxOxygenTicks}.`,
     ambientCue: resolution.incomingHit ? "ALARM" : resolution.outcome === "FAIL" ? "STATIC" : "DRONE",
     suggestedActions: (node?.defaultActions || []).slice(0, 3)
   };
@@ -172,7 +172,7 @@ function renderObituarySvg(session, cartridge) {
   <rect x="44" y="44" width="1112" height="64" fill="#172033"/>
   <text x="64" y="84" fill="#fbbf24" font-family="monospace" font-size="26" font-weight="bold">++ POLY SOLAR FOUNDATION // ${escapeXml(cartridge.code)}: ${escapeXml(cartridge.title)} ++</text>
   <text x="64" y="150" fill="#38bdf8" font-family="monospace" font-size="24" font-weight="bold">${escapeXml(statusLabel)}</text>
-  <text x="64" y="188" fill="#94a3b8" font-family="monospace" font-size="18">SHIP CODE: ${escapeXml(session.shipJoinCode || "ICRS")}   |   TURNS: ${Number(session.turnNumber) || 0}   |   O2 REMAINING: ${Number(session.oxygenRemaining) || 0}/${Number(session.maxOxygenTicks) || 24}   |   theEngine 1:100sd ZERO-FUDGE</text>
+  <text x="64" y="188" fill="#94a3b8" font-family="monospace" font-size="18">SHIP CODE: ${escapeXml(session.shipJoinCode || "ICRS")}   |   TURNS: ${Number(session.turnNumber) || 0}   |   O₂ REMAINING: ${Number(session.oxygenRemaining) || 0}/${Number(session.maxOxygenTicks) || 24}   |   theEngine 1:100sd ZERO-FUDGE</text>
   <line x1="64" y1="210" x2="1136" y2="210" stroke="#334155" stroke-width="1.5" stroke-dasharray="6 4"/>
   ${crewRows}
   <line x1="64" y1="505" x2="1136" y2="505" stroke="#334155" stroke-width="1.5"/>
@@ -276,7 +276,7 @@ function createTapeOrchestratorHandlers({
           ? `${cartridge.code}: ${cartridge.title} — ${session.status} (${session.turnNumber} Turns)`
           : `${cartridge.code}: ${cartridge.title} — Genesis RPG Digital Tape`;
         const desc = session
-          ? `Ship ${session.shipJoinCode} • O2 ${session.oxygenRemaining}/${session.maxOxygenTicks} • Deterministic 1:100sd & 1:10sd limb trauma by theEngine.`
+          ? `Ship ${session.shipJoinCode} • O₂ ${session.oxygenRemaining}/${session.maxOxygenTicks} • Deterministic 1:100sd & 1:10sd limb trauma by theEngine.`
           : "Play 1988 hard sci-fi Digital Tapes solo or 4-player Co-op at genesisrpg.com/tapes.";
         const imgUrl = `https://genesisrpg.com/share/tape-image/${encodeURIComponent(sessionId)}`;
         const destUrl = `https://genesisrpg.com/tapes/tape-01`;

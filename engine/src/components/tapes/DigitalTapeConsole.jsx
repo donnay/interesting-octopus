@@ -397,7 +397,9 @@ export default function DigitalTapeConsole({
           </div>
           {session && (
             <div className="hidden sm:flex items-center gap-1.5 text-[10px]">
-              <span className="text-cyan-400 font-bold">O2: {session.oxygenRemaining}/{session.maxOxygenTicks}</span>
+              <span className="text-cyan-400 font-bold">
+                O<sub>2</sub>: {session.oxygenRemaining}/{session.maxOxygenTicks}
+              </span>
               <div className="w-20 h-2 rounded-full bg-slate-800 overflow-hidden border border-slate-700">
                 <div
                   className={`h-full transition-all ${o2Pct <= 25 ? 'bg-red-500' : o2Pct <= 50 ? 'bg-amber-400' : 'bg-emerald-400'}`}
@@ -579,10 +581,10 @@ export default function DigitalTapeConsole({
                           zineMode ? 'bg-white border-stone-300' : 'bg-slate-900/70 border-slate-800'
                         }`}
                       >
-                        <div className="font-bold text-cyan-400">2. LIMB TRAUMA &amp; O2</div>
+                        <div className="font-bold text-cyan-400">2. LIMB TRAUMA &amp; O<sub>2</sub></div>
                         <p className="mt-0.5 opacity-90">
                           No hit-point pools: failures trigger 1:10sd body-segment hits (-20% Grazed,
-                          2nd hit = Crippled) and burn your ship&apos;s O2 clock.
+                          2nd hit = Crippled) and burn your ship&apos;s O<sub>2</sub> clock.
                         </p>
                       </div>
                       <div
