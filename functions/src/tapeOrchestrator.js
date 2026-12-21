@@ -1,0 +1,715 @@
+const crypto = require("node:crypto");
+const { getTapeCartridge, createInitialTapeSession, resolveTapeTurn, buildCompactSnapshot, computeGeminiCostUsd } = require("../generated/tapeEngineBundle.cjs");
+
+const ANONYMOUS_FREE_TURN_CAP_24H = 20;
+const ANONYMOUS_TTL_MS = 24 * 60 * 60 * 1000;
+const REGISTERED_TTL_MS = 30 * 24 * 60 * 60 * 1000;
+const MOTHER_MODEL = "gemini-2.5-flash";
+
+function escapeXml(str = "") {
+  return String(str)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function getDateKeys(now = new Date()) {
+  const yyyy = now.getUTCFullYear();
+  const mm = String(now.getUTCMonth() + 1).padStart(2, "0");
+  const dd = String(now.getUTCDate()).padStart(2, "0");
+  return {
+    monthKey: `tapeUsage_${yyyy}-${mm}`,
+    dayKey: `tapeUsage_${yyyy}-${mm}-${dd}`
+  };
+}
+
+async function fetchGcpAccessToken(fetchFn = fetch) {
+  const res = await fetchFn(
+    "http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/token",
+    { headers: { "Metadata-Flavor": "Google" } }
+  );
+  if (!res.ok) {
+    throw new Error(`Metadata token unavailable (${res.status})`);
+  }
+  const data = await res.json();
+  return data.access_token;
+}
+
+async function callGeminiMother({
+  systemInstruction,
+  userPrompt,
+  byokApiKey = "",
+  projectId = process.env.GCLOUD_PROJECT || process.env.GCP_PROJECT || "genesisrpg-site",
+  fetchFn = fetch,
+  getAccessToken = fetchGcpAccessToken
+}) {
+  const requestBody = {
+    systemInstruction: {
+      parts: [{ text: systemInstruction }]
+    },
+    contents: [
+      {
+        role: "user",
+        parts: [{ text: userPrompt }]
+      }
+    ],
+    generationConfig: {
+      temperature: 0.75,
+      maxOutputTokens: 1024,
+      responseMimeType: "application/json"
+    }
+  };
+
+  let url;
+  const headers = { "Content-Type": "application/json" };
+
+  if (byokApiKey && byokApiKey.trim().length > 10) {
+    url = `https://generativelanguage.googleapis.com/v1beta/models/${MOTHER_MODEL}:generateContent?key=${encodeURIComponent(
+      byokApiKey.trim()
+    )}`;
+  } else {
+    const token = await getAccessToken(fetchFn);
+    url = `https://aiplatform.googleapis.com/v1/projects/${encodeURIComponent(
+      projectId
+    )}/locations/global/publishers/google/models/${MOTHER_MODEL}:generateContent`;
+    headers.Authorization = `Bearer ${token}`;
+  }
+
+  const res = await fetchFn(url, {
+    method: "POST",
+    headers,
+    body: JSON.stringify(requestBody)
+  });
+
+  if (!res.ok) {
+    const errText = await res.text().catch(() => "");
+    throw new Error(`Gemini MOTHER HTTP ${res.status}: ${errText.slice(0, 200)}`);
+  }
+
+  const json = await res.json();
+  const rawText = json?.candidates?.[0]?.content?.parts?.[0]?.text || "{}";
+  const usage = json?.usageMetadata || {};
+  let parsed;
+  try {
+    parsed = JSON.parse(rawText);
+  } catch {
+    parsed = { narration: rawText.slice(0, 600) };
+  }
+
+  return {
+    parsed,
+    usage: {
+      promptTokenCount: Number(usage.promptTokenCount) || 0,
+      cachedContentTokenCount: Number(usage.cachedContentTokenCount) || 0,
+      candidatesTokenCount: Number(usage.candidatesTokenCount) || 0
+    }
+  };
+}
+
+function buildFallbackNarration(resolution, updatedSession, cartridge) {
+  const node = cartridge.nodes[updatedSession.currentNodeId];
+  const hitClause = resolution.incomingHit
+    ? ` ${resolution.incomingHit.zoneLabel} takes a hit: ${resolution.incomingHit.effectText}`
+    : "";
+  const outcomeText =
+    resolution.outcome === "CRIT_TRIUMPH"
+      ? `${resolution.actorLabel} executes the maneuver with cold 1988 precision (doubles ${resolution.finalRoll} <= ${resolution.effectiveTarget}%). Systems surge green across the bulkhead.`
+      : resolution.outcome === "PASS"
+      ? `${resolution.actorLabel} clears the check (${resolution.finalRoll} <= ${resolution.effectiveTarget}%). Relays clack shut in the dark hull as the crew presses forward.`
+      : `${resolution.actorLabel} misses the mark (${resolution.finalRoll} > ${resolution.effectiveTarget}%). Sparks shower across the deckplates and O2 valves hiss.${hitClause}`;
+
+  return {
+    narration: `${outcomeText} Current zone: ${node?.locationLabel || updatedSession.currentNodeId}. O2 remaining: ${updatedSession.oxygenRemaining}/${updatedSession.maxOxygenTicks}.`,
+    ambientCue: resolution.incomingHit ? "ALARM" : resolution.outcome === "FAIL" ? "STATIC" : "DRONE",
+    suggestedActions: (node?.defaultActions || []).slice(0, 3)
+  };
+}
+
+function renderObituarySvg(session, cartridge) {
+  const statusLabel =
+    session.status === "VICTORY"
+      ? "MISSION COMPLETE // HOSTAGES RESCUED"
+      : session.status === "SURVIVED"
+      ? "BLACK BOX RECOVERED // DELTA-WARP ESCAPE"
+      : session.status === "LOST"
+      ? "SIGNAL LOST // CREW OBITUARY"
+      : `IN PROGRESS // ACT ${session.currentAct}`;
+
+  const crewSlots = ["eebek", "fenbin", "krane", "human"];
+  const crewRows = crewSlots
+    .map((slot, idx) => {
+      const c = session.crew?.[slot];
+      if (!c) return "";
+      const injured = Object.entries(c.limbs || {})
+        .filter(([, st]) => st !== "OK")
+        .map(([z, st]) => `${z.toUpperCase()}:${st}`)
+        .join(", ");
+      const status = c.isDown ? "DOWN / KIA" : injured || "NOMINAL";
+      const y = 265 + idx * 54;
+      const color = c.isDown ? "#ef4444" : injured ? "#f59e0b" : "#34d399";
+      return `
+        <rect x="64" y="${y - 28}" width="1072" height="42" rx="4" fill="#0f172a" stroke="#1e293b" stroke-width="1"/>
+        <text x="84" y="${y}" fill="#fbbf24" font-family="monospace" font-size="18" font-weight="bold">${escapeXml(c.callsign)} (${escapeXml(c.species)})</text>
+        <text x="560" y="${y}" fill="${color}" font-family="monospace" font-size="17">${escapeXml(status.slice(0, 44))}</text>
+      `;
+    })
+    .join("");
+
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#070b14"/>
+  <rect x="28" y="28" width="1144" height="574" rx="8" fill="#0b1120" stroke="#f59e0b" stroke-width="2.5"/>
+  <rect x="44" y="44" width="1112" height="64" fill="#172033"/>
+  <text x="64" y="84" fill="#fbbf24" font-family="monospace" font-size="26" font-weight="bold">++ POLY SOLAR FOUNDATION // ${escapeXml(cartridge.code)}: ${escapeXml(cartridge.title)} ++</text>
+  <text x="64" y="150" fill="#38bdf8" font-family="monospace" font-size="24" font-weight="bold">${escapeXml(statusLabel)}</text>
+  <text x="64" y="188" fill="#94a3b8" font-family="monospace" font-size="18">SHIP CODE: ${escapeXml(session.shipJoinCode || "ICRS")}   |   TURNS: ${Number(session.turnNumber) || 0}   |   O2 REMAINING: ${Number(session.oxygenRemaining) || 0}/${Number(session.maxOxygenTicks) || 24}   |   theEngine 1:100sd ZERO-FUDGE</text>
+  <line x1="64" y1="210" x2="1136" y2="210" stroke="#334155" stroke-width="1.5" stroke-dasharray="6 4"/>
+  ${crewRows}
+  <line x1="64" y1="505" x2="1136" y2="505" stroke="#334155" stroke-width="1.5"/>
+  <text x="64" y="548" fill="#e2e8f0" font-family="monospace" font-size="20" font-weight="bold">PLAY THIS 1988 HARD SCI-FI TAPE SOLO OR CO-OP AT GENESISRPG.COM/TAPES</text>
+  <text x="64" y="576" fill="#64748b" font-family="monospace" font-size="15">Deterministic 1:100sd &amp; 1:10sd Limb Trauma by theEngine // Est. Calgary 1988</text>
+</svg>`;
+}
+
+function createTapeOrchestratorHandlers({
+  admin,
+  sendServerGa4Event = async () => {},
+  callMotherFn = callGeminiMother,
+  nowFn = () => new Date()
+}) {
+  async function verifyBearerUser(req) {
+    const authHeader = String(req.headers?.authorization || "");
+    if (!authHeader.startsWith("Bearer ")) {
+      return null;
+    }
+    const token = authHeader.slice(7).trim();
+    if (!token) return null;
+    try {
+      return await admin.auth().verifyIdToken(token);
+    } catch {
+      return null;
+    }
+  }
+
+  async function recordTapeUsageMetrics({
+    db,
+    isByok,
+    usage,
+    costUsd,
+    isNewSession = false,
+    isSideBUnlock = false
+  }) {
+    const FieldValue = admin.firestore.FieldValue;
+    const now = nowFn();
+    const { monthKey, dayKey } = getDateKeys(now);
+    const inc = (n) => FieldValue.increment(n);
+
+    const payload = {
+      updatedAt: now.toISOString(),
+      totalTurns: inc(isNewSession || isSideBUnlock ? 0 : 1),
+      hostedTurns: inc(isNewSession || isSideBUnlock ? 0 : isByok ? 0 : 1),
+      byokTurns: inc(isNewSession || isSideBUnlock ? 0 : isByok ? 1 : 0),
+      sessionsCreated: inc(isNewSession ? 1 : 0),
+      sideBUnlocks: inc(isSideBUnlock ? 1 : 0),
+      promptTokens: inc(isByok ? 0 : usage?.promptTokenCount || 0),
+      cachedTokens: inc(isByok ? 0 : usage?.cachedContentTokenCount || 0),
+      outputTokens: inc(isByok ? 0 : usage?.candidatesTokenCount || 0),
+      estimatedCostUsd: inc(isByok ? 0 : costUsd || 0)
+    };
+
+    await Promise.all([
+      db.collection("adminMetrics").doc(monthKey).set({ bucket: monthKey, ...payload }, { merge: true }),
+      db.collection("adminMetrics").doc(dayKey).set({ bucket: dayKey, ...payload }, { merge: true })
+    ]);
+  }
+
+  async function handleRequest(req, res) {
+    // Allow same-origin & genesisrpg.com calls
+    res.set("Access-Control-Allow-Origin", req.headers?.origin || "https://genesisrpg.com");
+    res.set("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
+    res.set("Access-Control-Allow-Headers", "Content-Type, Authorization, X-Genesis-Gemini-Key");
+    if (req.method === "OPTIONS") {
+      res.status(204).send("");
+      return;
+    }
+
+    const rawPath = String(req.path || req.url || "/").split("?")[0];
+    const db = admin.firestore();
+
+    try {
+      // 1. Public Social Share Image (SVG 1200x630 Dot-Matrix Obituary Card)
+      const imgMatch = rawPath.match(/\/(?:api\/tape\/)?share-image\/([^/]+)/);
+      if (req.method === "GET" && imgMatch) {
+        const sessionId = imgMatch[1];
+        const snap = await db.collection("tapeSessions").doc(sessionId).get();
+        if (!snap.exists) {
+          res.status(404).send("Tape session not found");
+          return;
+        }
+        const session = snap.data();
+        const cartridge = getTapeCartridge(session.tapeId);
+        const svg = renderObituarySvg(session, cartridge);
+        res.set("Content-Type", "image/svg+xml; charset=utf-8");
+        res.set("Cache-Control", "public, max-age=300");
+        res.status(200).send(svg);
+        return;
+      }
+
+      // 2. Public Social Share OG/Twitter Meta HTML -> redirects humans to /tapes/tape-01
+      const metaMatch = rawPath.match(/\/(?:api\/tape\/)?share-meta\/([^/]+)/);
+      if (req.method === "GET" && metaMatch) {
+        const sessionId = metaMatch[1];
+        const snap = await db.collection("tapeSessions").doc(sessionId).get();
+        const session = snap.exists ? snap.data() : null;
+        const cartridge = getTapeCartridge(session?.tapeId || "tape_01_sedna");
+        const title = session
+          ? `${cartridge.code}: ${cartridge.title} — ${session.status} (${session.turnNumber} Turns)`
+          : `${cartridge.code}: ${cartridge.title} — Genesis RPG Digital Tape`;
+        const desc = session
+          ? `Ship ${session.shipJoinCode} • O2 ${session.oxygenRemaining}/${session.maxOxygenTicks} • Deterministic 1:100sd & 1:10sd limb trauma by theEngine.`
+          : "Play 1988 hard sci-fi Digital Tapes solo or 4-player Co-op at genesisrpg.com/tapes.";
+        const imgUrl = `https://genesisrpg.com/share/tape-image/${encodeURIComponent(sessionId)}`;
+        const destUrl = `https://genesisrpg.com/tapes/tape-01`;
+
+        const html = `<!doctype html><html lang="en"><head>
+<meta charset="utf-8"/>
+<title>${escapeXml(title)}</title>
+<meta property="og:type" content="website"/>
+<meta property="og:title" content="${escapeXml(title)}"/>
+<meta property="og:description" content="${escapeXml(desc)}"/>
+<meta property="og:image" content="${escapeXml(imgUrl)}"/>
+<meta property="og:url" content="https://genesisrpg.com/share/tape/${encodeURIComponent(sessionId)}"/>
+<meta name="twitter:card" content="summary_large_image"/>
+<meta name="twitter:title" content="${escapeXml(title)}"/>
+<meta name="twitter:description" content="${escapeXml(desc)}"/>
+<meta name="twitter:image" content="${escapeXml(imgUrl)}"/>
+<meta http-equiv="refresh" content="0;url=${escapeXml(destUrl)}"/>
+</head><body style="background:#070b14;color:#fbbf24;font-family:monospace;padding:2rem;">
+<p>Redirecting to Genesis RPG Digital Tapes...</p>
+<p><a href="${escapeXml(destUrl)}" style="color:#38bdf8;">Launch Tape 01 &rarr;</a></p>
+</body></html>`;
+        res.set("Content-Type", "text/html; charset=utf-8");
+        res.status(200).send(html);
+        return;
+      }
+
+      // All POST endpoints require Firebase Auth Bearer Token (Anonymous or Registered)
+      const decoded = await verifyBearerUser(req);
+      if (!decoded?.uid) {
+        res.status(401).json({ error: "Authentication required (Bearer ID token missing or invalid)." });
+        return;
+      }
+      const uid = decoded.uid;
+      const isAnonymous = decoded.firebase?.sign_in_provider === "anonymous";
+      const body = req.body && typeof req.body === "object" ? req.body : {};
+
+      // 3. POST /api/tape/session — Create new Digital Tape session
+      if (req.method === "POST" && rawPath.endsWith("/session")) {
+        const tapeId = String(body.tapeId || "tape_01_sedna");
+        const hostSlot = ["eebek", "fenbin", "krane", "human"].includes(body.hostSlot) ? body.hostSlot : "krane";
+        const hostDisplayName = String(body.displayName || decoded.name || (isAnonymous ? "GUEST" : "COMMANDER")).slice(0, 24);
+        const cartridge = getTapeCartridge(tapeId);
+        const sessionId = `tape_${crypto.randomBytes(8).toString("hex")}`;
+        const now = nowFn();
+
+        const session = createInitialTapeSession({
+          sessionId,
+          cartridge,
+          hostUid: uid,
+          hostDisplayName,
+          hostSlot,
+          nowIso: now.toISOString()
+        });
+
+        // Check existing entitlement for registered users
+        if (!isAnonymous) {
+          const entSnap = await db.collection("tapeEntitlements").doc(uid).get();
+          if (entSnap.exists && entSnap.data()?.active !== false) {
+            session.isUnlockedSideB = true;
+          }
+        }
+
+        const expiresAtMs = now.getTime() + (isAnonymous ? ANONYMOUS_TTL_MS : REGISTERED_TTL_MS);
+        const docData = {
+          ...session,
+          isAnonymousHost: isAnonymous,
+          expiresAtMs,
+          expiresAtIso: new Date(expiresAtMs).toISOString()
+        };
+
+        await Promise.all([
+          db.collection("tapeSessions").doc(sessionId).set(docData),
+          db.collection("tapeJoinCodes").doc(session.shipJoinCode).set({
+            sessionId,
+            tapeId: cartridge.tapeId,
+            hostUid: uid,
+            expiresAtMs,
+            createdAtIso: now.toISOString()
+          })
+        ]);
+
+        await recordTapeUsageMetrics({ db, isByok: false, usage: {}, costUsd: 0, isNewSession: true });
+        await sendServerGa4Event(req, "tape_session_created", {
+          tape_id: cartridge.tapeId,
+          is_anonymous: isAnonymous
+        }).catch(() => {});
+
+        res.status(200).json({ session: docData });
+        return;
+      }
+
+      // 4. POST /api/tape/join — Join 4-letter Co-op lobby
+      if (req.method === "POST" && rawPath.endsWith("/join")) {
+        const code = String(body.shipJoinCode || "").trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
+        if (code.length !== 4) {
+          res.status(400).json({ error: "Enter a valid 4-character ship join code." });
+          return;
+        }
+        const codeSnap = await db.collection("tapeJoinCodes").doc(code).get();
+        if (!codeSnap.exists) {
+          res.status(404).json({ error: `Ship code "${code}" not found or expired.` });
+          return;
+        }
+        const { sessionId } = codeSnap.data();
+        const sessionRef = db.collection("tapeSessions").doc(sessionId);
+        const sessionSnap = await sessionRef.get();
+        if (!sessionSnap.exists) {
+          res.status(404).json({ error: "Session no longer active." });
+          return;
+        }
+
+        const session = sessionSnap.data();
+        const preferredSlot = ["eebek", "fenbin", "krane", "human"].includes(body.slotId) ? body.slotId : null;
+        const displayName = String(body.displayName || decoded.name || "CREW").slice(0, 24);
+
+        let assignedSlot = Object.keys(session.crew).find((s) => session.crew[s].controlledByUid === uid) || null;
+        if (!assignedSlot) {
+          if (preferredSlot && session.crew[preferredSlot]?.controlledByUid === "aiPC") {
+            assignedSlot = preferredSlot;
+          } else {
+            assignedSlot = Object.keys(session.crew).find((s) => session.crew[s].controlledByUid === "aiPC") || null;
+          }
+        }
+
+        if (!assignedSlot && !session.memberUids.includes(uid)) {
+          res.status(409).json({ error: "All 4 crew slots on this ship are already claimed." });
+          return;
+        }
+
+        const updatedMembers = session.memberUids.includes(uid) ? session.memberUids : [...session.memberUids, uid];
+        const updatedCrew = { ...session.crew };
+        if (assignedSlot) {
+          updatedCrew[assignedSlot] = {
+            ...updatedCrew[assignedSlot],
+            controlledByUid: uid,
+            playerDisplayName: displayName
+          };
+        }
+
+        const updatedSession = {
+          ...session,
+          memberUids: updatedMembers,
+          crew: updatedCrew,
+          updatedAtIso: nowFn().toISOString()
+        };
+
+        await sessionRef.set(updatedSession, { merge: true });
+        res.status(200).json({ session: updatedSession, assignedSlot });
+        return;
+      }
+
+      // 5. POST /api/tape/unlock — Phase 1 Early Access Founder Pass (registered users)
+      if (req.method === "POST" && rawPath.endsWith("/unlock")) {
+        if (isAnonymous) {
+          res.status(403).json({
+            error: "Sign in with Google or Email to unlock Side B and save your Tape progress."
+          });
+          return;
+        }
+        const sessionId = String(body.sessionId || "");
+        const nowIso = nowFn().toISOString();
+
+        await db.collection("tapeEntitlements").doc(uid).set(
+          {
+            uid,
+            tier: "early_access_founder",
+            active: true,
+            unlockedTapes: ["tape_01_sedna"],
+            grantedAtIso: nowIso,
+            updatedAtIso: nowIso
+          },
+          { merge: true }
+        );
+
+        let updatedSession = null;
+        if (sessionId) {
+          const ref = db.collection("tapeSessions").doc(sessionId);
+          const snap = await ref.get();
+          if (snap.exists) {
+            const sess = snap.data();
+            const cartridge = getTapeCartridge(sess.tapeId);
+            const members = sess.memberUids.includes(uid) ? sess.memberUids : [...sess.memberUids, uid];
+            updatedSession = {
+              ...sess,
+              memberUids: members,
+              isUnlockedSideB: true,
+              isAnonymousHost: false,
+              expiresAtMs: nowFn().getTime() + REGISTERED_TTL_MS,
+              updatedAtIso: nowIso
+            };
+
+            if (sess.status === "PAYWALL_SIDE_A") {
+              const nextNode = cartridge.nodes[cartridge.sideACliffhangerNode];
+              updatedSession.status = "ACTIVE";
+              updatedSession.currentNodeId = nextNode.nodeId;
+              updatedSession.currentAct = nextNode.act;
+              updatedSession.activeEnemies = nextNode.enemies.map((e) => ({ ...e }));
+              updatedSession.suggestedActions = nextNode.defaultActions.map((a) => ({ ...a }));
+              updatedSession.recentHistory = [
+                ...(sess.recentHistory || []).slice(-14),
+                {
+                  turn: sess.turnNumber,
+                  actorSlot: sess.activeTurnSlot || "krane",
+                  actorLabel: "MOTHER OS v3.88",
+                  actionLabel: "CASSETTE FLIPPED -> SIDE B",
+                  telemetrySummary: `SIDE B ENGAGED // ${nextNode.locationLabel}`,
+                  outcome: "SYSTEM",
+                  motherNarration: `Cassette flipped to Side B. Airlock #1 cycles open into ${nextNode.locationLabel}. ${nextNode.objectiveBrief}`,
+                  timestampIso: nowIso
+                }
+              ];
+            }
+            await ref.set(updatedSession, { merge: true });
+          }
+        }
+
+        await recordTapeUsageMetrics({ db, isByok: false, usage: {}, costUsd: 0, isSideBUnlock: true });
+        await sendServerGa4Event(req, "tape_side_b_unlocked", { tier: "early_access_founder" }).catch(() => {});
+        res.status(200).json({ unlocked: true, tier: "early_access_founder", session: updatedSession });
+        return;
+      }
+
+      // 6. POST /api/tape/turn — Execute deterministic turn + MOTHER narration
+      if (req.method === "POST" && rawPath.endsWith("/turn")) {
+        const sessionId = String(body.sessionId || "");
+        const input = body.input;
+        const byokApiKey = String(req.headers?.["x-genesis-gemini-key"] || "").trim();
+        const isByok = byokApiKey.length > 10;
+
+        if (!sessionId || !input) {
+          res.status(400).json({ error: "Missing sessionId or input." });
+          return;
+        }
+
+        const sessionRef = db.collection("tapeSessions").doc(sessionId);
+        const snap = await sessionRef.get();
+        if (!snap.exists) {
+          res.status(404).json({ error: "Tape session not found." });
+          return;
+        }
+
+        const session = snap.data();
+        if (!Array.isArray(session.memberUids) || !session.memberUids.includes(uid)) {
+          res.status(403).json({ error: "You are not a crew member on this ship." });
+          return;
+        }
+
+        if (session.status === "PAYWALL_SIDE_A") {
+          res.status(200).json({ status: "TRIGGER_CASSETTE_FLIP_PAYWALL", session });
+          return;
+        }
+        if (session.status !== "ACTIVE") {
+          res.status(200).json({ status: session.status, session });
+          return;
+        }
+
+        // Anonymous free-tier turn cap guard (bypassed with BYOK)
+        if (isAnonymous && !isByok && (session.turnNumber || 0) >= ANONYMOUS_FREE_TURN_CAP_24H) {
+          res.status(429).json({
+            error: "Anonymous preview turn cap reached (20 turns). Sign in or add a BYOK Gemini key to continue."
+          });
+          return;
+        }
+
+        const cartridge = getTapeCartridge(session.tapeId);
+        const currentNode = cartridge.nodes[session.currentNodeId];
+        let totalUsage = { promptTokenCount: 0, cachedContentTokenCount: 0, candidatesTokenCount: 0 };
+
+        // Resolve Intent: Fast-Path BUTTON (0 LLM parse tokens) vs FREEFORM stunt parse
+        let resolvedIntent = null;
+        if (input.type === "BUTTON" && input.intent) {
+          resolvedIntent = input.intent;
+        } else {
+          const stuntText = String(input.text || "").trim().slice(0, 280);
+          const actorSlot = ["eebek", "fenbin", "krane", "human"].includes(input.actorSlot)
+            ? input.actorSlot
+            : session.activeTurnSlot || "krane";
+          const fallbackDefault = currentNode.defaultActions[0] || {
+            id: "custom_stunt",
+            label: stuntText || "Tactical maneuver",
+            actorSlot,
+            skillKey: "nerve",
+            situationalMod: 0,
+            requiredLimbs: ["rArm"],
+            oxygenCost: 1
+          };
+
+          try {
+            const parsePrompt = `Parse this player's 1988 sci-fi stunt into a single JSON EngineIntent for actor "${actorSlot}" in scene "${currentNode.locationLabel}".
+Player text: "${stuntText}"
+Available skills: tech, orbital, sensors, stealth, aim, brawl, zerog, piloting, medicine, nerve.
+Available limbs: head, torso, rArm, lArm, rLeg, lLeg.
+Active enemies: ${JSON.stringify(session.activeEnemies.filter((e) => e.status === "ACTIVE").map((e) => ({ id: e.id, name: e.name })))}
+Scene objective: ${currentNode.objectiveBrief}
+Return JSON: { "label": string, "actorSlot": "${actorSlot}", "skillKey": string, "situationalMod": number (-15..15), "requiredLimbs": string[], "enemyTargetId": string|null, "flagOnSuccess": string|null }`;
+
+            const parsedRes = await callMotherFn({
+              systemInstruction: "You are a strict Genesis RPG intent parser. Output valid JSON only.",
+              userPrompt: parsePrompt,
+              byokApiKey
+            });
+            totalUsage.promptTokenCount += parsedRes.usage.promptTokenCount;
+            totalUsage.cachedContentTokenCount += parsedRes.usage.cachedContentTokenCount;
+            totalUsage.candidatesTokenCount += parsedRes.usage.candidatesTokenCount;
+
+            const p = parsedRes.parsed || {};
+            resolvedIntent = {
+              id: `stunt_${Date.now()}`,
+              label: String(p.label || stuntText).slice(0, 90),
+              actorSlot,
+              skillKey: p.skillKey || fallbackDefault.skillKey,
+              situationalMod: Math.max(-15, Math.min(15, Number(p.situationalMod) || 0)),
+              requiredLimbs: Array.isArray(p.requiredLimbs) ? p.requiredLimbs.slice(0, 2) : ["rArm"],
+              enemyTargetId: p.enemyTargetId || undefined,
+              flagOnSuccess: p.flagOnSuccess || fallbackDefault.flagOnSuccess,
+              oxygenCost: 1
+            };
+          } catch {
+            resolvedIntent = { ...fallbackDefault, label: stuntText || fallbackDefault.label, actorSlot };
+          }
+        }
+
+        // Execute pure deterministic theEngine math in-process
+        const { updatedSession, resolution } = resolveTapeTurn({
+          session,
+          cartridge,
+          intent: resolvedIntent
+        });
+
+        // Call MOTHER for narration + next 3 tactical buttons
+        let motherOutput = null;
+        try {
+          const compactSnap = buildCompactSnapshot(updatedSession, cartridge);
+          const nextNode = cartridge.nodes[updatedSession.currentNodeId];
+          const narrationPrompt = `STATE SNAPSHOT:\n${JSON.stringify(compactSnap)}\n\nIMMUTABLE ROLL RESULT FROM theEngine:\n${JSON.stringify({
+            actor: resolution.actorLabel,
+            action: resolvedIntent.label,
+            roll: resolution.finalRoll,
+            effectiveTarget: resolution.effectiveTarget,
+            outcome: resolution.outcome,
+            enemyDamageDealt: resolution.enemyDamageDealt,
+            incomingHit: resolution.incomingHit,
+            oxygenDelta: resolution.oxygenDelta,
+            sceneTransitionedTo: resolution.sceneTransitionedTo,
+            triggeredSideBPaywall: resolution.triggeredSideBPaywall
+          })}\n\nNEXT SCENE DEFAULT ACTIONS REFERENCE:\n${JSON.stringify(nextNode?.defaultActions || [])}\n\nNarrate the outcome in 65-95 words and return 3 valid suggestedActions for the current scene in JSON.`;
+
+          const motherRes = await callMotherFn({
+            systemInstruction: cartridge.cachedSystemLore,
+            userPrompt: narrationPrompt,
+            byokApiKey
+          });
+          totalUsage.promptTokenCount += motherRes.usage.promptTokenCount;
+          totalUsage.cachedContentTokenCount += motherRes.usage.cachedContentTokenCount;
+          totalUsage.candidatesTokenCount += motherRes.usage.candidatesTokenCount;
+
+          const p = motherRes.parsed || {};
+          if (typeof p.narration === "string" && p.narration.trim().length > 10) {
+            motherOutput = {
+              narration: p.narration.trim().slice(0, 900),
+              ambientCue: p.ambientCue || "DRONE",
+              suggestedActions:
+                Array.isArray(p.suggestedActions) && p.suggestedActions.length >= 2
+                  ? p.suggestedActions.slice(0, 3)
+                  : nextNode?.defaultActions || []
+            };
+          }
+        } catch (err) {
+          console.warn("MOTHER narration fallback used:", err?.message || err);
+        }
+
+        if (!motherOutput) {
+          motherOutput = buildFallbackNarration(resolution, updatedSession, cartridge);
+        }
+
+        const nowIso = nowFn().toISOString();
+        const historyEntry = {
+          turn: updatedSession.turnNumber,
+          actorSlot: resolution.actorSlot,
+          actorLabel: resolution.actorLabel,
+          actionLabel: resolvedIntent.label,
+          telemetrySummary: resolution.telemetryBadge,
+          outcome: resolution.outcome,
+          motherNarration: motherOutput.narration,
+          mathAudit: resolution.mathAudit,
+          incomingHit: resolution.incomingHit,
+          timestampIso: nowIso
+        };
+
+        updatedSession.recentHistory = [...(session.recentHistory || []).slice(-14), historyEntry];
+        updatedSession.suggestedActions =
+          updatedSession.status === "ACTIVE" ? motherOutput.suggestedActions : [];
+        updatedSession.updatedAtIso = nowIso;
+
+        const turnCostUsd = computeGeminiCostUsd(totalUsage);
+
+        await Promise.all([
+          sessionRef.set(updatedSession, { merge: true }),
+          recordTapeUsageMetrics({
+            db,
+            isByok,
+            usage: totalUsage,
+            costUsd: turnCostUsd
+          })
+        ]);
+
+        await sendServerGa4Event(req, "tape_turn_executed", {
+          tape_id: cartridge.tapeId,
+          act: updatedSession.currentAct,
+          outcome: resolution.outcome,
+          is_byok: isByok,
+          triggered_paywall: resolution.triggeredSideBPaywall
+        }).catch(() => {});
+
+        res.status(200).json({
+          status: resolution.triggeredSideBPaywall ? "TRIGGER_CASSETTE_FLIP_PAYWALL" : updatedSession.status,
+          resolution,
+          ambientCue: motherOutput.ambientCue,
+          usage: totalUsage,
+          estimatedTurnCostUsd: isByok ? 0 : turnCostUsd,
+          session: updatedSession
+        });
+        return;
+      }
+
+      res.status(404).json({ error: `Unknown tape endpoint: ${rawPath}` });
+    } catch (err) {
+      console.error("Error in tapeOrchestrator:", err);
+      res.status(500).json({ error: err?.message || "Internal tape orchestrator error." });
+    }
+  }
+
+  return {
+    handleRequest,
+    renderObituarySvg
+  };
+}
+
+module.exports = {
+  createTapeOrchestratorHandlers,
+  callGeminiMother,
+  renderObituarySvg,
+  getDateKeys
+};

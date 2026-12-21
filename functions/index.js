@@ -25,6 +25,7 @@ const { createShareHandlers } = require("./src/shareMeta");
 const { createPublicDirectoryFeed } = require("./src/directoryFeed");
 const { createAdminHandlers } = require("./src/adminCleanup");
 const { createAdminUsageHandlers } = require("./src/adminUsage");
+const { createTapeOrchestratorHandlers } = require("./src/tapeOrchestrator");
 
 if (!getApps().length) {
   firebaseAdmin.initializeApp();
@@ -90,10 +91,35 @@ exports.scheduledAnonymousRecordCleanup = adminHandlers.scheduledAnonymousRecord
 exports.runAnonymousRecordCleanup = adminHandlers.runAnonymousRecordCleanup;
 
 const adminUsageHandlers = createAdminUsageHandlers({
-  functions
+  functions,
+  admin
 });
 
 exports.getAdminUsageMetrics = adminUsageHandlers.getAdminUsageMetrics;
+
+const tapeOrchestratorHandlers = createTapeOrchestratorHandlers({
+  admin,
+  sendServerGa4Event
+});
+
+/**
+ * Digital Tapes AI Solo/Co-op Orchestrator (`/api/tape/**`, `/share/tape/**`, `/share/tape-image/**`).
+ * Runs deterministic Cassette-Lite theEngine math in-process + Gemini 2.5 Flash MOTHER narration
+ * + near real-time cost rollups in `adminMetrics/tapeUsage_*`.
+ */
+exports.tapeOrchestrator = onRequest(
+  {
+    memory: "256MiB",
+    timeoutSeconds: 45,
+    maxInstances: 4,
+    concurrency: 40,
+    cors: false,
+    secrets: ["GA4_MP_API_SECRET"]
+  },
+  async (req, res) => {
+    await tapeOrchestratorHandlers.handleRequest(req, res);
+  }
+);
 
 /**
  * Public Stateless "Free Taste of Combat" MCP Endpoint (`https://genesisrpg.com/mcp`).

@@ -13,6 +13,7 @@ if (typeof window !== 'undefined') {
   if (!rawPath.startsWith('/machina')) {
     const teamMatch = rawPath.match(/^\/(?:share\/team|share-team)\/([^/?#]+)/);
     const charMatch = rawPath.match(/^\/share\/([^/?#]+)/);
+    const tapesMatch = rawPath.match(/^\/tapes(?:\/(.*))?$/);
     if (teamMatch) {
       window.history.replaceState(
         null,
@@ -24,6 +25,13 @@ if (typeof window !== 'undefined') {
         null,
         '',
         `/machina/character/${charMatch[1]}${window.location.search}${window.location.hash}`
+      );
+    } else if (tapesMatch) {
+      const subPath = tapesMatch[1] ? `/${tapesMatch[1]}` : '';
+      window.history.replaceState(
+        null,
+        '',
+        `/machina/tapes${subPath}${window.location.search}${window.location.hash}`
       );
     }
   }

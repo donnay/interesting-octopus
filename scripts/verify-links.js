@@ -48,6 +48,10 @@ for (const file of htmlFiles) {
     }
     const parsedPath = url.parse(rawHref).pathname;
     if (!parsedPath) continue;
+    // Firebase Hosting SPA rewrites (served by /machina/index.html in firebase.json)
+    if (parsedPath === '/tapes' || parsedPath.startsWith('/tapes/')) {
+      continue;
+    }
 
     const target = parsedPath.startsWith('/')
       ? path.join(publicDir, parsedPath.replace(/^\//, ''))

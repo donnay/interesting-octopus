@@ -59,6 +59,32 @@ rules_version = '2';
 //              Adventure Setup, Flight Calculator, Character Life, and Combat Wizard.
 //              Creatable, updatable, and deletable exclusively by Engine Staff / Super Admins.
 //
+// Collection: tapeSessions/{sessionId}
+// Document ID: server-generated Digital Tapes session ID
+// Description: Server-authoritative Digital Tapes / Cassette-Lite Co-op game sessions.
+//              Single-document get/onSnapshot readable by authenticated crew members (uid in memberUids)
+//              or Engine Staff / Super Admins; collection list restricted to Engine Staff / Super Admins.
+//              All writes (create, update, delete) are denied to clients and performed exclusively server-side
+//              via Firebase Admin SDK in tapeOrchestrator.
+//
+// Collection: tapeJoinCodes/{code}
+// Document ID: 4-character ship join code
+// Description: Ephemeral Co-op lobby lookup mapping 4-letter ship join codes to active tapeSessions.
+//              All client reads and writes are denied; resolved strictly server-side in tapeOrchestrator
+//              to prevent scraping active ship codes.
+//
+// Collection: tapeEntitlements/{uid}
+// Document ID: Firebase Auth UID
+// Description: Server-authoritative Digital Tapes Side B / cartridge unlock entitlements per user.
+//              Single-document get readable by the owner (uid) or Engine Staff / Super Admins;
+//              collection list restricted to Engine Staff / Super Admins.
+//              All client writes are denied and performed strictly server-side (unlockTapeSideB / Stripe webhook).
+//
+// Collection: adminMetrics/{metricId}
+// Document ID: metric bucket key (e.g., tapeUsage_YYYY-MM-DD, tapeUsage_YYYY-MM)
+// Description: Near real-time operational & AI cost rollup counters written strictly server-side
+//              by tapeOrchestrator. Readable exclusively by Engine Staff / Super Admins; all client writes denied.
+//
 // Common Character Fields:
 //   - id: string (optional on create, but if present must equal characterId; immutable on update if present)
 //   - name: string (required, 1 to 100 characters) - Character name
@@ -872,6 +898,59 @@ service cloud.firestore {
 
       // Only Engine Staff / Super Admins may delete a catalog overlay document
       allow delete: if isEngineStaff();
+    }
+
+    // ===============================================================
+    // Digital Tapes — Co-op Sessions (Server-Authoritative)
+    // ===============================================================
+    match /tapeSessions/{sessionId} {
+      // Crew members (uid in memberUids) can attach real-time onSnapshot/get listeners;
+      // Engine Staff / Super Admins can inspect any session for debugging
+      allow get: if isEngineStaff() ||
+        (isAuthenticated() &&
+          'memberUids' in resource.data &&
+          resource.data.memberUids is list &&
+          request.auth.uid in resource.data.memberUids);
+
+      // Listing sessions is restricted to Engine Staff / Super Admins
+      allow list: if isEngineStaff();
+
+      // Strictly server-side mutations via Firebase Admin SDK in tapeOrchestrator
+      // (prevents spoofing dice rolls, oxygenRemaining, isUnlockedSideB, or memberUids)
+      allow create, update, delete: if false;
+    }
+
+    // ===============================================================
+    // Digital Tapes — 4-Letter Ship Join Codes (Server-Only)
+    // ===============================================================
+    match /tapeJoinCodes/{code} {
+      // Resolved strictly server-side by tapeOrchestrator to prevent scraping active ship codes
+      allow read, write: if false;
+    }
+
+    // ===============================================================
+    // Digital Tapes — Side B / Cartridge Entitlements (Server-Authoritative)
+    // ===============================================================
+    match /tapeEntitlements/{uid} {
+      // Users may read their own entitlement document; Engine Staff / Super Admins may inspect any
+      allow get: if isOwner(uid) || isEngineStaff();
+
+      // Listing entitlements is restricted to Engine Staff / Super Admins
+      allow list: if isEngineStaff();
+
+      // Written strictly server-side by unlockTapeSideB / Stripe webhook
+      allow write: if false;
+    }
+
+    // ===============================================================
+    // Admin Operational & Cost Metrics (Server-Authoritative)
+    // ===============================================================
+    match /adminMetrics/{metricId} {
+      // Readable exclusively by Engine Staff / Super Admins
+      allow read: if isEngineStaff();
+
+      // Written strictly server-side by tapeOrchestrator for near real-time cost tracking
+      allow write: if false;
     }
   }
 }
