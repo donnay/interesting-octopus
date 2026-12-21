@@ -57,8 +57,11 @@ async function callGeminiMother({
     ],
     generationConfig: {
       temperature: 0.75,
-      maxOutputTokens: 1024,
-      responseMimeType: "application/json"
+      maxOutputTokens: 2048,
+      responseMimeType: "application/json",
+      thinkingConfig: {
+        thinkingLevel: "MINIMAL"
+      }
     }
   };
 
@@ -89,13 +92,18 @@ async function callGeminiMother({
   }
 
   const json = await res.json();
-  const rawText = json?.candidates?.[0]?.content?.parts?.[0]?.text || "{}";
+  const rawText = String(json?.candidates?.[0]?.content?.parts?.[0]?.text || "{}")
+    .replace(/^```json\s*/i, "")
+    .replace(/^```\s*/i, "")
+    .replace(/\s*```$/i, "")
+    .trim();
   const usage = json?.usageMetadata || {};
   let parsed;
   try {
     parsed = JSON.parse(rawText);
   } catch {
-    parsed = { narration: rawText.slice(0, 600) };
+    // Never leak raw truncated JSON text into the CRT feed; trigger clean fallback
+    parsed = {};
   }
 
   return {
