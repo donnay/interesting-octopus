@@ -16,7 +16,10 @@ import {
   FileText,
   ArrowLeft,
   Radio,
-  AlertTriangle
+  AlertTriangle,
+  BookOpen,
+  ChevronDown,
+  ChevronUp
 } from 'lucide-react';
 import { auth, db } from '../../firebase';
 import { useAuth } from '../../context/AuthContext';
@@ -73,6 +76,7 @@ export default function DigitalTapeConsole({
   const [initializing, setInitializing] = useState(!initialSessionOverride);
   const [error, setError] = useState('');
   const [copiedCode, setCopiedCode] = useState(false);
+  const [showBriefing, setShowBriefing] = useState(true);
   const [showSideFlip, setShowSideFlip] = useState(false);
   const [showObituary, setShowObituary] = useState(false);
   const [unlocking, setUnlocking] = useState(false);
@@ -203,12 +207,15 @@ export default function DigitalTapeConsole({
     return () => unsub();
   }, [session?.sessionId, initialSessionOverride]);
 
-  // Auto-scroll story feed on new turn
+  // Auto-collapse mission briefing once player takes Turn 1; auto-scroll story feed
   useEffect(() => {
+    if ((session?.turnNumber || 0) >= 1) {
+      setShowBriefing(false);
+    }
     if (feedEndRef.current?.scrollIntoView) {
       feedEndRef.current.scrollIntoView({ behavior: 'smooth', block: 'end' });
     }
-  }, [session?.recentHistory?.length]);
+  }, [session?.recentHistory?.length, session?.turnNumber]);
 
   const handleActionButton = async (intent) => {
     if (!session || busy) return;
@@ -474,6 +481,86 @@ export default function DigitalTapeConsole({
             </div>
           ) : (
             <>
+              {/* Collapsible Mission Briefing & How-to-Play Context Card */}
+              <div
+                className={`rounded-xl border overflow-hidden ${
+                  zineMode
+                    ? 'bg-amber-50 border-stone-400 text-stone-900'
+                    : 'bg-slate-950/90 border-cyan-500/35 text-slate-200'
+                }`}
+                data-testid="mission-briefing-card"
+              >
+                <button
+                  type="button"
+                  onClick={() => setShowBriefing((prev) => !prev)}
+                  aria-expanded={showBriefing}
+                  className={`w-full px-3.5 py-2 flex items-center justify-between gap-2 text-left text-[11px] font-bold uppercase tracking-wider cursor-pointer ${
+                    zineMode ? 'bg-stone-200/80 text-stone-900' : 'bg-cyan-950/35 text-cyan-300'
+                  }`}
+                >
+                  <span className="flex items-center gap-1.5">
+                    <BookOpen className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                    MISSION BRIEFING &amp; HOW TO PLAY (TAPE 01: DEAD SIGNAL AT SEDNA)
+                  </span>
+                  {showBriefing ? (
+                    <ChevronUp className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                  ) : (
+                    <ChevronDown className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                  )}
+                </button>
+
+                {showBriefing && (
+                  <div className="p-3.5 space-y-2.5 text-xs leading-relaxed">
+                    <p>
+                      <strong className={zineMode ? 'text-stone-950' : 'text-amber-300'}>
+                        YEAR 2436 // FOUR LIGHT-WEEKS PAST BETA AQUILA:
+                      </strong>{' '}
+                      You command a 4-specialist Poly Solar Foundation crew aboard the Eclipse-class cruiser{' '}
+                      <em>E.S. Icarus</em> (<strong>Krane</strong> Breacher, <strong>Eebek</strong> 4-Armed
+                      Engineer, <strong>Fenbin</strong> Exo-Scout, and <strong>Human</strong> Pilot/Medic).
+                      Milmoth Sector Command just transmitted a Flash Override: survey ship <em>E.S. Racine</em>{' '}
+                      and escort <em>L.C.M.S. Condor</em> are 14 days overdue. Find out what happened—and bring
+                      your crew home alive.
+                    </p>
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11px]">
+                      <div
+                        className={`p-2 rounded border ${
+                          zineMode ? 'bg-white border-stone-300' : 'bg-slate-900/70 border-slate-800'
+                        }`}
+                      >
+                        <div className="font-bold text-amber-400">1. ZERO-FUDGE 1:100sd</div>
+                        <p className="mt-0.5 opacity-90">
+                          Click a tactical action below or type any custom 1988 stunt. Roll ≤ skill % to
+                          succeed; doubles under skill = Critical Triumph.
+                        </p>
+                      </div>
+                      <div
+                        className={`p-2 rounded border ${
+                          zineMode ? 'bg-white border-stone-300' : 'bg-slate-900/70 border-slate-800'
+                        }`}
+                      >
+                        <div className="font-bold text-cyan-400">2. LIMB TRAUMA &amp; O2</div>
+                        <p className="mt-0.5 opacity-90">
+                          No hit-point pools: failures trigger 1:10sd body-segment hits (-20% Grazed,
+                          2nd hit = Crippled) and burn your ship&apos;s O2 clock.
+                        </p>
+                      </div>
+                      <div
+                        className={`p-2 rounded border ${
+                          zineMode ? 'bg-white border-stone-300' : 'bg-slate-900/70 border-slate-800'
+                        }`}
+                      >
+                        <div className="font-bold text-emerald-400">3. SOLO OR 4-PLAYER CO-OP</div>
+                        <p className="mt-0.5 opacity-90">
+                          Play solo commanding all 4 specialists, or share your 4-letter{' '}
+                          <strong>CO-OP</strong> code so up to 3 friends can board live.
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+
               {/* Story & Deterministic Roll Feed */}
               <div
                 className={`flex-1 rounded-xl border p-4 overflow-y-auto space-y-4 max-h-[60vh] ${
