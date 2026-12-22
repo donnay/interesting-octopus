@@ -668,14 +668,82 @@ export default function DigitalTapeConsole({
                   <div className="p-3.5 space-y-2.5 text-xs leading-relaxed">
                     <p>
                       <strong className={zineMode ? 'text-stone-950' : 'text-amber-300'}>
-                        YEAR 2436 // FOUR LIGHT-WEEKS PAST BETA AQUILA:
+                        YEAR 2436 // FOUR LIGHT-WEEKS PAST{' '}
+                        <a
+                          href="/centia/star-systems/"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="underline decoration-dotted hover:text-cyan-300"
+                        >
+                          BETA AQUILA
+                        </a>
+                        :
                       </strong>{' '}
-                      You command a 4-specialist Poly Solar Foundation crew aboard the Eclipse-class cruiser{' '}
-                      <em>E.S. Icarus</em> (<strong>Krane</strong> Breacher, <strong>Eebek</strong> 4-Armed
-                      Engineer, <strong>Fenbin</strong> Exo-Scout, and <strong>Human</strong> Pilot/Medic).
-                      Milmoth Sector Command just transmitted a Flash Override: survey ship <em>E.S. Racine</em>{' '}
-                      and escort <em>L.C.M.S. Condor</em> are 14 days overdue. Find out what happened—and bring
-                      your crew home alive.
+                      You command a 4-specialist{' '}
+                      <a
+                        href="/centia/politics/"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="underline decoration-dotted text-cyan-400 hover:text-cyan-300"
+                      >
+                        Poly Solar Foundation
+                      </a>{' '}
+                      crew aboard the{' '}
+                      <a
+                        href="/centia/technology/starships/"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="underline decoration-dotted text-cyan-400 hover:text-cyan-300"
+                      >
+                        Eclipse-class cruiser
+                      </a>{' '}
+                      <a
+                        href="/regulum/adventures/sednarendezvous/"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="underline decoration-dotted text-amber-300 hover:text-amber-200 italic"
+                      >
+                        E.S. Icarus
+                      </a>{' '}
+                      (
+                      <a
+                        href="/centia/races/krane/"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="font-bold underline decoration-dotted text-cyan-400 hover:text-cyan-300"
+                      >
+                        Krane
+                      </a>{' '}
+                      Breacher,{' '}
+                      <a
+                        href="/centia/races/eebek/"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="font-bold underline decoration-dotted text-cyan-400 hover:text-cyan-300"
+                      >
+                        Eebek
+                      </a>{' '}
+                      4-Armed Engineer,{' '}
+                      <a
+                        href="/centia/races/fenbin/"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="font-bold underline decoration-dotted text-cyan-400 hover:text-cyan-300"
+                      >
+                        Fenbin
+                      </a>{' '}
+                      Exo-Scout, and{' '}
+                      <a
+                        href="/centia/races/human/"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="font-bold underline decoration-dotted text-cyan-400 hover:text-cyan-300"
+                      >
+                        Human
+                      </a>{' '}
+                      Pilot/Medic). Milmoth Sector Command just transmitted a Flash Override: survey ship{' '}
+                      <em>E.S. Racine</em> and escort <em>L.C.M.S. Condor</em> are 14 days overdue. Find out
+                      what happened—and bring your crew home alive.
                     </p>
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11px]">
                       <div
