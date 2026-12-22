@@ -345,7 +345,10 @@ function createStripeBillingHandlers({
               price_data: {
                 currency: "usd",
                 unit_amount: planConfig.fallbackAmountCents,
-                product_data: { name: planConfig.productName },
+                product_data: {
+                  name: planConfig.productName,
+                  tax_code: "txcd_10103001"
+                },
                 ...(planConfig.interval ? { recurring: { interval: planConfig.interval } } : {})
               },
               quantity: 1
