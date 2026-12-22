@@ -221,13 +221,16 @@ export default function DigitalTapeConsole({
   // Real-time Firestore Co-op sync
   useEffect(() => {
     if (!session?.sessionId || !db || initialSessionOverride) return undefined;
+    const isCheckoutSuccessReturn = searchParams.get('checkout') === 'success';
     const unsub = onSnapshot(
       doc(db, 'tapeSessions', session.sessionId),
       (snap) => {
         if (snap.exists()) {
           const live = snap.data();
           setSession(live);
-          if (live.status === 'PAYWALL_SIDE_A') {
+          if (live.isUnlockedSideB || live.status === 'ACTIVE') {
+            setShowSideFlip(false);
+          } else if (live.status === 'PAYWALL_SIDE_A' && !isCheckoutSuccessReturn) {
             setShowSideFlip(true);
           } else if (['VICTORY', 'SURVIVED', 'LOST'].includes(live.status)) {
             setShowObituary(true);
@@ -239,7 +242,7 @@ export default function DigitalTapeConsole({
       }
     );
     return () => unsub();
-  }, [session?.sessionId, initialSessionOverride]);
+  }, [session?.sessionId, initialSessionOverride, searchParams]);
 
   // Animate spinning 1:100sd LED dice digits while a turn is resolving
   useEffect(() => {
