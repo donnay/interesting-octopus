@@ -473,7 +473,7 @@ export default function DigitalTapeConsole({
           <div className="flex items-center gap-1.5 min-w-0">
             <Disc className="w-4 h-4 text-amber-400 shrink-0" aria-hidden="true" />
             <span className="font-bold text-xs tracking-wider truncate">
-              TAPE 01 [{session?.isUnlockedSideB ? 'SIDE B' : 'SIDE A'}]
+              TAPE 01 [{(session?.currentAct || 1) >= 2 ? `SIDE B • ACT ${session.currentAct}` : 'SIDE A • ACT 1'}]
             </span>
           </div>
           {!isAnonymous && (
