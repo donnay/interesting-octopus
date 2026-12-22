@@ -64,7 +64,7 @@ function resolvePlanConfig(plan, env = process.env) {
 
 function createDefaultStripeFactory() {
   const Stripe = require("stripe");
-  return (secretKey) => new Stripe(secretKey, { apiVersion: "2024-12-18.acacia" });
+  return (secretKey) => new Stripe(secretKey);
 }
 
 function createStripeBillingHandlers({
