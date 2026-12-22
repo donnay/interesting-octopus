@@ -1,7 +1,7 @@
 {
   "version": 1,
   "styleEra": "Year 2239 Hard-Sci-Fi Technical Plate (512x512 WebP, #0b1120)",
-  "updatedAt": "2026-12-21T19:02:48.372Z",
+  "updatedAt": "2026-12-22T07:04:17.692Z",
   "totalPhysicalItems": 572,
   "items": [
     {
@@ -1206,10 +1206,10 @@
       "details": "Length: .2 m • Shots Per Clip: 24 • Power: 6",
       "massDisplay": ".9 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-10-59-police-laser.webp"
     },
     {
       "order": 72,
@@ -1223,10 +1223,10 @@
       "details": "Length: 1.5+ m • Power: 4",
       "massDisplay": "4.5 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-10-6-glaive.webp"
     },
     {
       "order": 73,
@@ -1240,10 +1240,10 @@
       "details": "Length: .3 m • Shots Per Clip: 38 • Power: 5",
       "massDisplay": ".8 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-10-60-sport-laser.webp"
     },
     {
       "order": 74,
@@ -1274,10 +1274,10 @@
       "details": "Length: 1.2 m • Shots Per Clip: 12 • Power: 8",
       "massDisplay": "4 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-10-62-gid.webp"
     },
     {
       "order": 76,
@@ -1291,10 +1291,10 @@
       "details": "Length: 1.1 m • Shots Per Clip: 15 • Power: 9",
       "massDisplay": "8.1 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-10-63-hip-maser.webp"
     },
     {
       "order": 77,
@@ -1308,10 +1308,10 @@
       "details": "Length: .9 m • Shots Per Clip: 16 • Power: 7",
       "massDisplay": "3 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-10-64-laser.webp"
     },
     {
       "order": 78,
@@ -1325,10 +1325,10 @@
       "details": "Length: .7 m • Shots Per Clip: 27 • Power: 7",
       "massDisplay": "2 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-10-65-maser.webp"
     },
     {
       "order": 79,
@@ -1342,10 +1342,10 @@
       "details": "Length: .8 m • Shots Per Clip: 6 • Power: 6",
       "massDisplay": "3.8 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-10-66-nex-laser.webp"
     },
     {
       "order": 80,
@@ -1359,10 +1359,10 @@
       "details": "Length: 1.3 m • Shots Per Clip: 4 • Power: 8",
       "massDisplay": "5.2 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-10-67-plasma.webp"
     },
     {
       "order": 81,
@@ -1376,10 +1376,10 @@
       "details": "Length: 1 m • Shots Per Clip: 20 • Power: 6",
       "massDisplay": "2.7 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-10-68-sport-laser.webp"
     },
     {
       "order": 82,
