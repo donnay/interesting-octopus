@@ -24,7 +24,7 @@ export default function GeminiKeyModal({ isOpen, onClose, onKeyChange, onOpenAut
           <div className="flex items-center space-x-2">
             <Key className="w-5 h-5 text-amber-400" />
             <h4 className="font-['Orbitron'] font-bold text-xs sm:text-sm text-amber-300 uppercase tracking-wider">
-              Gemini Nano Banana Config
+              Gemini AI Key (BYOK)
             </h4>
           </div>
           <button
@@ -38,7 +38,7 @@ export default function GeminiKeyModal({ isOpen, onClose, onKeyChange, onOpenAut
 
         <div className="space-y-2.5 text-xs text-slate-300 font-mono">
           <p className="text-[11px] leading-relaxed">
-            Configure your personal Google AI Studio API Key to generate character portraits natively using Google&apos;s <span className="text-amber-400 font-bold">gemini-nano-banana-2.1</span> / Gemini image models.
+            Configure your personal Google AI Studio API Key to power <span className="text-amber-400 font-bold">theEngine</span> AI features—including <strong>Digital Tapes (MOTHER AI narration)</strong>, custom <strong>character portraits</strong>, and GM co-pilot tools—directly under your own quota.
           </p>
 
           {!canConfigureKey && (
@@ -81,10 +81,10 @@ export default function GeminiKeyModal({ isOpen, onClose, onKeyChange, onOpenAut
           <div className="p-2.5 bg-slate-950/80 rounded-xl border border-slate-800 space-y-1 text-[10px] text-slate-400">
             <div className="text-amber-300 font-bold flex items-center space-x-1">
               <AlertCircle className="w-3.5 h-3.5" />
-              <span>Google Prepayment Credit Requirement</span>
+              <span>Google AI Studio Quota &amp; Billing</span>
             </div>
             <p className="leading-normal">
-              Official Gemini Image endpoints require active prepayment credits on Google AI Studio. If your credits are depleted (HTTP 402), you can check your balance or add credits:
+              Your key stays in local browser storage. Some Gemini image/text models require active billing or prepayment credits on Google AI Studio (HTTP 402 / 429). Check your project balance or keys here:
             </p>
             <a
               href="https://ai.studio/projects"
