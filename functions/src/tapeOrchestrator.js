@@ -709,6 +709,14 @@ Return JSON: { "label": string, "actorSlot": "${actorSlot}", "skillKey": string,
           triggered_paywall: resolution.triggeredSideBPaywall
         }).catch(() => {});
 
+        if (resolution.triggeredSideBPaywall) {
+          await sendServerGa4Event(req, "tape_side_a_gate_hit", {
+            tape_id: cartridge.tapeId,
+            turn_number: updatedSession.turnNumber,
+            is_anonymous: isAnonymous
+          }).catch(() => {});
+        }
+
         res.status(200).json({
           status: resolution.triggeredSideBPaywall ? "TRIGGER_CASSETTE_FLIP_PAYWALL" : updatedSession.status,
           resolution,

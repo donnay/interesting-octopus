@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Download, Share2, Copy, Check, X } from 'lucide-react';
+import { Download, Share2, Copy, Check, X, RotateCcw, ArrowRight } from 'lucide-react';
 
 function drawDotMatrixObituary(canvas, session) {
   if (!canvas || !session) return;
@@ -281,6 +281,24 @@ export default function DotMatrixObituaryModal({ open, session, onClose }) {
             Share URL includes an auto-generated 1200×630 OpenGraph preview card for X, Bluesky, Reddit, and Discord:{' '}
             <span className="text-cyan-400 break-all">{shareUrl}</span>
           </p>
+
+          {/* Post-Game Retention & Funnel Loop */}
+          <div className="pt-3 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2.5">
+            <a
+              href="/tapes/tape-01"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-amber-500/40 bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 text-xs font-bold"
+            >
+              <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
+              Replay Tape 01 (Try Another Act III Ending)
+            </a>
+            <a
+              href="/machina/generator"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-cyan-500/40 bg-cyan-950/40 hover:bg-cyan-900/50 text-cyan-300 text-xs font-bold"
+            >
+              Roll a Full 1988 Genesis Operative
+              <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+            </a>
+          </div>
         </div>
       </div>
     </div>

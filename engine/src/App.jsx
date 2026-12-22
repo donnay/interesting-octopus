@@ -34,6 +34,7 @@ const GenesisShop = lazy(() => import('./components/GenesisShop'));
 const AdminDashboard = lazy(() => import('./components/AdminDashboard'));
 const McpConnectionPage = lazy(() => import('./components/McpConnectionPage'));
 const DigitalTapeConsole = lazy(() => import('./components/tapes/DigitalTapeConsole'));
+const TapeShelfView = lazy(() => import('./components/tapes/TapeShelfView'));
 
 function RouteLoadingFallback() {
   return (
@@ -680,7 +681,7 @@ function AppContent() {
             <Route
               path="/tapes"
               element={
-                <DigitalTapeConsole
+                <TapeShelfView
                   onOpenAuth={() => setIsAuthOpen(true)}
                   onOpenGeminiKey={() => setIsGeminiKeyOpen(true)}
                 />

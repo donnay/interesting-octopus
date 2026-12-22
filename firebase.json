@@ -428,7 +428,11 @@
         },
         {
           "source": "/tapes",
-          "destination": "/machina/index.html"
+          "destination": "/machina/tapes/index.html"
+        },
+        {
+          "source": "/tapes/tape-01",
+          "destination": "/machina/tapes/tape-01/index.html"
         },
         {
           "source": "/tapes/**",

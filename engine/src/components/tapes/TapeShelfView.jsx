@@ -1,0 +1,223 @@
+import React, { useState } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { Disc, Play, Lock, Users, ArrowLeft, Sparkles, ShieldCheck } from 'lucide-react';
+import DigitalTapeConsole from './DigitalTapeConsole';
+
+export default function TapeShelfView({ onOpenAuth, onOpenGeminiKey }) {
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const [joinCode, setJoinCode] = useState('');
+  const [joinWarning, setJoinWarning] = useState('');
+
+  // If someone landed on /tapes?join=ICRS directly, boot straight into the console
+  const directJoin = (searchParams.get('join') || '').trim().toUpperCase();
+  if (directJoin.length === 4) {
+    return (
+      <DigitalTapeConsole
+        onOpenAuth={onOpenAuth}
+        onOpenGeminiKey={onOpenGeminiKey}
+      />
+    );
+  }
+
+  const handleJoinChange = (raw) => {
+    const trimmed = String(raw || '').trim();
+    if (/^https?:\/\//i.test(trimmed) || /[/.:?]/.test(trimmed)) {
+      setJoinWarning('URLs are not accepted — type only the 4-letter ship code (e.g. ICRS).');
+      return;
+    }
+    setJoinWarning('');
+    setJoinCode(trimmed.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4));
+  };
+
+  const handleBoardShip = (e) => {
+    e.preventDefault();
+    if (joinCode.length === 4) {
+      navigate(`/tapes/tape-01?join=${joinCode}`);
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-[#070b14] text-amber-100 font-mono flex flex-col">
+      {/* Top Bar */}
+      <header className="border-b border-amber-500/30 bg-slate-950/95 px-4 py-3 flex items-center justify-between gap-3">
+        <div className="flex items-center gap-3">
+          <a
+            href="/"
+            className="inline-flex items-center gap-1 text-xs px-2.5 py-1 rounded border border-slate-700 text-slate-400 hover:text-amber-200 hover:border-amber-500/40"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
+            GENESISRPG.COM
+          </a>
+          <div className="flex items-center gap-2 text-amber-300 font-bold text-xs sm:text-sm tracking-wider">
+            <Disc className="w-4 h-4 text-amber-400" aria-hidden="true" />
+            <span>POLY SOLAR FOUNDATION // DIGITAL TAPE DECK</span>
+          </div>
+        </div>
+        <a
+          href="/machina/"
+          className="text-[11px] text-cyan-400 hover:text-cyan-300 underline decoration-dotted"
+        >
+          Full theEngine Suite &rarr;
+        </a>
+      </header>
+
+      <main className="flex-1 max-w-5xl w-full mx-auto px-4 py-8 sm:py-12 space-y-8">
+        {/* Hero */}
+        <section className="text-center space-y-3 max-w-2xl mx-auto">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-cyan-500/40 bg-cyan-950/40 text-cyan-300 text-[11px] font-bold uppercase tracking-widest">
+            <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
+            Zero-Fudge 1:100sd &amp; 1:10sd by <span className="normal-case">theEngine</span> • Est. Calgary 1988
+          </div>
+          <h1 className="text-2xl sm:text-4xl font-black tracking-tight text-amber-200">
+            1988 Hard Sci-Fi Survival Tapes
+          </h1>
+          <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+            No rulebook reading. No login required to start. Play Act I free solo with <strong>aiPC</strong> crew
+            or drop in with up to 3 friends via a 4-letter ship code — narrated live by <strong>MOTHER</strong>{' '}
+            and resolved with zero-fudge 1988 Genesis percentile math.
+          </p>
+        </section>
+
+        {/* Cassette Shelf Grid */}
+        <section className="grid grid-cols-1 md:grid-cols-2 gap-5">
+          {/* TAPE 01 — LIVE */}
+          <article className="rounded-2xl border-2 border-amber-500/70 bg-slate-950 overflow-hidden shadow-2xl flex flex-col">
+            <div className="relative h-44 bg-slate-900 overflow-hidden border-b border-amber-500/30">
+              <img
+                src="/images/ESIcarus.webp"
+                alt="Eclipse-class cruiser E.S. Icarus"
+                className="w-full h-full object-cover opacity-85"
+              />
+              <div className="absolute top-3 left-3 px-2.5 py-1 rounded bg-emerald-500 text-slate-950 font-black text-[10px] uppercase tracking-wider">
+                PLAY ACT I FREE • NO LOGIN
+              </div>
+              <div className="absolute bottom-3 left-3 right-3 bg-slate-950/85 backdrop-blur px-3 py-1.5 rounded border border-amber-500/40">
+                <div className="text-[10px] text-cyan-300 font-bold">ARCHIVE TAPE 01 // 3 ACTS • 20–45 MIN</div>
+                <div className="text-base font-black text-amber-200">DEAD SIGNAL AT SEDNA</div>
+              </div>
+            </div>
+
+            <div className="p-5 flex-1 flex flex-col justify-between gap-4">
+              <div className="space-y-2.5 text-xs text-slate-300 leading-relaxed">
+                <p>
+                  Four light-weeks past Beta Aquila, your cruiser <em>E.S. Icarus</em> answers a Flash Override
+                  for two missing ships. Board the dark derelict <em>E.S. Racine</em>, survive Aracnian pirate
+                  scavengers in zero-G, and attempt the canonical 1988 Wreckage Meteor Gambit.
+                </p>
+                <div className="flex flex-wrap gap-1.5 text-[10px]">
+                  <span className="px-2 py-0.5 rounded bg-slate-900 border border-slate-700 text-cyan-300">
+                    Krane • Eebek • Fenbin • Human
+                  </span>
+                  <span className="px-2 py-0.5 rounded bg-slate-900 border border-slate-700 text-amber-300">
+                    1–4 Players (1 Host Unlocks Co-op)
+                  </span>
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <button
+                  type="button"
+                  onClick={() => navigate('/tapes/tape-01')}
+                  data-testid="shelf-play-tape01-btn"
+                  className="w-full py-3 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs uppercase tracking-widest inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                >
+                  <Play className="w-4 h-4 fill-current" aria-hidden="true" />
+                  INSERT TAPE 01 — PLAY ACT I FREE
+                </button>
+                <div className="text-[10px] text-center text-slate-400">
+                  Flip to Side B for $5.99 one-time or unlock all tapes with Poly Solar Uplink ($11.99/mo • $99/yr)
+                </div>
+              </div>
+            </div>
+          </article>
+
+          {/* TAPE 02 — COMING SOON (JUSTIFIES UPLINK PASS) */}
+          <article className="rounded-2xl border border-slate-700/80 bg-slate-950/75 overflow-hidden flex flex-col">
+            <div className="relative h-44 bg-gradient-to-br from-slate-900 via-cyan-950/40 to-slate-950 border-b border-slate-800 flex items-center justify-center p-6">
+              <div className="text-center space-y-1.5">
+                <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-amber-500/15 border border-amber-500/40 text-amber-300 text-[10px] font-bold uppercase tracking-wider">
+                  <Sparkles className="w-3 h-3" aria-hidden="true" />
+                  INCLUDED IN POLY SOLAR UPLINK PASS
+                </div>
+                <div className="text-[11px] text-cyan-400 font-bold pt-1">ARCHIVE TAPE 02 // COMING SOON</div>
+                <div className="text-xl font-black text-slate-200">THE ANDROMEDIAN ROSE</div>
+              </div>
+            </div>
+
+            <div className="p-5 flex-1 flex flex-col justify-between gap-4">
+              <div className="space-y-2.5 text-xs text-slate-400 leading-relaxed">
+                <p>
+                  An orbital luxury liner heist &amp; bio-spore containment thriller. Four new 1988 alien
+                  specialists—Botanical Xeno-Chemist, Diplomatic Broker, Deep-Suit Rigger, and Clawed Stalker—race
+                  to recover a living alien bloom before quarantine seals the deck.
+                </p>
+                <div className="flex flex-wrap gap-1.5 text-[10px]">
+                  <span className="px-2 py-0.5 rounded bg-slate-900 border border-slate-800 text-slate-300">
+                    New 4-Specialist Crew
+                  </span>
+                  <span className="px-2 py-0.5 rounded bg-slate-900 border border-slate-800 text-slate-300">
+                    Optional Full 1988 Crunch Mode
+                  </span>
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <button
+                  type="button"
+                  disabled
+                  className="w-full py-3 px-4 rounded-xl bg-slate-800 text-slate-400 font-bold text-xs uppercase tracking-widest inline-flex items-center justify-center gap-2 cursor-not-allowed"
+                >
+                  <Lock className="w-3.5 h-3.5" aria-hidden="true" />
+                  IN PRODUCTION — FREE FOR UPLINK SUBSCRIBERS
+                </button>
+                <div className="text-[10px] text-center text-slate-500">
+                  Prefer physical paper zines?{' '}
+                  <a
+                    href="/regulum/adventures/andromedianrose/tape-02-andromedian-rose/"
+                    className="text-cyan-400 hover:underline"
+                  >
+                    Download Tape 02 Print Zine &rarr;
+                  </a>
+                </div>
+              </div>
+            </div>
+          </article>
+        </section>
+
+        {/* Drop-In Co-op Join Strip */}
+        <section className="rounded-xl border border-cyan-500/30 bg-slate-950/90 p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div className="flex items-start gap-2.5">
+            <Users className="w-5 h-5 text-cyan-400 shrink-0 mt-0.5" aria-hidden="true" />
+            <div>
+              <div className="text-xs font-bold text-cyan-300 uppercase tracking-wider">
+                Joining a Friend&apos;s Ship? (Drop-In Co-op)
+              </div>
+              <p className="text-[11px] text-slate-400">
+                Type the 4-letter ship code from your host&apos;s screen (e.g. ICRS). Do not paste a URL.
+              </p>
+              {joinWarning && <p className="text-[10px] text-amber-400 mt-1">{joinWarning}</p>}
+            </div>
+          </div>
+          <form onSubmit={handleBoardShip} className="flex items-center gap-2 shrink-0">
+            <input
+              type="text"
+              value={joinCode}
+              onChange={(e) => handleJoinChange(e.target.value)}
+              placeholder="CODE"
+              aria-label="4-letter Co-op ship code"
+              className="w-28 px-3 py-2 rounded-lg border border-slate-700 bg-slate-900 text-amber-200 text-xs uppercase tracking-widest text-center"
+            />
+            <button
+              type="submit"
+              disabled={joinCode.length !== 4}
+              className="px-4 py-2 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs uppercase cursor-pointer disabled:opacity-40"
+            >
+              BOARD SHIP
+            </button>
+          </form>
+        </section>
+      </main>
+    </div>
+  );
+}
