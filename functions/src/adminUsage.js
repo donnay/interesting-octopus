@@ -186,12 +186,81 @@ function createDefaultTokenProvider() {
 
 function createAdminUsageHandlers({
   functions,
+  admin = null,
   fetchImpl = global.fetch,
   getAccessToken = createDefaultTokenProvider(),
   projectId = process.env.GCLOUD_PROJECT || process.env.GCP_PROJECT || "genesisrpg-site",
   nowFn = () => new Date()
 }) {
   const responseCache = new Map();
+
+  async function readDigitalTapesAiMetrics(nowDate) {
+    const emptyBucket = {
+      totalTurns: 0,
+      hostedTurns: 0,
+      byokTurns: 0,
+      sessionsCreated: 0,
+      sideBUnlocks: 0,
+      promptTokens: 0,
+      cachedTokens: 0,
+      outputTokens: 0,
+      estimatedCostUsd: 0,
+      updatedAt: null
+    };
+    if (!admin || typeof admin.firestore !== "function") {
+      return { today: emptyBucket, mtd: emptyBucket };
+    }
+    try {
+      const yyyy = nowDate.getUTCFullYear();
+      const mm = String(nowDate.getUTCMonth() + 1).padStart(2, "0");
+      const dd = String(nowDate.getUTCDate()).padStart(2, "0");
+      const db = admin.firestore();
+      const [daySnap, monthSnap, revDaySnap, revMonthSnap] = await Promise.all([
+        db.collection("adminMetrics").doc(`tapeUsage_${yyyy}-${mm}-${dd}`).get(),
+        db.collection("adminMetrics").doc(`tapeUsage_${yyyy}-${mm}`).get(),
+        db.collection("adminMetrics").doc(`tapeRevenue_${yyyy}-${mm}-${dd}`).get(),
+        db.collection("adminMetrics").doc(`tapeRevenue_${yyyy}-${mm}`).get()
+      ]);
+      const mapDoc = (snap) => {
+        if (!snap?.exists) return emptyBucket;
+        const d = snap.data() || {};
+        return {
+          totalTurns: Number(d.totalTurns) || 0,
+          hostedTurns: Number(d.hostedTurns) || 0,
+          byokTurns: Number(d.byokTurns) || 0,
+          sessionsCreated: Number(d.sessionsCreated) || 0,
+          sideBUnlocks: Number(d.sideBUnlocks) || 0,
+          promptTokens: Number(d.promptTokens) || 0,
+          cachedTokens: Number(d.cachedTokens) || 0,
+          outputTokens: Number(d.outputTokens) || 0,
+          estimatedCostUsd: roundUsd(d.estimatedCostUsd),
+          updatedAt: d.updatedAt || null
+        };
+      };
+      const emptyRev = { grossUsd: 0, taxUsd: 0, refundedUsd: 0, netUsd: 0, ordersCount: 0, subscribersDelta: 0 };
+      const mapRev = (snap) => {
+        if (!snap?.exists) return emptyRev;
+        const d = snap.data() || {};
+        return {
+          grossUsd: roundUsd(d.grossUsd),
+          taxUsd: roundUsd(d.taxUsd),
+          refundedUsd: roundUsd(d.refundedUsd),
+          netUsd: roundUsd(d.netUsd),
+          ordersCount: Number(d.ordersCount) || 0,
+          subscribersDelta: Number(d.subscribersDelta) || 0
+        };
+      };
+      return {
+        today: mapDoc(daySnap),
+        mtd: mapDoc(monthSnap),
+        revenueToday: mapRev(revDaySnap),
+        revenueMtd: mapRev(revMonthSnap)
+      };
+    } catch (err) {
+      console.warn("Unable to read digitalTapesAi metrics:", err?.message || err);
+      return { today: emptyBucket, mtd: emptyBucket };
+    }
+  }
 
   async function queryTimeSeries(token, { metricType, startTime, endTime, alignmentPeriod, aligner }) {
     const params = new URLSearchParams({
@@ -396,8 +465,14 @@ function createAdminUsageHandlers({
         .sort((a, b) => b.bytes - a.bytes);
       const storageTotalBytes = buckets.reduce((acc, b) => acc + b.bytes, 0);
 
-      // 5. Blaze cost estimate & quota percentages
-      const cost = estimateBlazeCosts({
+      // 5. Blaze cost estimate & quota percentages + near real-time Digital Tapes AI spend
+      const digitalTapesAi = await readDigitalTapesAiMetrics(nowFn());
+      const activeTapeAiUsd =
+        bounds.window === "24h"
+          ? digitalTapesAi.today.estimatedCostUsd
+          : digitalTapesAi.mtd.estimatedCostUsd;
+
+      const baseCost = estimateBlazeCosts({
         daysInWindow: bounds.daysInWindow,
         agentRequests: agentTotalRequests,
         agentBillableSeconds,
@@ -407,6 +482,11 @@ function createAdminUsageHandlers({
         firestoreDeletes,
         storageBytes: storageTotalBytes
       });
+      const cost = {
+        ...baseCost,
+        digitalTapesAiUsd: roundUsd(activeTapeAiUsd),
+        totalEstimatedUsd: roundUsd(baseCost.totalEstimatedUsd + activeTapeAiUsd)
+      };
 
       const payload = {
         projectId,
@@ -443,6 +523,7 @@ function createAdminUsageHandlers({
           totalBytes: storageTotalBytes,
           buckets
         },
+        digitalTapesAi,
         cost
       };
 

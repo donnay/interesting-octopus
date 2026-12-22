@@ -22,6 +22,22 @@ const baseHtml = fs.readFileSync(indexHtmlPath, 'utf8');
 // Route-specific metadata definitions for pre-rendered crawler support
 const ROUTES = [
   {
+    path: 'tapes',
+    title: 'Digital Tapes — 1988 Hard Sci-Fi Solo & Co-op Survival | Genesis RPG',
+    description: 'Play 1988 hard sci-fi survival episodes free (no login required to start). Narrated live by MOTHER with zero-fudge 1:100sd & 1:10sd limb trauma by theEngine. Solo or 4-player Co-op.',
+    image: 'https://genesisrpg.com/images/ESIcarus.webp',
+    imageAlt: 'Eclipse-class cruiser E.S. Icarus — Genesis RPG Digital Tapes',
+    url: 'https://genesisrpg.com/tapes'
+  },
+  {
+    path: 'tapes/tape-01',
+    title: 'TAPE 01: Dead Signal at Sedna — Play Free (Solo or Co-op) | Genesis RPG',
+    description: 'Zero-prep 1988 hard sci-fi survival night aboard E.S. Icarus. Play Act I free with no login, zero-fudge 1:100sd dice by theEngine, and 4-letter Drop-In Co-op.',
+    image: 'https://genesisrpg.com/images/ESIcarus.webp',
+    imageAlt: 'Tape 01: Dead Signal at Sedna — E.S. Icarus',
+    url: 'https://genesisrpg.com/tapes/tape-01'
+  },
+  {
     path: 'generator',
     title: 'Character Generator — Genesis RPG Engine',
     description: 'Create canonical Genesis RPG operatives across 11 alien species using Tables #1.1-#1.14, roll d100 attributes, complete I.G.A.L. courses, and allocate occupational skills.',

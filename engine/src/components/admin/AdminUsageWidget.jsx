@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { doc, onSnapshot } from 'firebase/firestore';
 import {
   Activity,
   Bot,
@@ -6,12 +7,14 @@ import {
   ChevronUp,
   Cpu,
   Database,
+  Disc,
   DollarSign,
   ExternalLink,
   HardDrive,
   RefreshCw,
   AlertTriangle
 } from 'lucide-react';
+import { db } from '../../firebase';
 import { getAdminUsageMetrics } from '../../services/adminService';
 
 const WINDOW_OPTIONS = [
@@ -64,6 +67,7 @@ function QuotaBar({ pct }) {
 export default function AdminUsageWidget() {
   const [windowKey, setWindowKey] = useState('mtd');
   const [data, setData] = useState(null);
+  const [liveTapeAi, setLiveTapeAi] = useState({ today: null, mtd: null, revToday: null, revMtd: null });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [expanded, setExpanded] = useState(false);
@@ -87,6 +91,66 @@ export default function AdminUsageWidget() {
   useEffect(() => {
     loadMetrics(windowKey, false);
   }, [windowKey, loadMetrics]);
+
+  // Near real-time Firestore listener on adminMetrics/tapeUsage_* so AI spend updates live
+  useEffect(() => {
+    if (!db) return undefined;
+    const now = new Date();
+    const yyyy = now.getUTCFullYear();
+    const mm = String(now.getUTCMonth() + 1).padStart(2, '0');
+    const dd = String(now.getUTCDate()).padStart(2, '0');
+
+    let unsubDay = () => {};
+    let unsubMonth = () => {};
+    let unsubRevDay = () => {};
+    let unsubRevMonth = () => {};
+    try {
+      unsubDay = onSnapshot(
+        doc(db, 'adminMetrics', `tapeUsage_${yyyy}-${mm}-${dd}`),
+        (snap) => {
+          if (snap.exists()) {
+            setLiveTapeAi((prev) => ({ ...prev, today: snap.data() }));
+          }
+        },
+        () => {}
+      );
+      unsubMonth = onSnapshot(
+        doc(db, 'adminMetrics', `tapeUsage_${yyyy}-${mm}`),
+        (snap) => {
+          if (snap.exists()) {
+            setLiveTapeAi((prev) => ({ ...prev, mtd: snap.data() }));
+          }
+        },
+        () => {}
+      );
+      unsubRevDay = onSnapshot(
+        doc(db, 'adminMetrics', `tapeRevenue_${yyyy}-${mm}-${dd}`),
+        (snap) => {
+          if (snap.exists()) {
+            setLiveTapeAi((prev) => ({ ...prev, revToday: snap.data() }));
+          }
+        },
+        () => {}
+      );
+      unsubRevMonth = onSnapshot(
+        doc(db, 'adminMetrics', `tapeRevenue_${yyyy}-${mm}`),
+        (snap) => {
+          if (snap.exists()) {
+            setLiveTapeAi((prev) => ({ ...prev, revMtd: snap.data() }));
+          }
+        },
+        () => {}
+      );
+    } catch {
+      // Ignore in unit tests where db is stubbed
+    }
+    return () => {
+      unsubDay();
+      unsubMonth();
+      unsubRevDay();
+      unsubRevMonth();
+    };
+  }, []);
 
   const quotas = data?.cost?.quotas || {};
   const highestFirestorePct = Math.max(
@@ -284,6 +348,70 @@ export default function AdminUsageWidget() {
           </div>
         </div>
       )}
+
+      {/* Near Real-Time Digital Tapes Revenue vs. AI Cost Strip */}
+      {data &&
+        (() => {
+          const todayBucket = liveTapeAi.today || data.digitalTapesAi?.today || {};
+          const mtdBucket = liveTapeAi.mtd || data.digitalTapesAi?.mtd || {};
+          const revToday = liveTapeAi.revToday || data.digitalTapesAi?.revenueToday || {};
+          const revMtd = liveTapeAi.revMtd || data.digitalTapesAi?.revenueMtd || {};
+          const activeBucket = windowKey === '24h' ? todayBucket : mtdBucket;
+          const activeRev = windowKey === '24h' ? revToday : revMtd;
+          const totalTokens =
+            (Number(activeBucket.promptTokens) || 0) + (Number(activeBucket.outputTokens) || 0);
+          const mtdNetMargin =
+            (Number(revMtd.netUsd) || 0) - (Number(mtdBucket.estimatedCostUsd) || 0);
+          return (
+            <div
+              className="mt-3 bg-[#111726] border border-amber-500/30 rounded-lg p-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5"
+              data-testid="digital-tapes-ai-cost-strip"
+            >
+              <div className="flex items-center gap-2.5">
+                <Disc className="w-4 h-4 text-amber-400 shrink-0" aria-hidden="true" />
+                <div>
+                  <div className="text-[11px] font-mono font-bold text-amber-300 uppercase tracking-wider flex items-center gap-1.5">
+                    <span>Digital Tapes AI (Gemini 3 Flash) &amp; Stripe Revenue</span>
+                    <span className="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 text-[9px] border border-emerald-500/30">
+                      LIVE
+                    </span>
+                  </div>
+                  <div className="text-[10px] font-mono text-slate-400 mt-0.5">
+                    {formatCompactNumber(activeBucket.hostedTurns)} hosted •{' '}
+                    {formatCompactNumber(activeBucket.byokTurns)} BYOK turns •{' '}
+                    {formatCompactNumber(totalTokens)} tokens •{' '}
+                    {formatCompactNumber(activeRev.ordersCount)} paid orders •{' '}
+                    {formatCompactNumber(activeBucket.sessionsCreated)} sessions
+                  </div>
+                </div>
+              </div>
+              <div className="flex items-center gap-4 font-mono text-right flex-wrap">
+                <div>
+                  <div className="text-[9px] text-slate-400 uppercase">AI Spend (Today / MTD)</div>
+                  <div className="text-xs font-bold text-amber-300">
+                    {formatUsd(todayBucket.estimatedCostUsd)} / {formatUsd(mtdBucket.estimatedCostUsd)}
+                  </div>
+                </div>
+                <div>
+                  <div className="text-[9px] text-slate-400 uppercase">Stripe Gross (MTD)</div>
+                  <div className="text-xs font-bold text-cyan-300">
+                    {formatUsd(revMtd.grossUsd)}
+                  </div>
+                </div>
+                <div>
+                  <div className="text-[9px] text-slate-400 uppercase">Net Margin (MTD)</div>
+                  <div
+                    className={`text-sm font-bold ${
+                      mtdNetMargin >= 0 ? 'text-emerald-300' : 'text-rose-400'
+                    }`}
+                  >
+                    {mtdNetMargin < 0 ? `-${formatUsd(Math.abs(mtdNetMargin))}` : formatUsd(mtdNetMargin)}
+                  </div>
+                </div>
+              </div>
+            </div>
+          );
+        })()}
 
       {/* Expandable Breakdown Drawer */}
       {expanded && data && (

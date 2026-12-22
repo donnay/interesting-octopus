@@ -33,6 +33,8 @@ const CharacterLife = lazy(() => import('./components/CharacterLife'));
 const GenesisShop = lazy(() => import('./components/GenesisShop'));
 const AdminDashboard = lazy(() => import('./components/AdminDashboard'));
 const McpConnectionPage = lazy(() => import('./components/McpConnectionPage'));
+const DigitalTapeConsole = lazy(() => import('./components/tapes/DigitalTapeConsole'));
+const TapeShelfView = lazy(() => import('./components/tapes/TapeShelfView'));
 
 function RouteLoadingFallback() {
   return (
@@ -666,6 +668,53 @@ function AppContent() {
           <DiceRoller isPopupWindow={true} />
         </Suspense>
       </div>
+    );
+  }
+
+  const isTapesRoute = location.pathname.startsWith('/tapes');
+
+  if (isTapesRoute) {
+    return (
+      <>
+        <Suspense fallback={<RouteLoadingFallback />}>
+          <Routes>
+            <Route
+              path="/tapes"
+              element={
+                <TapeShelfView
+                  onOpenAuth={() => setIsAuthOpen(true)}
+                  onOpenGeminiKey={() => setIsGeminiKeyOpen(true)}
+                />
+              }
+            />
+            <Route
+              path="/tapes/:tapeSlug"
+              element={
+                <DigitalTapeConsole
+                  onOpenAuth={() => setIsAuthOpen(true)}
+                  onOpenGeminiKey={() => setIsGeminiKeyOpen(true)}
+                />
+              }
+            />
+          </Routes>
+        </Suspense>
+
+        {isAuthOpen && (
+          <Suspense fallback={null}>
+            <AuthModal isOpen={isAuthOpen} onClose={() => setIsAuthOpen(false)} />
+          </Suspense>
+        )}
+
+        {isGeminiKeyOpen && (
+          <Suspense fallback={null}>
+            <GeminiKeyModal
+              isOpen={isGeminiKeyOpen}
+              onClose={() => setIsGeminiKeyOpen(false)}
+              onOpenAuth={() => setIsAuthOpen(true)}
+            />
+          </Suspense>
+        )}
+      </>
     );
   }
 

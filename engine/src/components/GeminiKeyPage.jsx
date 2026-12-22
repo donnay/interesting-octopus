@@ -61,7 +61,7 @@ export default function GeminiKeyPage({ onKeyChange, onOpenAuth }) {
             <div>
               <h2 className="text-2xl font-bold font-['Orbitron'] text-white">AI KEY CONFIGURATION</h2>
               <p className="text-xs text-slate-400 font-mono">
-                GEMINI NANO BANANA &middot; IMAGE GENERATION CREDENTIALS
+                BRING YOUR OWN GEMINI KEY &middot; DIGITAL TAPES, PORTRAITS &amp; theEngine AI
               </p>
             </div>
           </div>
@@ -97,8 +97,7 @@ export default function GeminiKeyPage({ onKeyChange, onOpenAuth }) {
             <span>Local Browser Storage &amp; Privacy</span>
           </h3>
           <p className="text-xs text-slate-300 font-mono mt-1.5 leading-relaxed">
-            Configure your personal Google AI Studio API Key to generate custom character portraits natively using Google&apos;s{' '}
-            <span className="text-amber-400 font-semibold">gemini-nano-banana-2.1</span> model. Your API key is stored securely in your browser&apos;s localStorage and is never uploaded or transmitted to any third-party server.
+            Configure your personal Google AI Studio API Key to power <span className="text-amber-400 font-semibold">theEngine</span> AI modules—including <strong>Digital Tapes (MOTHER AI narration)</strong>, custom <strong>character portraits</strong>, and tactical GM tools—using your own Gemini quota. Your API key is stored locally in your browser&apos;s localStorage and is only sent directly when you run an AI action.
           </p>
         </div>
 
@@ -192,15 +191,15 @@ export default function GeminiKeyPage({ onKeyChange, onOpenAuth }) {
       <div className="bg-[#0b101c] border border-amber-500/30 rounded-2xl p-6 space-y-4">
         <div className="flex items-center space-x-2 text-amber-300 font-bold font-['Orbitron'] text-sm">
           <AlertCircle className="w-4 h-4 text-amber-400 shrink-0" />
-          <span>Google Prepayment Credit Requirement</span>
+          <span>Google AI Studio Quota &amp; Billing</span>
         </div>
 
         <div className="space-y-3 text-xs text-slate-300 font-mono leading-relaxed">
           <p>
-            Google recently updated developer access for image generation models. Official Gemini Image generation endpoints (<code className="text-amber-300">gemini-nano-banana-2.1</code>) require an active Google AI Studio project with prepayment billing credits enabled.
+            Gemini text models (used for Digital Tapes MOTHER narration) and Gemini image models (used for character portraits) draw from your Google AI Studio project quota. Image generation endpoints and high-volume text runs require an active Google AI Studio project with billing or prepayment credits enabled.
           </p>
           <p className="text-slate-400">
-            If portrait generation returns an <strong className="text-amber-300">HTTP 402 / Prepayment Required</strong> error, please check your Google AI Studio billing balance or link a payment method in your project settings:
+            If an AI action returns an <strong className="text-amber-300">HTTP 402 / Prepayment Required</strong> or <strong className="text-amber-300">HTTP 429 / Quota Exceeded</strong> error, check your Google AI Studio billing balance or project settings:
           </p>
 
           <div className="pt-1">

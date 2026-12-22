@@ -1,5 +1,5 @@
 {
-  "lastUpdated": "2026-12-14",
+  "lastUpdated": "2026-12-22",
   "inProgress": [
     {
       "issueId": 173,
@@ -12,6 +12,33 @@
     }
   ],
   "posts": [
+    {
+      "id": "2026-12-22-digital-tapes-crt-console-and-coop",
+      "date": "2026-12-22",
+      "version": "v1.50",
+      "category": "Shipped",
+      "title": "Digital Tapes CRT Console: Play 1988 Hard Sci-Fi Solo or 4-Player Co-op",
+      "summary": "Introducing Genesis RPG Digital Tapes at /tapes — a zero-prep, no-login 1988 CRT survival experience powered by deterministic theEngine 1:100sd & 1:10sd limb trauma math, live MOTHER AI narration, 4-letter Drop-In Co-op, and shareable 1988 Dot-Matrix Crew Obituary cards.",
+      "highlights": [
+        "Play Act I of Tape 01: Dead Signal at Sedna free with zero login — command Krane, Eebek, Fenbin, and Human specialists solo with aiPC backup or invite up to 3 friends via a 4-letter ship code.",
+        "Every tactical button and custom 1988 stunt runs through deterministic theEngine mathAudit rolls (1:100sd percentile checks + 1:10sd 6-zone body-segment trauma and O₂ tracking) with live Amber CRT / Zine Ink themes and Web Audio dice rattle SFX.",
+        "Download or share your 1988 Dot-Matrix Crew Obituary PNG directly to X, Bluesky, or Reddit with auto-generated OpenGraph mission cards, and unlock Side B via Single Tape ($5.99) or Poly Solar Uplink Pass ($11.99/mo or $99/yr)."
+      ],
+      "links": [
+        {
+          "label": "Play Tape 01 Free",
+          "url": "/tapes/tape-01"
+        },
+        {
+          "label": "Browse Digital Tapes",
+          "url": "/tapes"
+        },
+        {
+          "label": "MOTHER OS Tabletop Dice Deck",
+          "url": "/play/"
+        }
+      ]
+    },
     {
       "id": "2026-12-14-mathaudit-universum-art-heat-rewrite",
       "date": "2026-12-14",

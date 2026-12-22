@@ -1,0 +1,1066 @@
+import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { useSearchParams, useParams } from 'react-router-dom';
+import { signInAnonymously } from 'firebase/auth';
+import { doc, onSnapshot } from 'firebase/firestore';
+import {
+  Disc,
+  Volume2,
+  VolumeX,
+  Sun,
+  Monitor,
+  Users,
+  Copy,
+  Check,
+  Send,
+  KeyRound,
+  FileText,
+  ArrowLeft,
+  Radio,
+  AlertTriangle,
+  BookOpen,
+  ChevronDown,
+  ChevronUp,
+  Share2,
+  Dices,
+  CreditCard
+} from 'lucide-react';
+import { auth, db } from '../../firebase';
+import { useAuth } from '../../context/AuthContext';
+import MathAuditPanel from '../MathAuditPanel';
+import CrewHudPanel from './CrewHudPanel';
+import SideFlipPaywallModal from './SideFlipPaywallModal';
+import DotMatrixObituaryModal from './DotMatrixObituaryModal';
+import { useTapeAudio } from './useTapeAudio';
+
+function computeLocalEffectivePct(crew, intent) {
+  const actor = crew?.[intent?.actorSlot];
+  if (!actor) return 50;
+  const base = Number(actor.skills?.[intent.skillKey]) || 50;
+  let penalty = 0;
+  if (actor.limbs?.torso === 'GRAZED') penalty -= 10;
+  else if (actor.limbs?.torso === 'CRIPPLED') penalty -= 30;
+  for (const limb of intent.requiredLimbs || []) {
+    if (limb === 'torso') continue;
+    const st = actor.limbs?.[limb];
+    if (st === 'GRAZED') {
+      if (actor.slotId === 'eebek' && (limb === 'rArm' || limb === 'lArm') && actor.armInjuryIgnored) {
+        continue;
+      }
+      penalty -= 20;
+    } else if (st === 'CRIPPLED') {
+      penalty -= 40;
+    }
+  }
+  const mod = Number(intent.situationalMod) || 0;
+  return {
+    effective: Math.max(5, Math.min(95, base + Math.max(-60, penalty) + mod)),
+    limbPenalty: Math.max(-60, penalty)
+  };
+}
+
+export default function DigitalTapeConsole({
+  onOpenAuth,
+  onOpenGeminiKey,
+  initialSessionOverride = null,
+  apiBaseUrl = '/api/tape'
+}) {
+  const { tapeSlug } = useParams();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const { user, loading: authLoading } = useAuth();
+  const audio = useTapeAudio();
+
+  const [session, setSession] = useState(initialSessionOverride);
+  const [selectedSlot, setSelectedSlot] = useState('krane');
+  const [zineMode, setZineMode] = useState(false);
+  const [stuntText, setStuntText] = useState('');
+  const [joinCodeInput, setJoinCodeInput] = useState(searchParams.get('join') || '');
+  const [joinInputWarning, setJoinInputWarning] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [rollingActionLabel, setRollingActionLabel] = useState('');
+  const [rollingDigits, setRollingDigits] = useState([0, 0]);
+  const [initializing, setInitializing] = useState(!initialSessionOverride);
+  const [error, setError] = useState('');
+  const [copiedCode, setCopiedCode] = useState(false);
+  const [copiedLink, setCopiedLink] = useState(false);
+  const [showBriefing, setShowBriefing] = useState(true);
+  const [showSideFlip, setShowSideFlip] = useState(false);
+  const [showObituary, setShowObituary] = useState(false);
+  const [unlocking, setUnlocking] = useState(false);
+  const [unlockError, setUnlockError] = useState('');
+  const [checkoutBanner, setCheckoutBanner] = useState(() => {
+    const status = searchParams.get('checkout');
+    if (status === 'success') return 'Payment confirmed — flipping cassette to Side B!';
+    if (status === 'cancelled') return 'Checkout cancelled — your Act I progress is still saved.';
+    return '';
+  });
+  const [byokKey, setByokKey] = useState(() => {
+    try {
+      return localStorage.getItem('genesis_gemini_api_key') || '';
+    } catch {
+      return '';
+    }
+  });
+
+  const feedEndRef = useRef(null);
+  const activeTapeId = tapeSlug || 'tape_01_sedna';
+
+  const getBearerToken = useCallback(async () => {
+    let currentUser = auth?.currentUser || user;
+    if (!currentUser && auth) {
+      const cred = await signInAnonymously(auth);
+      currentUser = cred.user;
+    }
+    if (!currentUser) {
+      throw new Error('Unable to establish player session.');
+    }
+    return currentUser.getIdToken();
+  }, [user]);
+
+  const callTapeApi = useCallback(
+    async (endpoint, payload) => {
+      const token = await getBearerToken();
+      const headers = {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`
+      };
+      if (byokKey && byokKey.trim().length > 10) {
+        headers['X-Genesis-Gemini-Key'] = byokKey.trim();
+      }
+      const res = await fetch(`${apiBaseUrl}${endpoint}`, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.error || `Request failed (${res.status})`);
+      }
+      return data;
+    },
+    [apiBaseUrl, byokKey, getBearerToken]
+  );
+
+  // Sync BYOK key if updated in modal
+  useEffect(() => {
+    const syncKey = () => {
+      try {
+        setByokKey(localStorage.getItem('genesis_gemini_api_key') || '');
+      } catch {
+        // Ignore storage errors
+      }
+    };
+    window.addEventListener('storage', syncKey);
+    window.addEventListener('focus', syncKey);
+    return () => {
+      window.removeEventListener('storage', syncKey);
+      window.removeEventListener('focus', syncKey);
+    };
+  }, []);
+
+  // Bootstrap session (either join via ?join=CODE or start fresh Tape 01)
+  useEffect(() => {
+    if (initialSessionOverride || authLoading) return;
+    let cancelled = false;
+
+    async function bootstrap() {
+      setInitializing(true);
+      setError('');
+      try {
+        const resumeSessionId = (searchParams.get('session') || '').trim();
+        const joinParam = (searchParams.get('join') || '').trim().toUpperCase();
+        if (resumeSessionId && db) {
+          // Returning from Stripe Checkout: attach directly to the saved tapeSession
+          const snap = await new Promise((resolve) => {
+            const unsub = onSnapshot(
+              doc(db, 'tapeSessions', resumeSessionId),
+              (s) => {
+                unsub();
+                resolve(s);
+              },
+              () => {
+                unsub();
+                resolve(null);
+              }
+            );
+          });
+          if (!cancelled && snap?.exists()) {
+            setSession(snap.data());
+            setInitializing(false);
+            return;
+          }
+        }
+        if (joinParam.length === 4) {
+          const data = await callTapeApi('/join', { shipJoinCode: joinParam });
+          if (!cancelled && data.session) {
+            setSession(data.session);
+            if (data.assignedSlot) setSelectedSlot(data.assignedSlot);
+          }
+        } else {
+          const data = await callTapeApi('/session', { tapeId: activeTapeId, hostSlot: 'krane' });
+          if (!cancelled && data.session) {
+            setSession(data.session);
+            setSelectedSlot('krane');
+          }
+        }
+      } catch (err) {
+        if (!cancelled) {
+          setError(err?.message || 'Unable to boot MOTHER OS tape deck.');
+        }
+      } finally {
+        if (!cancelled) setInitializing(false);
+      }
+    }
+
+    bootstrap();
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [authLoading, activeTapeId]);
+
+  // Real-time Firestore Co-op sync
+  useEffect(() => {
+    if (!session?.sessionId || !db || initialSessionOverride) return undefined;
+    const isCheckoutSuccessReturn = searchParams.get('checkout') === 'success';
+    const unsub = onSnapshot(
+      doc(db, 'tapeSessions', session.sessionId),
+      (snap) => {
+        if (snap.exists()) {
+          const live = snap.data();
+          setSession(live);
+          if (live.isUnlockedSideB || live.status === 'ACTIVE') {
+            setShowSideFlip(false);
+          } else if (live.status === 'PAYWALL_SIDE_A' && !isCheckoutSuccessReturn) {
+            setShowSideFlip(true);
+          } else if (['VICTORY', 'SURVIVED', 'LOST'].includes(live.status)) {
+            setShowObituary(true);
+          }
+        }
+      },
+      () => {
+        // Ignore transient permission errors during anonymous->google auth upgrade
+      }
+    );
+    return () => unsub();
+  }, [session?.sessionId, initialSessionOverride, searchParams]);
+
+  // Animate spinning 1:100sd LED dice digits while a turn is resolving
+  useEffect(() => {
+    if (!busy) return undefined;
+    const id = setInterval(() => {
+      setRollingDigits([Math.floor(Math.random() * 10), Math.floor(Math.random() * 10)]);
+    }, 65);
+    return () => clearInterval(id);
+  }, [busy]);
+
+  // Auto-collapse mission briefing once player takes Turn 1; auto-scroll story feed
+  useEffect(() => {
+    if ((session?.turnNumber || 0) >= 1) {
+      setShowBriefing(false);
+    }
+    if (feedEndRef.current?.scrollIntoView) {
+      feedEndRef.current.scrollIntoView({ behavior: 'smooth', block: 'end' });
+    }
+  }, [session?.recentHistory?.length, session?.turnNumber, busy]);
+
+  const handleActionButton = async (intent) => {
+    if (!session || busy) return;
+    setBusy(true);
+    setRollingActionLabel(intent?.label || 'Executing tactical action...');
+    setError('');
+    audio.playCue('ROLL');
+    try {
+      const data = await callTapeApi('/turn', {
+        sessionId: session.sessionId,
+        input: { type: 'BUTTON', intent }
+      });
+      if (data.session) setSession(data.session);
+      if (data.ambientCue) audio.playCue(data.ambientCue);
+      if (data.status === 'TRIGGER_CASSETTE_FLIP_PAYWALL') {
+        audio.playCue('FLIP');
+        setShowSideFlip(true);
+      } else if (['VICTORY', 'SURVIVED', 'LOST'].includes(data.status)) {
+        setShowObituary(true);
+      }
+    } catch (err) {
+      setError(err?.message || 'Turn execution failed.');
+    } finally {
+      setBusy(false);
+      setRollingActionLabel('');
+    }
+  };
+
+  const handleFreeformSubmit = async (e) => {
+    e.preventDefault();
+    const trimmed = stuntText.trim();
+    if (!session || !trimmed || busy) return;
+    setBusy(true);
+    setRollingActionLabel(trimmed);
+    setError('');
+    setStuntText('');
+    audio.playCue('ROLL');
+    try {
+      const data = await callTapeApi('/turn', {
+        sessionId: session.sessionId,
+        input: { type: 'FREEFORM', text: trimmed, actorSlot: selectedSlot }
+      });
+      if (data.session) setSession(data.session);
+      if (data.ambientCue) audio.playCue(data.ambientCue);
+      if (data.status === 'TRIGGER_CASSETTE_FLIP_PAYWALL') {
+        audio.playCue('FLIP');
+        setShowSideFlip(true);
+      } else if (['VICTORY', 'SURVIVED', 'LOST'].includes(data.status)) {
+        setShowObituary(true);
+      }
+    } catch (err) {
+      setError(err?.message || 'Freeform stunt execution failed.');
+    } finally {
+      setBusy(false);
+      setRollingActionLabel('');
+    }
+  };
+
+  const handleJoinCodeChange = (rawVal) => {
+    const trimmed = String(rawVal || '').trim();
+    if (/^https?:\/\//i.test(trimmed) || /[/.:?]/.test(trimmed)) {
+      setJoinInputWarning('URLs are not accepted — type only the 4-letter ship code (e.g. ICRS).');
+      return;
+    }
+    setJoinInputWarning('');
+    const cleaned = trimmed.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4);
+    setJoinCodeInput(cleaned);
+  };
+
+  const handleJoinCodeSubmit = async (e) => {
+    e.preventDefault();
+    const code = joinCodeInput.trim().toUpperCase();
+    if (code.length !== 4 || busy) return;
+    setBusy(true);
+    setError('');
+    setJoinInputWarning('');
+    try {
+      const data = await callTapeApi('/join', { shipJoinCode: code });
+      if (data.session) {
+        setSession(data.session);
+        if (data.assignedSlot) setSelectedSlot(data.assignedSlot);
+        setSearchParams({ join: code });
+      }
+    } catch (err) {
+      setError(err?.message || `Unable to join ship ${code}.`);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleCopyInvite = async () => {
+    if (!session?.shipJoinCode) return;
+    try {
+      if (navigator?.clipboard?.writeText) {
+        await navigator.clipboard.writeText(session.shipJoinCode);
+        setCopiedCode(true);
+        setTimeout(() => setCopiedCode(false), 2000);
+      }
+    } catch {
+      // Ignore clipboard errors
+    }
+  };
+
+  const handleShareInviteLink = async () => {
+    if (!session?.shipJoinCode) return;
+    const url = `${window.location.origin}/tapes/tape-01?join=${session.shipJoinCode}`;
+    try {
+      if (navigator?.share) {
+        await navigator.share({
+          title: `Genesis RPG Tape 01 — Board Ship ${session.shipJoinCode}`,
+          text: `Join my 1988 hard sci-fi Co-op crew on Tape 01 (Ship Code: ${session.shipJoinCode}):`,
+          url
+        });
+        return;
+      }
+      if (navigator?.clipboard?.writeText) {
+        await navigator.clipboard.writeText(url);
+        setCopiedLink(true);
+        setTimeout(() => setCopiedLink(false), 2000);
+      }
+    } catch {
+      // Ignore cancelled share sheet or clipboard errors
+    }
+  };
+
+  const handleStartCheckout = async (plan) => {
+    if (!session) return;
+    setUnlocking(true);
+    setUnlockError('');
+    try {
+      const token = await getBearerToken();
+      const res = await fetch('/api/stripe/checkout', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`
+        },
+        body: JSON.stringify({
+          plan,
+          sessionId: session.sessionId,
+          tapeId: session.tapeId,
+          returnOrigin: window.location.origin
+        })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.url) {
+        throw new Error(data.error || 'Unable to start Stripe Checkout.');
+      }
+      window.location.assign(data.url);
+    } catch (err) {
+      setUnlockError(err?.message || 'Unable to launch Stripe Checkout.');
+      setUnlocking(false);
+    }
+  };
+
+  const handleOpenBillingPortal = async () => {
+    setError('');
+    try {
+      const token = await getBearerToken();
+      const res = await fetch('/api/stripe/portal', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`
+        },
+        body: JSON.stringify({ returnOrigin: window.location.origin })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.url) {
+        throw new Error(data.error || 'No billing profile found yet.');
+      }
+      window.location.assign(data.url);
+    } catch (err) {
+      setError(err?.message || 'Unable to open Stripe Billing Portal.');
+    }
+  };
+
+  const handleSignInAndUnlock = () => {
+    if (onOpenAuth) {
+      onOpenAuth();
+    }
+  };
+
+  const isAnonymous = !user || user.isAnonymous;
+  const o2Pct = session ? Math.round((session.oxygenRemaining / Math.max(1, session.maxOxygenTicks)) * 100) : 100;
+  const shellClass = zineMode
+    ? 'bg-stone-200 text-stone-900'
+    : 'bg-[#070b14] text-amber-100';
+
+  return (
+    <div className={`min-h-screen flex flex-col font-mono ${shellClass}`} data-testid="digital-tape-console">
+      {/* 1. TOP CASSETTE DECK BAR */}
+      <header
+        className={`sticky top-0 z-30 border-b px-3 py-2 flex items-center justify-between gap-2 flex-wrap ${
+          zineMode
+            ? 'bg-stone-100 border-stone-400 text-stone-900'
+            : 'bg-slate-950/95 border-amber-500/30 text-amber-200 backdrop-blur'
+        }`}
+      >
+        <div className="flex items-center gap-2.5 min-w-0">
+          <a
+            href="/machina/"
+            className={`inline-flex items-center gap-1 text-[11px] px-2 py-1 rounded border ${
+              zineMode
+                ? 'border-stone-400 text-stone-700 hover:bg-stone-200'
+                : 'border-slate-700 text-slate-400 hover:text-amber-200 hover:border-amber-500/40'
+            }`}
+          >
+            <ArrowLeft className="w-3 h-3" aria-hidden="true" />
+            GENESIS
+          </a>
+          <div className="flex items-center gap-1.5 min-w-0">
+            <Disc className="w-4 h-4 text-amber-400 shrink-0" aria-hidden="true" />
+            <span className="font-bold text-xs tracking-wider truncate">
+              TAPE 01 [{(session?.currentAct || 1) >= 2 ? `SIDE B • ACT ${session.currentAct}` : 'SIDE A • ACT 1'}]
+            </span>
+          </div>
+          {!isAnonymous && (
+            <button
+              type="button"
+              onClick={handleOpenBillingPortal}
+              title="Manage Stripe subscription or invoices"
+              className={`inline-flex items-center gap-1 px-2 py-1 rounded border text-[10px] cursor-pointer ${
+                zineMode
+                  ? 'bg-white border-stone-400 text-stone-700'
+                  : 'bg-slate-900 border-slate-700 text-slate-300 hover:border-amber-500/40'
+              }`}
+            >
+              <CreditCard className="w-3 h-3" aria-hidden="true" />
+              BILLING
+            </button>
+          )}
+
+          {session && (
+            <div className="hidden sm:flex items-center gap-1.5 text-[10px]">
+              <span className="text-cyan-400 font-bold">
+                O<sub>2</sub>: {session.oxygenRemaining}/{session.maxOxygenTicks}
+              </span>
+              <div className="w-20 h-2 rounded-full bg-slate-800 overflow-hidden border border-slate-700">
+                <div
+                  className={`h-full transition-all ${o2Pct <= 25 ? 'bg-red-500' : o2Pct <= 50 ? 'bg-amber-400' : 'bg-emerald-400'}`}
+                  style={{ width: `${o2Pct}%` }}
+                />
+              </div>
+            </div>
+          )}
+        </div>
+
+        <div className="flex items-center gap-1.5 flex-wrap">
+          {session?.shipJoinCode && (
+            <div className="inline-flex items-center gap-1">
+              <button
+                type="button"
+                onClick={handleCopyInvite}
+                title="Copy 4-letter Co-op ship code"
+                className={`inline-flex items-center gap-1 px-2 py-1 rounded border text-[10px] font-bold cursor-pointer ${
+                  zineMode
+                    ? 'bg-white border-stone-400 text-stone-900'
+                    : 'bg-cyan-950/50 border-cyan-500/40 text-cyan-300 hover:bg-cyan-900/50'
+                }`}
+              >
+                <Users className="w-3 h-3" aria-hidden="true" />
+                CO-OP: {session.shipJoinCode}
+                {copiedCode ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
+              </button>
+              <button
+                type="button"
+                onClick={handleShareInviteLink}
+                title="Share or copy direct Co-op invite link"
+                data-testid="coop-share-link-btn"
+                className={`inline-flex items-center gap-1 px-2 py-1 rounded border text-[10px] font-bold cursor-pointer ${
+                  zineMode
+                    ? 'bg-white border-stone-400 text-stone-900 hover:bg-stone-200'
+                    : 'bg-slate-900 border-cyan-500/35 text-cyan-200 hover:bg-cyan-950/60'
+                }`}
+              >
+                {copiedLink ? <Check className="w-3 h-3 text-emerald-400" /> : <Share2 className="w-3 h-3" />}
+                <span>{copiedLink ? 'LINK COPIED' : 'SHARE LINK'}</span>
+              </button>
+            </div>
+          )}
+
+          <button
+            type="button"
+            onClick={() => setZineMode((z) => !z)}
+            data-testid="theme-toggle-btn"
+            className={`inline-flex items-center gap-1 px-2 py-1 rounded border text-[10px] cursor-pointer ${
+              zineMode ? 'bg-stone-900 text-stone-100 border-stone-900' : 'bg-slate-900 border-slate-700 text-amber-200'
+            }`}
+          >
+            {zineMode ? <Monitor className="w-3 h-3" /> : <Sun className="w-3 h-3" />}
+            {zineMode ? 'CRT AMBER' : 'ZINE INK'}
+          </button>
+
+          <button
+            type="button"
+            onClick={audio.toggleAudio}
+            className={`inline-flex items-center gap-1 px-2 py-1 rounded border text-[10px] cursor-pointer ${
+              audio.enabled
+                ? 'bg-emerald-950/60 border-emerald-500/50 text-emerald-300'
+                : zineMode
+                  ? 'bg-white border-stone-400 text-stone-700'
+                  : 'bg-slate-900 border-slate-700 text-slate-400'
+            }`}
+          >
+            {audio.enabled ? <Volume2 className="w-3 h-3" /> : <VolumeX className="w-3 h-3" />}
+            SFX
+          </button>
+
+          {onOpenGeminiKey && (
+            <button
+              type="button"
+              onClick={onOpenGeminiKey}
+              className={`inline-flex items-center gap-1 px-2 py-1 rounded border text-[10px] cursor-pointer ${
+                byokKey
+                  ? 'bg-purple-950/60 border-purple-500/50 text-purple-300'
+                  : zineMode
+                    ? 'bg-white border-stone-400 text-stone-700'
+                    : 'bg-slate-900 border-slate-700 text-slate-400'
+              }`}
+              title="Optional BYOK Gemini API key for unlimited playtesting"
+            >
+              <KeyRound className="w-3 h-3" />
+              {byokKey ? 'BYOK ON' : 'BYOK'}
+            </button>
+          )}
+
+          {!isAnonymous && (
+            <button
+              type="button"
+              onClick={handleOpenBillingPortal}
+              title="Manage Stripe subscription or invoices"
+              className={`inline-flex items-center gap-1 px-2 py-1 rounded border text-[10px] cursor-pointer ${
+                zineMode
+                  ? 'bg-white border-stone-400 text-stone-700'
+                  : 'bg-slate-900 border-slate-700 text-slate-300 hover:border-amber-500/40'
+              }`}
+            >
+              <CreditCard className="w-3 h-3" aria-hidden="true" />
+              BILLING
+            </button>
+          )}
+
+          {session && (
+            <button
+              type="button"
+              onClick={() => setShowObituary(true)}
+              data-testid="open-obituary-btn"
+              className={`inline-flex items-center gap-1 px-2 py-1 rounded border text-[10px] font-bold cursor-pointer ${
+                zineMode
+                  ? 'bg-amber-200 border-stone-500 text-stone-900'
+                  : 'bg-amber-500/15 border-amber-500/40 text-amber-300 hover:bg-amber-500/25'
+              }`}
+            >
+              <FileText className="w-3 h-3" />
+              LOG / SHARE
+            </button>
+          )}
+        </div>
+      </header>
+
+      {/* MAIN TWO-COLUMN CRT CONSOLE */}
+      <main className="flex-1 max-w-7xl w-full mx-auto p-3 sm:p-4 grid grid-cols-1 lg:grid-cols-12 gap-4">
+        {/* LEFT (62% / 7 cols): TELEMETRY & MOTHER STORY FEED + COMMAND DECK */}
+        <section className="lg:col-span-7 xl:col-span-8 flex flex-col gap-3 min-h-[70vh]">
+          {initializing ? (
+            <div className="flex-1 rounded-xl border border-amber-500/30 bg-slate-950/80 p-8 flex flex-col items-center justify-center gap-3 text-center">
+              <Radio className="w-8 h-8 text-amber-400 animate-pulse" />
+              <div className="text-xs font-bold tracking-widest text-amber-300">
+                BOOTING MOTHER OS v3.88 // INSERTING TAPE 01...
+              </div>
+              <p className="text-[11px] text-slate-400">
+                Calibrating deterministic 1:100sd &amp; 1:10sd relays via theEngine...
+              </p>
+            </div>
+          ) : (
+            <>
+              {/* Collapsible Mission Briefing & How-to-Play Context Card */}
+              <div
+                className={`rounded-xl border overflow-hidden ${
+                  zineMode
+                    ? 'bg-amber-50 border-stone-400 text-stone-900'
+                    : 'bg-slate-950/90 border-cyan-500/35 text-slate-200'
+                }`}
+                data-testid="mission-briefing-card"
+              >
+                <button
+                  type="button"
+                  onClick={() => setShowBriefing((prev) => !prev)}
+                  aria-expanded={showBriefing}
+                  className={`w-full px-3.5 py-2 flex items-center justify-between gap-2 text-left text-[11px] font-bold uppercase tracking-wider cursor-pointer ${
+                    zineMode ? 'bg-stone-200/80 text-stone-900' : 'bg-cyan-950/35 text-cyan-300'
+                  }`}
+                >
+                  <span className="flex items-center gap-1.5">
+                    <BookOpen className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                    MISSION BRIEFING &amp; HOW TO PLAY (TAPE 01: DEAD SIGNAL AT SEDNA)
+                  </span>
+                  {showBriefing ? (
+                    <ChevronUp className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                  ) : (
+                    <ChevronDown className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                  )}
+                </button>
+
+                {showBriefing && (
+                  <div className="p-3.5 space-y-2.5 text-xs leading-relaxed">
+                    <p>
+                      <strong className={zineMode ? 'text-stone-950' : 'text-amber-300'}>
+                        YEAR 2436 // FOUR LIGHT-WEEKS PAST{' '}
+                        <a
+                          href="/centia/star-systems/"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="underline decoration-dotted hover:text-cyan-300"
+                        >
+                          BETA AQUILA
+                        </a>
+                        :
+                      </strong>{' '}
+                      You command a 4-specialist{' '}
+                      <a
+                        href="/centia/politics/"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="underline decoration-dotted text-cyan-400 hover:text-cyan-300"
+                      >
+                        Poly Solar Foundation
+                      </a>{' '}
+                      crew aboard the{' '}
+                      <a
+                        href="/centia/technology/starships/"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="underline decoration-dotted text-cyan-400 hover:text-cyan-300"
+                      >
+                        Eclipse-class cruiser
+                      </a>{' '}
+                      <a
+                        href="/regulum/adventures/sednarendezvous/"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="underline decoration-dotted text-amber-300 hover:text-amber-200 italic"
+                      >
+                        E.S. Icarus
+                      </a>{' '}
+                      (
+                      <a
+                        href="/centia/races/krane/"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="font-bold underline decoration-dotted text-cyan-400 hover:text-cyan-300"
+                      >
+                        Krane
+                      </a>{' '}
+                      Breacher,{' '}
+                      <a
+                        href="/centia/races/eebek/"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="font-bold underline decoration-dotted text-cyan-400 hover:text-cyan-300"
+                      >
+                        Eebek
+                      </a>{' '}
+                      4-Armed Engineer,{' '}
+                      <a
+                        href="/centia/races/fenbin/"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="font-bold underline decoration-dotted text-cyan-400 hover:text-cyan-300"
+                      >
+                        Fenbin
+                      </a>{' '}
+                      Exo-Scout, and{' '}
+                      <a
+                        href="/centia/races/human/"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="font-bold underline decoration-dotted text-cyan-400 hover:text-cyan-300"
+                      >
+                        Human
+                      </a>{' '}
+                      Pilot/Medic). Milmoth Sector Command just transmitted a Flash Override: survey ship{' '}
+                      <em>E.S. Racine</em> and escort <em>L.C.M.S. Condor</em> are 14 days overdue. Find out
+                      what happened—and bring your crew home alive.
+                    </p>
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11px]">
+                      <div
+                        className={`p-2 rounded border ${
+                          zineMode ? 'bg-white border-stone-300' : 'bg-slate-900/70 border-slate-800'
+                        }`}
+                      >
+                        <div className="font-bold text-amber-400">1. ZERO-FUDGE 1:100sd</div>
+                        <p className="mt-0.5 opacity-90">
+                          Click a tactical action below or type any custom 1988 stunt. Roll ≤ skill % to
+                          succeed; doubles under skill = Critical Triumph.
+                        </p>
+                      </div>
+                      <div
+                        className={`p-2 rounded border ${
+                          zineMode ? 'bg-white border-stone-300' : 'bg-slate-900/70 border-slate-800'
+                        }`}
+                      >
+                        <div className="font-bold text-cyan-400">2. LIMB TRAUMA &amp; O<sub>2</sub></div>
+                        <p className="mt-0.5 opacity-90">
+                          No hit-point pools: failures trigger 1:10sd body-segment hits (-20% Grazed,
+                          2nd hit = Crippled) and burn your ship&apos;s O<sub>2</sub> clock.
+                        </p>
+                      </div>
+                      <div
+                        className={`p-2 rounded border ${
+                          zineMode ? 'bg-white border-stone-300' : 'bg-slate-900/70 border-slate-800'
+                        }`}
+                      >
+                        <div className="font-bold text-emerald-400">3. SOLO OR 4-PLAYER CO-OP</div>
+                        <p className="mt-0.5 opacity-90">
+                          Play solo commanding all 4 specialists, or share your 4-letter{' '}
+                          <strong>CO-OP</strong> code so up to 3 friends can board live.
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* Story & Deterministic Roll Feed */}
+              <div
+                className={`flex-1 rounded-xl border p-4 overflow-y-auto space-y-4 max-h-[60vh] ${
+                  zineMode
+                    ? 'bg-stone-50 border-stone-400'
+                    : 'bg-slate-950/90 border-amber-500/25 shadow-inner'
+                }`}
+              >
+                {(session?.recentHistory || []).map((entry, idx) => (
+                  <article
+                    key={`${entry.turn}-${idx}`}
+                    className={`rounded-lg border p-3 space-y-2 ${
+                      entry.outcome === 'FAIL'
+                        ? zineMode
+                          ? 'bg-red-50 border-red-300'
+                          : 'bg-red-950/20 border-red-500/30'
+                        : entry.outcome === 'CRIT_TRIUMPH'
+                          ? zineMode
+                            ? 'bg-emerald-50 border-emerald-400'
+                            : 'bg-emerald-950/25 border-emerald-500/40'
+                          : zineMode
+                            ? 'bg-white border-stone-300'
+                            : 'bg-slate-900/70 border-slate-800'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2 flex-wrap text-[10px]">
+                      <span className="font-bold text-amber-400">
+                        TURN {entry.turn} • {entry.actorLabel} — {entry.actionLabel}
+                      </span>
+                      <span
+                        className={`px-2 py-0.5 rounded font-bold ${
+                          entry.outcome === 'FAIL'
+                            ? 'bg-red-500/20 text-red-300'
+                            : entry.outcome === 'PASS' || entry.outcome === 'CRIT_TRIUMPH'
+                              ? 'bg-emerald-500/20 text-emerald-300'
+                              : 'bg-cyan-500/20 text-cyan-300'
+                        }`}
+                      >
+                        {entry.telemetrySummary}
+                      </span>
+                    </div>
+
+                    <p className={`text-xs sm:text-sm leading-relaxed whitespace-pre-line ${zineMode ? 'text-stone-800' : 'text-amber-50/95'}`}>
+                      {entry.motherNarration}
+                    </p>
+
+                    {entry.mathAudit && <MathAuditPanel mathAudit={entry.mathAudit} compact />}
+                  </article>
+                ))}
+
+                {busy && (
+                  <div
+                    className={`rounded-lg border p-3.5 space-y-2.5 animate-pulse ${
+                      zineMode
+                        ? 'bg-amber-50 border-stone-500 text-stone-900'
+                        : 'bg-amber-500/10 border-amber-400/50 text-amber-200'
+                    }`}
+                    role="status"
+                    aria-live="polite"
+                    data-testid="dice-rolling-indicator"
+                  >
+                    <div className="flex items-center justify-between gap-3 flex-wrap">
+                      <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider">
+                        <Dices className="w-4 h-4 text-amber-400 animate-spin" aria-hidden="true" />
+                        <span>
+                          ROLLING 1:100sd VIA <span className="normal-case">theEngine</span> • MOTHER TRANSMITTING...
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-1.5 font-mono">
+                        <span
+                          className={`inline-flex items-center justify-center w-7 h-7 rounded border text-sm font-black ${
+                            zineMode
+                              ? 'bg-stone-900 text-amber-300 border-stone-700'
+                              : 'bg-slate-950 text-amber-300 border-amber-400/60 shadow-[0_0_8px_rgba(251,191,36,0.35)]'
+                          }`}
+                        >
+                          {rollingDigits[0]}
+                        </span>
+                        <span
+                          className={`inline-flex items-center justify-center w-7 h-7 rounded border text-sm font-black ${
+                            zineMode
+                              ? 'bg-stone-900 text-cyan-300 border-stone-700'
+                              : 'bg-slate-950 text-cyan-300 border-cyan-400/60 shadow-[0_0_8px_rgba(34,211,238,0.35)]'
+                          }`}
+                        >
+                          {rollingDigits[1]}
+                        </span>
+                      </div>
+                    </div>
+                    {rollingActionLabel && (
+                      <div className={`text-[11px] truncate ${zineMode ? 'text-stone-700' : 'text-amber-100/80'}`}>
+                        &gt; {rollingActionLabel}
+                      </div>
+                    )}
+                  </div>
+                )}
+                <div ref={feedEndRef} />
+              </div>
+
+              {checkoutBanner && (
+                <div className="p-2.5 rounded-lg border border-emerald-500/50 bg-emerald-950/40 text-xs text-emerald-200 flex items-center justify-between gap-2">
+                  <span>{checkoutBanner}</span>
+                  <button
+                    type="button"
+                    onClick={() => setCheckoutBanner('')}
+                    className="text-emerald-400 hover:text-white text-[10px] cursor-pointer"
+                  >
+                    DISMISS
+                  </button>
+                </div>
+              )}
+
+              {error && (
+                <div className="p-2.5 rounded-lg border border-red-500/50 bg-red-950/40 text-xs text-red-200 flex items-center gap-2">
+                  <AlertTriangle className="w-4 h-4 shrink-0" />
+                  <span>{error}</span>
+                </div>
+              )}
+
+              {/* Command Deck: 3 Tactical Buttons + Freeform Stunt Input */}
+              <div
+                className={`rounded-xl border p-3.5 space-y-3 ${
+                  zineMode ? 'bg-stone-100 border-stone-400' : 'bg-slate-950 border-amber-500/30'
+                }`}
+              >
+                {session?.status === 'PAYWALL_SIDE_A' ? (
+                  <button
+                    type="button"
+                    onClick={() => setShowSideFlip(true)}
+                    className="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs uppercase tracking-widest cursor-pointer"
+                  >
+                    ▶ FLIP CASSETTE TO SIDE B (UNLOCK ACT II &amp; III FREE)
+                  </button>
+                ) : ['VICTORY', 'SURVIVED', 'LOST'].includes(session?.status) ? (
+                  <button
+                    type="button"
+                    onClick={() => setShowObituary(true)}
+                    className="w-full py-3 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs uppercase tracking-widest cursor-pointer"
+                  >
+                    OPEN 1988 DOT-MATRIX MISSION LOG &amp; SOCIAL SHARE CARD
+                  </button>
+                ) : (
+                  <>
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                      {(session?.suggestedActions || []).map((action) => {
+                        const { effective, limbPenalty } = computeLocalEffectivePct(session?.crew, action);
+                        return (
+                          <button
+                            key={action.id || action.label}
+                            type="button"
+                            disabled={busy}
+                            onClick={() => handleActionButton(action)}
+                            data-testid={`tactical-btn-${action.id}`}
+                            className={`p-2.5 rounded-lg border text-left transition-all cursor-pointer disabled:opacity-50 ${
+                              zineMode
+                                ? 'bg-white border-stone-400 hover:bg-stone-900 hover:text-white'
+                                : 'bg-slate-900/90 border-amber-500/35 hover:border-amber-400 hover:bg-amber-500/10 text-amber-100'
+                            }`}
+                          >
+                            <div className="text-[11px] font-bold leading-snug">{action.label}</div>
+                            <div className="mt-1.5 flex items-center justify-between text-[10px]">
+                              <span className="uppercase text-cyan-400">{action.skillKey}</span>
+                              <span className={`font-bold ${limbPenalty < 0 ? 'text-amber-400' : 'text-emerald-400'}`}>
+                                {effective}%{limbPenalty < 0 ? ` (${limbPenalty}%)` : ''}
+                              </span>
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    <form onSubmit={handleFreeformSubmit} className="flex items-center gap-2">
+                      <input
+                        type="text"
+                        value={stuntText}
+                        onChange={(e) => setStuntText(e.target.value)}
+                        disabled={busy}
+                        placeholder={`> Custom 1988 stunt as ${selectedSlot.toUpperCase()}...`}
+                        className={`flex-1 px-3 py-2 rounded-lg border text-xs focus:outline-none ${
+                          zineMode
+                            ? 'bg-white border-stone-400 text-stone-900 placeholder:text-stone-500'
+                            : 'bg-slate-900 border-slate-700 text-amber-100 placeholder:text-slate-500 focus:border-amber-400'
+                        }`}
+                      />
+                      <button
+                        type="submit"
+                        disabled={busy || !stuntText.trim()}
+                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs cursor-pointer disabled:opacity-40"
+                      >
+                        <Send className="w-3.5 h-3.5" aria-hidden="true" />
+                        {busy ? 'ROLLING...' : 'EXECUTE'}
+                      </button>
+                    </form>
+                  </>
+                )}
+              </div>
+            </>
+          )}
+        </section>
+
+        {/* RIGHT (38% / 5 cols): CREW HUD, 6-ZONE WIREFRAME, & CO-OP JOIN */}
+        <aside className="lg:col-span-5 xl:col-span-4 space-y-3">
+          <CrewHudPanel
+            crew={session?.crew}
+            selectedSlot={selectedSlot}
+            onSelectSlot={setSelectedSlot}
+            currentUid={user?.uid || auth?.currentUser?.uid}
+            zineMode={zineMode}
+          />
+
+          {/* Drop-In Co-op Join Box */}
+          <form
+            onSubmit={handleJoinCodeSubmit}
+            className={`rounded-xl border p-3 space-y-2 ${
+              zineMode ? 'bg-stone-100 border-stone-400' : 'bg-slate-950/90 border-slate-800'
+            }`}
+          >
+            <div className="text-[10px] font-bold uppercase tracking-wider text-cyan-400">
+              Drop-In Co-op (Join Friend&apos;s Ship)
+            </div>
+            <p className={`text-[10px] ${zineMode ? 'text-stone-600' : 'text-slate-400'}`}>
+              Type the 4-letter ship code (e.g. ICRS). Do not paste a URL.
+            </p>
+            <div className="flex items-center gap-2">
+              <input
+                type="text"
+                value={joinCodeInput}
+                onChange={(e) => handleJoinCodeChange(e.target.value)}
+                onPaste={(e) => {
+                  const pasted = e.clipboardData?.getData('text') || '';
+                  if (/^https?:\/\//i.test(pasted.trim()) || /[/.:?]/.test(pasted.trim())) {
+                    e.preventDefault();
+                    setJoinInputWarning('URLs are not accepted — type only the 4-letter ship code (e.g. ICRS).');
+                  }
+                }}
+                placeholder="4-LETTER CODE"
+                aria-label="4-letter Co-op ship code"
+                data-testid="coop-join-input"
+                className={`w-36 px-2.5 py-1.5 rounded border text-xs uppercase tracking-widest ${
+                  zineMode ? 'bg-white border-stone-400 text-stone-900' : 'bg-slate-900 border-slate-700 text-amber-200'
+                }`}
+              />
+              <button
+                type="submit"
+                disabled={busy || joinCodeInput.trim().length !== 4}
+                className="px-3 py-1.5 rounded bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-[11px] cursor-pointer disabled:opacity-40"
+              >
+                BOARD SHIP
+              </button>
+            </div>
+            {joinInputWarning && (
+              <p className="text-[10px] text-amber-400" role="alert" data-testid="coop-join-warning">
+                {joinInputWarning}
+              </p>
+            )}
+          </form>
+        </aside>
+      </main>
+
+      <SideFlipPaywallModal
+        open={showSideFlip}
+        isAnonymous={isAnonymous}
+        unlocking={unlocking}
+        error={unlockError}
+        onSignInAndUnlock={handleSignInAndUnlock}
+        onStartCheckout={handleStartCheckout}
+        onClose={() => setShowSideFlip(false)}
+      />
+
+      <DotMatrixObituaryModal
+        open={showObituary}
+        session={session}
+        onClose={() => setShowObituary(false)}
+      />
+    </div>
+  );
+}

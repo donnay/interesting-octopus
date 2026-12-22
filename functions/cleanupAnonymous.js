@@ -250,6 +250,25 @@ async function cleanupAnonymousRecords(db, authClient, options = {}) {
     return data.ownerId || null;
   });
 
+  // Also purge expired Digital Tape anonymous sessions & 4-letter join codes
+  let expiredTapeDocsDeleted = 0;
+  if (typeof db.collection === "function") {
+    for (const colName of ["tapeSessions", "tapeJoinCodes"]) {
+      try {
+        const colRef = db.collection(colName);
+        if (colRef && typeof colRef.where === "function") {
+          const expiredSnap = await colRef.where("expiresAtMs", "<", nowMs).get();
+          for (const d of expiredSnap.docs || []) {
+            operations.push({ type: "delete", ref: d.ref });
+            expiredTapeDocsDeleted += 1;
+          }
+        }
+      } catch {
+        // Ignore in minimal mock Firestore environments
+      }
+    }
+  }
+
   // Commit in bounded WriteBatches (<= 400 mutations per batch)
   for (let i = 0; i < operations.length; i += MAX_BATCH_OPS) {
     const slice = operations.slice(i, i + MAX_BATCH_OPS);
@@ -281,6 +300,7 @@ async function cleanupAnonymousRecords(db, authClient, options = {}) {
     anonymousUsersDetected: anonymousUids.size,
     softDeletedCount,
     hardDeletedCount,
+    expiredTapeDocsDeleted,
     alreadySoftDeletedCount,
     skippedActiveCount,
     breakdown

@@ -18,7 +18,8 @@ hideCanonPrintBar: true
       Non-Canon Mini-Adventure Aid &bull; Tape 01 Companion Kit
     </strong>
     <div class="machina-callout-actions">
-      <a href="/downloads/GENESIS-Tape-01-Dead-Signal-at-Sedna-Zine.pdf" class="machina-callout-btn" download>DOWNLOAD ZINE PDF &darr;</a>
+      <a href="/tapes/tape-01" class="machina-callout-btn">&#9654; PLAY DIGITAL TAPE 01 FREE</a>
+      <a href="/downloads/GENESIS-Tape-01-Dead-Signal-at-Sedna-Zine.pdf" class="machina-callout-btn machina-callout-btn-secondary" download>DOWNLOAD ZINE PDF &darr;</a>
       <a href="/downloads/GENESIS-Tape-01-Retail-Cassette-J-Card.pdf" class="machina-callout-btn machina-callout-btn-secondary" download>CASSETTE J-CARD PDF</a>
       <a href="/play/" class="machina-callout-btn machina-callout-btn-secondary">MOTHER OS DICE DECK &rarr;</a>
     </div>

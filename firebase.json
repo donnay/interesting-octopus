@@ -87,7 +87,7 @@
           ]
         },
         {
-          "source": "@(machina/index.html|machina/**/*.html|/machina|/machina/**)",
+          "source": "@(machina/index.html|machina/**/*.html|/machina|/machina/**|/tapes|/tapes/**)",
           "headers": [
             {
               "key": "Cache-Control",
@@ -409,6 +409,34 @@
         {
           "source": "/machina/share/**",
           "function": "characterShareMeta"
+        },
+        {
+          "source": "/api/stripe/**",
+          "function": "stripeBilling"
+        },
+        {
+          "source": "/api/tape/**",
+          "function": "tapeOrchestrator"
+        },
+        {
+          "source": "/share/tape-image/**",
+          "function": "tapeOrchestrator"
+        },
+        {
+          "source": "/share/tape/**",
+          "function": "tapeOrchestrator"
+        },
+        {
+          "source": "/tapes",
+          "destination": "/machina/tapes/index.html"
+        },
+        {
+          "source": "/tapes/tape-01",
+          "destination": "/machina/tapes/tape-01/index.html"
+        },
+        {
+          "source": "/tapes/**",
+          "destination": "/machina/index.html"
         },
         {
           "source": "/machina/**",
