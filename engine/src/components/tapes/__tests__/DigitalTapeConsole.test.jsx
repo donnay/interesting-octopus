@@ -84,7 +84,22 @@ describe('DigitalTapeConsole', () => {
     // 6-zone wireframe present
     expect(screen.getByTestId('limb-wireframe-svg')).toBeTruthy();
 
-    // Theme toggle works
+    // O2 meter is always visible (not hidden on mobile)
+    const o2Meter = screen.getByTestId('o2-meter');
+    expect(o2Meter.textContent).toContain('22/24');
+    expect(o2Meter.className).not.toContain('hidden');
+
+    // Mobile bottom action bar renders all 5 quick actions
+    const mobileNav = screen.getByTestId('tape-mobile-nav');
+    expect(mobileNav.textContent).toContain('Deck');
+    expect(mobileNav.textContent).toContain('Crew');
+    expect(mobileNav.textContent).toContain('Co-op');
+    expect(mobileNav.textContent).toContain('Log');
+    expect(mobileNav.textContent).toContain('Menu');
+
+    // Grouped Deck Settings menu contains Theme toggle and exactly ONE Billing button
+    fireEvent.click(screen.getByTestId('deck-menu-btn'));
+    expect(screen.getAllByTestId('billing-portal-btn')).toHaveLength(1);
     const themeBtn = screen.getByTestId('theme-toggle-btn');
     fireEvent.click(themeBtn);
     expect(themeBtn.textContent).toContain('CRT AMBER');

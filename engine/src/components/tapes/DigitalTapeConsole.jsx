@@ -22,7 +22,11 @@ import {
   ChevronUp,
   Share2,
   Dices,
-  CreditCard
+  CreditCard,
+  SlidersHorizontal,
+  Terminal,
+  HeartPulse,
+  X
 } from 'lucide-react';
 import { auth, db } from '../../firebase';
 import { useAuth } from '../../context/AuthContext';
@@ -86,6 +90,8 @@ export default function DigitalTapeConsole({
   const [showBriefing, setShowBriefing] = useState(true);
   const [showSideFlip, setShowSideFlip] = useState(false);
   const [showObituary, setShowObituary] = useState(false);
+  const [mobileTab, setMobileTab] = useState('deck'); // 'deck' | 'crew' | 'coop'
+  const [showDeckMenu, setShowDeckMenu] = useState(false);
   const [unlocking, setUnlocking] = useState(false);
   const [unlockError, setUnlockError] = useState('');
   const [checkoutBanner, setCheckoutBanner] = useState(() => {
@@ -103,6 +109,8 @@ export default function DigitalTapeConsole({
   });
 
   const feedEndRef = useRef(null);
+  const deckMenuRef = useRef(null);
+  const deckMenuPanelRef = useRef(null);
   const activeTapeId = tapeSlug || 'tape_01_sedna';
 
   const getBearerToken = useCallback(async () => {
@@ -250,6 +258,28 @@ export default function DigitalTapeConsole({
     );
     return () => unsub();
   }, [session?.sessionId, initialSessionOverride, searchParams]);
+
+  // Dismiss grouped Deck Settings menu on Escape or outside click
+  useEffect(() => {
+    if (!showDeckMenu) return undefined;
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') setShowDeckMenu(false);
+    };
+    const handlePointerDown = (e) => {
+      const inTrigger = deckMenuRef.current && deckMenuRef.current.contains(e.target);
+      const inPanel = deckMenuPanelRef.current && deckMenuPanelRef.current.contains(e.target);
+      const inMobileBtn = e.target.closest?.('[data-testid="mobile-nav-menu"]');
+      if (!inTrigger && !inPanel && !inMobileBtn) {
+        setShowDeckMenu(false);
+      }
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    document.addEventListener('mousedown', handlePointerDown);
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+      document.removeEventListener('mousedown', handlePointerDown);
+    };
+  }, [showDeckMenu]);
 
   // Animate spinning 1:100sd LED dice digits while a turn is resolving
   useEffect(() => {
@@ -480,60 +510,155 @@ export default function DigitalTapeConsole({
 
   const isAnonymous = !user || user.isAnonymous;
   const o2Pct = session ? Math.round((session.oxygenRemaining / Math.max(1, session.maxOxygenTicks)) * 100) : 100;
+  const hasCrewTrauma = Object.values(session?.crew || {}).some((member) =>
+    Object.values(member?.limbs || {}).some((st) => st === 'GRAZED' || st === 'CRIPPLED')
+  );
   const shellClass = zineMode
     ? 'bg-stone-200 text-stone-900'
     : 'bg-[#070b14] text-amber-100';
+
+  const renderDeckSettingsItems = (onItemDone) => (
+    <div className="space-y-1">
+      <button
+        type="button"
+        role="menuitem"
+        onClick={() => {
+          setZineMode((z) => !z);
+          onItemDone?.();
+        }}
+        data-testid="theme-toggle-btn"
+        className={`w-full flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-xs font-bold cursor-pointer transition-colors ${
+          zineMode
+            ? 'hover:bg-stone-200 text-stone-900'
+            : 'hover:bg-slate-800 text-amber-100'
+        }`}
+      >
+        <span className="flex items-center gap-2">
+          {zineMode ? <Monitor className="w-3.5 h-3.5" aria-hidden="true" /> : <Sun className="w-3.5 h-3.5" aria-hidden="true" />}
+          {zineMode ? 'CRT AMBER' : 'ZINE INK'}
+        </span>
+        <span className={`text-[10px] ${zineMode ? 'text-stone-500' : 'text-slate-400'}`}>DISPLAY</span>
+      </button>
+
+      <button
+        type="button"
+        role="menuitem"
+        onClick={() => {
+          audio.toggleAudio();
+        }}
+        data-testid="sfx-toggle-btn"
+        className={`w-full flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-xs font-bold cursor-pointer transition-colors ${
+          zineMode
+            ? 'hover:bg-stone-200 text-stone-900'
+            : 'hover:bg-slate-800 text-amber-100'
+        }`}
+      >
+        <span className="flex items-center gap-2">
+          {audio.enabled ? <Volume2 className="w-3.5 h-3.5 text-emerald-400" aria-hidden="true" /> : <VolumeX className="w-3.5 h-3.5 text-slate-400" aria-hidden="true" />}
+          Audio SFX
+        </span>
+        <span className={`text-[10px] font-bold ${audio.enabled ? 'text-emerald-400' : 'text-slate-400'}`}>
+          {audio.enabled ? 'ON' : 'OFF'}
+        </span>
+      </button>
+
+      {onOpenGeminiKey && (
+        <button
+          type="button"
+          role="menuitem"
+          onClick={() => {
+            setShowDeckMenu(false);
+            onOpenGeminiKey();
+          }}
+          className={`w-full flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-xs font-bold cursor-pointer transition-colors ${
+            zineMode
+              ? 'hover:bg-stone-200 text-stone-900'
+              : 'hover:bg-slate-800 text-amber-100'
+          }`}
+          title="Optional BYOK Gemini API key for unlimited playtesting"
+        >
+          <span className="flex items-center gap-2">
+            <KeyRound className={`w-3.5 h-3.5 ${byokKey ? 'text-purple-400' : 'text-slate-400'}`} aria-hidden="true" />
+            Gemini API Key
+          </span>
+          <span className={`text-[10px] font-bold ${byokKey ? 'text-purple-400' : 'text-slate-400'}`}>
+            {byokKey ? 'BYOK ON' : 'BYOK'}
+          </span>
+        </button>
+      )}
+
+      {!isAnonymous && (
+        <button
+          type="button"
+          role="menuitem"
+          onClick={() => {
+            setShowDeckMenu(false);
+            handleOpenBillingPortal();
+          }}
+          data-testid="billing-portal-btn"
+          title="Manage Stripe subscription or invoices"
+          className={`w-full flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-xs font-bold cursor-pointer transition-colors ${
+            zineMode
+              ? 'hover:bg-stone-200 text-stone-900'
+              : 'hover:bg-slate-800 text-amber-100'
+          }`}
+        >
+          <span className="flex items-center gap-2">
+            <CreditCard className="w-3.5 h-3.5 text-cyan-400" aria-hidden="true" />
+            Billing &amp; Plan
+          </span>
+          <span className={`text-[10px] ${zineMode ? 'text-stone-500' : 'text-slate-400'}`}>STRIPE</span>
+        </button>
+      )}
+    </div>
+  );
 
   return (
     <div className={`min-h-screen flex flex-col font-mono ${shellClass}`} data-testid="digital-tape-console">
       {/* 1. TOP CASSETTE DECK BAR */}
       <header
-        className={`sticky top-0 z-30 border-b px-3 py-2 flex items-center justify-between gap-2 flex-wrap ${
+        className={`sticky top-0 z-30 border-b px-3 py-2 flex items-center justify-between gap-2 ${
           zineMode
             ? 'bg-stone-100 border-stone-400 text-stone-900'
             : 'bg-slate-950/95 border-amber-500/30 text-amber-200 backdrop-blur'
         }`}
       >
-        <div className="flex items-center gap-2.5 min-w-0">
+        <div className="flex items-center gap-2 min-w-0 flex-1">
           <a
             href="/machina/"
-            className={`inline-flex items-center gap-1 text-[11px] px-2 py-1 rounded border ${
+            aria-label="Back to Genesis"
+            className={`inline-flex items-center gap-1 text-[11px] px-2 py-1 rounded border shrink-0 ${
               zineMode
                 ? 'border-stone-400 text-stone-700 hover:bg-stone-200'
                 : 'border-slate-700 text-slate-400 hover:text-amber-200 hover:border-amber-500/40'
             }`}
           >
             <ArrowLeft className="w-3 h-3" aria-hidden="true" />
-            GENESIS
+            <span className="hidden sm:inline">GENESIS</span>
           </a>
+
           <div className="flex items-center gap-1.5 min-w-0">
             <Disc className="w-4 h-4 text-amber-400 shrink-0" aria-hidden="true" />
             <span className="font-bold text-xs tracking-wider truncate">
-              TAPE 01 [{(session?.currentAct || 1) >= 2 ? `SIDE B • ACT ${session.currentAct}` : 'SIDE A • ACT 1'}]
+              <span className="sm:hidden">
+                TAPE 01 • {(session?.currentAct || 1) >= 2 ? `B${session.currentAct}` : 'A1'}
+              </span>
+              <span className="hidden sm:inline">
+                TAPE 01 [{(session?.currentAct || 1) >= 2 ? `SIDE B • ACT ${session.currentAct}` : 'SIDE A • ACT 1'}]
+              </span>
             </span>
           </div>
-          {!isAnonymous && (
-            <button
-              type="button"
-              onClick={handleOpenBillingPortal}
-              title="Manage Stripe subscription or invoices"
-              className={`inline-flex items-center gap-1 px-2 py-1 rounded border text-[10px] cursor-pointer ${
-                zineMode
-                  ? 'bg-white border-stone-400 text-stone-700'
-                  : 'bg-slate-900 border-slate-700 text-slate-300 hover:border-amber-500/40'
-              }`}
-            >
-              <CreditCard className="w-3 h-3" aria-hidden="true" />
-              BILLING
-            </button>
-          )}
 
           {session && (
-            <div className="hidden sm:flex items-center gap-1.5 text-[10px]">
-              <span className="text-cyan-400 font-bold">
+            <div
+              data-testid="o2-meter"
+              className="flex items-center gap-1.5 text-[10px] ml-auto lg:ml-2 shrink-0"
+              title={`Ship Oxygen Remaining: ${session.oxygenRemaining} of ${session.maxOxygenTicks} ticks`}
+            >
+              <span className={`font-bold ${o2Pct <= 25 ? 'text-red-400' : 'text-cyan-400'}`}>
                 O<sub>2</sub>: {session.oxygenRemaining}/{session.maxOxygenTicks}
               </span>
-              <div className="w-20 h-2 rounded-full bg-slate-800 overflow-hidden border border-slate-700">
+              <div className="w-12 sm:w-20 h-2 rounded-full bg-slate-800 overflow-hidden border border-slate-700">
                 <div
                   className={`h-full transition-all ${o2Pct <= 25 ? 'bg-red-500' : o2Pct <= 50 ? 'bg-amber-400' : 'bg-emerald-400'}`}
                   style={{ width: `${o2Pct}%` }}
@@ -543,99 +668,44 @@ export default function DigitalTapeConsole({
           )}
         </div>
 
-        <div className="flex items-center gap-1.5 flex-wrap">
+        {/* Desktop Grouped Controls (mobile uses the fixed bottom action bar) */}
+        <div className="hidden lg:flex items-center gap-2 shrink-0">
           {session?.shipJoinCode && (
-            <div className="inline-flex items-center gap-1">
+            <div
+              className={`inline-flex items-center rounded border overflow-hidden ${
+                zineMode ? 'bg-white border-stone-400' : 'bg-cyan-950/40 border-cyan-500/40'
+              }`}
+            >
               <button
                 type="button"
                 onClick={handleCopyInvite}
                 title="Copy 4-letter Co-op ship code"
-                className={`inline-flex items-center gap-1 px-2 py-1 rounded border text-[10px] font-bold cursor-pointer ${
+                className={`inline-flex items-center gap-1 px-2 py-1 text-[10px] font-bold cursor-pointer ${
                   zineMode
-                    ? 'bg-white border-stone-400 text-stone-900'
-                    : 'bg-cyan-950/50 border-cyan-500/40 text-cyan-300 hover:bg-cyan-900/50'
+                    ? 'text-stone-900 hover:bg-stone-200'
+                    : 'text-cyan-300 hover:bg-cyan-900/50'
                 }`}
               >
                 <Users className="w-3 h-3" aria-hidden="true" />
                 CO-OP: {session.shipJoinCode}
                 {copiedCode ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
               </button>
+              <span className={`w-px h-4 ${zineMode ? 'bg-stone-300' : 'bg-cyan-500/30'}`} aria-hidden="true" />
               <button
                 type="button"
                 onClick={handleShareInviteLink}
                 title="Share or copy direct Co-op invite link"
                 data-testid="coop-share-link-btn"
-                className={`inline-flex items-center gap-1 px-2 py-1 rounded border text-[10px] font-bold cursor-pointer ${
+                className={`inline-flex items-center gap-1 px-2 py-1 text-[10px] font-bold cursor-pointer ${
                   zineMode
-                    ? 'bg-white border-stone-400 text-stone-900 hover:bg-stone-200'
-                    : 'bg-slate-900 border-cyan-500/35 text-cyan-200 hover:bg-cyan-950/60'
+                    ? 'text-stone-800 hover:bg-stone-200'
+                    : 'text-cyan-200 hover:bg-cyan-900/50'
                 }`}
               >
                 {copiedLink ? <Check className="w-3 h-3 text-emerald-400" /> : <Share2 className="w-3 h-3" />}
-                <span>{copiedLink ? 'LINK COPIED' : 'SHARE LINK'}</span>
+                <span>{copiedLink ? 'COPIED' : 'SHARE'}</span>
               </button>
             </div>
-          )}
-
-          <button
-            type="button"
-            onClick={() => setZineMode((z) => !z)}
-            data-testid="theme-toggle-btn"
-            className={`inline-flex items-center gap-1 px-2 py-1 rounded border text-[10px] cursor-pointer ${
-              zineMode ? 'bg-stone-900 text-stone-100 border-stone-900' : 'bg-slate-900 border-slate-700 text-amber-200'
-            }`}
-          >
-            {zineMode ? <Monitor className="w-3 h-3" /> : <Sun className="w-3 h-3" />}
-            {zineMode ? 'CRT AMBER' : 'ZINE INK'}
-          </button>
-
-          <button
-            type="button"
-            onClick={audio.toggleAudio}
-            className={`inline-flex items-center gap-1 px-2 py-1 rounded border text-[10px] cursor-pointer ${
-              audio.enabled
-                ? 'bg-emerald-950/60 border-emerald-500/50 text-emerald-300'
-                : zineMode
-                  ? 'bg-white border-stone-400 text-stone-700'
-                  : 'bg-slate-900 border-slate-700 text-slate-400'
-            }`}
-          >
-            {audio.enabled ? <Volume2 className="w-3 h-3" /> : <VolumeX className="w-3 h-3" />}
-            SFX
-          </button>
-
-          {onOpenGeminiKey && (
-            <button
-              type="button"
-              onClick={onOpenGeminiKey}
-              className={`inline-flex items-center gap-1 px-2 py-1 rounded border text-[10px] cursor-pointer ${
-                byokKey
-                  ? 'bg-purple-950/60 border-purple-500/50 text-purple-300'
-                  : zineMode
-                    ? 'bg-white border-stone-400 text-stone-700'
-                    : 'bg-slate-900 border-slate-700 text-slate-400'
-              }`}
-              title="Optional BYOK Gemini API key for unlimited playtesting"
-            >
-              <KeyRound className="w-3 h-3" />
-              {byokKey ? 'BYOK ON' : 'BYOK'}
-            </button>
-          )}
-
-          {!isAnonymous && (
-            <button
-              type="button"
-              onClick={handleOpenBillingPortal}
-              title="Manage Stripe subscription or invoices"
-              className={`inline-flex items-center gap-1 px-2 py-1 rounded border text-[10px] cursor-pointer ${
-                zineMode
-                  ? 'bg-white border-stone-400 text-stone-700'
-                  : 'bg-slate-900 border-slate-700 text-slate-300 hover:border-amber-500/40'
-              }`}
-            >
-              <CreditCard className="w-3 h-3" aria-hidden="true" />
-              BILLING
-            </button>
           )}
 
           {session && (
@@ -643,23 +713,47 @@ export default function DigitalTapeConsole({
               type="button"
               onClick={() => setShowObituary(true)}
               data-testid="open-obituary-btn"
-              className={`inline-flex items-center gap-1 px-2 py-1 rounded border text-[10px] font-bold cursor-pointer ${
+              className={`inline-flex items-center gap-1 px-2.5 py-1 rounded border text-[10px] font-bold cursor-pointer ${
                 zineMode
                   ? 'bg-amber-200 border-stone-500 text-stone-900'
                   : 'bg-amber-500/15 border-amber-500/40 text-amber-300 hover:bg-amber-500/25'
               }`}
             >
-              <FileText className="w-3 h-3" />
+              <FileText className="w-3 h-3" aria-hidden="true" />
               LOG / SHARE
             </button>
           )}
+
+          <div className="relative" ref={deckMenuRef}>
+            <button
+              type="button"
+              onClick={() => setShowDeckMenu((open) => !open)}
+              aria-expanded={showDeckMenu}
+              aria-haspopup="menu"
+              data-testid="deck-menu-btn"
+              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded border text-[10px] font-bold cursor-pointer ${
+                showDeckMenu
+                  ? zineMode
+                    ? 'bg-stone-900 text-stone-100 border-stone-900'
+                    : 'bg-amber-500/20 border-amber-400 text-amber-200'
+                  : zineMode
+                    ? 'bg-white border-stone-400 text-stone-800 hover:bg-stone-200'
+                    : 'bg-slate-900 border-slate-700 text-slate-200 hover:border-amber-500/40'
+              }`}
+            >
+              <SlidersHorizontal className="w-3 h-3" aria-hidden="true" />
+              <span>DECK</span>
+            </button>
+          </div>
         </div>
       </header>
 
       {/* MAIN TWO-COLUMN CRT CONSOLE */}
-      <main className="flex-1 max-w-7xl w-full mx-auto p-3 sm:p-4 grid grid-cols-1 lg:grid-cols-12 gap-4">
+      <main className="flex-1 max-w-7xl w-full mx-auto p-3 sm:p-4 pb-24 lg:pb-4 grid grid-cols-1 lg:grid-cols-12 gap-4">
         {/* LEFT (62% / 7 cols): TELEMETRY & MOTHER STORY FEED + COMMAND DECK */}
-        <section className="lg:col-span-7 xl:col-span-8 flex flex-col gap-3 min-h-[70vh]">
+        <section
+          className={`${mobileTab === 'deck' ? 'flex' : 'hidden'} lg:flex lg:col-span-7 xl:col-span-8 flex-col gap-3 min-h-[70vh]`}
+        >
           {initializing ? (
             <div className="flex-1 rounded-xl border border-amber-500/30 bg-slate-950/80 p-8 flex flex-col items-center justify-center gap-3 text-center">
               <Radio className="w-8 h-8 text-amber-400 animate-pulse" />
@@ -1021,63 +1115,278 @@ export default function DigitalTapeConsole({
         </section>
 
         {/* RIGHT (38% / 5 cols): CREW HUD, 6-ZONE WIREFRAME, & CO-OP JOIN */}
-        <aside className="lg:col-span-5 xl:col-span-4 space-y-3">
-          <CrewHudPanel
-            crew={session?.crew}
-            selectedSlot={selectedSlot}
-            onSelectSlot={setSelectedSlot}
-            currentUid={user?.uid || auth?.currentUser?.uid}
-            zineMode={zineMode}
-          />
+        <aside
+          className={`${mobileTab === 'crew' || mobileTab === 'coop' ? 'block' : 'hidden'} lg:block lg:col-span-5 xl:col-span-4 space-y-3`}
+        >
+          <div className={mobileTab === 'crew' ? 'block' : 'hidden lg:block'}>
+            <CrewHudPanel
+              crew={session?.crew}
+              selectedSlot={selectedSlot}
+              onSelectSlot={setSelectedSlot}
+              currentUid={user?.uid || auth?.currentUser?.uid}
+              zineMode={zineMode}
+            />
+          </div>
 
-          {/* Drop-In Co-op Join Box */}
-          <form
-            onSubmit={handleJoinCodeSubmit}
-            className={`rounded-xl border p-3 space-y-2 ${
-              zineMode ? 'bg-stone-100 border-stone-400' : 'bg-slate-950/90 border-slate-800'
-            }`}
-          >
-            <div className="text-[10px] font-bold uppercase tracking-wider text-cyan-400">
-              Drop-In Co-op (Join Friend&apos;s Ship)
-            </div>
-            <p className={`text-[10px] ${zineMode ? 'text-stone-600' : 'text-slate-400'}`}>
-              Type the 4-letter ship code (e.g. ICRS). Do not paste a URL.
-            </p>
-            <div className="flex items-center gap-2">
-              <input
-                type="text"
-                value={joinCodeInput}
-                onChange={(e) => handleJoinCodeChange(e.target.value)}
-                onPaste={(e) => {
-                  const pasted = e.clipboardData?.getData('text') || '';
-                  if (/^https?:\/\//i.test(pasted.trim()) || /[/.:?]/.test(pasted.trim())) {
-                    e.preventDefault();
-                    setJoinInputWarning('URLs are not accepted — type only the 4-letter ship code (e.g. ICRS).');
-                  }
-                }}
-                placeholder="4-LETTER CODE"
-                aria-label="4-letter Co-op ship code"
-                data-testid="coop-join-input"
-                className={`w-36 px-2.5 py-1.5 rounded border text-xs uppercase tracking-widest ${
-                  zineMode ? 'bg-white border-stone-400 text-stone-900' : 'bg-slate-900 border-slate-700 text-amber-200'
+          {/* Drop-In Co-op Panel (Share Code/Link on Mobile + Join Friend's Ship) */}
+          <div className={`${mobileTab === 'coop' ? 'block' : 'hidden lg:block'} space-y-3`}>
+            {session?.shipJoinCode && (
+              <div
+                className={`lg:hidden rounded-xl border p-3.5 space-y-2.5 ${
+                  zineMode ? 'bg-stone-100 border-stone-400' : 'bg-slate-950/90 border-cyan-500/35'
                 }`}
-              />
-              <button
-                type="submit"
-                disabled={busy || joinCodeInput.trim().length !== 4}
-                className="px-3 py-1.5 rounded bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-[11px] cursor-pointer disabled:opacity-40"
               >
-                BOARD SHIP
-              </button>
-            </div>
-            {joinInputWarning && (
-              <p className="text-[10px] text-amber-400" role="alert" data-testid="coop-join-warning">
-                {joinInputWarning}
-              </p>
+                <div className="text-[10px] font-bold uppercase tracking-wider text-cyan-400">
+                  Invite Friends to Your Ship
+                </div>
+                <p className={`text-[11px] ${zineMode ? 'text-stone-600' : 'text-slate-400'}`}>
+                  Up to 3 friends can drop in live to command your remaining specialists.
+                </p>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={handleCopyInvite}
+                    className={`flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg border text-xs font-bold cursor-pointer ${
+                      zineMode
+                        ? 'bg-white border-stone-400 text-stone-900'
+                        : 'bg-cyan-950/50 border-cyan-500/40 text-cyan-300'
+                    }`}
+                  >
+                    <Users className="w-3.5 h-3.5" aria-hidden="true" />
+                    CODE: {session.shipJoinCode}
+                    {copiedCode ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleShareInviteLink}
+                    className={`flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg border text-xs font-bold cursor-pointer ${
+                      zineMode
+                        ? 'bg-stone-900 border-stone-900 text-stone-100'
+                        : 'bg-cyan-500/15 border-cyan-400/50 text-cyan-200'
+                    }`}
+                  >
+                    {copiedLink ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Share2 className="w-3.5 h-3.5" />}
+                    <span>{copiedLink ? 'LINK COPIED' : 'SHARE LINK'}</span>
+                  </button>
+                </div>
+              </div>
             )}
-          </form>
+
+            <form
+              onSubmit={handleJoinCodeSubmit}
+              className={`rounded-xl border p-3 space-y-2 ${
+                zineMode ? 'bg-stone-100 border-stone-400' : 'bg-slate-950/90 border-slate-800'
+              }`}
+            >
+              <div className="text-[10px] font-bold uppercase tracking-wider text-cyan-400">
+                Drop-In Co-op (Join Friend&apos;s Ship)
+              </div>
+              <p className={`text-[10px] ${zineMode ? 'text-stone-600' : 'text-slate-400'}`}>
+                Type the 4-letter ship code (e.g. ICRS). Do not paste a URL.
+              </p>
+              <div className="flex items-center gap-2">
+                <input
+                  type="text"
+                  value={joinCodeInput}
+                  onChange={(e) => handleJoinCodeChange(e.target.value)}
+                  onPaste={(e) => {
+                    const pasted = e.clipboardData?.getData('text') || '';
+                    if (/^https?:\/\//i.test(pasted.trim()) || /[/.:?]/.test(pasted.trim())) {
+                      e.preventDefault();
+                      setJoinInputWarning('URLs are not accepted — type only the 4-letter ship code (e.g. ICRS).');
+                    }
+                  }}
+                  placeholder="4-LETTER CODE"
+                  aria-label="4-letter Co-op ship code"
+                  data-testid="coop-join-input"
+                  className={`w-36 px-2.5 py-1.5 rounded border text-xs uppercase tracking-widest ${
+                    zineMode ? 'bg-white border-stone-400 text-stone-900' : 'bg-slate-900 border-slate-700 text-amber-200'
+                  }`}
+                />
+                <button
+                  type="submit"
+                  disabled={busy || joinCodeInput.trim().length !== 4}
+                  className="px-3 py-1.5 rounded bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-[11px] cursor-pointer disabled:opacity-40"
+                >
+                  BOARD SHIP
+                </button>
+              </div>
+              {joinInputWarning && (
+                <p className="text-[10px] text-amber-400" role="alert" data-testid="coop-join-warning">
+                  {joinInputWarning}
+                </p>
+              )}
+            </form>
+          </div>
         </aside>
       </main>
+
+      {/* UNIFIED DECK SETTINGS MENU (Mobile bottom sheet / Desktop top-right dropdown) */}
+      {showDeckMenu && (
+        <>
+          <div
+            className="lg:hidden fixed inset-0 z-40 bg-black/50 backdrop-blur-[1px]"
+            onClick={() => setShowDeckMenu(false)}
+            aria-hidden="true"
+            data-testid="mobile-deck-sheet-backdrop"
+          />
+          <div
+            ref={deckMenuPanelRef}
+            role="menu"
+            aria-label="Deck settings"
+            data-testid="deck-menu-panel"
+            className={`fixed inset-x-3 bottom-20 lg:inset-x-auto lg:bottom-auto lg:top-12 lg:right-3 lg:w-60 rounded-xl border p-2 shadow-2xl z-50 ${
+              zineMode
+                ? 'bg-stone-100 border-stone-400 text-stone-900'
+                : 'bg-slate-950 border-amber-500/40 text-amber-100'
+            }`}
+          >
+            <div className="flex items-center justify-between px-3 py-1.5 border-b border-slate-800/60 mb-1">
+              <span className={`text-[10px] font-bold uppercase tracking-wider ${zineMode ? 'text-stone-600' : 'text-amber-300'}`}>
+                Deck Settings
+              </span>
+              <button
+                type="button"
+                onClick={() => setShowDeckMenu(false)}
+                aria-label="Close deck settings"
+                className="p-1 rounded hover:bg-slate-800/60 cursor-pointer"
+              >
+                <X className="w-3.5 h-3.5" aria-hidden="true" />
+              </button>
+            </div>
+            {renderDeckSettingsItems()}
+          </div>
+        </>
+      )}
+
+      {/* MOBILE BOTTOM ACTION BAR */}
+      <nav
+        data-testid="tape-mobile-nav"
+        aria-label="Mobile tape deck navigation"
+        style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
+        className={`lg:hidden fixed bottom-0 inset-x-0 z-30 border-t backdrop-blur-md print:hidden ${
+          zineMode
+            ? 'bg-stone-100/95 border-stone-400 text-stone-700'
+            : 'bg-[#0a0e1a]/95 border-slate-800 text-slate-400'
+        }`}
+      >
+        <div className="grid grid-cols-5 h-16 max-w-lg mx-auto">
+          <button
+            type="button"
+            onClick={() => {
+              setMobileTab('deck');
+              setShowDeckMenu(false);
+            }}
+            aria-current={mobileTab === 'deck' && !showDeckMenu ? 'page' : undefined}
+            data-testid="mobile-nav-deck"
+            className={`flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold tracking-wide bg-transparent border-0 cursor-pointer transition-colors ${
+              mobileTab === 'deck' && !showDeckMenu
+                ? zineMode
+                  ? 'text-stone-950 font-bold'
+                  : 'text-amber-400'
+                : zineMode
+                  ? 'text-stone-600 hover:text-stone-900'
+                  : 'text-slate-400 hover:text-slate-200'
+            }`}
+          >
+            <Terminal className="w-5 h-5" aria-hidden="true" />
+            <span>Deck</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setMobileTab('crew');
+              setShowDeckMenu(false);
+            }}
+            aria-current={mobileTab === 'crew' && !showDeckMenu ? 'page' : undefined}
+            data-testid="mobile-nav-crew"
+            className={`relative flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold tracking-wide bg-transparent border-0 cursor-pointer transition-colors ${
+              mobileTab === 'crew' && !showDeckMenu
+                ? zineMode
+                  ? 'text-stone-950 font-bold'
+                  : 'text-cyan-400'
+                : zineMode
+                  ? 'text-stone-600 hover:text-stone-900'
+                  : 'text-slate-400 hover:text-slate-200'
+            }`}
+          >
+            <span className="relative">
+              <HeartPulse className="w-5 h-5" aria-hidden="true" />
+              {hasCrewTrauma && (
+                <span
+                  className="absolute -top-0.5 -right-1 w-2 h-2 rounded-full bg-amber-400 ring-2 ring-[#0a0e1a]"
+                  aria-label="Crew has active limb trauma"
+                />
+              )}
+            </span>
+            <span>Crew</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setMobileTab('coop');
+              setShowDeckMenu(false);
+            }}
+            aria-current={mobileTab === 'coop' && !showDeckMenu ? 'page' : undefined}
+            data-testid="mobile-nav-coop"
+            className={`flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold tracking-wide bg-transparent border-0 cursor-pointer transition-colors ${
+              mobileTab === 'coop' && !showDeckMenu
+                ? zineMode
+                  ? 'text-stone-950 font-bold'
+                  : 'text-cyan-400'
+                : zineMode
+                  ? 'text-stone-600 hover:text-stone-900'
+                  : 'text-slate-400 hover:text-slate-200'
+            }`}
+          >
+            <Users className="w-5 h-5" aria-hidden="true" />
+            <span>Co-op</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setShowDeckMenu(false);
+              setShowObituary(true);
+            }}
+            disabled={!session}
+            data-testid="mobile-nav-log"
+            className={`flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold tracking-wide bg-transparent border-0 cursor-pointer transition-colors disabled:opacity-40 ${
+              showObituary
+                ? zineMode
+                  ? 'text-stone-950 font-bold'
+                  : 'text-amber-400'
+                : zineMode
+                  ? 'text-stone-600 hover:text-stone-900'
+                  : 'text-slate-400 hover:text-slate-200'
+            }`}
+          >
+            <FileText className="w-5 h-5" aria-hidden="true" />
+            <span>Log</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setShowDeckMenu((open) => !open)}
+            aria-expanded={showDeckMenu}
+            data-testid="mobile-nav-menu"
+            className={`flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold tracking-wide bg-transparent border-0 cursor-pointer transition-colors ${
+              showDeckMenu
+                ? zineMode
+                  ? 'text-stone-950 font-bold'
+                  : 'text-amber-400'
+                : zineMode
+                  ? 'text-stone-600 hover:text-stone-900'
+                  : 'text-slate-400 hover:text-slate-200'
+            }`}
+          >
+            <SlidersHorizontal className="w-5 h-5" aria-hidden="true" />
+            <span>Menu</span>
+          </button>
+        </div>
+      </nav>
 
       <SideFlipPaywallModal
         open={showSideFlip}
