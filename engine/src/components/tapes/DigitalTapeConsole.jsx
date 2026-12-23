@@ -1155,6 +1155,13 @@ export default function DigitalTapeConsole({
                   </button>
                 ) : (
                   <>
+                    <p
+                      className={`text-[11px] font-semibold ${
+                        zineMode ? 'text-stone-700' : 'text-amber-200/80'
+                      }`}
+                    >
+                      Select one of the simple actions below, or type a Custom Action
+                    </p>
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                       {(session?.suggestedActions || []).map((action) => {
                         const { effective, limbPenalty } = computeLocalEffectivePct(session?.crew, action);
@@ -1189,7 +1196,7 @@ export default function DigitalTapeConsole({
                         value={stuntText}
                         onChange={(e) => setStuntText(e.target.value)}
                         disabled={busy}
-                        placeholder={`> Custom 1988 stunt as ${selectedSlot.toUpperCase()}...`}
+                        placeholder={`> Custom action as ${selectedSlot.toUpperCase()} ...`}
                         className={`flex-1 px-3 py-2 rounded-lg border text-xs focus:outline-none ${
                           zineMode
                             ? 'bg-white border-stone-400 text-stone-900 placeholder:text-stone-500'
