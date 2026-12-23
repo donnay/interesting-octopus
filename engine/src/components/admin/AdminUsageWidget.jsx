@@ -239,6 +239,17 @@ export default function AdminUsageWidget() {
             <ExternalLink className="w-3 h-3" aria-hidden="true" />
           </a>
 
+          <a
+            href="https://docs.google.com/document/d/1M_UY2okjCuSMT-uMkC5ZJfPE9inkM1rLc7YmaA-Ul8A/edit"
+            target="_blank"
+            rel="noopener noreferrer"
+            title="Plain-English Guide to Our Google Analytics — Genesis RPG & theEngine"
+            className="px-2.5 py-1.5 bg-[#111726] hover:bg-slate-800 border border-slate-700 text-slate-300 hover:text-cyan-300 rounded-lg text-[10px] font-mono flex items-center space-x-1 transition"
+          >
+            <span>GA4 GUIDE</span>
+            <ExternalLink className="w-3 h-3" aria-hidden="true" />
+          </a>
+
           <button
             type="button"
             onClick={() => setExpanded((v) => !v)}
