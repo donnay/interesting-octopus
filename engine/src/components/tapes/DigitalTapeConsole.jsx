@@ -90,7 +90,7 @@ export default function DigitalTapeConsole({
   const [showBriefing, setShowBriefing] = useState(true);
   const [showSideFlip, setShowSideFlip] = useState(false);
   const [showObituary, setShowObituary] = useState(false);
-  const [mobileTab, setMobileTab] = useState('deck'); // 'deck' | 'crew' | 'coop'
+  const [mobileTab, setMobileTab] = useState('deck'); // 'deck' | 'crew' | 'coop' | 'log'
   const [showDeckMenu, setShowDeckMenu] = useState(false);
   const [unlocking, setUnlocking] = useState(false);
   const [unlockError, setUnlockError] = useState('');
@@ -1219,6 +1219,13 @@ export default function DigitalTapeConsole({
             </form>
           </div>
         </aside>
+
+        {/* MOBILE FULL-SCREEN MISSION LOG & SHARE TAB */}
+        {mobileTab === 'log' && session && (
+          <section className="lg:hidden">
+            <DotMatrixObituaryModal open inline session={session} zineMode={zineMode} />
+          </section>
+        )}
       </main>
 
       {/* UNIFIED DECK SETTINGS MENU (Mobile bottom sheet / Desktop top-right dropdown) */}
@@ -1348,13 +1355,14 @@ export default function DigitalTapeConsole({
           <button
             type="button"
             onClick={() => {
+              setMobileTab('log');
               setShowDeckMenu(false);
-              setShowObituary(true);
             }}
+            aria-current={mobileTab === 'log' && !showDeckMenu ? 'page' : undefined}
             disabled={!session}
             data-testid="mobile-nav-log"
             className={`flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold tracking-wide bg-transparent border-0 cursor-pointer transition-colors disabled:opacity-40 ${
-              showObituary
+              mobileTab === 'log' && !showDeckMenu
                 ? zineMode
                   ? 'text-stone-950 font-bold'
                   : 'text-amber-400'

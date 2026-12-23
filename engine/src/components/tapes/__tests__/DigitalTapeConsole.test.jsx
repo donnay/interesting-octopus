@@ -112,7 +112,12 @@ describe('DigitalTapeConsole', () => {
     fireEvent.change(joinInput, { target: { value: 'icrs' } });
     expect(joinInput.value).toBe('ICRS');
 
-    // Open Dot-Matrix Obituary & Social Share modal
+    // Mobile Log tab opens full-screen inline view (not modal card)
+    fireEvent.click(screen.getByTestId('mobile-nav-log'));
+    expect(screen.getByTestId('obituary-inline-view').textContent).toContain('Download PNG');
+    fireEvent.click(screen.getByTestId('mobile-nav-deck'));
+
+    // Desktop button opens Dot-Matrix Obituary & Social Share modal
     fireEvent.click(screen.getByTestId('open-obituary-btn'));
     const modal = screen.getByTestId('obituary-modal');
     expect(modal.textContent).toContain('Download PNG');

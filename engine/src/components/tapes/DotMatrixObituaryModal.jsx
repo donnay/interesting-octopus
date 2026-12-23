@@ -111,7 +111,7 @@ function drawDotMatrixObituary(canvas, session) {
   ctx.fillText('ZERO-FUDGE 1:100sd & 1:10sd BY theEngine // EST. CALGARY 1988', 74, 578);
 }
 
-export default function DotMatrixObituaryModal({ open, session, onClose }) {
+export default function DotMatrixObituaryModal({ open, session, onClose, inline = false, zineMode = false }) {
   const canvasRef = useRef(null);
   const [copied, setCopied] = useState(false);
   const [shareNote, setShareNote] = useState('');
@@ -206,19 +206,35 @@ export default function DotMatrixObituaryModal({ open, session, onClose }) {
   const bskyUrl = `https://bsky.app/intent/compose?text=${encodeURIComponent(`${shareText} ${shareUrl}`)}`;
   const redditUrl = `https://www.reddit.com/submit?url=${encodeURIComponent(shareUrl)}&title=${encodeURIComponent(`My 1988 Genesis RPG Tape 01 Run: Ship ${session.shipJoinCode} ${outcomeWord}`)}`;
 
-  return (
+  const content = (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 font-mono"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="obituary-modal-title"
-      data-testid="obituary-modal"
+      className={
+        inline
+          ? `w-full rounded-xl border overflow-hidden flex flex-col font-mono ${
+              zineMode
+                ? 'bg-stone-100 border-stone-400 text-stone-900'
+                : 'bg-slate-950 border-amber-500/40 text-amber-100'
+            }`
+          : 'w-full max-w-3xl rounded-2xl border border-amber-500/40 bg-slate-950 text-amber-100 shadow-2xl overflow-hidden max-h-[92vh] flex flex-col'
+      }
+      data-testid={inline ? 'obituary-inline-view' : undefined}
     >
-      <div className="w-full max-w-3xl rounded-2xl border border-amber-500/40 bg-slate-950 text-amber-100 shadow-2xl overflow-hidden max-h-[92vh] flex flex-col">
-        <div className="px-5 py-3 bg-slate-900 border-b border-slate-800 flex items-center justify-between">
-          <h2 id="obituary-modal-title" className="text-xs font-bold uppercase tracking-widest text-amber-300">
-            1988 Dot-Matrix Crew Obituary &amp; Social Share Card
-          </h2>
+      <div
+        className={`px-4 sm:px-5 py-3 border-b flex items-center justify-between ${
+          inline && zineMode
+            ? 'bg-stone-200 border-stone-400'
+            : 'bg-slate-900 border-slate-800'
+        }`}
+      >
+        <h2
+          id="obituary-modal-title"
+          className={`text-xs font-bold uppercase tracking-widest ${
+            inline && zineMode ? 'text-stone-900' : 'text-amber-300'
+          }`}
+        >
+          1988 Dot-Matrix Crew Obituary &amp; Social Share Card
+        </h2>
+        {!inline && onClose && (
           <button
             type="button"
             onClick={onClose}
@@ -227,97 +243,115 @@ export default function DotMatrixObituaryModal({ open, session, onClose }) {
           >
             <X className="w-4 h-4" />
           </button>
+        )}
+      </div>
+
+      <div className={`p-4 space-y-4 ${inline ? '' : 'overflow-y-auto'}`}>
+        <div className="rounded-xl overflow-hidden border border-slate-700 bg-stone-100">
+          <canvas ref={canvasRef} className="w-full h-auto block" data-testid="obituary-canvas" />
         </div>
 
-        <div className="p-4 overflow-y-auto space-y-4">
-          <div className="rounded-xl overflow-hidden border border-slate-700 bg-stone-100">
-            <canvas ref={canvasRef} className="w-full h-auto block" data-testid="obituary-canvas" />
-          </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={handleDownloadPng}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs cursor-pointer"
+          >
+            <Download className="w-3.5 h-3.5" aria-hidden="true" />
+            Download PNG
+          </button>
 
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={handleDownloadPng}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs cursor-pointer"
-            >
-              <Download className="w-3.5 h-3.5" aria-hidden="true" />
-              Download PNG
-            </button>
+          <button
+            type="button"
+            onClick={handleNativeShare}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs cursor-pointer"
+          >
+            <Share2 className="w-3.5 h-3.5" aria-hidden="true" />
+            Share PNG / Link
+          </button>
 
-            <button
-              type="button"
-              onClick={handleNativeShare}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs cursor-pointer"
-            >
-              <Share2 className="w-3.5 h-3.5" aria-hidden="true" />
-              Share PNG / Link
-            </button>
+          <a
+            href={xUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => trackObituaryShare('x')}
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-700 bg-slate-900 hover:bg-slate-800 text-slate-200 text-xs font-bold"
+          >
+            Post to X
+          </a>
 
-            <a
-              href={xUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={() => trackObituaryShare('x')}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-700 bg-slate-900 hover:bg-slate-800 text-slate-200 text-xs font-bold"
-            >
-              Post to X
-            </a>
+          <a
+            href={bskyUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => trackObituaryShare('bluesky')}
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-sky-500/40 bg-sky-950/40 hover:bg-sky-900/50 text-sky-300 text-xs font-bold"
+          >
+            Bluesky
+          </a>
 
-            <a
-              href={bskyUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={() => trackObituaryShare('bluesky')}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-sky-500/40 bg-sky-950/40 hover:bg-sky-900/50 text-sky-300 text-xs font-bold"
-            >
-              Bluesky
-            </a>
+          <a
+            href={redditUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => trackObituaryShare('reddit')}
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-orange-500/40 bg-orange-950/40 hover:bg-orange-900/50 text-orange-300 text-xs font-bold"
+          >
+            Reddit
+          </a>
 
-            <a
-              href={redditUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={() => trackObituaryShare('reddit')}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-orange-500/40 bg-orange-950/40 hover:bg-orange-900/50 text-orange-300 text-xs font-bold"
-            >
-              Reddit
-            </a>
+          <button
+            type="button"
+            onClick={handleCopyLink}
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-700 bg-slate-900 hover:bg-slate-800 text-slate-200 text-xs cursor-pointer"
+          >
+            {copied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+            {copied ? 'Copied' : 'Copy Card Link'}
+          </button>
+        </div>
 
-            <button
-              type="button"
-              onClick={handleCopyLink}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-700 bg-slate-900 hover:bg-slate-800 text-slate-200 text-xs cursor-pointer"
-            >
-              {copied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
-              {copied ? 'Copied' : 'Copy Card Link'}
-            </button>
-          </div>
+        {shareNote && <p className="text-[11px] text-emerald-400">{shareNote}</p>}
+        <p className={`text-[10px] ${inline && zineMode ? 'text-stone-600' : 'text-slate-400'}`}>
+          Share URL includes an auto-generated 1200×630 OpenGraph preview card for X, Bluesky, Reddit, and Discord:{' '}
+          <span className={inline && zineMode ? 'text-cyan-700 break-all' : 'text-cyan-400 break-all'}>{shareUrl}</span>
+        </p>
 
-          {shareNote && <p className="text-[11px] text-emerald-400">{shareNote}</p>}
-          <p className="text-[10px] text-slate-400">
-            Share URL includes an auto-generated 1200×630 OpenGraph preview card for X, Bluesky, Reddit, and Discord:{' '}
-            <span className="text-cyan-400 break-all">{shareUrl}</span>
-          </p>
-
-          {/* Post-Game Retention & Funnel Loop */}
-          <div className="pt-3 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2.5">
-            <a
-              href="/tapes/tape-01"
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-amber-500/40 bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 text-xs font-bold"
-            >
-              <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
-              Replay Tape 01 (Try Another Act III Ending)
-            </a>
-            <a
-              href="/machina/generator"
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-cyan-500/40 bg-cyan-950/40 hover:bg-cyan-900/50 text-cyan-300 text-xs font-bold"
-            >
-              Roll a Full 1988 Genesis Operative
-              <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
-            </a>
-          </div>
+        {/* Post-Game Retention & Funnel Loop */}
+        <div
+          className={`pt-3 border-t flex flex-wrap items-center justify-between gap-2.5 ${
+            inline && zineMode ? 'border-stone-300' : 'border-slate-800'
+          }`}
+        >
+          <a
+            href="/tapes/tape-01"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-amber-500/40 bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 text-xs font-bold"
+          >
+            <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
+            Replay Tape 01 (Try Another Act III Ending)
+          </a>
+          <a
+            href="/machina/generator"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-cyan-500/40 bg-cyan-950/40 hover:bg-cyan-900/50 text-cyan-300 text-xs font-bold"
+          >
+            Roll a Full 1988 Genesis Operative
+            <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+          </a>
         </div>
       </div>
+    </div>
+  );
+
+  if (inline) return content;
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 font-mono"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="obituary-modal-title"
+      data-testid="obituary-modal"
+    >
+      {content}
     </div>
   );
 }
