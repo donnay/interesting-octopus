@@ -23,7 +23,7 @@ import {
   Share2,
   Dices,
   CreditCard,
-  SlidersHorizontal,
+  Settings,
   Terminal,
   HeartPulse,
   HelpCircle,
@@ -92,7 +92,7 @@ export default function DigitalTapeConsole({
   const [showQuickHelp, setShowQuickHelp] = useState(false);
   const [showSideFlip, setShowSideFlip] = useState(false);
   const [showObituary, setShowObituary] = useState(false);
-  const [mobileTab, setMobileTab] = useState('deck'); // 'deck' | 'crew' | 'coop' | 'log'
+  const [mobileTab, setMobileTab] = useState('deck'); // 'deck' | 'crew' | 'coop' | 'log' | 'settings'
   const [showDeckMenu, setShowDeckMenu] = useState(false);
   const [unlocking, setUnlocking] = useState(false);
   const [unlockError, setUnlockError] = useState('');
@@ -270,8 +270,7 @@ export default function DigitalTapeConsole({
     const handlePointerDown = (e) => {
       const inTrigger = deckMenuRef.current && deckMenuRef.current.contains(e.target);
       const inPanel = deckMenuPanelRef.current && deckMenuPanelRef.current.contains(e.target);
-      const inMobileBtn = e.target.closest?.('[data-testid="mobile-nav-menu"]');
-      if (!inTrigger && !inPanel && !inMobileBtn) {
+      if (!inTrigger && !inPanel) {
         setShowDeckMenu(false);
       }
     };
@@ -629,19 +628,28 @@ export default function DigitalTapeConsole({
           <a
             href="/machina/"
             aria-label="Back to Genesis"
-            className={`inline-flex items-center gap-1 text-[11px] px-2 py-1 rounded border shrink-0 ${
+            data-testid="back-to-genesis-link"
+            className={`inline-flex items-center gap-1.5 text-[11px] font-bold px-2 py-1 rounded border shrink-0 ${
               zineMode
-                ? 'border-stone-400 text-stone-700 hover:bg-stone-200'
-                : 'border-slate-700 text-slate-400 hover:text-amber-200 hover:border-amber-500/40'
+                ? 'border-stone-400 text-stone-800 hover:bg-stone-200'
+                : 'border-slate-700 text-slate-300 hover:text-amber-200 hover:border-amber-500/40'
             }`}
           >
-            <ArrowLeft className="w-3 h-3" aria-hidden="true" />
-            <span className="hidden sm:inline">GENESIS</span>
+            <ArrowLeft className="w-3 h-3 shrink-0" aria-hidden="true" />
+            <img
+              src="/images/favicon/favicon-48x48.png"
+              alt=""
+              width="16"
+              height="16"
+              className="w-4 h-4 rounded-sm shrink-0"
+              aria-hidden="true"
+            />
+            <span>GENESIS</span>
           </a>
 
           <div className="flex items-center gap-1.5 min-w-0">
-            <Disc className="w-4 h-4 text-amber-400 shrink-0" aria-hidden="true" />
-            <span className="font-bold text-xs tracking-wider truncate">
+            <Disc className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-400 shrink-0 hidden xs:block sm:block" aria-hidden="true" />
+            <span className="font-bold text-[11px] sm:text-xs tracking-wider truncate">
               <span className="sm:hidden">
                 TAPE 01 • {(session?.currentAct || 1) >= 2 ? `B${session.currentAct}` : 'A1'}
               </span>
@@ -660,7 +668,7 @@ export default function DigitalTapeConsole({
               <span className={`font-bold ${o2Pct <= 25 ? 'text-red-400' : 'text-cyan-400'}`}>
                 O<sub>2</sub>: {session.oxygenRemaining}/{session.maxOxygenTicks}
               </span>
-              <div className="w-12 sm:w-20 h-2 rounded-full bg-slate-800 overflow-hidden border border-slate-700">
+              <div className="w-10 sm:w-20 h-2 rounded-full bg-slate-800 overflow-hidden border border-slate-700">
                 <div
                   className={`h-full transition-all ${o2Pct <= 25 ? 'bg-red-500' : o2Pct <= 50 ? 'bg-amber-400' : 'bg-emerald-400'}`}
                   style={{ width: `${o2Pct}%` }}
@@ -729,7 +737,10 @@ export default function DigitalTapeConsole({
           <div className="relative" ref={deckMenuRef}>
             <button
               type="button"
-              onClick={() => setShowDeckMenu((open) => !open)}
+              onClick={() => {
+                if (mobileTab === 'settings') setMobileTab('deck');
+                setShowDeckMenu((open) => !open);
+              }}
               aria-expanded={showDeckMenu}
               aria-haspopup="menu"
               data-testid="deck-menu-btn"
@@ -743,8 +754,8 @@ export default function DigitalTapeConsole({
                     : 'bg-slate-900 border-slate-700 text-slate-200 hover:border-amber-500/40'
               }`}
             >
-              <SlidersHorizontal className="w-3 h-3" aria-hidden="true" />
-              <span>DECK</span>
+              <Settings className="w-3 h-3" aria-hidden="true" />
+              <span>SETTINGS</span>
             </button>
           </div>
         </div>
@@ -1313,44 +1324,63 @@ export default function DigitalTapeConsole({
             <DotMatrixObituaryModal open inline session={session} zineMode={zineMode} />
           </section>
         )}
+
+        {/* MOBILE FULL-SCREEN SETTINGS TAB */}
+        {mobileTab === 'settings' && (
+          <section className="lg:hidden space-y-3" data-testid="mobile-settings-view">
+            <div
+              className={`rounded-xl border overflow-hidden ${
+                zineMode
+                  ? 'bg-stone-100 border-stone-400 text-stone-900'
+                  : 'bg-slate-950 border-amber-500/40 text-amber-100'
+              }`}
+            >
+              <div
+                className={`px-4 py-3 border-b flex items-center gap-2 ${
+                  zineMode
+                    ? 'bg-stone-200 border-stone-400 text-stone-900'
+                    : 'bg-slate-900 border-slate-800 text-amber-300'
+                }`}
+              >
+                <Settings className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <h2 className="text-xs font-bold uppercase tracking-widest">Deck Settings</h2>
+              </div>
+              <div className="p-2" role="menu" aria-label="Mobile deck settings">
+                {renderDeckSettingsItems()}
+              </div>
+            </div>
+          </section>
+        )}
       </main>
 
-      {/* UNIFIED DECK SETTINGS MENU (Mobile bottom sheet / Desktop top-right dropdown) */}
+      {/* DESKTOP DECK SETTINGS DROPDOWN */}
       {showDeckMenu && (
-        <>
-          <div
-            className="lg:hidden fixed inset-0 z-40 bg-black/50 backdrop-blur-[1px]"
-            onClick={() => setShowDeckMenu(false)}
-            aria-hidden="true"
-            data-testid="mobile-deck-sheet-backdrop"
-          />
-          <div
-            ref={deckMenuPanelRef}
-            role="menu"
-            aria-label="Deck settings"
-            data-testid="deck-menu-panel"
-            className={`fixed inset-x-3 bottom-20 lg:inset-x-auto lg:bottom-auto lg:top-12 lg:right-3 lg:w-60 rounded-xl border p-2 shadow-2xl z-50 ${
-              zineMode
-                ? 'bg-stone-100 border-stone-400 text-stone-900'
-                : 'bg-slate-950 border-amber-500/40 text-amber-100'
-            }`}
-          >
-            <div className="flex items-center justify-between px-3 py-1.5 border-b border-slate-800/60 mb-1">
-              <span className={`text-[10px] font-bold uppercase tracking-wider ${zineMode ? 'text-stone-600' : 'text-amber-300'}`}>
-                Deck Settings
-              </span>
-              <button
-                type="button"
-                onClick={() => setShowDeckMenu(false)}
-                aria-label="Close deck settings"
-                className="p-1 rounded hover:bg-slate-800/60 cursor-pointer"
-              >
-                <X className="w-3.5 h-3.5" aria-hidden="true" />
-              </button>
-            </div>
-            {renderDeckSettingsItems()}
+        <div
+          ref={deckMenuPanelRef}
+          role="menu"
+          aria-label="Deck settings"
+          data-testid="deck-menu-panel"
+          className={`hidden lg:block fixed top-12 right-3 w-60 rounded-xl border p-2 shadow-2xl z-50 ${
+            zineMode
+              ? 'bg-stone-100 border-stone-400 text-stone-900'
+              : 'bg-slate-950 border-amber-500/40 text-amber-100'
+          }`}
+        >
+          <div className="flex items-center justify-between px-3 py-1.5 border-b border-slate-800/60 mb-1">
+            <span className={`text-[10px] font-bold uppercase tracking-wider ${zineMode ? 'text-stone-600' : 'text-amber-300'}`}>
+              Deck Settings
+            </span>
+            <button
+              type="button"
+              onClick={() => setShowDeckMenu(false)}
+              aria-label="Close deck settings"
+              className="p-1 rounded hover:bg-slate-800/60 cursor-pointer"
+            >
+              <X className="w-3.5 h-3.5" aria-hidden="true" />
+            </button>
           </div>
-        </>
+          {renderDeckSettingsItems()}
+        </div>
       )}
 
       {/* MOBILE BOTTOM ACTION BAR */}
@@ -1464,11 +1494,14 @@ export default function DigitalTapeConsole({
 
           <button
             type="button"
-            onClick={() => setShowDeckMenu((open) => !open)}
-            aria-expanded={showDeckMenu}
-            data-testid="mobile-nav-menu"
+            onClick={() => {
+              setMobileTab('settings');
+              setShowDeckMenu(false);
+            }}
+            aria-current={mobileTab === 'settings' ? 'page' : undefined}
+            data-testid="mobile-nav-settings"
             className={`flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold tracking-wide bg-transparent border-0 cursor-pointer transition-colors ${
-              showDeckMenu
+              mobileTab === 'settings'
                 ? zineMode
                   ? 'text-stone-950 font-bold'
                   : 'text-amber-400'
@@ -1477,8 +1510,8 @@ export default function DigitalTapeConsole({
                   : 'text-slate-400 hover:text-slate-200'
             }`}
           >
-            <SlidersHorizontal className="w-5 h-5" aria-hidden="true" />
-            <span>Menu</span>
+            <Settings className="w-5 h-5" aria-hidden="true" />
+            <span>Settings</span>
           </button>
         </div>
       </nav>

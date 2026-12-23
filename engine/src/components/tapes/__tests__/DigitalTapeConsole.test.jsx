@@ -99,20 +99,27 @@ describe('DigitalTapeConsole', () => {
     expect(o2Meter.textContent).toContain('22/24');
     expect(o2Meter.className).not.toContain('hidden');
 
+    // Top back link displays G icon and GENESIS label on all viewports
+    const backLink = screen.getByTestId('back-to-genesis-link');
+    expect(backLink.textContent).toContain('GENESIS');
+    expect(backLink.querySelector('img')?.getAttribute('src')).toBe('/images/favicon/favicon-48x48.png');
+
     // Mobile bottom action bar renders all 5 quick actions
     const mobileNav = screen.getByTestId('tape-mobile-nav');
     expect(mobileNav.textContent).toContain('Deck');
     expect(mobileNav.textContent).toContain('Crew');
     expect(mobileNav.textContent).toContain('Co-op');
     expect(mobileNav.textContent).toContain('Log');
-    expect(mobileNav.textContent).toContain('Menu');
+    expect(mobileNav.textContent).toContain('Settings');
 
-    // Grouped Deck Settings menu contains Theme toggle and exactly ONE Billing button
-    fireEvent.click(screen.getByTestId('deck-menu-btn'));
+    // Mobile Settings tab opens full-page view with Theme toggle and exactly ONE Billing button
+    fireEvent.click(screen.getByTestId('mobile-nav-settings'));
+    expect(screen.getByTestId('mobile-settings-view')).toBeTruthy();
     expect(screen.getAllByTestId('billing-portal-btn')).toHaveLength(1);
     const themeBtn = screen.getByTestId('theme-toggle-btn');
     fireEvent.click(themeBtn);
     expect(themeBtn.textContent).toContain('CRT AMBER');
+    fireEvent.click(screen.getByTestId('mobile-nav-deck'));
 
     // Co-op join input rejects URLs and accepts clean 4-letter codes
     const joinInput = screen.getByTestId('coop-join-input');
