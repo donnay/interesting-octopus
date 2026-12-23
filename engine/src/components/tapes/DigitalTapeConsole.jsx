@@ -1191,18 +1191,29 @@ export default function DigitalTapeConsole({
                     </div>
 
                     <form onSubmit={handleFreeformSubmit} className="flex items-center gap-2">
-                      <input
-                        type="text"
-                        value={stuntText}
-                        onChange={(e) => setStuntText(e.target.value)}
-                        disabled={busy}
-                        placeholder={`> Custom action as ${selectedSlot.toUpperCase()} ...`}
-                        className={`flex-1 px-3 py-2 rounded-lg border text-xs focus:outline-none ${
-                          zineMode
-                            ? 'bg-white border-stone-400 text-stone-900 placeholder:text-stone-500'
-                            : 'bg-slate-900 border-slate-700 text-amber-100 placeholder:text-slate-500 focus:border-amber-400'
-                        }`}
-                      />
+                      <div className="relative flex-1 flex items-center">
+                        <span
+                          aria-hidden="true"
+                          data-testid="custom-action-prompt-cursor"
+                          className={`pointer-events-none absolute left-3 text-sm font-black select-none ${
+                            !stuntText && !busy ? 'crt-prompt-blink' : ''
+                          } ${zineMode ? 'text-stone-900' : 'text-amber-400'}`}
+                        >
+                          &gt;
+                        </span>
+                        <input
+                          type="text"
+                          value={stuntText}
+                          onChange={(e) => setStuntText(e.target.value)}
+                          disabled={busy}
+                          placeholder={`Custom action as ${selectedSlot.toUpperCase()} ...`}
+                          className={`w-full pl-7 pr-3 py-2 rounded-lg border text-xs focus:outline-none ${
+                            zineMode
+                              ? 'bg-white border-stone-400 text-stone-900 placeholder:text-stone-500'
+                              : 'bg-slate-900 border-slate-700 text-amber-100 placeholder:text-slate-500 focus:border-amber-400'
+                          }`}
+                        />
+                      </div>
                       <button
                         type="submit"
                         disabled={busy || !stuntText.trim()}

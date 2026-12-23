@@ -15,6 +15,25 @@
   }
 }
 
+@keyframes crt-cursor-blink {
+  0%, 49% {
+    opacity: 1;
+  }
+  50%, 100% {
+    opacity: 0.15;
+  }
+}
+
+.crt-prompt-blink {
+  animation: crt-cursor-blink 1.05s steps(1, end) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .crt-prompt-blink {
+    animation: none;
+  }
+}
+
 /* Light Theme Variables and Overrides for Genesis Engine */
 html.theme-light body,
 html.light body {
