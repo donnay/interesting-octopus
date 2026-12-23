@@ -792,13 +792,13 @@ export default function DigitalTapeConsole({
                   type="button"
                   onClick={() => setShowBriefing((prev) => !prev)}
                   aria-expanded={showBriefing}
-                  className={`w-full px-3.5 py-2 flex items-center justify-between gap-2 text-left text-[11px] font-bold uppercase tracking-wider cursor-pointer ${
+                  className={`w-full px-3.5 py-2 flex items-center justify-between gap-2 text-left text-[11px] font-bold tracking-wide cursor-pointer ${
                     zineMode ? 'bg-stone-200/80 text-stone-900' : 'bg-cyan-950/35 text-cyan-300'
                   }`}
                 >
                   <span className="flex items-center gap-1.5">
                     <BookOpen className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                    MISSION BRIEFING &amp; HOW TO PLAY (TAPE 01: DEAD SIGNAL AT SEDNA)
+                    Mission Briefing: Dead Signal at Sedna
                   </span>
                   {showBriefing ? (
                     <ChevronUp className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
