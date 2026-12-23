@@ -1,7 +1,7 @@
 {
   "version": 1,
   "styleEra": "Year 2239 Hard-Sci-Fi Technical Plate (512x512 WebP, #0b1120)",
-  "updatedAt": "2026-12-23T15:30:49.457Z",
+  "updatedAt": "2026-12-23T19:03:36.989Z",
   "totalPhysicalItems": 572,
   "items": [
     {
@@ -1733,10 +1733,10 @@
       "details": "Length: .7 m • Shots Per Clip: 45 • Power: 8",
       "massDisplay": "3.2 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-10-87-cx-j1.webp"
     },
     {
       "order": 103,
@@ -1750,10 +1750,10 @@
       "details": "Length: .8 m • Shots Per Clip: 40 • Power: 8",
       "massDisplay": "4.1 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-10-88-nam.webp"
     },
     {
       "order": 104,
@@ -1767,10 +1767,10 @@
       "details": "Length: .6 m • Shots Per Clip: 25 • Power: 8",
       "massDisplay": "3.9 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-10-89-tri-x.webp"
     },
     {
       "order": 105,
@@ -1784,10 +1784,10 @@
       "details": "Length: 2+ m • Power: 4",
       "massDisplay": "4 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-10-9-partisan.webp"
     },
     {
       "order": 106,
@@ -1801,10 +1801,10 @@
       "details": "Length: .7 m • Shots Per Clip: 6 • Power: 9",
       "massDisplay": "5.8 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-10-90-4-2-hector.webp"
     },
     {
       "order": 107,
@@ -1818,10 +1818,10 @@
       "details": "Length: .7 m • Shots Per Clip: 130 • Power: 9",
       "massDisplay": "7 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-10-91-hvmg-rad.webp"
     },
     {
       "order": 108,
@@ -1835,10 +1835,10 @@
       "details": "Length: 1.5 m • Shots Per Clip: 200 • Power: 9",
       "massDisplay": "12 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-10-92-hvlcmg-storm.webp"
     },
     {
       "order": 109,
@@ -1852,10 +1852,10 @@
       "details": "Length: 1.8 m • Shots Per Clip: 3 • Power: 10",
       "massDisplay": "13.4 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-10-93-bazooka-law.webp"
     },
     {
       "order": 110,
@@ -1869,10 +1869,10 @@
       "details": "Length: .8 m • Shots Per Clip: 5 • Power: 10",
       "massDisplay": "3.6 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-10-94-grenade-gun.webp"
     },
     {
       "order": 111,
@@ -1886,10 +1886,10 @@
       "details": "Length: .7 m • Shots Per Clip: 1 • Power: 10",
       "massDisplay": "22 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-10-95-mortar.webp"
     },
     {
       "order": 112,
