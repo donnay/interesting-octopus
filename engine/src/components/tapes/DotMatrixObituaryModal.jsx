@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Download, Share2, Copy, Check, X, RotateCcw, ArrowRight } from 'lucide-react';
+import { trackEvent } from '../../utils/analytics';
 
 function drawDotMatrixObituary(canvas, session) {
   if (!canvas || !session) return;
@@ -135,6 +136,15 @@ export default function DotMatrixObituaryModal({ open, session, onClose }) {
 
   const shareText = `Ship ${session.shipJoinCode} ${outcomeWord} on Tape 01: Dead Signal at Sedna (${session.turnNumber} turns, O₂ ${session.oxygenRemaining}/${session.maxOxygenTicks}) in 1988 hard sci-fi Genesis RPG! Play free solo or Co-op:`;
 
+  const trackObituaryShare = (channel) => {
+    trackEvent('tape_obituary_share', {
+      engine_module: 'tapes',
+      tape_id: session.tapeId || 'tape_01_sedna',
+      channel,
+      outcome: session.status || 'ACTIVE'
+    });
+  };
+
   const handleDownloadPng = () => {
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -142,6 +152,7 @@ export default function DotMatrixObituaryModal({ open, session, onClose }) {
     link.download = `genesis-tape01-${session.shipJoinCode || 'log'}.png`;
     link.href = canvas.toDataURL('image/png');
     link.click();
+    trackObituaryShare('download_png');
   };
 
   const handleNativeShare = async () => {
@@ -159,6 +170,7 @@ export default function DotMatrixObituaryModal({ open, session, onClose }) {
             files: [file]
           });
           setShareNote('Shared PNG + link!');
+          trackObituaryShare('native_share_png');
           return;
         }
         await navigator.share({
@@ -167,6 +179,7 @@ export default function DotMatrixObituaryModal({ open, session, onClose }) {
           url: shareUrl
         });
         setShareNote('Shared!');
+        trackObituaryShare('native_share_link');
         return;
       }
       await handleCopyLink();
@@ -181,6 +194,7 @@ export default function DotMatrixObituaryModal({ open, session, onClose }) {
         await navigator.clipboard.writeText(`${shareText} ${shareUrl}`);
         setCopied(true);
         setShareNote('Copied share post + OG card link!');
+        trackObituaryShare('copy_link');
         setTimeout(() => setCopied(false), 2200);
       }
     } catch {
@@ -243,6 +257,7 @@ export default function DotMatrixObituaryModal({ open, session, onClose }) {
               href={xUrl}
               target="_blank"
               rel="noopener noreferrer"
+              onClick={() => trackObituaryShare('x')}
               className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-700 bg-slate-900 hover:bg-slate-800 text-slate-200 text-xs font-bold"
             >
               Post to X
@@ -252,6 +267,7 @@ export default function DotMatrixObituaryModal({ open, session, onClose }) {
               href={bskyUrl}
               target="_blank"
               rel="noopener noreferrer"
+              onClick={() => trackObituaryShare('bluesky')}
               className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-sky-500/40 bg-sky-950/40 hover:bg-sky-900/50 text-sky-300 text-xs font-bold"
             >
               Bluesky
@@ -261,6 +277,7 @@ export default function DotMatrixObituaryModal({ open, session, onClose }) {
               href={redditUrl}
               target="_blank"
               rel="noopener noreferrer"
+              onClick={() => trackObituaryShare('reddit')}
               className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-orange-500/40 bg-orange-950/40 hover:bg-orange-900/50 text-orange-300 text-xs font-bold"
             >
               Reddit

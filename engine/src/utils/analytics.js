@@ -110,6 +110,10 @@ const MODULE_TITLES = {
   share: {
     module: 'share',
     title: 'Shared Operative Record — theEngine | Genesis RPG'
+  },
+  tapes: {
+    module: 'tapes',
+    title: 'Digital Tapes CRT Console — theEngine | Genesis RPG'
   }
 };
 
@@ -121,6 +125,17 @@ export function normalizeEnginePagePath(rawPathname = '/') {
   let clean = String(rawPathname || '/').trim();
   clean = clean.replace(/\/index\.html$/i, '/');
   if (!clean.startsWith('/')) clean = `/${clean}`;
+
+  // Digital Tapes live at public root /tapes and /tapes/* (even when normalized under /machina/tapes/*)
+  if (clean === '/tapes' || clean === '/tapes/' || clean === '/machina/tapes' || clean === '/machina/tapes/') {
+    return '/tapes';
+  }
+  if (clean.startsWith('/machina/tapes/')) {
+    return clean.replace(/^\/machina/, '').replace(/\/+$/, '');
+  }
+  if (clean.startsWith('/tapes/')) {
+    return clean.replace(/\/+$/, '');
+  }
 
   // Prefix /machina when given React Router's basename-stripped path
   if (clean === '/') {

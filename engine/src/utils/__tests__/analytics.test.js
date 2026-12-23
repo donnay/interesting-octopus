@@ -41,6 +41,12 @@ describe('GA4 Analytics Client Helper (engine/src/utils/analytics.js)', () => {
       module: 'mcp',
       title: 'MCP & Agent API — theEngine | Genesis RPG'
     });
+    expect(resolveEngineRouteMeta('/tapes/tape-01')).toEqual({
+      module: 'tapes',
+      title: 'Digital Tapes CRT Console — theEngine | Genesis RPG'
+    });
+    expect(normalizeEnginePagePath('/tapes/tape-01/')).toBe('/tapes/tape-01');
+    expect(normalizeEnginePagePath('/machina/tapes')).toBe('/tapes');
   });
 
   it('sanitizes custom event parameters and omits empty/null values', () => {

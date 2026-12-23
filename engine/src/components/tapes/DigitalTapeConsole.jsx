@@ -26,6 +26,7 @@ import {
 } from 'lucide-react';
 import { auth, db } from '../../firebase';
 import { useAuth } from '../../context/AuthContext';
+import { trackEvent } from '../../utils/analytics';
 import MathAuditPanel from '../MathAuditPanel';
 import CrewHudPanel from './CrewHudPanel';
 import SideFlipPaywallModal from './SideFlipPaywallModal';
@@ -194,6 +195,12 @@ export default function DigitalTapeConsole({
           if (!cancelled && data.session) {
             setSession(data.session);
             if (data.assignedSlot) setSelectedSlot(data.assignedSlot);
+            trackEvent('tape_coop_join', {
+              engine_module: 'tapes',
+              tape_id: data.session.tapeId || activeTapeId,
+              method: 'url_link',
+              assigned_slot: data.assignedSlot || 'observer'
+            });
           }
         } else {
           const data = await callTapeApi('/session', { tapeId: activeTapeId, hostSlot: 'krane' });
@@ -344,6 +351,12 @@ export default function DigitalTapeConsole({
         setSession(data.session);
         if (data.assignedSlot) setSelectedSlot(data.assignedSlot);
         setSearchParams({ join: code });
+        trackEvent('tape_coop_join', {
+          engine_module: 'tapes',
+          tape_id: data.session.tapeId || activeTapeId,
+          method: 'manual_code',
+          assigned_slot: data.assignedSlot || 'observer'
+        });
       }
     } catch (err) {
       setError(err?.message || `Unable to join ship ${code}.`);
@@ -358,6 +371,11 @@ export default function DigitalTapeConsole({
       if (navigator?.clipboard?.writeText) {
         await navigator.clipboard.writeText(session.shipJoinCode);
         setCopiedCode(true);
+        trackEvent('tape_coop_share', {
+          engine_module: 'tapes',
+          tape_id: session.tapeId || activeTapeId,
+          method: 'copy_code'
+        });
         setTimeout(() => setCopiedCode(false), 2000);
       }
     } catch {
@@ -375,11 +393,21 @@ export default function DigitalTapeConsole({
           text: `Join my 1988 hard sci-fi Co-op crew on Tape 01 (Ship Code: ${session.shipJoinCode}):`,
           url
         });
+        trackEvent('tape_coop_share', {
+          engine_module: 'tapes',
+          tape_id: session.tapeId || activeTapeId,
+          method: 'native_share_link'
+        });
         return;
       }
       if (navigator?.clipboard?.writeText) {
         await navigator.clipboard.writeText(url);
         setCopiedLink(true);
+        trackEvent('tape_coop_share', {
+          engine_module: 'tapes',
+          tape_id: session.tapeId || activeTapeId,
+          method: 'copy_link'
+        });
         setTimeout(() => setCopiedLink(false), 2000);
       }
     } catch {
@@ -391,6 +419,11 @@ export default function DigitalTapeConsole({
     if (!session) return;
     setUnlocking(true);
     setUnlockError('');
+    trackEvent('tape_checkout_start', {
+      engine_module: 'tapes',
+      tape_id: session.tapeId || activeTapeId,
+      plan
+    });
     try {
       const token = await getBearerToken();
       const res = await fetch('/api/stripe/checkout', {
