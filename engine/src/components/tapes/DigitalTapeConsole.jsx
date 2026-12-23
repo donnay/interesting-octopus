@@ -26,6 +26,7 @@ import {
   SlidersHorizontal,
   Terminal,
   HeartPulse,
+  HelpCircle,
   X
 } from 'lucide-react';
 import { auth, db } from '../../firebase';
@@ -88,6 +89,7 @@ export default function DigitalTapeConsole({
   const [copiedCode, setCopiedCode] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
   const [showBriefing, setShowBriefing] = useState(true);
+  const [showQuickHelp, setShowQuickHelp] = useState(false);
   const [showSideFlip, setShowSideFlip] = useState(false);
   const [showObituary, setShowObituary] = useState(false);
   const [mobileTab, setMobileTab] = useState('deck'); // 'deck' | 'crew' | 'coop' | 'log'
@@ -875,94 +877,178 @@ export default function DigitalTapeConsole({
                       <em>E.S. Racine</em> and escort <em>L.C.M.S. Condor</em> are 14 days overdue. Find out
                       what happened—and bring your crew home alive.
                     </p>
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11px]">
-                      <div
-                        className={`p-2 rounded border ${
-                          zineMode ? 'bg-white border-stone-300' : 'bg-slate-900/70 border-slate-800'
+                    <div
+                      className={`rounded-lg border overflow-hidden ${
+                        zineMode ? 'border-stone-300 bg-stone-100/70' : 'border-slate-800 bg-slate-900/50'
+                      }`}
+                    >
+                      <button
+                        type="button"
+                        onClick={() => setShowQuickHelp((prev) => !prev)}
+                        aria-expanded={showQuickHelp}
+                        data-testid="quick-help-toggle"
+                        className={`w-full px-3 py-1.5 flex items-center justify-between gap-2 text-left text-[10px] font-bold uppercase tracking-wider cursor-pointer ${
+                          zineMode
+                            ? 'text-stone-700 hover:bg-stone-200/70'
+                            : 'text-amber-300/90 hover:bg-slate-800/60'
                         }`}
                       >
-                        <div className="font-bold text-amber-400">1. ZERO-FUDGE 1:100sd</div>
-                        <p className="mt-0.5 opacity-90">
-                          Click a tactical action below or type any custom 1988 stunt. Roll ≤ skill % to
-                          succeed; doubles under skill = Critical Triumph.
-                        </p>
-                      </div>
-                      <div
-                        className={`p-2 rounded border ${
-                          zineMode ? 'bg-white border-stone-300' : 'bg-slate-900/70 border-slate-800'
-                        }`}
-                      >
-                        <div className="font-bold text-cyan-400">2. LIMB TRAUMA &amp; O<sub>2</sub></div>
-                        <p className="mt-0.5 opacity-90">
-                          No hit-point pools: failures trigger 1:10sd body-segment hits (-20% Grazed,
-                          2nd hit = Crippled) and burn your ship&apos;s O<sub>2</sub> clock.
-                        </p>
-                      </div>
-                      <div
-                        className={`p-2 rounded border ${
-                          zineMode ? 'bg-white border-stone-300' : 'bg-slate-900/70 border-slate-800'
-                        }`}
-                      >
-                        <div className="font-bold text-emerald-400">3. SOLO OR 4-PLAYER CO-OP</div>
-                        <p className="mt-0.5 opacity-90">
-                          Play solo commanding all 4 specialists, or share your 4-letter{' '}
-                          <strong>CO-OP</strong> code so up to 3 friends can board live.
-                        </p>
-                      </div>
+                        <span className="flex items-center gap-1.5">
+                          <HelpCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                          HOW TO PLAY — QUICK RULES (1–3)
+                        </span>
+                        {showQuickHelp ? (
+                          <ChevronUp className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                        ) : (
+                          <ChevronDown className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                        )}
+                      </button>
+
+                      {showQuickHelp && (
+                        <div
+                          className="p-2 grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11px]"
+                          data-testid="quick-help-content"
+                        >
+                          <div
+                            className={`p-2 rounded border ${
+                              zineMode ? 'bg-white border-stone-300' : 'bg-slate-900/80 border-slate-800'
+                            }`}
+                          >
+                            <div className="font-bold text-amber-400">1. ZERO-FUDGE 1:100sd</div>
+                            <p className="mt-0.5 opacity-90">
+                              Click a tactical action below or type any custom 1988 stunt. Roll ≤ skill % to
+                              succeed; doubles under skill = Critical Triumph.
+                            </p>
+                          </div>
+                          <div
+                            className={`p-2 rounded border ${
+                              zineMode ? 'bg-white border-stone-300' : 'bg-slate-900/80 border-slate-800'
+                            }`}
+                          >
+                            <div className="font-bold text-cyan-400">2. LIMB TRAUMA &amp; O<sub>2</sub></div>
+                            <p className="mt-0.5 opacity-90">
+                              No hit-point pools: failures trigger 1:10sd body-segment hits (-20% Grazed,
+                              2nd hit = Crippled) and burn your ship&apos;s O<sub>2</sub> clock.
+                            </p>
+                          </div>
+                          <div
+                            className={`p-2 rounded border ${
+                              zineMode ? 'bg-white border-stone-300' : 'bg-slate-900/80 border-slate-800'
+                            }`}
+                          >
+                            <div className="font-bold text-emerald-400">3. SOLO OR 4-PLAYER CO-OP</div>
+                            <p className="mt-0.5 opacity-90">
+                              Play solo commanding all 4 specialists, or share your 4-letter{' '}
+                              <strong>CO-OP</strong> code so up to 3 friends can board live.
+                            </p>
+                          </div>
+                        </div>
+                      )}
                     </div>
                   </div>
                 )}
               </div>
 
-              {/* Story & Deterministic Roll Feed */}
+              {/* Story & Deterministic Roll Feed — Primary CRT Readout Monitor */}
               <div
-                className={`flex-1 rounded-xl border p-4 overflow-y-auto space-y-4 max-h-[60vh] ${
+                data-testid="mother-readout-screen"
+                className={`relative flex-1 flex flex-col rounded-xl border-2 overflow-hidden ${
                   zineMode
-                    ? 'bg-stone-50 border-stone-400'
-                    : 'bg-slate-950/90 border-amber-500/25 shadow-inner'
+                    ? 'bg-white border-stone-700 shadow-md'
+                    : 'bg-[#03060c] border-amber-400/60 shadow-[0_0_28px_rgba(251,191,36,0.14),inset_0_0_36px_rgba(0,0,0,0.75)]'
                 }`}
               >
-                {(session?.recentHistory || []).map((entry, idx) => (
-                  <article
-                    key={`${entry.turn}-${idx}`}
-                    className={`rounded-lg border p-3 space-y-2 ${
-                      entry.outcome === 'FAIL'
-                        ? zineMode
-                          ? 'bg-red-50 border-red-300'
-                          : 'bg-red-950/20 border-red-500/30'
-                        : entry.outcome === 'CRIT_TRIUMPH'
-                          ? zineMode
-                            ? 'bg-emerald-50 border-emerald-400'
-                            : 'bg-emerald-950/25 border-emerald-500/40'
-                          : zineMode
-                            ? 'bg-white border-stone-300'
-                            : 'bg-slate-900/70 border-slate-800'
+                {/* Monitor Bezel Header */}
+                <div
+                  className={`px-3.5 py-2 border-b flex items-center justify-between gap-2 text-[10px] font-bold uppercase tracking-widest shrink-0 ${
+                    zineMode
+                      ? 'bg-stone-800 text-amber-200 border-stone-700'
+                      : 'bg-amber-500/10 text-amber-300 border-amber-400/35'
+                  }`}
+                >
+                  <span className="flex items-center gap-2 min-w-0">
+                    <span
+                      className={`w-2 h-2 rounded-full shrink-0 ${
+                        busy
+                          ? 'bg-amber-400 animate-ping'
+                          : 'bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.9)]'
+                      }`}
+                      aria-hidden="true"
+                    />
+                    <span className="truncate">MOTHER OS v3.88 // LIVE READOUT</span>
+                  </span>
+                  <span
+                    className={`px-2 py-0.5 rounded border text-[9px] shrink-0 ${
+                      zineMode
+                        ? 'bg-stone-900 border-stone-600 text-amber-300'
+                        : 'bg-slate-950/80 border-amber-400/40 text-amber-200'
                     }`}
                   >
-                    <div className="flex items-center justify-between gap-2 flex-wrap text-[10px]">
-                      <span className="font-bold text-amber-400">
-                        TURN {entry.turn} • {entry.actorLabel} — {entry.actionLabel}
-                      </span>
-                      <span
-                        className={`px-2 py-0.5 rounded font-bold ${
+                    TURN {session?.turnNumber || 0} • {busy ? 'RECEIVING' : 'LIVE'}
+                  </span>
+                </div>
+
+                {/* Subtle CRT Scanlines Overlay (CRT Amber mode only) */}
+                {!zineMode && (
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 opacity-[0.04]"
+                    style={{
+                      backgroundImage:
+                        'repeating-linear-gradient(0deg, transparent 0px, transparent 2px, rgba(251, 191, 36, 0.85) 3px)'
+                    }}
+                  />
+                )}
+
+                <div className="relative flex-1 p-3.5 sm:p-4 overflow-y-auto space-y-3.5 max-h-[60vh]">
+                  {(session?.recentHistory || []).map((entry, idx, arr) => {
+                    const isLatest = idx === arr.length - 1;
+                    return (
+                      <article
+                        key={`${entry.turn}-${idx}`}
+                        className={`rounded-lg border p-3 space-y-2 ${
+                          isLatest ? 'border-l-4 border-l-amber-400' : ''
+                        } ${
                           entry.outcome === 'FAIL'
-                            ? 'bg-red-500/20 text-red-300'
-                            : entry.outcome === 'PASS' || entry.outcome === 'CRIT_TRIUMPH'
-                              ? 'bg-emerald-500/20 text-emerald-300'
-                              : 'bg-cyan-500/20 text-cyan-300'
+                            ? zineMode
+                              ? 'bg-red-50 border-red-300'
+                              : 'bg-red-950/25 border-red-500/35'
+                            : entry.outcome === 'CRIT_TRIUMPH'
+                              ? zineMode
+                                ? 'bg-emerald-50 border-emerald-400'
+                                : 'bg-emerald-950/30 border-emerald-500/45'
+                              : zineMode
+                                ? 'bg-stone-50 border-stone-300'
+                                : isLatest
+                                  ? 'bg-slate-900/90 border-amber-500/30'
+                                  : 'bg-slate-900/55 border-slate-800/80'
                         }`}
                       >
-                        {entry.telemetrySummary}
-                      </span>
-                    </div>
+                        <div className="flex items-center justify-between gap-2 flex-wrap text-[10px]">
+                          <span className="font-bold text-amber-400">
+                            TURN {entry.turn} • {entry.actorLabel} — {entry.actionLabel}
+                          </span>
+                          <span
+                            className={`px-2 py-0.5 rounded font-bold ${
+                              entry.outcome === 'FAIL'
+                                ? 'bg-red-500/20 text-red-300'
+                                : entry.outcome === 'PASS' || entry.outcome === 'CRIT_TRIUMPH'
+                                  ? 'bg-emerald-500/20 text-emerald-300'
+                                  : 'bg-cyan-500/20 text-cyan-300'
+                            }`}
+                          >
+                            {entry.telemetrySummary}
+                          </span>
+                        </div>
 
-                    <p className={`text-xs sm:text-sm leading-relaxed whitespace-pre-line ${zineMode ? 'text-stone-800' : 'text-amber-50/95'}`}>
-                      {entry.motherNarration}
-                    </p>
+                        <p className={`text-xs sm:text-sm leading-relaxed whitespace-pre-line ${zineMode ? 'text-stone-900' : 'text-amber-50'}`}>
+                          {entry.motherNarration}
+                        </p>
 
-                    {entry.mathAudit && <MathAuditPanel mathAudit={entry.mathAudit} compact />}
-                  </article>
-                ))}
+                        {entry.mathAudit && <MathAuditPanel mathAudit={entry.mathAudit} compact />}
+                      </article>
+                    );
+                  })}
 
                 {busy && (
                   <div
@@ -1011,6 +1097,7 @@ export default function DigitalTapeConsole({
                   </div>
                 )}
                 <div ref={feedEndRef} />
+                </div>
               </div>
 
               {checkoutBanner && (

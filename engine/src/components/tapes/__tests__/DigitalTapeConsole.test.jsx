@@ -81,6 +81,16 @@ describe('DigitalTapeConsole', () => {
     expect(btn.textContent).toContain('55%');
     expect(btn.textContent).toContain('-20%');
 
+    // Primary MOTHER OS readout screen is visually distinct with header
+    const readout = screen.getByTestId('mother-readout-screen');
+    expect(readout.textContent).toContain('MOTHER OS v3.88 // LIVE READOUT');
+
+    // Quick Help (1-2-3 rules) is collapsible and collapsed by default
+    expect(screen.queryByTestId('quick-help-content')).toBeNull();
+    fireEvent.click(screen.getByTestId('mission-briefing-card').querySelector('button'));
+    fireEvent.click(screen.getByTestId('quick-help-toggle'));
+    expect(screen.getByTestId('quick-help-content').textContent).toContain('1. ZERO-FUDGE 1:100sd');
+
     // 6-zone wireframe present
     expect(screen.getByTestId('limb-wireframe-svg')).toBeTruthy();
 
