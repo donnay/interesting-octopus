@@ -32,6 +32,7 @@ module.exports = function(eleventyConfig) {
   eleventyConfig.addFilter("breadcrumbs", getBreadcrumbs);
 
   eleventyConfig.addPassthroughCopy({ "src/assets/images": "images" });
+  eleventyConfig.addPassthroughCopy({ "src/assets/audio": "audio" });
   eleventyConfig.addPassthroughCopy({ "src/assets/images/favicon/favicon.ico": "favicon.ico" });
   eleventyConfig.addPassthroughCopy({ "src/assets/images/favicon/site.webmanifest": "site.webmanifest" });
   eleventyConfig.addPassthroughCopy({ "src/assets/downloads": "downloads" });

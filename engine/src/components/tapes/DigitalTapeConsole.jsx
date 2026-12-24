@@ -74,9 +74,8 @@ export default function DigitalTapeConsole({
   const { tapeSlug } = useParams();
   const [searchParams, setSearchParams] = useSearchParams();
   const { user, loading: authLoading } = useAuth();
-  const audio = useTapeAudio();
-
   const [session, setSession] = useState(initialSessionOverride);
+  const audio = useTapeAudio(session?.currentAct || 1);
   const [selectedSlot, setSelectedSlot] = useState('krane');
   const [zineMode, setZineMode] = useState(false);
   const [stuntText, setStuntText] = useState('');
@@ -322,11 +321,19 @@ export default function DigitalTapeConsole({
         input: { type: 'BUTTON', intent }
       });
       if (data.session) setSession(data.session);
-      if (data.ambientCue) audio.playCue(data.ambientCue);
+      const latestTurn = data.session?.recentHistory?.[data.session.recentHistory.length - 1];
       if (data.status === 'TRIGGER_CASSETTE_FLIP_PAYWALL') {
         audio.playCue('FLIP');
         setShowSideFlip(true);
-      } else if (['VICTORY', 'SURVIVED', 'LOST'].includes(data.status)) {
+      } else if (data.status === 'LOST' || (data.session?.oxygenRemaining ?? 24) <= 6) {
+        audio.playCue('KLAXON');
+        if (['VICTORY', 'SURVIVED', 'LOST'].includes(data.status)) setShowObituary(true);
+      } else if (latestTurn?.outcome === 'CRIT_TRIUMPH') {
+        audio.playCue('CRIT');
+      } else if (data.ambientCue) {
+        audio.playCue(data.ambientCue);
+      }
+      if (['VICTORY', 'SURVIVED', 'LOST'].includes(data.status)) {
         setShowObituary(true);
       }
     } catch (err) {
@@ -352,11 +359,19 @@ export default function DigitalTapeConsole({
         input: { type: 'FREEFORM', text: trimmed, actorSlot: selectedSlot }
       });
       if (data.session) setSession(data.session);
-      if (data.ambientCue) audio.playCue(data.ambientCue);
+      const latestTurn = data.session?.recentHistory?.[data.session.recentHistory.length - 1];
       if (data.status === 'TRIGGER_CASSETTE_FLIP_PAYWALL') {
         audio.playCue('FLIP');
         setShowSideFlip(true);
-      } else if (['VICTORY', 'SURVIVED', 'LOST'].includes(data.status)) {
+      } else if (data.status === 'LOST' || (data.session?.oxygenRemaining ?? 24) <= 6) {
+        audio.playCue('KLAXON');
+        if (['VICTORY', 'SURVIVED', 'LOST'].includes(data.status)) setShowObituary(true);
+      } else if (latestTurn?.outcome === 'CRIT_TRIUMPH') {
+        audio.playCue('CRIT');
+      } else if (data.ambientCue) {
+        audio.playCue(data.ambientCue);
+      }
+      if (['VICTORY', 'SURVIVED', 'LOST'].includes(data.status)) {
         setShowObituary(true);
       }
     } catch (err) {

@@ -1,15 +1,28 @@
 import { useRef, useState, useEffect, useCallback } from 'react';
 
 /**
- * Zero-asset Web Audio API synthesizer for the 1988 CRT Digital Tape Console.
- * Opt-in only (muted by default) so autoplay policies are never violated.
- *
- * iOS Safari notes:
- * - AudioContext creation, resume(), and initial playback MUST execute synchronously
- *   inside the user tap handler (never deferred inside a React setState updater).
- * - Setting navigator.audioSession.type = 'playback' (iOS 17+) lets SFX play even
- *   when the iPhone hardware Silent/Ringer switch is flipped on.
+ * Hybrid Web Audio API engine for the 1988 CRT Digital Tape Console.
+ * - Opt-in only (muted by default) so autoplay policies are never violated.
+ * - Lazily fetches & decodes real 1988 analog Foley & sci-fi MP3 samples from /audio/tapes/
+ *   only when the user enables SFX, playing them through the unlocked AudioContext
+ *   for zero-lag, iOS Safari-safe playback and gapless ambient looping.
+ * - Falls back seamlessly to zero-asset Web Audio synthesis if a sample is still loading or offline.
  */
+const AUDIO_ASSETS = {
+  ENABLE: { url: '/audio/tapes/cassette-flip.mp3', gain: 0.78 },
+  FLIP: { url: '/audio/tapes/cassette-flip.mp3', gain: 0.85 },
+  ROLL: { url: '/audio/tapes/dice-roll.mp3', gain: 0.85 },
+  ALARM: { url: '/audio/tapes/alarm-short.mp3', gain: 0.72 },
+  KLAXON: { url: '/audio/tapes/alarm-klaxon.mp3', gain: 0.72 },
+  CRIT: { url: '/audio/tapes/crit-impact.mp3', gain: 0.8 },
+  WARN: { url: '/audio/tapes/warning-chirp.mp3', gain: 0.75 },
+  STATIC: { url: '/audio/tapes/warning-chirp.mp3', gain: 0.72 },
+  DRONE: { url: '/audio/tapes/relay-click.mp3', gain: 0.65 },
+  CLICK: { url: '/audio/tapes/relay-click.mp3', gain: 0.65 },
+  AMBIENT_ACT1: { url: '/audio/tapes/hull-drone-loop.mp3', gain: 0.24 },
+  AMBIENT_ACT2: { url: '/audio/tapes/hull-drone-alt.mp3', gain: 0.24 }
+};
+
 function configurePlaybackSession() {
   try {
     if (typeof navigator !== 'undefined' && navigator.audioSession) {
@@ -20,10 +33,10 @@ function configurePlaybackSession() {
   }
 }
 
-function scheduleCue(ctx, cue) {
+function scheduleSynthFallback(ctx, cue) {
   const now = ctx.currentTime;
 
-  if (cue === 'ALARM') {
+  if (cue === 'ALARM' || cue === 'KLAXON') {
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
     osc.type = 'square';
@@ -48,7 +61,6 @@ function scheduleCue(ctx, cue) {
     osc.start(now);
     osc.stop(now + 0.25);
   } else if (cue === 'ROLL') {
-    // Staggered 5-tap polyhedral d10 clatter settling over ~480ms
     const offsets = [0, 0.065, 0.145, 0.245, 0.37];
     const freqs = [960, 780, 1140, 700, 560];
     offsets.forEach((off, i) => {
@@ -64,8 +76,7 @@ function scheduleCue(ctx, cue) {
       tapOsc.start(now + off);
       tapOsc.stop(now + off + 0.06);
     });
-  } else if (cue === 'ENABLE') {
-    // Crisp 2-tone CRT power-on confirmation chirp so mobile users immediately hear SFX is active
+  } else if (cue === 'ENABLE' || cue === 'CRIT') {
     [660, 990].forEach((freq, i) => {
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
@@ -80,7 +91,6 @@ function scheduleCue(ctx, cue) {
       osc.stop(startAt + 0.12);
     });
   } else {
-    // Relay click / dot-matrix chirp
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
     osc.type = 'sine';
@@ -95,11 +105,16 @@ function scheduleCue(ctx, cue) {
   }
 }
 
-export function useTapeAudio() {
+export function useTapeAudio(currentAct = 1) {
   const [enabled, setEnabled] = useState(false);
   const enabledRef = useRef(false);
+  const actRef = useRef(currentAct);
   const ctxRef = useRef(null);
-  const droneRef = useRef(null);
+  const droneRef = useRef(null); // { source, gain, actKey }
+  const bufferCacheRef = useRef(new Map());
+  const pendingLoadsRef = useRef(new Map());
+
+  actRef.current = currentAct;
 
   const ensureContext = useCallback(() => {
     if (typeof window === 'undefined') return null;
@@ -115,11 +130,46 @@ export function useTapeAudio() {
     return ctxRef.current;
   }, []);
 
+  const loadAudioBuffer = useCallback(async (ctx, url) => {
+    if (!ctx || !url || typeof fetch !== 'function') return null;
+    if (bufferCacheRef.current.has(url)) {
+      return bufferCacheRef.current.get(url);
+    }
+    if (pendingLoadsRef.current.has(url)) {
+      return pendingLoadsRef.current.get(url);
+    }
+    const loadPromise = fetch(url)
+      .then((res) => (res.ok ? res.arrayBuffer() : null))
+      .then((arr) => (arr ? ctx.decodeAudioData(arr) : null))
+      .then((decoded) => {
+        if (decoded) bufferCacheRef.current.set(url, decoded);
+        pendingLoadsRef.current.delete(url);
+        return decoded;
+      })
+      .catch(() => {
+        pendingLoadsRef.current.delete(url);
+        return null;
+      });
+    pendingLoadsRef.current.set(url, loadPromise);
+    return loadPromise;
+  }, []);
+
+  const preloadAllSamples = useCallback(
+    (ctx) => {
+      if (!ctx) return;
+      const uniqueUrls = new Set(Object.values(AUDIO_ASSETS).map((a) => a.url));
+      uniqueUrls.forEach((url) => {
+        loadAudioBuffer(ctx, url);
+      });
+    },
+    [loadAudioBuffer]
+  );
+
   const stopDrone = useCallback(() => {
     try {
       if (droneRef.current) {
-        droneRef.current.osc.stop();
-        droneRef.current.osc.disconnect();
+        droneRef.current.source.stop();
+        droneRef.current.source.disconnect();
         droneRef.current.gain.disconnect();
         droneRef.current = null;
       }
@@ -128,32 +178,113 @@ export function useTapeAudio() {
     }
   }, []);
 
-  const startDrone = useCallback(
-    (ctxArg) => {
+  const startSynthDroneFallback = useCallback((ctx, actKey) => {
+    if (!ctx || !enabledRef.current || droneRef.current) return;
+    try {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(110, ctx.currentTime);
+      gain.gain.setValueAtTime(0.03, ctx.currentTime);
+
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(240, ctx.currentTime);
+
+      osc.connect(filter);
+      filter.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      droneRef.current = { source: osc, gain, actKey, isSynth: true };
+    } catch {
+      // Ignore audio errors
+    }
+  }, []);
+
+  const startAmbientDrone = useCallback(
+    async (ctxArg, targetAct = actRef.current) => {
       const ctx = ctxArg || ensureContext();
-      if (!ctx || droneRef.current) return;
-      try {
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = 'sawtooth';
-        // 110Hz fundamental with 260Hz lowpass so subtle hull hum is audible on phone speakers too
-        osc.frequency.setValueAtTime(110, ctx.currentTime);
-        gain.gain.setValueAtTime(0.035, ctx.currentTime);
+      if (!ctx || !enabledRef.current) return;
+      const actKey = targetAct >= 2 ? 'AMBIENT_ACT2' : 'AMBIENT_ACT1';
+      if (droneRef.current && droneRef.current.actKey === actKey && !droneRef.current.isSynth) {
+        return;
+      }
 
-        const filter = ctx.createBiquadFilter();
-        filter.type = 'lowpass';
-        filter.frequency.setValueAtTime(260, ctx.currentTime);
+      const asset = AUDIO_ASSETS[actKey];
+      const buffer = await loadAudioBuffer(ctx, asset.url);
+      if (!enabledRef.current) return;
 
-        osc.connect(filter);
-        filter.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start();
-        droneRef.current = { osc, gain };
-      } catch {
-        // Ignore audio errors in restricted environments
+      if (buffer) {
+        stopDrone();
+        try {
+          const source = ctx.createBufferSource();
+          source.buffer = buffer;
+          source.loop = true;
+
+          const gain = ctx.createGain();
+          const now = ctx.currentTime;
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(asset.gain, now + 1.1);
+
+          source.connect(gain);
+          gain.connect(ctx.destination);
+          source.start(now);
+          droneRef.current = { source, gain, actKey, isSynth: false };
+          return;
+        } catch {
+          // Fall through to synth drone
+        }
+      }
+
+      if (!droneRef.current) {
+        startSynthDroneFallback(ctx, actKey);
       }
     },
-    [ensureContext]
+    [ensureContext, loadAudioBuffer, startSynthDroneFallback, stopDrone]
+  );
+
+  const playSampleOrSynth = useCallback(
+    (ctx, cue) => {
+      const asset = AUDIO_ASSETS[cue] || AUDIO_ASSETS.CLICK;
+      const cached = asset ? bufferCacheRef.current.get(asset.url) : null;
+
+      if (cached) {
+        try {
+          const source = ctx.createBufferSource();
+          source.buffer = cached;
+          const gain = ctx.createGain();
+          gain.gain.setValueAtTime(asset.gain, ctx.currentTime);
+          source.connect(gain);
+          gain.connect(ctx.destination);
+          source.start(ctx.currentTime);
+          return;
+        } catch {
+          // Fall back to synth
+        }
+      }
+
+      // If sample isn't decoded yet, load it in parallel and play either it or synth immediately
+      if (asset) {
+        loadAudioBuffer(ctx, asset.url).then((decoded) => {
+          if (!enabledRef.current || !decoded) return;
+          if (cue === 'ENABLE') {
+            try {
+              const source = ctx.createBufferSource();
+              source.buffer = decoded;
+              const gain = ctx.createGain();
+              gain.gain.setValueAtTime(asset.gain, ctx.currentTime);
+              source.connect(gain);
+              gain.connect(ctx.destination);
+              source.start(ctx.currentTime);
+            } catch {
+              // Ignore
+            }
+          }
+        });
+      }
+      scheduleSynthFallback(ctx, cue);
+    },
+    [loadAudioBuffer]
   );
 
   const toggleAudio = useCallback(() => {
@@ -162,22 +293,19 @@ export function useTapeAudio() {
     setEnabled(next);
 
     if (next) {
-      // Unlock AudioContext + play confirmation chime synchronously inside the tap gesture
       const ctx = ensureContext();
       if (ctx) {
+        preloadAllSamples(ctx);
+        const startNow = () => {
+          if (!enabledRef.current) return;
+          playSampleOrSynth(ctx, 'ENABLE');
+          startAmbientDrone(ctx, actRef.current);
+        };
         try {
           if (ctx.state === 'suspended' || ctx.state === 'interrupted') {
-            ctx
-              .resume()
-              .then(() => {
-                if (!enabledRef.current) return;
-                startDrone(ctx);
-                scheduleCue(ctx, 'ENABLE');
-              })
-              .catch(() => {});
+            ctx.resume().then(startNow).catch(() => {});
           } else {
-            startDrone(ctx);
-            scheduleCue(ctx, 'ENABLE');
+            startNow();
           }
         } catch {
           // Ignore audio errors
@@ -186,7 +314,7 @@ export function useTapeAudio() {
     } else {
       stopDrone();
     }
-  }, [ensureContext, startDrone, stopDrone]);
+  }, [ensureContext, playSampleOrSynth, preloadAllSamples, startAmbientDrone, stopDrone]);
 
   const playCue = useCallback(
     (cue) => {
@@ -198,18 +326,25 @@ export function useTapeAudio() {
           ctx
             .resume()
             .then(() => {
-              if (enabledRef.current) scheduleCue(ctx, cue);
+              if (enabledRef.current) playSampleOrSynth(ctx, cue);
             })
             .catch(() => {});
         } else {
-          scheduleCue(ctx, cue);
+          playSampleOrSynth(ctx, cue);
         }
       } catch {
         // Ignore audio errors
       }
     },
-    [ensureContext]
+    [ensureContext, playSampleOrSynth]
   );
+
+  // Smoothly switch ambient hull drone when progressing between Side A (Act 1) and Side B (Act 2+)
+  useEffect(() => {
+    if (enabledRef.current && ctxRef.current) {
+      startAmbientDrone(ctxRef.current, currentAct);
+    }
+  }, [currentAct, startAmbientDrone]);
 
   useEffect(() => () => stopDrone(), [stopDrone]);
 
