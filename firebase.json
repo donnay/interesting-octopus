@@ -437,6 +437,14 @@
           "function": "teamShareMeta"
         },
         {
+          "source": "/share/tape-image/**",
+          "function": "tapeOrchestrator"
+        },
+        {
+          "source": "/share/tape/**",
+          "function": "tapeOrchestrator"
+        },
+        {
           "source": "/share-image/**",
           "function": "characterShareImage"
         },
@@ -474,14 +482,6 @@
         },
         {
           "source": "/api/tape/**",
-          "function": "tapeOrchestrator"
-        },
-        {
-          "source": "/share/tape-image/**",
-          "function": "tapeOrchestrator"
-        },
-        {
-          "source": "/share/tape/**",
           "function": "tapeOrchestrator"
         },
         {
@@ -561,6 +561,14 @@
         {
           "source": "/share-team/**",
           "function": "teamShareMeta"
+        },
+        {
+          "source": "/share/tape-image/**",
+          "function": "tapeOrchestrator"
+        },
+        {
+          "source": "/share/tape/**",
+          "function": "tapeOrchestrator"
         },
         {
           "source": "/share-image/**",

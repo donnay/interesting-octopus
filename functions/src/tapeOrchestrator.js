@@ -254,7 +254,7 @@ function createTapeOrchestratorHandlers({
 
     try {
       // 1. Public Social Share Image (SVG 1200x630 Dot-Matrix Obituary Card)
-      const imgMatch = rawPath.match(/\/(?:api\/tape\/)?share-image\/([^/]+)/);
+      const imgMatch = rawPath.match(/\/(?:api\/tape\/)?(?:share\/tape-image|share-image)\/([^/]+)/);
       if (req.method === "GET" && imgMatch) {
         const sessionId = imgMatch[1];
         const snap = await db.collection("tapeSessions").doc(sessionId).get();
@@ -271,25 +271,73 @@ function createTapeOrchestratorHandlers({
         return;
       }
 
-      // 2. Public Social Share OG/Twitter Meta HTML -> redirects humans to /tapes/tape-01
-      const metaMatch = rawPath.match(/\/(?:api\/tape\/)?share-meta\/([^/]+)/);
+      // 2. Public Social Share OG/Twitter Meta + Full 1988 Tape Session Log Page
+      const metaMatch = rawPath.match(/\/(?:api\/tape\/)?(?:share\/tape|share-meta)\/([^/]+)/);
       if (req.method === "GET" && metaMatch) {
         const sessionId = metaMatch[1];
         const snap = await db.collection("tapeSessions").doc(sessionId).get();
         const session = snap.exists ? snap.data() : null;
         const cartridge = getTapeCartridge(session?.tapeId || "tape_01_sedna");
+        const outcomeLabel =
+          session?.status === "VICTORY"
+            ? "RESCUED THE HOSTAGES"
+            : session?.status === "SURVIVED"
+              ? "ESCAPED WITH THE BLACK BOX"
+              : session?.status === "LOST"
+                ? "SIGNAL LOST — CREW OBITUARY"
+                : session
+                  ? `ACT ${session.currentAct || 1} IN PROGRESS`
+                  : "MISSION ARCHIVE";
         const title = session
-          ? `${cartridge.code}: ${cartridge.title} — ${session.status} (${session.turnNumber} Turns)`
+          ? `Ship ${session.shipJoinCode} ${outcomeLabel} — ${cartridge.code}: ${cartridge.title}`
           : `${cartridge.code}: ${cartridge.title} — Genesis RPG Digital Tape`;
         const desc = session
-          ? `Ship ${session.shipJoinCode} • O₂ ${session.oxygenRemaining}/${session.maxOxygenTicks} • Deterministic 1:100sd & 1:10sd limb trauma by theEngine.`
+          ? `Ship ${session.shipJoinCode} • ${session.turnNumber || 0} turns • O₂ ${session.oxygenRemaining ?? 0}/${session.maxOxygenTicks ?? 24} • Deterministic 1:100sd & 1:10sd limb trauma by theEngine.`
           : "Play 1988 hard sci-fi Digital Tapes solo or 4-player Co-op at genesisrpg.com/tapes.";
         const imgUrl = `https://genesisrpg.com/share/tape-image/${encodeURIComponent(sessionId)}`;
-        const destUrl = `https://genesisrpg.com/tapes/tape-01`;
+        const playUrl = "https://genesisrpg.com/tapes/tape-01";
+
+        const historyRows = Array.isArray(session?.recentHistory)
+          ? session.recentHistory
+              .map((entry) => {
+                const badgeColor =
+                  entry.outcome === "FAIL"
+                    ? "#f87171"
+                    : entry.outcome === "PASS" || entry.outcome === "CRIT_TRIUMPH"
+                      ? "#34d399"
+                      : "#38bdf8";
+                return `<article style="border:1px solid #1e293b;background:#0b1120;border-radius:10px;padding:14px 16px;margin-bottom:12px;">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:11px;margin-bottom:8px;">
+    <strong style="color:#fbbf24;">TURN ${escapeXml(entry.turn)} &bull; ${escapeXml(entry.actorLabel || "CREW")} &mdash; ${escapeXml(entry.actionLabel || "")}</strong>
+    <span style="color:${badgeColor};font-weight:700;">${escapeXml(entry.telemetrySummary || "")}</span>
+  </div>
+  <p style="margin:0;color:#fef3c7;font-size:13px;line-height:1.6;white-space:pre-line;">${escapeXml(entry.motherNarration || "")}</p>
+</article>`;
+              })
+              .join("")
+          : "";
+
+        const bodyContent = session
+          ? `<div style="margin-bottom:20px;border-radius:12px;overflow:hidden;border:1px solid #334155;background:#f4f6ee;">
+  <img src="${escapeXml(imgUrl)}" alt="${escapeXml(title)}" style="width:100%;height:auto;display:block;"/>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:24px;">
+  <a href="${escapeXml(playUrl)}" style="display:inline-block;padding:11px 18px;border-radius:10px;background:#f59e0b;color:#020617;font-weight:700;text-decoration:none;font-size:13px;">&#9654; Play Tape 01 Free (Solo or Co-op)</a>
+  <a href="https://genesisrpg.com/tapes" style="display:inline-block;padding:11px 18px;border-radius:10px;border:1px solid #38bdf8;color:#38bdf8;font-weight:700;text-decoration:none;font-size:13px;">Browse Digital Tapes</a>
+</div>
+<h2 style="font-size:13px;letter-spacing:0.12em;text-transform:uppercase;color:#38bdf8;margin:0 0 12px 0;">MOTHER OS v3.88 // MISSION LOG (${session.recentHistory?.length || 0} ENTRIES)</h2>
+${historyRows || '<p style="color:#94a3b8;font-size:13px;">No turn narration entries recorded for this tape.</p>'}`
+          : `<div style="border:1px solid #334155;background:#0b1120;border-radius:12px;padding:24px;text-align:center;">
+  <p style="color:#fbbf24;font-weight:700;margin-top:0;">TAPE ARCHIVE NOT FOUND OR EXPIRED</p>
+  <p style="color:#94a3b8;font-size:13px;">Launch a fresh 1988 hard sci-fi mission aboard the E.S. Icarus:</p>
+  <a href="${escapeXml(playUrl)}" style="display:inline-block;margin-top:8px;padding:11px 18px;border-radius:10px;background:#f59e0b;color:#020617;font-weight:700;text-decoration:none;font-size:13px;">&#9654; Launch Tape 01: Dead Signal at Sedna</a>
+</div>`;
 
         const html = `<!doctype html><html lang="en"><head>
 <meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
 <title>${escapeXml(title)}</title>
+<meta name="description" content="${escapeXml(desc)}"/>
 <meta property="og:type" content="website"/>
 <meta property="og:title" content="${escapeXml(title)}"/>
 <meta property="og:description" content="${escapeXml(desc)}"/>
@@ -299,12 +347,17 @@ function createTapeOrchestratorHandlers({
 <meta name="twitter:title" content="${escapeXml(title)}"/>
 <meta name="twitter:description" content="${escapeXml(desc)}"/>
 <meta name="twitter:image" content="${escapeXml(imgUrl)}"/>
-<meta http-equiv="refresh" content="0;url=${escapeXml(destUrl)}"/>
-</head><body style="background:#070b14;color:#fbbf24;font-family:monospace;padding:2rem;">
-<p>Redirecting to Genesis RPG Digital Tapes...</p>
-<p><a href="${escapeXml(destUrl)}" style="color:#38bdf8;">Launch Tape 01 &rarr;</a></p>
+</head><body style="margin:0;background:#070b14;color:#fef3c7;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;">
+<main style="max-width:820px;margin:0 auto;padding:24px 16px 48px;">
+  <header style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding-bottom:16px;margin-bottom:20px;border-bottom:1px solid #1e293b;">
+    <a href="https://genesisrpg.com/" style="color:#fbbf24;text-decoration:none;font-weight:700;font-size:13px;">&larr; GENESIS RPG // theEngine</a>
+    <span style="color:#94a3b8;font-size:11px;">1988 DIGITAL TAPE ARCHIVE</span>
+  </header>
+  ${bodyContent}
+</main>
 </body></html>`;
         res.set("Content-Type", "text/html; charset=utf-8");
+        res.set("Cache-Control", "public, max-age=120");
         res.status(200).send(html);
         return;
       }
