@@ -42,6 +42,12 @@ async function syncUserProfileToFirestore(currentUser) {
     const providerIds = Array.isArray(currentUser.providerData)
       ? currentUser.providerData.map((p) => p?.providerId).filter(Boolean).slice(0, 20)
       : [];
+    let hasByokKey = false;
+    try {
+      hasByokKey = Boolean(localStorage.getItem('genesis_gemini_api_key')?.trim());
+    } catch {
+      hasByokKey = false;
+    }
     const payload = {
       uid: currentUser.uid,
       email: currentUser.email || null,
@@ -52,6 +58,7 @@ async function syncUserProfileToFirestore(currentUser) {
       providerIds,
       createdAt: currentUser.metadata?.creationTime || null,
       lastLoginAt: currentUser.metadata?.lastSignInTime || new Date().toISOString(),
+      hasByokKey,
       updatedAt: serverTimestamp(),
     };
     await setDoc(userRef, payload, { merge: true });

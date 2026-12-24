@@ -17,6 +17,8 @@ rules_version = '2';
 //   - isAnonymous: bool or null (optional)
 //   - emailVerified: bool or null (optional)
 //   - providerIds: list or null (optional, max 20 entries)
+//   - hasByokKey: bool or null (optional) - whether user has configured a local BYOK Gemini API key (key is never stored in Firestore)
+//   - byokUpdatedAt: timestamp, string (max 60 chars), or null (optional) - last update timestamp for local BYOK status
 //   - createdAt: timestamp, string (max 60 chars), or null (optional)
 //   - lastLoginAt: timestamp, string (max 60 chars), or null (optional)
 //   - updatedAt: timestamp, string (max 60 chars), or null (optional)
@@ -343,6 +345,8 @@ service cloud.firestore {
         'isAnonymous',
         'emailVerified',
         'providerIds',
+        'hasByokKey',
+        'byokUpdatedAt',
         'createdAt',
         'lastLoginAt',
         'updatedAt'
@@ -359,6 +363,8 @@ service cloud.firestore {
         (!('isAnonymous' in data) || data.isAnonymous == null || data.isAnonymous is bool) &&
         (!('emailVerified' in data) || data.emailVerified == null || data.emailVerified is bool) &&
         (!('providerIds' in data) || data.providerIds == null || (data.providerIds is list && data.providerIds.size() <= 20)) &&
+        (!('hasByokKey' in data) || data.hasByokKey == null || data.hasByokKey is bool) &&
+        (!('byokUpdatedAt' in data) || data.byokUpdatedAt == null || data.byokUpdatedAt is timestamp || (data.byokUpdatedAt is string && data.byokUpdatedAt.size() <= 60)) &&
         (!('createdAt' in data) || data.createdAt == null || data.createdAt is timestamp || (data.createdAt is string && data.createdAt.size() <= 60)) &&
         (!('lastLoginAt' in data) || data.lastLoginAt == null || data.lastLoginAt is timestamp || (data.lastLoginAt is string && data.lastLoginAt.size() <= 60)) &&
         (!('updatedAt' in data) || data.updatedAt == null || data.updatedAt is timestamp || (data.updatedAt is string && data.updatedAt.size() <= 60));

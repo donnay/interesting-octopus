@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Key, AlertCircle, ExternalLink, CheckCircle2, ShieldCheck, Trash2, Save, LogIn } from 'lucide-react';
-import { getStoredGeminiApiKey, setStoredGeminiApiKey } from '../services/geminiService';
+import { getStoredGeminiApiKey, setStoredGeminiApiKey, syncByokStatusToUserProfile } from '../services/geminiService';
 import { setUserProperties, trackEvent } from '../utils/analytics';
 import { useAuth } from '../context/AuthContext';
 
@@ -21,6 +21,7 @@ export default function GeminiKeyPage({ onKeyChange, onOpenAuth }) {
     }
     const cleanKey = apiKey.trim();
     setStoredGeminiApiKey(cleanKey);
+    syncByokStatusToUserProfile(user, cleanKey.length > 0);
     setApiKey(cleanKey);
     if (onKeyChange) onKeyChange(cleanKey);
     trackEvent('ai_key_configure', {
@@ -37,6 +38,7 @@ export default function GeminiKeyPage({ onKeyChange, onOpenAuth }) {
     if (window.confirm('Are you sure you want to clear your stored Gemini API key from this browser?')) {
       setApiKey('');
       setStoredGeminiApiKey('');
+      syncByokStatusToUserProfile(user, false);
       if (onKeyChange) onKeyChange('');
       trackEvent('ai_key_configure', {
         engine_module: 'ai_key',

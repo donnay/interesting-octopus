@@ -33,6 +33,33 @@ export function setStoredGeminiApiKey(key) {
 }
 
 /**
+ * Syncs a privacy-safe boolean flag (`hasByokKey`) to `users/{uid}` in Firestore
+ * so the Admin Console can see which users have provided their own Gemini key.
+ * The API key itself is NEVER sent to or stored in Firestore.
+ */
+export async function syncByokStatusToUserProfile(user, hasKey) {
+  if (!user || !user.uid || user.isAnonymous) return;
+  try {
+    const [{ db }, { doc, setDoc }] = await Promise.all([
+      import('../firebase'),
+      import('firebase/firestore')
+    ]);
+    if (!db) return;
+    await setDoc(
+      doc(db, 'users', user.uid),
+      {
+        uid: user.uid,
+        hasByokKey: Boolean(hasKey),
+        byokUpdatedAt: new Date().toISOString()
+      },
+      { merge: true }
+    );
+  } catch {
+    // Non-fatal: local key still works even if Firestore profile sync fails
+  }
+}
+
+/**
  * Generates a character portrait using Google's native Gemini Nano Banana model.
  * If an API key is provided or stored, it calls Google Generative Language API directly.
  * Returns { imageUrl: string, seed: number } where imageUrl is a base64 data URL: data:image/png;base64,...

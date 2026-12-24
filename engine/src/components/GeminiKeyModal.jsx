@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Key, AlertCircle, ExternalLink, LogIn } from 'lucide-react';
-import { getStoredGeminiApiKey, setStoredGeminiApiKey } from '../services/geminiService';
+import { getStoredGeminiApiKey, setStoredGeminiApiKey, syncByokStatusToUserProfile } from '../services/geminiService';
 import { setUserProperties, trackEvent } from '../utils/analytics';
 import { useAuth } from '../context/AuthContext';
 
@@ -104,6 +104,7 @@ export default function GeminiKeyModal({ isOpen, onClose, onKeyChange, onOpenAut
             onClick={() => {
               setApiKey('');
               setStoredGeminiApiKey('');
+              syncByokStatusToUserProfile(user, false);
               if (onKeyChange) onKeyChange('');
               trackEvent('ai_key_configure', {
                 engine_module: 'ai_key',
@@ -128,8 +129,10 @@ export default function GeminiKeyModal({ isOpen, onClose, onKeyChange, onOpenAut
                 }
                 return;
               }
-              setStoredGeminiApiKey(apiKey);
-              if (onKeyChange) onKeyChange(apiKey.trim());
+              const trimmedKey = apiKey.trim();
+              setStoredGeminiApiKey(trimmedKey);
+              syncByokStatusToUserProfile(user, trimmedKey.length > 0);
+              if (onKeyChange) onKeyChange(trimmedKey);
               trackEvent('ai_key_configure', {
                 engine_module: 'ai_key',
                 action: 'save',

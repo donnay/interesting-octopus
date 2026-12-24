@@ -524,6 +524,20 @@ function createTapeOrchestratorHandlers({
         const byokApiKey = String(req.headers?.["x-genesis-gemini-key"] || "").trim();
         const isByok = byokApiKey.length > 10;
 
+        if (isByok && uid) {
+          db.collection("users")
+            .doc(uid)
+            .set(
+              {
+                uid,
+                hasByokKey: true,
+                byokUpdatedAt: admin.firestore.FieldValue.serverTimestamp()
+              },
+              { merge: true }
+            )
+            .catch(() => {});
+        }
+
         if (!sessionId || !input) {
           res.status(400).json({ error: "Missing sessionId or input." });
           return;

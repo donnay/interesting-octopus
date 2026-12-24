@@ -578,6 +578,7 @@ export default function AdminDashboard({ onSelectCharacter, onOpenAuth }) {
     if (userFilter === 'WITH_RECORDS' && u.totalRecords === 0) return false;
     if (userFilter === 'REGISTERED' && u.isGuest) return false;
     if (userFilter === 'GUESTS' && !u.isGuest) return false;
+    if (userFilter === 'BYOK' && !u.hasByokKey) return false;
     if (userFilter === 'ADMINS' && !u.isAdmin) return false;
     if (!q) return true;
     const matchUser =
@@ -856,6 +857,7 @@ export default function AdminDashboard({ onSelectCharacter, onOpenAuth }) {
                 { id: 'WITH_RECORDS', label: `WITH RECORDS (${stats.usersWithRecords})` },
                 { id: 'REGISTERED', label: `REGISTERED (${stats.registeredUsers})` },
                 { id: 'GUESTS', label: `GUESTS (${stats.guestUsers})` },
+                { id: 'BYOK', label: `BYOK (${users.filter((u) => u.hasByokKey).length})` },
                 { id: 'ADMINS', label: `ADMINS (${users.filter((u) => u.isAdmin).length})` }
               ].map((f) => (
                 <button
@@ -964,6 +966,20 @@ export default function AdminDashboard({ onSelectCharacter, onOpenAuth }) {
                             ) : (
                               <span className="px-2 py-0.5 text-[10px] font-mono rounded bg-cyan-950/70 text-cyan-300 border border-cyan-800/60 uppercase">
                                 REGISTERED
+                              </span>
+                            )}
+                            {u.hasByokKey && (
+                              <span
+                                data-testid={`user-byok-badge-${u.uid}`}
+                                title={
+                                  u.byokUpdatedAt
+                                    ? `User provided their own Gemini API key (updated ${formatDateTime(u.byokUpdatedAt)})`
+                                    : 'User provided their own Gemini API key (BYOK)'
+                                }
+                                className="inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-mono font-bold rounded bg-purple-950/80 text-purple-300 border border-purple-500/50 uppercase"
+                              >
+                                <Key className="w-2.5 h-2.5" aria-hidden="true" />
+                                BYOK
                               </span>
                             )}
                           </div>

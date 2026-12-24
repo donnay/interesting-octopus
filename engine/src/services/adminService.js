@@ -81,6 +81,8 @@ export async function getAdminSiteOverview(currentUser = null) {
       providerIds: [],
       createdAt: null,
       lastLoginAt: null,
+      hasByokKey: false,
+      byokUpdatedAt: null,
       source: 'inferred'
     };
 
@@ -95,6 +97,9 @@ export async function getAdminSiteOverview(currentUser = null) {
       providerIds: Array.from(new Set([...(existing.providerIds || []), ...(partial.providerIds || [])])),
       createdAt: normalizeTimestamp(partial.createdAt) || existing.createdAt || null,
       lastLoginAt: normalizeTimestamp(partial.lastLoginAt) || existing.lastLoginAt || null,
+      hasByokKey:
+        partial.hasByokKey !== undefined ? Boolean(partial.hasByokKey) : Boolean(existing.hasByokKey),
+      byokUpdatedAt: normalizeTimestamp(partial.byokUpdatedAt) || existing.byokUpdatedAt || null,
       source:
         partial.source === 'firebase-auth'
           ? 'firebase-auth'
@@ -227,6 +232,8 @@ export async function getAdminSiteOverview(currentUser = null) {
         providerIds: d.providerIds || [],
         createdAt: d.createdAt,
         lastLoginAt: d.lastLoginAt,
+        hasByokKey: d.hasByokKey,
+        byokUpdatedAt: d.byokUpdatedAt,
         source: 'firestore-profile'
       });
     });
@@ -518,6 +525,7 @@ export async function getAdminSiteOverview(currentUser = null) {
       totalUsers: enrichedUsers.length,
       registeredUsers: enrichedUsers.filter((u) => !u.isGuest).length,
       guestUsers: enrichedUsers.filter((u) => u.isGuest).length,
+      byokUsers: enrichedUsers.filter((u) => u.hasByokKey).length,
       usersWithRecords: enrichedUsers.filter((u) => u.totalRecords > 0).length,
       totalCharacters: allUnifiedCharacters.length,
       totalVaultCharacters: vaultCharactersMap.size,
