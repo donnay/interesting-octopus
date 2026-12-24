@@ -1869,7 +1869,7 @@ export default function CombatWizard() {
             <p className={`text-xs mt-0.5 ${ui.subtle}`}>{encounter.ambient}</p>
             {presetKey === 'carakuss' && (
               <a
-                href="/universum/risingsun/index.html"
+                href="/universum/risingsun/"
                 className="inline-flex items-center gap-1.5 mt-2 text-xs font-mono text-cyan-400 hover:text-cyan-300 underline decoration-cyan-500/40"
               >
                 <BookOpen className="w-3.5 h-3.5" aria-hidden="true" />

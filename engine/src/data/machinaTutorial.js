@@ -17,7 +17,7 @@ export const TUTORIAL_STOPS = [
       'Step through IGAL schooling, occupation prerequisites, and starting Dits—or toggle AI portrait generation.',
       'Sign in with a registered account to save operatives to your Cloud Vault and share read-only character links.'
     ],
-    rulebookUrl: '/regulum/characters/character-generation/index.html',
+    rulebookUrl: '/regulum/characters/character-generation/',
     rulebookLabel: 'Character Generation Rules'
   },
   {
@@ -30,7 +30,7 @@ export const TUTORIAL_STOPS = [
       'Ideal for digitizing tabletop sheets from original 1988 sessions or building bespoke NPCs for your campaign.',
       'Save directly into your Cloud Vault to use with Outfitter, Character Life, and Combat Wizard.'
     ],
-    rulebookUrl: '/regulum/characters/character-generation/index.html',
+    rulebookUrl: '/regulum/characters/character-generation/',
     rulebookLabel: 'Character Generation Rules'
   },
   {
@@ -43,7 +43,7 @@ export const TUTORIAL_STOPS = [
       'Export clean Markdown dossiers for tabletop prep or share public read-only links with your Game Master.',
       'Upload or generate compressed WebP portraits that sync across Squads and Adventure Setup.'
     ],
-    rulebookUrl: '/regulum/characters/character-sheet/index.html',
+    rulebookUrl: '/regulum/characters/character-sheet/',
     rulebookLabel: 'Character Sheet'
   },
   {
@@ -56,7 +56,7 @@ export const TUTORIAL_STOPS = [
       'Assign gear directly to a Vault character to track real-time kg encumbrance and movement penalties.',
       'Use 1-click aiPC loadouts to kit out an operative for vacuum, frontier, or boarding missions fast.'
     ],
-    rulebookUrl: '/centia/technology/index.html',
+    rulebookUrl: '/centia/technology/',
     rulebookLabel: 'Technology & Equipment'
   },
   {
@@ -69,7 +69,7 @@ export const TUTORIAL_STOPS = [
       'Share squad links with your table so everyone can inspect crew rosters and roles at a glance.',
       'Load any squad directly into Adventure Setup, Character Life, or Combat Wizard in one click.'
     ],
-    rulebookUrl: '/regulum/adventures/index.html',
+    rulebookUrl: '/regulum/adventures/',
     rulebookLabel: 'Adventures & Squads'
   },
   {
@@ -82,7 +82,7 @@ export const TUTORIAL_STOPS = [
       'Use them as instant pre-generated PCs, rival NPCs, or guest crew members in your adventures.',
       'Open any personality card to view full stats, lore background, and shareable dossier links.'
     ],
-    rulebookUrl: '/centia/races/index.html',
+    rulebookUrl: '/centia/races/',
     rulebookLabel: 'All Races & Lore'
   },
   {
@@ -95,7 +95,7 @@ export const TUTORIAL_STOPS = [
       'Assign your boarding squad, track mission milestones, and trigger pacing events at the table.',
       'Escalate any encounter directly into the Combat Wizard or Character Life simulator with one click.'
     ],
-    rulebookUrl: '/regulum/adventures/index.html',
+    rulebookUrl: '/regulum/adventures/',
     rulebookLabel: 'Adventures Chapter'
   },
   {
@@ -108,7 +108,7 @@ export const TUTORIAL_STOPS = [
       'Track wound stabilization, Sickbay healing recovery, Performance Points, and multi-year aging.',
       'Apply trials to a single operative or across an entire active squad at once.'
     ],
-    rulebookUrl: '/regulum/character-life/character-life/index.html',
+    rulebookUrl: '/regulum/character-life/character-life/',
     rulebookLabel: 'Character Life Rules'
   },
   {
@@ -121,7 +121,7 @@ export const TUTORIAL_STOPS = [
       'Preview exact To-Hit modifiers (AIM vs. range and adversity) before committing each shot.',
       'Track per-limb damage, organ-system percentages, and field triage without flipping through five tables.'
     ],
-    rulebookUrl: '/regulum/combat/combat/index.html',
+    rulebookUrl: '/regulum/combat/combat/',
     rulebookLabel: 'Combat Rules'
   },
   {
@@ -134,7 +134,7 @@ export const TUTORIAL_STOPS = [
       'Compare sublight propulsion drives (Chemical, Ion, Fusion, and Tanaian Reactionless) with transit timelines.',
       'Jump straight to the 3D Star Catalog or Sol System Astrography from the Rulebook Reference link above.'
     ],
-    rulebookUrl: '/centia/star-systems/index.html',
+    rulebookUrl: '/centia/star-systems/',
     rulebookLabel: 'Star Travel & Systems'
   },
   {
@@ -147,7 +147,7 @@ export const TUTORIAL_STOPS = [
       'Pop out the standalone compact Dice Tray window (?popup=1) to keep beside your notes or virtual tabletop.',
       'Use quick presets for common Genesis checks during live sessions.'
     ],
-    rulebookUrl: '/regulum/about/methods/index.html',
+    rulebookUrl: '/regulum/about/methods/',
     rulebookLabel: 'Dice & Mechanics'
   },
   {
@@ -160,7 +160,7 @@ export const TUTORIAL_STOPS = [
       'Optional: add your own Gemini API key in AI Key Configuration (/machina/ai-key) to unlock custom AI portrait generation.',
       'All core Genesis tabletop tools work 100% free without any API key.'
     ],
-    rulebookUrl: '/regulum/about/mcp/index.html',
+    rulebookUrl: '/regulum/about/mcp/',
     rulebookLabel: 'MCP Documentation'
   }
 ];

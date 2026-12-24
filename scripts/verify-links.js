@@ -21,6 +21,7 @@ function getAllFiles(dir, ext = '.html') {
 const htmlFiles = getAllFiles(publicDir);
 let brokenLinks = 0;
 let brokenAssets = 0;
+let indexHtmlLinks = 0;
 
 const hrefRegex = /<(?:a|area)\s+[^>]*?href=["']([^"']+)["']/gi;
 const srcRegex = /<img\s+[^>]*?src=["']([^"']+)["']/gi;
@@ -48,6 +49,10 @@ for (const file of htmlFiles) {
     }
     const parsedPath = url.parse(rawHref).pathname;
     if (!parsedPath) continue;
+    if (parsedPath.endsWith('/index.html') || parsedPath === 'index.html') {
+      console.error(`[Non-Canonical Link] Internal /index.html link in ${path.relative(publicDir, file)} -> ${rawHref}`);
+      indexHtmlLinks++;
+    }
     // Firebase Hosting SPA rewrites (served by /machina/index.html in firebase.json)
     if (parsedPath === '/tapes' || parsedPath.startsWith('/tapes/')) {
       continue;
@@ -89,11 +94,11 @@ for (const file of htmlFiles) {
 }
 
 console.log(`Audited ${htmlFiles.length} HTML files.`);
-if (brokenLinks === 0 && brokenAssets === 0) {
-  console.log('✅ All internal links and media assets resolved successfully (0 errors).');
+if (brokenLinks === 0 && brokenAssets === 0 && indexHtmlLinks === 0) {
+  console.log('✅ All internal links and media assets resolved successfully (0 errors, 0 /index.html links).');
   process.exit(0);
 } else {
-  console.error(`❌ Found ${brokenLinks} broken links and ${brokenAssets} broken assets.`);
+  console.error(`❌ Found ${brokenLinks} broken links, ${brokenAssets} broken assets, and ${indexHtmlLinks} non-canonical /index.html links.`);
   process.exit(1);
 }
 

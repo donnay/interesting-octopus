@@ -486,7 +486,7 @@ export default function SiteHeader({
           <div className="site-header-inside">
           <div className="site-branding">
             <p className="site-logo">
-              <a href="/index.html">
+              <a href="/">
                 <img
                   src="/images/Genesislogo1.webp"
                   alt="Genesis logo"
@@ -512,12 +512,12 @@ export default function SiteHeader({
 
               <ul className="menu">
                 <li className="menu-item">
-                  <a href="/index.html">Home</a>
+                  <a href="/">Home</a>
                 </li>
 
                 {/* Caudex Regulum */}
                 <li className={`menu-item has-children ${activeSubmenus['regulum'] ? 'active' : ''}`}>
-                  <a href="/regulum/index.html" title="Caudex Regulum (Rules)">
+                  <a href="/regulum/" title="Caudex Regulum (Rules)">
                     Caudex Regulum <span className="nav-caudex-hint">(Rules)</span>
                   </a>
                   <button
@@ -531,29 +531,29 @@ export default function SiteHeader({
                   </button>
                   <ul className="submenu">
                     <li className="menu-item">
-                      <a href="/regulum/index.html">Introduction</a>
+                      <a href="/regulum/">Introduction</a>
                     </li>
                     <li className="menu-item">
-                      <a href="/regulum/about/index.html">About</a>
+                      <a href="/regulum/about/">About</a>
                     </li>
                     <li className="menu-item">
-                      <a href="/regulum/characters/index.html">Character</a>
+                      <a href="/regulum/characters/">Character</a>
                     </li>
                     <li className="menu-item">
-                      <a href="/regulum/character-life/index.html">Character Life</a>
+                      <a href="/regulum/character-life/">Character Life</a>
                     </li>
                     <li className="menu-item">
-                      <a href="/regulum/combat/index.html">Combat</a>
+                      <a href="/regulum/combat/">Combat</a>
                     </li>
                     <li className="menu-item">
-                      <a href="/regulum/adventures/index.html">Adventures</a>
+                      <a href="/regulum/adventures/">Adventures</a>
                     </li>
                   </ul>
                 </li>
 
                 {/* Caudex Centia */}
                 <li className={`menu-item has-children ${activeSubmenus['centia'] ? 'active' : ''}`}>
-                  <a href="/centia/index.html" title="Caudex Centia (World)">
+                  <a href="/centia/" title="Caudex Centia (World)">
                     Caudex Centia <span className="nav-caudex-hint">(World)</span>
                   </a>
                   <button
@@ -567,35 +567,35 @@ export default function SiteHeader({
                   </button>
                   <ul className="submenu">
                     <li className="menu-item">
-                      <a href="/centia/history/index.html">History</a>
+                      <a href="/centia/history/">History</a>
                     </li>
                     <li className="menu-item">
-                      <a href="/centia/races/index.html">All Races</a>
+                      <a href="/centia/races/">All Races</a>
                     </li>
                     <li className="menu-item">
-                      <a href="/centia/player-races/index.html">Player Races</a>
+                      <a href="/centia/player-races/">Player Races</a>
                     </li>
                     <li className="menu-item">
-                      <a href="/centia/non-player-races/index.html">Non-Player Races</a>
+                      <a href="/centia/non-player-races/">Non-Player Races</a>
                     </li>
                     <li className="menu-item">
-                      <a href="/centia/politics/index.html">Politics &amp; Military</a>
+                      <a href="/centia/politics/">Politics &amp; Military</a>
                     </li>
                     <li className="menu-item">
-                      <a href="/centia/economics/index.html">Economics &amp; Commerce</a>
+                      <a href="/centia/economics/">Economics &amp; Commerce</a>
                     </li>
                     <li className="menu-item">
-                      <a href="/centia/star-systems/index.html">Star Travel</a>
+                      <a href="/centia/star-systems/">Star Travel</a>
                     </li>
                     <li className="menu-item">
-                      <a href="/centia/technology/index.html">Technology</a>
+                      <a href="/centia/technology/">Technology</a>
                     </li>
                   </ul>
                 </li>
 
                 {/* Caudex Universum */}
                 <li className={`menu-item has-children ${activeSubmenus['universum'] ? 'active' : ''}`}>
-                  <a href="/universum/index.html" title="Caudex Universum (Stories)">
+                  <a href="/universum/" title="Caudex Universum (Stories)">
                     Caudex Universum <span className="nav-caudex-hint">(Stories)</span>
                   </a>
                   <button
@@ -609,25 +609,25 @@ export default function SiteHeader({
                   </button>
                   <ul className="submenu">
                     <li className="menu-item">
-                      <a href="/universum/aninterstellarchristmas/index.html">An Interstellar Christmas</a>
+                      <a href="/universum/aninterstellarchristmas/">An Interstellar Christmas</a>
                     </li>
                     <li className="menu-item">
-                      <a href="/universum/writersguidetogenesis/index.html">Writers' Guide to Genesis</a>
+                      <a href="/universum/writersguidetogenesis/">Writers' Guide to Genesis</a>
                     </li>
                     <li className="menu-item">
-                      <a href="/universum/vaughn-marie-pendleton/index.html">Vaughn Marie Pendleton</a>
+                      <a href="/universum/vaughn-marie-pendleton/">Vaughn Marie Pendleton</a>
                     </li>
                     <li className="menu-item">
-                      <a href="/universum/welcometotalemeed/index.html">Welcome to Talemeed</a>
+                      <a href="/universum/welcometotalemeed/">Welcome to Talemeed</a>
                     </li>
                     <li className="menu-item">
-                      <a href="/universum/hellofawaytodie/index.html">Hell of a Way to Die</a>
+                      <a href="/universum/hellofawaytodie/">Hell of a Way to Die</a>
                     </li>
                     <li className="menu-item">
-                      <a href="/universum/betweentherocks/index.html">Between the Rocks!</a>
+                      <a href="/universum/betweentherocks/">Between the Rocks!</a>
                     </li>
                     <li className="menu-item">
-                      <a href="/universum/risingsun/index.html">The Rising Sun</a>
+                      <a href="/universum/risingsun/">The Rising Sun</a>
                     </li>
                   </ul>
                 </li>
@@ -766,7 +766,7 @@ export default function SiteHeader({
                       </a>
                     </li>
                     <li className="menu-item">
-                      <a href="/regulum/about/mcp/index.html">
+                      <a href="/regulum/about/mcp/">
                         MCP &amp; Agent API
                       </a>
                     </li>

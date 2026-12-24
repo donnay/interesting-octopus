@@ -16,7 +16,7 @@ description: "Privacy Policy for genesisrpg.com and Caudex Machina (theEngine), 
 - **Account & Authentication Data:** When you click **Sign In** to access cloud features such as **Character Vault**, **Character Teams / Squads**, or **Save to Cloud**, authentication is handled through **Google Firebase**. We receive basic account identifiers (such as your name, email address, and Firebase user ID) needed to maintain your session and associate saved characters with your account.
 - **User-Generated Game Data:** Characters, squads/teams, and campaign data you choose to save to the cloud are stored via **Google Firebase**.
 - **AI Key Configuration:** If you use the **AI Key Configuration** feature (`/machina/ai-key`) or AI-assisted features powered by **Google Gemini**, your configuration is used solely to connect your session to the requested AI features.
-- **Communications:** If you reach out through our [Contact Us](/contact/index.html) page or email us directly, we use your contact details only to respond to your inquiry.
+- **Communications:** If you reach out through our [Contact Us](/contact/) page or email us directly, we use your contact details only to respond to your inquiry.
 
 ## 3. How We Use Your Information
 
@@ -28,8 +28,8 @@ Our site and tools rely on **Google Firebase** (hosting, authentication, and clo
 
 ## 5. Data Retention & Deletion
 
-You may request deletion of your saved cloud characters, teams, or account data at any time by contacting us via our [Contact Us](/contact/index.html) page or emailing [kevin@theengine.com](mailto:kevin@theengine.com) or [noel@theengine.com](mailto:noel@theengine.com).
+You may request deletion of your saved cloud characters, teams, or account data at any time by contacting us via our [Contact Us](/contact/) page or emailing [kevin@theengine.com](mailto:kevin@theengine.com) or [noel@theengine.com](mailto:noel@theengine.com).
 
 ## 6. Contact Us
 
-For privacy questions or data requests, contact **Inkeptum Ultra Visio** via [Contact Us](/contact/index.html), [kevin@theengine.com](mailto:kevin@theengine.com), or [noel@theengine.com](mailto:noel@theengine.com).
+For privacy questions or data requests, contact **Inkeptum Ultra Visio** via [Contact Us](/contact/), [kevin@theengine.com](mailto:kevin@theengine.com), or [noel@theengine.com](mailto:noel@theengine.com).

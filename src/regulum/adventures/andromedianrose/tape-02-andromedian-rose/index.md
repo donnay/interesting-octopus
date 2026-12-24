@@ -24,13 +24,13 @@ hideCanonPrintBar: true
     </div>
   </div>
   <p>
-    <strong>Non-Canon Tabletop Aid:</strong> This standalone cassette-zine heist is a streamlined starter kit inspired by the original 1988 <a href="/regulum/adventures/andromedianrose/index.html"><em>The Andromedian Rose</em></a> adventure and is not part of the Original Canon Rulebook. Select <strong>Tape 02 (Golden Borealis)</strong> inside <a href="/play/"><strong>MOTHER OS v3.88 (/play)</strong></a> for instant crew skill presets and hit-location rolls.
+    <strong>Non-Canon Tabletop Aid:</strong> This standalone cassette-zine heist is a streamlined starter kit inspired by the original 1988 <a href="/regulum/adventures/andromedianrose/"><em>The Andromedian Rose</em></a> adventure and is not part of the Original Canon Rulebook. Select <strong>Tape 02 (Golden Borealis)</strong> inside <a href="/play/"><strong>MOTHER OS v3.88 (/play)</strong></a> for instant crew skill presets and hit-location rolls.
   </p>
 </div>
 
 ## Why Tape 02 Hooks a Whole New Vibe
 
-If [Tape 01: Dead Signal at Sedna](/regulum/adventures/sednarendezvous/tape-01-dead-signal/index.html) is a cold naval rescue thriller like *Alien*, **Tape 02: The Andromedian Rose** is a neon-lit 1988 orbital casino heist collided with a botanical outbreak.
+If [Tape 01: Dead Signal at Sedna](/regulum/adventures/sednarendezvous/tape-01-dead-signal/) is a cold naval rescue thriller like *Alien*, **Tape 02: The Andromedian Rose** is a neon-lit 1988 orbital casino heist collided with a botanical outbreak.
 
 Locked inside the spinning luxury Star-Liner **M.V. Golden Borealis**, four broke interstellar specialists have 90 minutes to swap a priceless alien flower out of a high-security vault—right as its psychoactive spores leak into the VIP ballroom!
 
@@ -119,10 +119,10 @@ SWAP IN THE FAKE CLONE BEFORE MIDNIGHT AUCTION GAVEL!
 
 ## Continue Your Crew's Story Free at GenesisRPG.com
 
-Keep your stolen ship flying across the Poly Solar Foundation! Visit [genesisrpg.com](/index.html) to access the full Creative Commons 1988 ruleset, 11 alien species, interstellar barter calculators, and `com.genesisrpg/the-engine` MCP tools.
+Keep your stolen ship flying across the Poly Solar Foundation! Visit [genesisrpg.com](/) to access the full Creative Commons 1988 ruleset, 11 alien species, interstellar barter calculators, and `com.genesisrpg/the-engine` MCP tools.
 
-* **PLAY THE FULL 1988 CANON MODULE:** Read the original [The Andromedian Rose](/regulum/adventures/andromedianrose/index.html) adventure in *Caudex Regulum*.
-* **PREVIOUS CASSETTE MISSION (TAPE 01):** Try [GENESIS Tape 01 — Dead Signal at Sedna Zine &amp; Crew Kit](/regulum/adventures/sednarendezvous/tape-01-dead-signal/index.html).
+* **PLAY THE FULL 1988 CANON MODULE:** Read the original [The Andromedian Rose](/regulum/adventures/andromedianrose/) adventure in *Caudex Regulum*.
+* **PREVIOUS CASSETTE MISSION (TAPE 01):** Try [GENESIS Tape 01 — Dead Signal at Sedna Zine &amp; Crew Kit](/regulum/adventures/sednarendezvous/tape-01-dead-signal/).
 * **TABLETOP QR AIDS:** Launch [MOTHER OS v3.88 Dice Deck](/play/) or [New Player Uplink](/uplink/).
 
 ---

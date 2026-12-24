@@ -7,7 +7,7 @@ export const PSF_BRANCH_PATCHES = [
     founded: '2186 CE',
     svgUrl: '/images/patches/psf-seal.svg',
     pngUrl: '/images/patches/psf-seal.png',
-    loreUrl: '/centia/politics/index.html#poly-solar-foundation'
+    loreUrl: '/centia/politics/#poly-solar-foundation'
   },
   {
     id: 'itag',
@@ -17,7 +17,7 @@ export const PSF_BRANCH_PATCHES = [
     founded: '2153 CE',
     svgUrl: '/images/patches/itag-patch.svg',
     pngUrl: '/images/patches/itag-patch.png',
-    loreUrl: '/centia/politics/index.html#itag'
+    loreUrl: '/centia/politics/#itag'
   },
   {
     id: 'mass',
@@ -27,7 +27,7 @@ export const PSF_BRANCH_PATCHES = [
     founded: '2146 CE',
     svgUrl: '/images/patches/mass-patch.svg',
     pngUrl: '/images/patches/mass-patch.png',
-    loreUrl: '/centia/politics/index.html#itag'
+    loreUrl: '/centia/politics/#itag'
   },
   {
     id: 'mfc',
@@ -37,7 +37,7 @@ export const PSF_BRANCH_PATCHES = [
     founded: '2146 CE',
     svgUrl: '/images/patches/mfc-patch.svg',
     pngUrl: '/images/patches/mfc-patch.png',
-    loreUrl: '/centia/politics/index.html#itag'
+    loreUrl: '/centia/politics/#itag'
   },
   {
     id: 'igal',
@@ -47,7 +47,7 @@ export const PSF_BRANCH_PATCHES = [
     founded: '2189 CE',
     svgUrl: '/images/patches/igal-seal.svg',
     pngUrl: '/images/patches/igal-seal.png',
-    loreUrl: '/centia/politics/index.html#igal'
+    loreUrl: '/centia/politics/#igal'
   },
   {
     id: 'csep',
@@ -57,7 +57,7 @@ export const PSF_BRANCH_PATCHES = [
     founded: '2186 CE',
     svgUrl: '/images/patches/csep-seal.svg',
     pngUrl: '/images/patches/csep-seal.png',
-    loreUrl: '/centia/politics/index.html#csep'
+    loreUrl: '/centia/politics/#csep'
   },
   {
     id: 'ccop',
@@ -67,7 +67,7 @@ export const PSF_BRANCH_PATCHES = [
     founded: '2158 CE',
     svgUrl: '/images/patches/ccop-patch.svg',
     pngUrl: '/images/patches/ccop-patch.png',
-    loreUrl: '/centia/politics/index.html#csep'
+    loreUrl: '/centia/politics/#csep'
   },
   {
     id: 'igta',
@@ -77,7 +77,7 @@ export const PSF_BRANCH_PATCHES = [
     founded: '2186 CE',
     svgUrl: '/images/patches/igta-seal.svg',
     pngUrl: '/images/patches/igta-seal.png',
-    loreUrl: '/centia/politics/index.html#igta'
+    loreUrl: '/centia/politics/#igta'
   },
   {
     id: 'igef',
@@ -87,7 +87,7 @@ export const PSF_BRANCH_PATCHES = [
     founded: '2189 CE',
     svgUrl: '/images/patches/igef-seal.svg',
     pngUrl: '/images/patches/igef-seal.png',
-    loreUrl: '/centia/politics/index.html#igef'
+    loreUrl: '/centia/politics/#igef'
   },
   {
     id: 'squad42',
@@ -97,7 +97,7 @@ export const PSF_BRANCH_PATCHES = [
     founded: '2214 CE',
     svgUrl: '/images/patches/squad42-patch.svg',
     pngUrl: '/images/patches/squad42-patch.png',
-    loreUrl: '/centia/politics/index.html#psf-heraldry'
+    loreUrl: '/centia/politics/#psf-heraldry'
   }
 ];
 

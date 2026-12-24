@@ -11,23 +11,23 @@ export default function SiteFooter({ onOpenTutorial }) {
             {/* Home & Contact Us */}
             <div className="footer-nav-col">
               <h3 className="footer-nav-heading">
-                <a href="/index.html">Home</a>
+                <a href="/">Home</a>
               </h3>
               <ul className="footer-nav-list">
                 <li>
-                  <a href="/index.html">Overview</a>
+                  <a href="/">Overview</a>
                 </li>
                 <li>
-                  <a href="/regulum/about/updates/index.html">What's New &amp; Guides</a>
+                  <a href="/regulum/about/updates/">What's New &amp; Guides</a>
                 </li>
                 <li>
-                  <a href="/contact/index.html">Contact Us</a>
+                  <a href="/contact/">Contact Us</a>
                 </li>
                 <li>
-                  <a href="/regulum/about/privacy/index.html">Privacy Policy</a>
+                  <a href="/regulum/about/privacy/">Privacy Policy</a>
                 </li>
                 <li>
-                  <a href="/regulum/about/terms/index.html">Terms of Service</a>
+                  <a href="/regulum/about/terms/">Terms of Service</a>
                 </li>
                 <li>
                   <a href="https://theengine.com" target="_blank" rel="noopener">
@@ -40,26 +40,26 @@ export default function SiteFooter({ onOpenTutorial }) {
             {/* Caudex Regulum */}
             <div className="footer-nav-col">
               <h3 className="footer-nav-heading">
-                <a href="/regulum/index.html">Caudex Regulum</a>
+                <a href="/regulum/">Caudex Regulum</a>
               </h3>
               <ul className="footer-nav-list">
                 <li>
-                  <a href="/regulum/index.html">Introduction</a>
+                  <a href="/regulum/">Introduction</a>
                 </li>
                 <li>
-                  <a href="/regulum/about/index.html">About</a>
+                  <a href="/regulum/about/">About</a>
                 </li>
                 <li>
-                  <a href="/regulum/characters/index.html">Character</a>
+                  <a href="/regulum/characters/">Character</a>
                 </li>
                 <li>
-                  <a href="/regulum/character-life/index.html">Character Life</a>
+                  <a href="/regulum/character-life/">Character Life</a>
                 </li>
                 <li>
-                  <a href="/regulum/combat/index.html">Combat</a>
+                  <a href="/regulum/combat/">Combat</a>
                 </li>
                 <li>
-                  <a href="/regulum/adventures/index.html">Adventures</a>
+                  <a href="/regulum/adventures/">Adventures</a>
                 </li>
                 <li>
                   <a href="/downloads/Genesis-RPG-Original-Rulebook.pdf" download>
@@ -72,32 +72,32 @@ export default function SiteFooter({ onOpenTutorial }) {
             {/* Caudex Centia */}
             <div className="footer-nav-col">
               <h3 className="footer-nav-heading">
-                <a href="/centia/index.html">Caudex Centia</a>
+                <a href="/centia/">Caudex Centia</a>
               </h3>
               <ul className="footer-nav-list">
                 <li>
-                  <a href="/centia/history/index.html">History</a>
+                  <a href="/centia/history/">History</a>
                 </li>
                 <li>
-                  <a href="/centia/races/index.html">All Races</a>
+                  <a href="/centia/races/">All Races</a>
                 </li>
                 <li>
-                  <a href="/centia/player-races/index.html">Player Races</a>
+                  <a href="/centia/player-races/">Player Races</a>
                 </li>
                 <li>
-                  <a href="/centia/non-player-races/index.html">Non-Player Races</a>
+                  <a href="/centia/non-player-races/">Non-Player Races</a>
                 </li>
                 <li>
-                  <a href="/centia/politics/index.html">Politics &amp; Military</a>
+                  <a href="/centia/politics/">Politics &amp; Military</a>
                 </li>
                 <li>
-                  <a href="/centia/economics/index.html">Economics &amp; Commerce</a>
+                  <a href="/centia/economics/">Economics &amp; Commerce</a>
                 </li>
                 <li>
-                  <a href="/centia/star-systems/index.html">Star Travel</a>
+                  <a href="/centia/star-systems/">Star Travel</a>
                 </li>
                 <li>
-                  <a href="/centia/technology/index.html">Technology</a>
+                  <a href="/centia/technology/">Technology</a>
                 </li>
               </ul>
             </div>
@@ -105,29 +105,29 @@ export default function SiteFooter({ onOpenTutorial }) {
             {/* Caudex Universum */}
             <div className="footer-nav-col">
               <h3 className="footer-nav-heading">
-                <a href="/universum/index.html">Caudex Universum</a>
+                <a href="/universum/">Caudex Universum</a>
               </h3>
               <ul className="footer-nav-list">
                 <li>
-                  <a href="/universum/aninterstellarchristmas/index.html">An Interstellar Christmas</a>
+                  <a href="/universum/aninterstellarchristmas/">An Interstellar Christmas</a>
                 </li>
                 <li>
-                  <a href="/universum/writersguidetogenesis/index.html">Writers' Guide to Genesis</a>
+                  <a href="/universum/writersguidetogenesis/">Writers' Guide to Genesis</a>
                 </li>
                 <li>
-                  <a href="/universum/vaughn-marie-pendleton/index.html">Vaughn Marie Pendleton</a>
+                  <a href="/universum/vaughn-marie-pendleton/">Vaughn Marie Pendleton</a>
                 </li>
                 <li>
-                  <a href="/universum/welcometotalemeed/index.html">Welcome to Talemeed</a>
+                  <a href="/universum/welcometotalemeed/">Welcome to Talemeed</a>
                 </li>
                 <li>
-                  <a href="/universum/hellofawaytodie/index.html">Hell of a Way to Die</a>
+                  <a href="/universum/hellofawaytodie/">Hell of a Way to Die</a>
                 </li>
                 <li>
-                  <a href="/universum/betweentherocks/index.html">Between the Rocks!</a>
+                  <a href="/universum/betweentherocks/">Between the Rocks!</a>
                 </li>
                 <li>
-                  <a href="/universum/risingsun/index.html">The Rising Sun</a>
+                  <a href="/universum/risingsun/">The Rising Sun</a>
                 </li>
               </ul>
             </div>
@@ -176,7 +176,7 @@ export default function SiteFooter({ onOpenTutorial }) {
                   </Link>
                 </li>
                 <li>
-                  <a href="/regulum/about/mcp/index.html">MCP &amp; Agent API</a>
+                  <a href="/regulum/about/mcp/">MCP &amp; Agent API</a>
                 </li>
                 {onOpenTutorial && (
                   <li>
@@ -206,7 +206,7 @@ export default function SiteFooter({ onOpenTutorial }) {
                   TheEngine.com
                 </a>
                 .{' '}
-                <a href="/regulum/about/copyright/index.html" rel="noopener">
+                <a href="/regulum/about/copyright/" rel="noopener">
                   See the About page for more information.
                 </a>
               </span>
@@ -225,9 +225,9 @@ export default function SiteFooter({ onOpenTutorial }) {
                 </a>
               </span>
               <span className="legal-footer-links">
-                <a href="/regulum/about/privacy/index.html">Privacy Policy</a>
+                <a href="/regulum/about/privacy/">Privacy Policy</a>
                 <span aria-hidden="true"> · </span>
-                <a href="/regulum/about/terms/index.html">Terms of Service</a>
+                <a href="/regulum/about/terms/">Terms of Service</a>
               </span>
             </p>
           </div>

@@ -25,7 +25,7 @@ hideCanonPrintBar: true
     </div>
   </div>
   <p>
-    <strong>Non-Canon Tabletop Aid:</strong> This streamlined cassette-zine starter kit is inspired by the original 1988 <a href="/regulum/adventures/sednarendezvous/index.html"><em>Sedna Rendezvous</em></a> module and is not part of the Original Canon Rulebook. Need digital dice or ambient hull drone at the table? Open <a href="/play/"><strong>MOTHER OS v3.88 (/play)</strong></a> or share <a href="/uplink/"><strong>New Player Uplink (/uplink)</strong></a> after the session.
+    <strong>Non-Canon Tabletop Aid:</strong> This streamlined cassette-zine starter kit is inspired by the original 1988 <a href="/regulum/adventures/sednarendezvous/"><em>Sedna Rendezvous</em></a> module and is not part of the Original Canon Rulebook. Need digital dice or ambient hull drone at the table? Open <a href="/play/"><strong>MOTHER OS v3.88 (/play)</strong></a> or share <a href="/uplink/"><strong>New Player Uplink (/uplink)</strong></a> after the session.
   </p>
 </div>
 
@@ -185,9 +185,9 @@ Turn the synthwave music up slightly louder. Point around the table to each surv
 Tonight you survived with the training wheels on. Behind this zine sits an entire open-source 1980s hard sci-fi tabletop universe released completely free under Creative Commons—featuring 11 playable alien species, I.G.A.L. academy career paths, non-standard interstellar barter economics, full ballistic combat, and **Caudex Machina** (our instant browser toolkit &amp; AI-ready rules engine).
 
 * **ROLL YOUR OWN ALIEN IN 2 MINUTES:** Visit [New Player Uplink](/uplink/) or launch [Caudex Machina](/machina/).
-* **PLAY THE FULL 1988 CANON MODULE:** Read the original [Sedna Rendezvous](/regulum/adventures/sednarendezvous/index.html) adventure in *Caudex Regulum*.
-* **NEXT CASSETTE MISSION (TAPE 02):** Try [GENESIS Tape 02 — The Andromedian Rose Zine &amp; Crew Kit](/regulum/adventures/andromedianrose/tape-02-andromedian-rose/index.html).
-* **CONNECT AI AGENTS / MCP:** Explore [MCP &amp; Agent API](/regulum/about/mcp/index.html) (`com.genesisrpg/the-engine`).
+* **PLAY THE FULL 1988 CANON MODULE:** Read the original [Sedna Rendezvous](/regulum/adventures/sednarendezvous/) adventure in *Caudex Regulum*.
+* **NEXT CASSETTE MISSION (TAPE 02):** Try [GENESIS Tape 02 — The Andromedian Rose Zine &amp; Crew Kit](/regulum/adventures/andromedianrose/tape-02-andromedian-rose/).
+* **CONNECT AI AGENTS / MCP:** Explore [MCP &amp; Agent API](/regulum/about/mcp/) (`com.genesisrpg/the-engine`).
 
 ---
 

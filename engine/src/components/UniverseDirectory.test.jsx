@@ -15,7 +15,7 @@ describe('UniverseDirectory Component', () => {
       raceKey: 'human',
       occupation: 'Mercenary / Frontier Icon',
       storyAppearances: [
-        { title: 'The Rising Sun', url: '/universum/risingsun/index.html', section: 'Caudex Universum' }
+        { title: 'The Rising Sun', url: '/universum/risingsun/', section: 'Caudex Universum' }
       ],
       attributes: { ps: 58, ag: 50, co: 60, pr: 53, ws: 64, it: 66, mc: 85, in: 69 }
     },

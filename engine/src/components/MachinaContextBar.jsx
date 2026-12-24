@@ -5,117 +5,117 @@ import { BookOpen, Compass } from 'lucide-react';
 const TOOL_CONTEXT_MAP = {
   generator: {
     label: 'Character Generator',
-    rulebookUrl: '/regulum/characters/character-generation/index.html',
+    rulebookUrl: '/regulum/characters/character-generation/',
     rulebookLabel: 'Character Generation Rules'
   },
   manual: {
     label: 'Manual Character',
-    rulebookUrl: '/regulum/characters/character-generation/index.html',
+    rulebookUrl: '/regulum/characters/character-generation/',
     rulebookLabel: 'Character Generation Rules'
   },
   create: {
     label: 'Manual Character',
-    rulebookUrl: '/regulum/characters/character-generation/index.html',
+    rulebookUrl: '/regulum/characters/character-generation/',
     rulebookLabel: 'Character Generation Rules'
   },
   shop: {
     label: 'Outfitter & Shop',
-    rulebookUrl: '/centia/technology/index.html',
+    rulebookUrl: '/centia/technology/',
     rulebookLabel: 'Technology & Equipment'
   },
   outfitter: {
     label: 'Outfitter & Shop',
-    rulebookUrl: '/centia/technology/index.html',
+    rulebookUrl: '/centia/technology/',
     rulebookLabel: 'Technology & Equipment'
   },
   adventure: {
     label: 'Adventure Setup',
-    rulebookUrl: '/regulum/adventures/index.html',
+    rulebookUrl: '/regulum/adventures/',
     rulebookLabel: 'Adventures Chapter'
   },
   life: {
     label: 'Character Life',
-    rulebookUrl: '/regulum/character-life/character-life/index.html',
+    rulebookUrl: '/regulum/character-life/character-life/',
     rulebookLabel: 'Character Life Rules'
   },
   'character-life': {
     label: 'Character Life',
-    rulebookUrl: '/regulum/character-life/character-life/index.html',
+    rulebookUrl: '/regulum/character-life/character-life/',
     rulebookLabel: 'Character Life Rules'
   },
   combat: {
     label: 'Combat Wizard',
-    rulebookUrl: '/regulum/combat/combat/index.html',
+    rulebookUrl: '/regulum/combat/combat/',
     rulebookLabel: 'Combat Rules'
   },
   wizard: {
     label: 'Combat Wizard',
-    rulebookUrl: '/regulum/combat/combat/index.html',
+    rulebookUrl: '/regulum/combat/combat/',
     rulebookLabel: 'Combat Rules'
   },
   flight: {
     label: 'Flight Calculator',
-    rulebookUrl: '/centia/star-systems/index.html',
+    rulebookUrl: '/centia/star-systems/',
     rulebookLabel: 'Star Travel & Systems'
   },
   navigation: {
     label: 'Flight Calculator',
-    rulebookUrl: '/centia/star-systems/index.html',
+    rulebookUrl: '/centia/star-systems/',
     rulebookLabel: 'Star Travel & Systems'
   },
   universe: {
     label: 'Personalities',
-    rulebookUrl: '/centia/races/index.html',
+    rulebookUrl: '/centia/races/',
     rulebookLabel: 'All Races & Lore'
   },
   personalities: {
     label: 'Personalities',
-    rulebookUrl: '/centia/races/index.html',
+    rulebookUrl: '/centia/races/',
     rulebookLabel: 'All Races & Lore'
   },
   teams: {
     label: 'Squads',
-    rulebookUrl: '/regulum/adventures/index.html',
+    rulebookUrl: '/regulum/adventures/',
     rulebookLabel: 'Adventures & Squads'
   },
   squads: {
     label: 'Squads',
-    rulebookUrl: '/regulum/adventures/index.html',
+    rulebookUrl: '/regulum/adventures/',
     rulebookLabel: 'Adventures & Squads'
   },
   dice: {
     label: 'Dice Roller Tray',
-    rulebookUrl: '/regulum/about/methods/index.html',
+    rulebookUrl: '/regulum/about/methods/',
     rulebookLabel: 'Dice & Mechanics'
   },
   vault: {
     label: 'My Characters',
-    rulebookUrl: '/regulum/characters/character-sheet/index.html',
+    rulebookUrl: '/regulum/characters/character-sheet/',
     rulebookLabel: 'Character Sheet'
   },
   character: {
     label: 'Character Record',
-    rulebookUrl: '/regulum/characters/character-sheet/index.html',
+    rulebookUrl: '/regulum/characters/character-sheet/',
     rulebookLabel: 'Character Sheet'
   },
   share: {
     label: 'Shared Record',
-    rulebookUrl: '/regulum/characters/character-sheet/index.html',
+    rulebookUrl: '/regulum/characters/character-sheet/',
     rulebookLabel: 'Character Sheet'
   },
   mcp: {
     label: 'MCP & Agent API',
-    rulebookUrl: '/regulum/about/mcp/index.html',
+    rulebookUrl: '/regulum/about/mcp/',
     rulebookLabel: 'MCP Documentation'
   },
   'ai-key': {
     label: 'AI Key Configuration',
-    rulebookUrl: '/regulum/about/index.html',
+    rulebookUrl: '/regulum/about/',
     rulebookLabel: 'About Genesis'
   },
   admin: {
     label: 'Administration',
-    rulebookUrl: '/regulum/index.html',
+    rulebookUrl: '/regulum/',
     rulebookLabel: 'Caudex Regulum'
   }
 };
@@ -136,7 +136,7 @@ export default function MachinaContextBar({ pathname, onOpenTutorial }) {
       <nav className="site-breadcrumbs" aria-label="Breadcrumb">
         <ol className="site-breadcrumbs-list">
           <li className="site-breadcrumbs-item">
-            <a href="/index.html">Home</a>
+            <a href="/">Home</a>
             <span className="site-breadcrumbs-sep" aria-hidden="true">/</span>
           </li>
           <li className="site-breadcrumbs-item">

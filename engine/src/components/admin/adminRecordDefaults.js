@@ -97,7 +97,7 @@ export function buildDefaultRecordForDomain(domain, currentUser = null) {
         title: 'New Genesis Adventure',
         subtitle: 'Custom Caudex Regulum Mission Module',
         summary: 'Enter a concise briefing summary for Game Masters and Squad leaders.',
-        moduleUrl: '/regulum/adventures/index.html',
+        moduleUrl: '/regulum/adventures/',
         image: '/images/Genesislogo1.webp',
         imageAlt: 'Genesis Adventure Banner',
         difficulty: 'Standard',

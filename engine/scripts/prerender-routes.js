@@ -83,7 +83,8 @@ const ROUTES = [
     description: 'Acquire canonical Genesis RPG equipment, weapons, armour, pharmaceuticals, vehicles, and starport transit using Alliance Financial Trust Dit-Disk balances.',
     image: 'https://genesisrpg.com/images/Genesis-dit-disc.webp',
     imageAlt: 'Genesis RPG Alliance Financial Trust Dit-Disk',
-    url: 'https://genesisrpg.com/machina/outfitter'
+    url: 'https://genesisrpg.com/machina/outfitter',
+    canonical: 'https://genesisrpg.com/machina/shop'
   },
   {
     path: 'adventure',
@@ -107,7 +108,8 @@ const ROUTES = [
     description: 'Calculate interstellar travel times, 3D Euclidean distances, DWarp core mass-to-power DeltaRatio, and inertial dampening G-limits for space travel in Genesis RPG.',
     image: 'https://genesisrpg.com/images/space-travel-Einstein-Rosen-Bridge-JGabas-Esteban.webp',
     imageAlt: 'Einstein-Rosen Bridge wormhole illustration by J.Gabás Esteban',
-    url: 'https://genesisrpg.com/machina/navigation'
+    url: 'https://genesisrpg.com/machina/navigation',
+    canonical: 'https://genesisrpg.com/machina/flight'
   },
   {
     path: 'dice',
@@ -123,7 +125,8 @@ const ROUTES = [
     description: 'Cloud archive of your saved Genesis RPG operative character sheets. Manage, level up, export PDF sheets, and share public links.',
     image: 'https://genesisrpg.com/machina/images/og-image.jpg',
     imageAlt: 'Genesis Engine Character Generator & Player Tools',
-    url: 'https://genesisrpg.com/machina/vault'
+    url: 'https://genesisrpg.com/machina/vault',
+    noindex: true
   },
   {
     path: 'teams',
@@ -147,7 +150,8 @@ const ROUTES = [
     description: 'Foundation Database Administration Console for Genesis RPG.',
     image: 'https://genesisrpg.com/machina/images/og-image.jpg',
     imageAlt: 'Genesis Engine Administration Console',
-    url: 'https://genesisrpg.com/machina/admin'
+    url: 'https://genesisrpg.com/machina/admin',
+    noindex: true
   },
   {
     path: 'ai-key',
@@ -155,7 +159,8 @@ const ROUTES = [
     description: 'Configure your Google Gemini API key for AI character portraits and squad photography in Genesis RPG.',
     image: 'https://genesisrpg.com/machina/images/og-image.jpg',
     imageAlt: 'Genesis Engine AI Key Configuration',
-    url: 'https://genesisrpg.com/machina/ai-key'
+    url: 'https://genesisrpg.com/machina/ai-key',
+    noindex: true
   },
   {
     path: 'mcp',
@@ -200,6 +205,19 @@ function injectMeta(html, route) {
 
   // Meta description
   modified = modified.replace(/<meta name="description" content=".*?" \/>/i, `<meta name="description" content="${route.description}" />`);
+
+  // Self-referencing canonical URL (or alias target)
+  const canonicalUrl = route.canonical || route.url;
+  if (/<link rel="canonical" href=".*?" \/>/i.test(modified)) {
+    modified = modified.replace(/<link rel="canonical" href=".*?" \/>/i, `<link rel="canonical" href="${canonicalUrl}" />`);
+  } else {
+    modified = modified.replace(/<\/head>/i, `    <link rel="canonical" href="${canonicalUrl}" />\n  </head>`);
+  }
+
+  // Optional noindex for private / admin routes
+  if (route.noindex && !/<meta name="robots"/i.test(modified)) {
+    modified = modified.replace(/<\/head>/i, `    <meta name="robots" content="noindex, nofollow" />\n  </head>`);
+  }
 
   // Open Graph
   modified = modified.replace(/<meta property="og:title" content=".*?" \/>/i, `<meta property="og:title" content="${route.title}" />`);

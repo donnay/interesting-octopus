@@ -9,13 +9,13 @@ description: "Terms of Service, copyright, and CC BY-NC-SA 4.0 licensing terms f
 
 ## 1. Acceptance of Terms
 
-By accessing `https://genesisrpg.com`, `https://engine.genesisrpg.com`, or the **Caudex Machina (`theEngine`)** tools, you agree to these Terms of Service and our [Privacy Policy](/regulum/about/privacy/index.html).
+By accessing `https://genesisrpg.com`, `https://engine.genesisrpg.com`, or the **Caudex Machina (`theEngine`)** tools, you agree to these Terms of Service and our [Privacy Policy](/regulum/about/privacy/).
 
 ## 2. Intellectual Property & Licensing
 
 - **Copyright Ownership:** **Genesis – The Role Playing Game** (including *Caudex Regulum*, *Caudex Centia*, *Caudex Universum*, and *Caudex Machina*) is Copyright © **Inkeptum Ultra Visio (IUV)**, 1985 (Canadian Copyright Registration No. **REG 346387**). Kevin D. Clarke and Noel W. Clarke retain 100% legal title and all pre-online copyrights (including 1st Edition 1986, 2nd Edition 1990, and unpublished 3rd Edition manuscripts).
 - **Creative Commons License (CC BY-NC-SA 4.0):** The 3rd Edition (v3) Remastered online release of the rules and lore on `genesisrpg.com` and in the official GitLab repository ([theengine-public/interesting-octopus](https://gitlab.com/theengine-public/interesting-octopus)) is licensed under the **Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International License (CC BY-NC-SA 4.0)**. You may use, fork, and adapt the rules and lore for personal, non-commercial play provided you give appropriate attribution to **Inkeptum Ultra Visio** and distribute adaptations under **CC BY-NC-SA 4.0**.
-- **Commercial & Print Rights Reserved:** Commercial reproduction, monetization, or print publishing in whole or in part without express written permission from Inkeptum Ultra Visio is prohibited. For commercial or print licensing inquiries, contact us at [Contact Us](/contact/index.html).
+- **Commercial & Print Rights Reserved:** Commercial reproduction, monetization, or print publishing in whole or in part without express written permission from Inkeptum Ultra Visio is prohibited. For commercial or print licensing inquiries, contact us at [Contact Us](/contact/).
 - **Trademarks & Brand Marks:** The CC BY-NC-SA 4.0 license does **not** grant permission to use the trademarks, trade dress, or logos of **Inkeptum Ultra Visio**, **Genesis – The Role Playing Game**, or **`theEngine`** to imply that an unofficial fork or project is an official IUV release.
 
 ## 3. Community Contributions

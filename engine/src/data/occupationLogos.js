@@ -7,7 +7,7 @@ export const OCCUPATION_LOGOS = [
     svgUrl: '/images/occupations/bounty-hunters.svg',
     pngUrl: '/images/occupations/bounty-hunters.png',
     webpUrl: '/images/occupations/bounty-hunters.webp',
-    loreUrl: '/regulum/characters/occupations/index.html#bounty-hunters'
+    loreUrl: '/regulum/characters/occupations/#bounty-hunters'
   },
   {
     id: 'stevin-guild',
@@ -17,7 +17,7 @@ export const OCCUPATION_LOGOS = [
     svgUrl: '/images/occupations/stevin-guild.svg',
     pngUrl: '/images/occupations/stevin-guild.png',
     webpUrl: '/images/occupations/stevin-guild.webp',
-    loreUrl: '/regulum/characters/occupations/index.html#chaendlers'
+    loreUrl: '/regulum/characters/occupations/#chaendlers'
   },
   {
     id: 'jjaro-guild',
@@ -27,7 +27,7 @@ export const OCCUPATION_LOGOS = [
     svgUrl: '/images/occupations/jjaro-guild.svg',
     pngUrl: '/images/occupations/jjaro-guild.png',
     webpUrl: '/images/occupations/jjaro-guild.webp',
-    loreUrl: '/regulum/characters/occupations/index.html#chaendlers'
+    loreUrl: '/regulum/characters/occupations/#chaendlers'
   },
   {
     id: 'chchen-wbow-guild',
@@ -37,7 +37,7 @@ export const OCCUPATION_LOGOS = [
     svgUrl: '/images/occupations/chchen-wbow-guild.svg',
     pngUrl: '/images/occupations/chchen-wbow-guild.png',
     webpUrl: '/images/occupations/chchen-wbow-guild.webp',
-    loreUrl: '/regulum/characters/occupations/index.html#chaendlers'
+    loreUrl: '/regulum/characters/occupations/#chaendlers'
   },
   {
     id: 'uel-league',
@@ -47,7 +47,7 @@ export const OCCUPATION_LOGOS = [
     svgUrl: '/images/occupations/uel-league.svg',
     pngUrl: '/images/occupations/uel-league.png',
     webpUrl: '/images/occupations/uel-league.webp',
-    loreUrl: '/regulum/characters/occupations/index.html#explorers'
+    loreUrl: '/regulum/characters/occupations/#explorers'
   },
   {
     id: 'private-investigators',
@@ -57,7 +57,7 @@ export const OCCUPATION_LOGOS = [
     svgUrl: '/images/occupations/private-investigators.svg',
     pngUrl: '/images/occupations/private-investigators.png',
     webpUrl: '/images/occupations/private-investigators.webp',
-    loreUrl: '/regulum/characters/occupations/index.html#investigators'
+    loreUrl: '/regulum/characters/occupations/#investigators'
   },
   {
     id: 'chock-pirates',
@@ -67,7 +67,7 @@ export const OCCUPATION_LOGOS = [
     svgUrl: '/images/occupations/chock-pirates.svg',
     pngUrl: '/images/occupations/chock-pirates.png',
     webpUrl: '/images/occupations/chock-pirates.webp',
-    loreUrl: '/regulum/characters/occupations/index.html#pirates'
+    loreUrl: '/regulum/characters/occupations/#pirates'
   },
   {
     id: 'merikann-pirates',
@@ -77,7 +77,7 @@ export const OCCUPATION_LOGOS = [
     svgUrl: '/images/occupations/merikann-pirates.svg',
     pngUrl: '/images/occupations/merikann-pirates.png',
     webpUrl: '/images/occupations/merikann-pirates.webp',
-    loreUrl: '/regulum/characters/occupations/index.html#pirates'
+    loreUrl: '/regulum/characters/occupations/#pirates'
   },
   {
     id: 'ganall-pirates',
@@ -87,7 +87,7 @@ export const OCCUPATION_LOGOS = [
     svgUrl: '/images/occupations/ganall-pirates.svg',
     pngUrl: '/images/occupations/ganall-pirates.png',
     webpUrl: '/images/occupations/ganall-pirates.webp',
-    loreUrl: '/regulum/characters/occupations/index.html#pirates'
+    loreUrl: '/regulum/characters/occupations/#pirates'
   },
   {
     id: 'specialists-crest',
@@ -97,7 +97,7 @@ export const OCCUPATION_LOGOS = [
     svgUrl: '/images/occupations/specialists-crest.svg',
     pngUrl: '/images/occupations/specialists-crest.png',
     webpUrl: '/images/occupations/specialists-crest.webp',
-    loreUrl: '/regulum/characters/occupations/index.html#specialists'
+    loreUrl: '/regulum/characters/occupations/#specialists'
   }
 ];
 

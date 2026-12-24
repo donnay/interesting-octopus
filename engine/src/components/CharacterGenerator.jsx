@@ -818,7 +818,7 @@ export default function CharacterGenerator({ onSaveSuccess, onOpenAuth, onOpenSh
               <ShieldAlert className="w-4 h-4" />
               <span>Race Determination</span>
               <a
-                href="https://genesisrpg.com/regulum/characters/char-gen-tables/index.html#1_random_race"
+                href="https://genesisrpg.com/regulum/characters/char-gen-tables/#1_random_race"
                 target="_blank"
                 rel="noreferrer"
                 className="text-cyan-300 hover:text-cyan-100 underline decoration-cyan-500/50 hover:decoration-cyan-200 transition inline-flex items-center space-x-0.5 ml-1 normal-case tracking-normal"
@@ -914,7 +914,7 @@ export default function CharacterGenerator({ onSaveSuccess, onOpenAuth, onOpenSh
               </span>
               <span className="text-xs font-mono text-cyan-400">
                 <a
-                  href="https://genesisrpg.com/regulum/characters/char-gen-tables/index.html#2_attributes"
+                  href="https://genesisrpg.com/regulum/characters/char-gen-tables/#2_attributes"
                   target="_blank"
                   rel="noreferrer"
                   className="text-cyan-400 hover:text-cyan-200 underline decoration-cyan-500/50 hover:decoration-cyan-200 transition inline-flex items-center"
@@ -925,7 +925,7 @@ export default function CharacterGenerator({ onSaveSuccess, onOpenAuth, onOpenSh
                 </a>
                 {' & '}
                 <a
-                  href="https://genesisrpg.com/regulum/characters/char-gen-tables/index.html#4_influence_adjustment"
+                  href="https://genesisrpg.com/regulum/characters/char-gen-tables/#4_influence_adjustment"
                   target="_blank"
                   rel="noreferrer"
                   className="text-cyan-400 hover:text-cyan-200 underline decoration-cyan-500/50 hover:decoration-cyan-200 transition inline-flex items-center"
@@ -1044,7 +1044,7 @@ export default function CharacterGenerator({ onSaveSuccess, onOpenAuth, onOpenSh
                     BACKGROUND SKILLS
                   </span>
                   <a
-                    href="https://genesisrpg.com/regulum/characters/char-gen-tables/index.html#6_background_skills"
+                    href="https://genesisrpg.com/regulum/characters/char-gen-tables/#6_background_skills"
                     target="_blank"
                     rel="noreferrer"
                     className="text-xs font-mono text-cyan-400 hover:text-cyan-200 underline decoration-cyan-500/50 hover:decoration-cyan-200 transition inline-flex items-center space-x-0.5"
@@ -1131,7 +1131,7 @@ export default function CharacterGenerator({ onSaveSuccess, onOpenAuth, onOpenSh
                 <span>Damage Record</span>
               </div>
               <a
-                href="https://genesisrpg.com/regulum/characters/char-gen-tables/index.html#5_damage_points"
+                href="https://genesisrpg.com/regulum/characters/char-gen-tables/#5_damage_points"
                 target="_blank"
                 rel="noreferrer"
                 className="text-xs font-mono text-cyan-400 hover:text-cyan-200 underline decoration-cyan-500/50 hover:decoration-cyan-200 transition inline-flex items-center space-x-0.5"
@@ -1196,7 +1196,7 @@ export default function CharacterGenerator({ onSaveSuccess, onOpenAuth, onOpenSh
                   <Sparkles className="w-3.5 h-3.5" />
                   <span>Encultured Skills</span>
                   <a
-                    href="https://genesisrpg.com/regulum/characters/char-gen-tables/index.html#7_encultured_skills"
+                    href="https://genesisrpg.com/regulum/characters/char-gen-tables/#7_encultured_skills"
                     target="_blank"
                     rel="noreferrer"
                     className="text-cyan-300 hover:text-cyan-100 underline decoration-cyan-500/50 hover:decoration-cyan-200 transition inline-flex items-center space-x-0.5 ml-1 normal-case tracking-normal"

@@ -125,6 +125,15 @@
               "value": "public, max-age=300"
             }
           ]
+        },
+        {
+          "source": "@(/mcp|/mcp/**)",
+          "headers": [
+            {
+              "key": "X-Robots-Tag",
+              "value": "noindex, nofollow"
+            }
+          ]
         }
       ],
       "redirects": [
@@ -135,7 +144,7 @@
         },
         {
           "source": "/docs/index.html",
-          "destination": "/regulum/index.html",
+          "destination": "/regulum/",
           "type": 301
         },
         {
@@ -234,6 +243,16 @@
           "type": 301
         },
         {
+          "source": "/docs/star-systems/firstshpere",
+          "destination": "/centia/star-systems/first-sphere/",
+          "type": 301
+        },
+        {
+          "source": "/docs/star-systems/firstshpere/:splat*",
+          "destination": "/centia/star-systems/first-sphere/",
+          "type": 301
+        },
+        {
           "source": "/docs/star-systems/:splat*",
           "destination": "/centia/star-systems/:splat*",
           "type": 301
@@ -260,7 +279,7 @@
         },
         {
           "source": "/races/index.html",
-          "destination": "/centia/player-races/index.html",
+          "destination": "/centia/player-races/",
           "type": 301
         },
         {
@@ -275,7 +294,7 @@
         },
         {
           "source": "/npraces/index.html",
-          "destination": "/centia/non-player-races/index.html",
+          "destination": "/centia/non-player-races/",
           "type": 301
         },
         {
@@ -290,7 +309,7 @@
         },
         {
           "source": "/blog/index.html",
-          "destination": "/universum/index.html",
+          "destination": "/universum/",
           "type": 301
         },
         {
@@ -326,6 +345,36 @@
         {
           "source": "/universum/vaughmariependelton/:splat*",
           "destination": "/universum/vaughn-marie-pendleton/",
+          "type": 301
+        },
+        {
+          "source": "/adventures",
+          "destination": "/regulum/adventures/",
+          "type": 301
+        },
+        {
+          "source": "/adventures/:splat*",
+          "destination": "/regulum/adventures/",
+          "type": 301
+        },
+        {
+          "source": "/characters/characters",
+          "destination": "/regulum/characters/characters/",
+          "type": 301
+        },
+        {
+          "source": "/characters/characters/:splat*",
+          "destination": "/regulum/characters/characters/",
+          "type": 301
+        },
+        {
+          "source": "/technology/equipment-tables",
+          "destination": "/centia/technology/equipment-tables/",
+          "type": 301
+        },
+        {
+          "source": "/technology/equipment-tables/:splat*",
+          "destination": "/centia/technology/equipment-tables/",
           "type": 301
         }
       ],

@@ -8,7 +8,7 @@
       "category": "Art & Gear",
       "summary": "Expanding visual illustrations for weapons, armor, field gear, and starship/planetary vehicles across Caudex Centia and the Outfitter Shop.",
       "issueUrl": "https://gitlab.com/theengine-public/interesting-octopus/-/work_items/173",
-      "targetUrl": "/centia/technology/index.html"
+      "targetUrl": "/centia/technology/"
     }
   ],
   "posts": [
@@ -58,15 +58,15 @@
         },
         {
           "label": "Read Hell of a Way to Die",
-          "url": "/universum/hellofawaytodie/index.html"
+          "url": "/universum/hellofawaytodie/"
         },
         {
           "label": "Read Between the Rocks!",
-          "url": "/universum/betweentherocks/index.html"
+          "url": "/universum/betweentherocks/"
         },
         {
           "label": "View Heat Exposure Example",
-          "url": "/regulum/character-life/char-life-tables/index.html"
+          "url": "/regulum/character-life/char-life-tables/"
         }
       ]
     },
@@ -85,7 +85,7 @@
       "links": [
         {
           "label": "View Foreword Credits",
-          "url": "/regulum/about/foreword/index.html"
+          "url": "/regulum/about/foreword/"
         },
         {
           "label": "Open Caudex Machina",
@@ -112,7 +112,7 @@
         },
         {
           "label": "Browse Equipment Tables",
-          "url": "/centia/technology/equipment-tables/index.html"
+          "url": "/centia/technology/equipment-tables/"
         }
       ]
     },
@@ -152,7 +152,7 @@
       "links": [
         {
           "label": "Browse Adventures",
-          "url": "/regulum/adventures/index.html"
+          "url": "/regulum/adventures/"
         },
         {
           "label": "Open /play/ QR Terminal",

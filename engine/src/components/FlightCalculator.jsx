@@ -401,14 +401,14 @@ export default function FlightCalculator() {
               <span>Reset Defaults</span>
             </button>
             <a
-              href="/centia/star-systems/catalog/index.html"
+              href="/centia/star-systems/catalog/"
               className="px-4 py-2 bg-slate-800/80 hover:bg-slate-700/80 border border-cyan-500/30 text-cyan-300 rounded-xl text-xs font-mono flex items-center space-x-2 transition"
             >
               <Globe2 className="w-3.5 h-3.5" />
               <span>3D Star Catalog</span>
             </a>
             <a
-              href="/regulum/character-life/star-travel/index.html"
+              href="/regulum/character-life/star-travel/"
               className="px-4 py-2 bg-cyan-600/20 hover:bg-cyan-600/30 border border-cyan-500/40 text-cyan-300 rounded-xl text-xs font-mono flex items-center space-x-2 transition"
             >
               <Info className="w-3.5 h-3.5" />
@@ -795,7 +795,7 @@ export default function FlightCalculator() {
                 <span>Astro-Navigation Course-Plotting Check (Table #2.1)</span>
               </div>
               <a
-                href="/regulum/character-life/star-travel/index.html#astro-navigation"
+                href="/regulum/character-life/star-travel/#astro-navigation"
                 className="text-[11px] font-mono text-cyan-300 hover:underline flex items-center space-x-1"
               >
                 <BookOpen className="w-3 h-3" />

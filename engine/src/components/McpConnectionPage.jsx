@@ -232,7 +232,7 @@ export default function McpConnectionPage() {
             <span>Launch Combat Wizard</span>
           </Link>
           <a
-            href="/regulum/about/mcp/index.html"
+            href="/regulum/about/mcp/"
             className="inline-flex items-center space-x-1.5 px-3.5 py-2 rounded-xl text-xs font-mono border border-slate-700 hover:border-cyan-400 text-slate-200 hover:text-cyan-300 transition"
           >
             <span>Full 23-Tool Docs</span>

@@ -17,7 +17,7 @@ describe('CombatWizard UI (shared mcp-combat engine)', () => {
     expect(screen.getAllByText(/Carakuss Dawn Ambush/i).length).toBeGreaterThan(0);
     expect(screen.getByRole('link', { name: /Read Backstory: The Rising Sun/i })).toHaveAttribute(
       'href',
-      '/universum/risingsun/index.html'
+      '/universum/risingsun/'
     );
     expect(screen.getAllByText(/Vaughn/).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/Nixole/).length).toBeGreaterThan(0);
