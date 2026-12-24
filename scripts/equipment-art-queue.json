@@ -1,7 +1,7 @@
 {
   "version": 1,
   "styleEra": "Year 2239 Hard-Sci-Fi Technical Plate (512x512 WebP, #0b1120)",
-  "updatedAt": "2026-12-24T07:06:11.504Z",
+  "updatedAt": "2026-12-24T19:06:05.808Z",
   "totalPhysicalItems": 572,
   "items": [
     {
@@ -2243,10 +2243,10 @@
       "details": "1 score.",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-12-1-arrows.webp"
     },
     {
       "order": 133,
@@ -2260,10 +2260,10 @@
       "details": "1 score.",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-12-2-bolts.webp"
     },
     {
       "order": 134,
@@ -2277,10 +2277,10 @@
       "details": "20 round box.",
       "massDisplay": ".1 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-12-3-pistol.webp"
     },
     {
       "order": 135,
@@ -2294,10 +2294,10 @@
       "details": "30 round box.",
       "massDisplay": ".2 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-12-4-rifle.webp"
     },
     {
       "order": 136,
@@ -2311,10 +2311,10 @@
       "details": "30 round box.",
       "massDisplay": ".3 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-12-5-shotgun.webp"
     },
     {
       "order": 137,
@@ -2328,10 +2328,10 @@
       "details": "50 round box.",
       "massDisplay": ".4 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-12-6-machine-gun.webp"
     },
     {
       "order": 138,
@@ -2345,10 +2345,10 @@
       "details": "1,000 round box.",
       "massDisplay": ".5 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-12-7-storm.webp"
     },
     {
       "order": 139,
@@ -2362,10 +2362,10 @@
       "details": "40 hydrogen pellets.",
       "massDisplay": ".2 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-12-8-plasma.webp"
     },
     {
       "order": 140,
@@ -2379,10 +2379,10 @@
       "details": "Humanoid Passengers: 8 • Cargo Limit: 1,150 kg",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-16-1-all-terrain-sled.webp"
     },
     {
       "order": 141,
@@ -2396,10 +2396,10 @@
       "details": "Humanoid Passengers: 4 • Cargo Limit: 500 kg",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-16-10-indira-m3-class-hovertank.webp"
     },
     {
       "order": 142,
@@ -2413,10 +2413,10 @@
       "details": "Humanoid Passengers: 26 • Cargo Limit: 1,250 kg",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-16-11-inceptor-atapc.webp"
     },
     {
       "order": 143,
@@ -2430,10 +2430,10 @@
       "details": "Humanoid Passengers: 5 • Cargo Limit: 350 kg",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-16-12-jeep-range-truck.webp"
     },
     {
       "order": 144,
@@ -2447,10 +2447,10 @@
       "details": "Humanoid Passengers: 2 • Cargo Limit: 200 kg",
       "massDisplay": "—",
       "loreHint": "designed originally as an all-terrain reconnaissance scout this bipedal walker has been adapted for many non-military functions. Appearing as a vehicle in many policies and security forces the LARE as it commonly known has been a great success for Acad Terra, ",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-16-13-lare.webp"
     },
     {
       "order": 145,
@@ -2464,10 +2464,10 @@
       "details": "Humanoid Passengers: 2 • Cargo Limit: 175 kg",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-16-14-motorcycle.webp"
     },
     {
       "order": 146,
@@ -2481,10 +2481,10 @@
       "details": "Humanoid Passengers: 4 • Cargo Limit: 2,800 kg",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-16-15-stan-truck-pick-up.webp"
     },
     {
       "order": 147,
@@ -2498,10 +2498,10 @@
       "details": "Humanoid Passengers: 3 • Cargo Limit: 13,250 kg",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-16-16-truck.webp"
     },
     {
       "order": 148,
@@ -2515,10 +2515,10 @@
       "details": "Humanoid Passengers: 4 • Cargo Limit: 850 kg",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-16-17-tubecar.webp"
     },
     {
       "order": 149,
@@ -2532,10 +2532,10 @@
       "details": "Humanoid Passengers: 8 • Cargo Limit: 350 kg",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-16-18-van.webp"
     },
     {
       "order": 150,
@@ -2549,10 +2549,10 @@
       "details": "Humanoid Passengers: 1 • Cargo Limit: 175 kg",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-16-19-vjesperan-walker.webp"
     },
     {
       "order": 151,
@@ -2566,10 +2566,10 @@
       "details": "Humanoid Passengers: 17 • Cargo Limit: 1,700 kg",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-16-2-apc.webp"
     },
     {
       "order": 152,
