@@ -1,7 +1,7 @@
 {
   "version": 1,
   "styleEra": "Year 2239 Hard-Sci-Fi Technical Plate (512x512 WebP, #0b1120)",
-  "updatedAt": "2026-12-23T19:03:36.989Z",
+  "updatedAt": "2026-12-24T07:06:11.504Z",
   "totalPhysicalItems": 572,
   "items": [
     {
@@ -1903,10 +1903,10 @@
       "details": "Length: .8 m • Shots Per Clip: 1 • Power: 4",
       "massDisplay": "1 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-10-96-atlatl.webp"
     },
     {
       "order": 113,
@@ -1920,10 +1920,10 @@
       "details": "Length: .3 m • Shots Per Clip: 1 • Power: 3",
       "massDisplay": ".1 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-10-97-blowgun.webp"
     },
     {
       "order": 114,
@@ -1937,10 +1937,10 @@
       "details": "Length: 1.4 m • Shots Per Clip: 1 • Power: 4",
       "massDisplay": ".5 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-10-98-short.webp"
     },
     {
       "order": 115,
@@ -1954,10 +1954,10 @@
       "details": "Length: 1.8 m • Shots Per Clip: 1 • Power: 4",
       "massDisplay": ".7 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-10-99-long.webp"
     },
     {
       "order": 116,
@@ -1971,10 +1971,10 @@
       "details": "Cuts the light of energy weapons up to 90%",
       "massDisplay": ".1 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-11-1-flash-suppressor.webp"
     },
     {
       "order": 117,
@@ -1988,10 +1988,10 @@
       "details": "Targeting sight.",
       "massDisplay": ".1 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-11-10-sight-laser.webp"
     },
     {
       "order": 118,
@@ -2005,10 +2005,10 @@
       "details": "Thinking sight.",
       "massDisplay": ".1 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-11-11-sight-cpu-controlled.webp"
     },
     {
       "order": 119,
@@ -2022,10 +2022,10 @@
       "details": "Heat seeing.",
       "massDisplay": ".1 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-11-12-sight-ir.webp"
     },
     {
       "order": 120,
@@ -2039,10 +2039,10 @@
       "details": "Night vision.",
       "massDisplay": ".1 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-11-13-sight-starlight.webp"
     },
     {
       "order": 121,
@@ -2056,10 +2056,10 @@
       "details": "Any 3 sights.",
       "massDisplay": ".3 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-11-14-sight-combo.webp"
     },
     {
       "order": 122,
@@ -2073,10 +2073,10 @@
       "details": "Cuts the noise of firing up to 90%",
       "massDisplay": ".1 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-11-15-silencer.webp"
     },
     {
       "order": 123,
@@ -2090,10 +2090,10 @@
       "details": "Sprays shot in a wide arc.",
       "massDisplay": ".1 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-11-16-shotgun-gooseneck.webp"
     },
     {
       "order": 124,
@@ -2107,10 +2107,10 @@
       "details": "Eases the effort needed to handle large guns",
       "massDisplay": "4 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-11-2-inertial-gunmount.webp"
     },
     {
       "order": 125,
@@ -2124,10 +2124,10 @@
       "details": "Anyone without a weapon permit will be prosecuted.",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-11-3-permits-weapmods-0-25.webp"
     },
     {
       "order": 126,
@@ -2141,10 +2141,10 @@
       "details": "Anyone without a weapon permit will be prosecuted.",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-11-4-permits-weapmods-26-50.webp"
     },
     {
       "order": 127,
@@ -2158,10 +2158,10 @@
       "details": "Anyone without a weapon permit will be prosecuted.",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-11-5-permits-weapmods-51-125.webp"
     },
     {
       "order": 128,
@@ -2175,10 +2175,10 @@
       "details": "Anyone without a weapon permit will be prosecuted.",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-11-6-permits-weapmods-126-300.webp"
     },
     {
       "order": 129,
@@ -2192,10 +2192,10 @@
       "details": "Anyone without a weapon permit will be prosecuted.",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-11-7-permits-weapmods-301.webp"
     },
     {
       "order": 130,
@@ -2209,10 +2209,10 @@
       "details": "Supports gun while moving.",
       "massDisplay": ".1 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-11-8-pistol-stock.webp"
     },
     {
       "order": 131,
@@ -2226,10 +2226,10 @@
       "details": "Magnifying sight.",
       "massDisplay": ".1 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-11-9-sight-optical.webp"
     },
     {
       "order": 132,
