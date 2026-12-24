@@ -294,7 +294,8 @@ function createTapeOrchestratorHandlers({
         const desc = session
           ? `Ship ${session.shipJoinCode} • ${session.turnNumber || 0} turns • O₂ ${session.oxygenRemaining ?? 0}/${session.maxOxygenTicks ?? 24} • Deterministic 1:100sd & 1:10sd limb trauma by theEngine.`
           : "Play 1988 hard sci-fi Digital Tapes solo or 4-player Co-op at genesisrpg.com/tapes.";
-        const imgUrl = `https://genesisrpg.com/share/tape-image/${encodeURIComponent(sessionId)}`;
+        const svgCardUrl = `https://genesisrpg.com/share/tape-image/${encodeURIComponent(sessionId)}`;
+        const ogRasterImgUrl = "https://genesisrpg.com/images/og-image.jpg";
         const playUrl = "https://genesisrpg.com/tapes/tape-01";
 
         const historyRows = Array.isArray(session?.recentHistory)
@@ -319,7 +320,7 @@ function createTapeOrchestratorHandlers({
 
         const bodyContent = session
           ? `<div style="margin-bottom:20px;border-radius:12px;overflow:hidden;border:1px solid #334155;background:#f4f6ee;">
-  <img src="${escapeXml(imgUrl)}" alt="${escapeXml(title)}" style="width:100%;height:auto;display:block;"/>
+  <img src="${escapeXml(svgCardUrl)}" alt="${escapeXml(title)}" style="width:100%;height:auto;display:block;"/>
 </div>
 <div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:24px;">
   <a href="${escapeXml(playUrl)}" style="display:inline-block;padding:11px 18px;border-radius:10px;background:#f59e0b;color:#020617;font-weight:700;text-decoration:none;font-size:13px;">&#9654; Play Tape 01 Free (Solo or Co-op)</a>
@@ -339,14 +340,21 @@ ${historyRows || '<p style="color:#94a3b8;font-size:13px;">No turn narration ent
 <title>${escapeXml(title)}</title>
 <meta name="description" content="${escapeXml(desc)}"/>
 <meta property="og:type" content="website"/>
+<meta property="og:site_name" content="Genesis RPG — theEngine"/>
 <meta property="og:title" content="${escapeXml(title)}"/>
 <meta property="og:description" content="${escapeXml(desc)}"/>
-<meta property="og:image" content="${escapeXml(imgUrl)}"/>
+<meta property="og:image" content="${escapeXml(ogRasterImgUrl)}"/>
+<meta property="og:image:secure_url" content="${escapeXml(ogRasterImgUrl)}"/>
+<meta property="og:image:type" content="image/jpeg"/>
+<meta property="og:image:width" content="1200"/>
+<meta property="og:image:height" content="630"/>
+<meta property="og:image:alt" content="${escapeXml(title)}"/>
 <meta property="og:url" content="https://genesisrpg.com/share/tape/${encodeURIComponent(sessionId)}"/>
 <meta name="twitter:card" content="summary_large_image"/>
 <meta name="twitter:title" content="${escapeXml(title)}"/>
 <meta name="twitter:description" content="${escapeXml(desc)}"/>
-<meta name="twitter:image" content="${escapeXml(imgUrl)}"/>
+<meta name="twitter:image" content="${escapeXml(ogRasterImgUrl)}"/>
+<meta name="twitter:image:alt" content="${escapeXml(title)}"/>
 </head><body style="margin:0;background:#070b14;color:#fef3c7;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;">
 <main style="max-width:820px;margin:0 auto;padding:24px 16px 48px;">
   <header style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding-bottom:16px;margin-bottom:20px;border-bottom:1px solid #1e293b;">

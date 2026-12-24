@@ -322,7 +322,7 @@ export default function DotMatrixObituaryModal({ open, session, onClose, inline 
     }
   };
 
-  const threadsUrl = `https://www.threads.net/intent/post?text=${encodeURIComponent(`${shareText} ${shareUrl}`)}`;
+  const threadsUrl = `https://www.threads.net/intent/post?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(shareUrl)}`;
   const bskyUrl = `https://bsky.app/intent/compose?text=${encodeURIComponent(`${shareText} ${shareUrl}`)}`;
   const redditUrl = `https://www.reddit.com/submit?url=${encodeURIComponent(shareUrl)}&title=${encodeURIComponent(`My 1988 Genesis RPG Tape 01 Run: Ship ${session.shipJoinCode} ${outcomeWord}`)}`;
 
