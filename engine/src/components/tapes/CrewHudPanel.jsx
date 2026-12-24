@@ -101,27 +101,27 @@ export default function CrewHudPanel({
             : canonRace.portrait || active.portraitUrl;
         const loreUrl = canonRace.loreUrl || `/centia/races/${active.slotId}/`;
         return (
-          <div className="flex items-center gap-3 pt-1">
+          <div className="flex items-start gap-3.5 pt-1">
             <a
               href={loreUrl}
               target="_blank"
               rel="noopener noreferrer"
               title={`Open canonical ${active.species} lore in a new tab`}
-              className="shrink-0 group relative rounded-lg overflow-hidden"
+              className="shrink-0 group relative rounded-xl overflow-hidden"
             >
               <img
                 src={portraitSrc}
                 alt={`${active.species} ${active.role}`}
-                className={`w-16 h-16 rounded-lg object-cover object-top border transition-transform group-hover:scale-105 ${
+                className={`w-28 h-32 sm:w-32 sm:h-36 rounded-xl object-cover object-top border transition-transform group-hover:scale-105 ${
                   zineMode
                     ? 'border-stone-500 grayscale contrast-125'
                     : 'border-amber-500/40 bg-slate-900 group-hover:border-cyan-400'
                 }`}
               />
             </a>
-            <div className="min-w-0 flex-1">
-              <div className="flex items-center justify-between gap-1.5">
-                <div className="text-xs font-bold tracking-wide truncate">{active.callsign}</div>
+            <div className="min-w-0 flex-1 space-y-1">
+              <div className="flex items-center justify-between gap-1.5 flex-wrap">
+                <div className="text-sm font-bold tracking-wide truncate">{active.callsign}</div>
                 <a
                   href={loreUrl}
                   target="_blank"
