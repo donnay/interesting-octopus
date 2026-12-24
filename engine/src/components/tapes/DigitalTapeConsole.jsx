@@ -32,7 +32,7 @@ import {
 import { auth, db } from '../../firebase';
 import { useAuth } from '../../context/AuthContext';
 import { trackEvent } from '../../utils/analytics';
-import MathAuditPanel from '../MathAuditPanel';
+import MathAuditPanel, { MathAuditTriggerPill } from '../MathAuditPanel';
 import CrewHudPanel from './CrewHudPanel';
 import SideFlipPaywallModal from './SideFlipPaywallModal';
 import DotMatrixObituaryModal from './DotMatrixObituaryModal';
@@ -90,6 +90,7 @@ export default function DigitalTapeConsole({
   const [copiedLink, setCopiedLink] = useState(false);
   const [showBriefing, setShowBriefing] = useState(true);
   const [showQuickHelp, setShowQuickHelp] = useState(false);
+  const [openMathAudits, setOpenMathAudits] = useState({});
   const [showSideFlip, setShowSideFlip] = useState(false);
   const [showObituary, setShowObituary] = useState(false);
   const [mobileTab, setMobileTab] = useState('deck'); // 'deck' | 'crew' | 'coop' | 'log' | 'settings'
@@ -1014,9 +1015,11 @@ export default function DigitalTapeConsole({
                 <div className="relative flex-1 p-3.5 sm:p-4 overflow-y-auto space-y-3.5 max-h-[60vh]">
                   {(session?.recentHistory || []).map((entry, idx, arr) => {
                     const isLatest = idx === arr.length - 1;
+                    const entryKey = `${entry.turn}-${idx}`;
+                    const isAuditOpen = Boolean(openMathAudits[entryKey]);
                     return (
                       <article
-                        key={`${entry.turn}-${idx}`}
+                        key={entryKey}
                         className={`rounded-lg border p-3 space-y-2 ${
                           isLatest ? 'border-l-4 border-l-amber-400' : ''
                         } ${
@@ -1039,24 +1042,39 @@ export default function DigitalTapeConsole({
                           <span className="font-bold text-amber-400">
                             TURN {entry.turn} • {entry.actorLabel} — {entry.actionLabel}
                           </span>
-                          <span
-                            className={`px-2 py-0.5 rounded font-bold ${
-                              entry.outcome === 'FAIL'
-                                ? 'bg-red-500/20 text-red-300'
-                                : entry.outcome === 'PASS' || entry.outcome === 'CRIT_TRIUMPH'
-                                  ? 'bg-emerald-500/20 text-emerald-300'
-                                  : 'bg-cyan-500/20 text-cyan-300'
-                            }`}
-                          >
-                            {entry.telemetrySummary}
-                          </span>
+                          <div className="flex items-center gap-1.5 flex-wrap">
+                            <span
+                              className={`px-2 py-0.5 rounded font-bold ${
+                                entry.outcome === 'FAIL'
+                                  ? 'bg-red-500/20 text-red-300'
+                                  : entry.outcome === 'PASS' || entry.outcome === 'CRIT_TRIUMPH'
+                                    ? 'bg-emerald-500/20 text-emerald-300'
+                                    : 'bg-cyan-500/20 text-cyan-300'
+                              }`}
+                            >
+                              {entry.telemetrySummary}
+                            </span>
+                            {entry.mathAudit && (
+                              <MathAuditTriggerPill
+                                open={isAuditOpen}
+                                onClick={() =>
+                                  setOpenMathAudits((prev) => ({
+                                    ...prev,
+                                    [entryKey]: !prev[entryKey]
+                                  }))
+                                }
+                              />
+                            )}
+                          </div>
                         </div>
+
+                        {entry.mathAudit && (
+                          <MathAuditPanel mathAudit={entry.mathAudit} open={isAuditOpen} bodyOnly compact />
+                        )}
 
                         <p className={`text-xs sm:text-sm leading-relaxed whitespace-pre-line ${zineMode ? 'text-stone-900' : 'text-amber-50'}`}>
                           {entry.motherNarration}
                         </p>
-
-                        {entry.mathAudit && <MathAuditPanel mathAudit={entry.mathAudit} compact />}
                       </article>
                     );
                   })}

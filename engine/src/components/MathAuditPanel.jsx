@@ -6,17 +6,54 @@ import { Calculator, ChevronDown, ChevronUp, Copy, Check, Dices } from 'lucide-r
  * Renders raw dice rolls, consulted Caudex Regulum tables, modifiers,
  * effective target, step-by-step formulas, and a Copy JSON action.
  */
+export function MathAuditTriggerPill({ open, onClick, label = 'MathAudit' }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-expanded={open}
+      data-testid="math-audit-trigger-pill"
+      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded border text-[10px] font-bold cursor-pointer transition-colors print:hidden ${
+        open
+          ? 'bg-cyan-500/25 border-cyan-400 text-cyan-200'
+          : 'bg-cyan-950/60 border-cyan-500/35 text-cyan-300 hover:bg-cyan-900/50 hover:border-cyan-400/60'
+      }`}
+      title="Inspect raw dice rolls and deterministic rules math"
+    >
+      <Calculator className="w-3 h-3 shrink-0" aria-hidden="true" />
+      <span>{label}</span>
+      {open ? (
+        <ChevronUp className="w-3 h-3 shrink-0" aria-hidden="true" />
+      ) : (
+        <ChevronDown className="w-3 h-3 shrink-0" aria-hidden="true" />
+      )}
+    </button>
+  );
+}
+
 export default function MathAuditPanel({
   mathAudit,
   label = 'MathAudit',
   compact = false,
   defaultOpen = false,
+  open: controlledOpen,
+  onToggle,
+  bodyOnly = false,
   className = ''
 }) {
-  const [open, setOpen] = useState(Boolean(defaultOpen));
+  const [internalOpen, setInternalOpen] = useState(Boolean(defaultOpen));
   const [copied, setCopied] = useState(false);
 
   if (!mathAudit || typeof mathAudit !== 'object') return null;
+
+  const isControlled = typeof controlledOpen === 'boolean';
+  const open = isControlled ? controlledOpen : internalOpen;
+  const toggleOpen = () => {
+    if (onToggle) onToggle();
+    if (!isControlled) setInternalOpen((prev) => !prev);
+  };
+
+  if (bodyOnly && !open) return null;
 
   const rollsUsed = Array.isArray(mathAudit.rollsUsed) ? mathAudit.rollsUsed : [];
   const tablesConsulted = Array.isArray(mathAudit.tablesConsulted) ? mathAudit.tablesConsulted : [];
@@ -40,53 +77,55 @@ export default function MathAuditPanel({
 
   return (
     <div
-      className={`mt-2 rounded-xl border border-cyan-500/30 bg-slate-950/75 text-slate-200 font-mono print:hidden ${className}`}
+      className={`${bodyOnly ? 'mt-1.5' : 'mt-2'} rounded-xl border border-cyan-500/30 bg-slate-950/75 text-slate-200 font-mono print:hidden ${className}`}
       data-testid="math-audit-panel"
     >
-      <button
-        type="button"
-        onClick={() => setOpen((prev) => !prev)}
-        aria-expanded={open}
-        className={`w-full flex items-center justify-between gap-2 text-left transition-colors hover:bg-cyan-950/30 rounded-xl cursor-pointer ${
-          compact ? 'px-2.5 py-1.5 text-[10px]' : 'px-3 py-2 text-[11px]'
-        }`}
-      >
-        <span className="flex items-center flex-wrap gap-1.5 min-w-0">
-          <Calculator className="w-3.5 h-3.5 text-cyan-400 shrink-0" aria-hidden="true" />
-          <span className="font-bold text-cyan-300 uppercase tracking-wider">{label}</span>
-          <span className="px-1.5 py-0.5 rounded bg-slate-800/90 text-slate-300 text-[10px]">
-            {rollsUsed.length === 1 ? '1 roll' : `${rollsUsed.length} rolls`}
-          </span>
-          <span
-            className={`px-1.5 py-0.5 rounded text-[10px] uppercase ${
-              rollSource === 'manual'
-                ? 'bg-amber-950/80 text-amber-300 border border-amber-500/40'
-                : rollSource === 'seeded'
-                  ? 'bg-purple-950/80 text-purple-300 border border-purple-500/40'
-                  : 'bg-cyan-950/70 text-cyan-300 border border-cyan-500/30'
-            }`}
-          >
-            {rollSource}
-          </span>
-          {tablesConsulted.length > 0 && !compact && (
-            <span className="text-[10px] text-slate-400 truncate max-w-[260px]">
-              {tablesConsulted[0]}
-              {tablesConsulted.length > 1 ? ` +${tablesConsulted.length - 1}` : ''}
+      {!bodyOnly && (
+        <button
+          type="button"
+          onClick={toggleOpen}
+          aria-expanded={open}
+          className={`w-full flex items-center justify-between gap-2 text-left transition-colors hover:bg-cyan-950/30 rounded-xl cursor-pointer ${
+            compact ? 'px-2.5 py-1.5 text-[10px]' : 'px-3 py-2 text-[11px]'
+          }`}
+        >
+          <span className="flex items-center flex-wrap gap-1.5 min-w-0">
+            <Calculator className="w-3.5 h-3.5 text-cyan-400 shrink-0" aria-hidden="true" />
+            <span className="font-bold text-cyan-300 tracking-wide">{label}</span>
+            <span className="px-1.5 py-0.5 rounded bg-slate-800/90 text-slate-300 text-[10px]">
+              {rollsUsed.length === 1 ? '1 roll' : `${rollsUsed.length} rolls`}
             </span>
-          )}
-        </span>
-        <span className="flex items-center gap-1 text-slate-400 shrink-0">
-          <span className="hidden sm:inline text-[10px]">{open ? 'Hide' : 'Inspect'}</span>
-          {open ? (
-            <ChevronUp className="w-3.5 h-3.5" aria-hidden="true" />
-          ) : (
-            <ChevronDown className="w-3.5 h-3.5" aria-hidden="true" />
-          )}
-        </span>
-      </button>
+            <span
+              className={`px-1.5 py-0.5 rounded text-[10px] uppercase ${
+                rollSource === 'manual'
+                  ? 'bg-amber-950/80 text-amber-300 border border-amber-500/40'
+                  : rollSource === 'seeded'
+                    ? 'bg-purple-950/80 text-purple-300 border border-purple-500/40'
+                    : 'bg-cyan-950/70 text-cyan-300 border border-cyan-500/30'
+              }`}
+            >
+              {rollSource}
+            </span>
+            {tablesConsulted.length > 0 && !compact && (
+              <span className="text-[10px] text-slate-400 truncate max-w-[260px]">
+                {tablesConsulted[0]}
+                {tablesConsulted.length > 1 ? ` +${tablesConsulted.length - 1}` : ''}
+              </span>
+            )}
+          </span>
+          <span className="flex items-center gap-1 text-slate-400 shrink-0">
+            <span className="hidden sm:inline text-[10px]">{open ? 'Hide' : 'Inspect'}</span>
+            {open ? (
+              <ChevronUp className="w-3.5 h-3.5" aria-hidden="true" />
+            ) : (
+              <ChevronDown className="w-3.5 h-3.5" aria-hidden="true" />
+            )}
+          </span>
+        </button>
+      )}
 
       {open && (
-        <div className="px-3 pb-3 pt-2 border-t border-slate-800/90 space-y-2.5 text-[11px]">
+        <div className={`px-3 pb-3 ${bodyOnly ? 'pt-2.5' : 'pt-2 border-t border-slate-800/90'} space-y-2.5 text-[11px]`}>
           {/* Header & Copy JSON */}
           <div className="flex items-center justify-between gap-2 flex-wrap">
             <div className="text-[10px] text-slate-400">
