@@ -880,7 +880,7 @@ export default function DigitalTapeConsole({
                       </strong>{' '}
                       You command a 4-specialist{' '}
                       <a
-                        href="/centia/politics/"
+                        href="/centia/politics/#poly-solar-foundation"
                         target="_blank"
                         rel="noopener noreferrer"
                         className="underline decoration-dotted text-cyan-400 hover:text-cyan-300"
@@ -897,7 +897,7 @@ export default function DigitalTapeConsole({
                         Eclipse-class cruiser
                       </a>{' '}
                       <a
-                        href="/regulum/adventures/sednarendezvous/"
+                        href="/regulum/adventures/sednarendezvous/#e_s_icarus"
                         target="_blank"
                         rel="noopener noreferrer"
                         className="underline decoration-dotted text-amber-300 hover:text-amber-200 italic"
