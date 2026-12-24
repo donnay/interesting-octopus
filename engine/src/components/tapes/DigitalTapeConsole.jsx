@@ -36,6 +36,7 @@ import MathAuditPanel, { MathAuditTriggerPill } from '../MathAuditPanel';
 import CrewHudPanel from './CrewHudPanel';
 import SideFlipPaywallModal from './SideFlipPaywallModal';
 import DotMatrixObituaryModal from './DotMatrixObituaryModal';
+import CrewPickerModal from './CrewPickerModal';
 import { useTapeAudio } from './useTapeAudio';
 
 function computeLocalEffectivePct(crew, intent) {
@@ -93,6 +94,10 @@ export default function DigitalTapeConsole({
   const [openMathAudits, setOpenMathAudits] = useState({});
   const [showSideFlip, setShowSideFlip] = useState(false);
   const [showObituary, setShowObituary] = useState(false);
+  const [joinPreview, setJoinPreview] = useState(null);
+  const [joinPreviewMethod, setJoinPreviewMethod] = useState('manual_code');
+  const [joinPickerError, setJoinPickerError] = useState('');
+  const [joiningCrew, setJoiningCrew] = useState(false);
   const [mobileTab, setMobileTab] = useState('deck'); // 'deck' | 'crew' | 'coop' | 'log' | 'settings'
   const [showDeckMenu, setShowDeckMenu] = useState(false);
   const [unlocking, setUnlocking] = useState(false);
@@ -202,16 +207,19 @@ export default function DigitalTapeConsole({
           }
         }
         if (joinParam.length === 4) {
-          const data = await callTapeApi('/join', { shipJoinCode: joinParam });
-          if (!cancelled && data.session) {
-            setSession(data.session);
-            if (data.assignedSlot) setSelectedSlot(data.assignedSlot);
-            trackEvent('tape_coop_join', {
-              engine_module: 'tapes',
-              tape_id: data.session.tapeId || activeTapeId,
-              method: 'url_link',
-              assigned_slot: data.assignedSlot || 'observer'
-            });
+          const preview = await callTapeApi('/preview', { shipJoinCode: joinParam });
+          if (!cancelled && preview) {
+            if (preview.existingSlot) {
+              const data = await callTapeApi('/join', { shipJoinCode: joinParam, slotId: preview.existingSlot });
+              if (!cancelled && data.session) {
+                setSession(data.session);
+                if (data.assignedSlot) setSelectedSlot(data.assignedSlot);
+              }
+            } else {
+              setJoinPreview(preview);
+              setJoinPreviewMethod('url_link');
+              setJoinPickerError('');
+            }
           }
         } else {
           const data = await callTapeApi('/session', { tapeId: activeTapeId, hostSlot: 'krane' });
@@ -377,23 +385,55 @@ export default function DigitalTapeConsole({
     setBusy(true);
     setError('');
     setJoinInputWarning('');
+    setJoinPickerError('');
     try {
-      const data = await callTapeApi('/join', { shipJoinCode: code });
+      const preview = await callTapeApi('/preview', { shipJoinCode: code });
+      if (preview) {
+        setJoinPreview(preview);
+        setJoinPreviewMethod('manual_code');
+      }
+    } catch (err) {
+      setError(err?.message || `Unable to locate ship ${code}.`);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleConfirmCrewPick = async (slotId, customDisplayName) => {
+    if (!joinPreview?.shipJoinCode || joiningCrew) return;
+    const code = joinPreview.shipJoinCode;
+    setJoiningCrew(true);
+    setJoinPickerError('');
+    try {
+      const data = await callTapeApi('/join', {
+        shipJoinCode: code,
+        slotId,
+        displayName: customDisplayName || user?.displayName || undefined
+      });
       if (data.session) {
         setSession(data.session);
         if (data.assignedSlot) setSelectedSlot(data.assignedSlot);
+        setJoinPreview(null);
+        setMobileTab('deck');
         setSearchParams({ join: code });
         trackEvent('tape_coop_join', {
           engine_module: 'tapes',
           tape_id: data.session.tapeId || activeTapeId,
-          method: 'manual_code',
+          method: joinPreviewMethod,
           assigned_slot: data.assignedSlot || 'observer'
         });
       }
     } catch (err) {
-      setError(err?.message || `Unable to join ship ${code}.`);
+      setJoinPickerError(err?.message || `Unable to board ship ${code} as ${slotId}.`);
+      // Refresh roster preview in case another player just claimed that slot
+      try {
+        const refreshed = await callTapeApi('/preview', { shipJoinCode: code });
+        if (refreshed) setJoinPreview(refreshed);
+      } catch {
+        // Keep current preview
+      }
     } finally {
-      setBusy(false);
+      setJoiningCrew(false);
     }
   };
 
@@ -1566,6 +1606,37 @@ export default function DigitalTapeConsole({
         open={showObituary}
         session={session}
         onClose={() => setShowObituary(false)}
+      />
+
+      <CrewPickerModal
+        open={Boolean(joinPreview)}
+        preview={joinPreview}
+        defaultDisplayName={user?.displayName || ''}
+        joining={joiningCrew}
+        error={joinPickerError}
+        zineMode={zineMode}
+        onConfirm={handleConfirmCrewPick}
+        onClose={
+          session
+            ? () => {
+                setJoinPreview(null);
+                setJoinPickerError('');
+              }
+            : async () => {
+                setJoinPreview(null);
+                setJoinPickerError('');
+                setSearchParams({});
+                try {
+                  const data = await callTapeApi('/session', { tapeId: activeTapeId, hostSlot: 'krane' });
+                  if (data.session) {
+                    setSession(data.session);
+                    setSelectedSlot('krane');
+                  }
+                } catch (err) {
+                  setError(err?.message || 'Unable to boot MOTHER OS tape deck.');
+                }
+              }
+        }
       />
     </div>
   );

@@ -142,4 +142,88 @@ describe('DigitalTapeConsole', () => {
     expect(modal.textContent).toContain('Bluesky');
     expect(modal.textContent).toContain('Reddit');
   });
+
+  it('previews ship roster and lets joining players choose an open specialist via 4-letter code', async () => {
+    const fetchMock = vi.fn(async (url, opts) => {
+      const body = JSON.parse(opts.body);
+      if (String(url).endsWith('/preview')) {
+        return {
+          ok: true,
+          json: async () => ({
+            shipJoinCode: body.shipJoinCode,
+            sessionId: 'tape_coop_99',
+            tapeId: 'tape_01_sedna',
+            currentAct: 1,
+            turnNumber: 3,
+            existingSlot: null,
+            crew: [
+              {
+                slotId: 'krane',
+                species: 'Krane',
+                role: 'Security Officer (Breacher)',
+                callsign: 'SEC. KRANE',
+                alienEdgeName: 'Boarding Shield Intercept',
+                isAvailable: false,
+                isMe: false,
+                playerDisplayName: 'HOST'
+              },
+              {
+                slotId: 'fenbin',
+                species: 'Fenbin',
+                role: 'Exo-Scout / Sensor Specialist',
+                callsign: 'SCT. FENBIN',
+                alienEdgeName: 'Low-G Reflex',
+                isAvailable: true,
+                isMe: false,
+                playerDisplayName: 'OPEN (aiPC)'
+              }
+            ]
+          })
+        };
+      }
+      if (String(url).endsWith('/join')) {
+        return {
+          ok: true,
+          json: async () => ({
+            assignedSlot: body.slotId,
+            session: { ...MOCK_SESSION, shipJoinCode: body.shipJoinCode }
+          })
+        };
+      }
+      return { ok: false, json: async () => ({ error: 'unexpected' }) };
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    render(
+      <MemoryRouter>
+        <DigitalTapeConsole initialSessionOverride={MOCK_SESSION} />
+      </MemoryRouter>
+    );
+
+    const joinInput = screen.getByTestId('coop-join-input');
+    fireEvent.change(joinInput, { target: { value: 'ZETA' } });
+    fireEvent.submit(joinInput.closest('form'));
+
+    const picker = await screen.findByTestId('crew-picker-modal');
+    expect(picker.textContent).toContain('BOARD SHIP ZETA');
+    expect(screen.getByTestId('crew-pick-krane').disabled).toBe(true);
+    expect(screen.getByTestId('crew-pick-fenbin').disabled).toBe(false);
+
+    fireEvent.change(screen.getByTestId('crew-picker-callsign'), { target: { value: 'ALEX' } });
+    fireEvent.click(screen.getByTestId('crew-pick-fenbin'));
+    fireEvent.click(screen.getByTestId('crew-picker-confirm-btn'));
+
+    await vi.waitFor(() => {
+      const joinCall = fetchMock.mock.calls.find(([u]) => String(u).endsWith('/join'));
+      expect(joinCall).toBeTruthy();
+      const payload = JSON.parse(joinCall[1].body);
+      expect(payload).toEqual({
+        shipJoinCode: 'ZETA',
+        slotId: 'fenbin',
+        displayName: 'ALEX'
+      });
+    });
+
+    vi.unstubAllGlobals();
+  });
 });

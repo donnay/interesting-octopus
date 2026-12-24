@@ -382,7 +382,59 @@ function createTapeOrchestratorHandlers({
         return;
       }
 
-      // 4. POST /api/tape/join — Join 4-letter Co-op lobby
+      // 3b. POST /api/tape/preview — Preview 4-letter Co-op ship roster before claiming a specialist
+      if (req.method === "POST" && rawPath.endsWith("/preview")) {
+        const code = String(body.shipJoinCode || "").trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
+        if (code.length !== 4) {
+          res.status(400).json({ error: "Enter a valid 4-character ship join code." });
+          return;
+        }
+        const codeSnap = await db.collection("tapeJoinCodes").doc(code).get();
+        if (!codeSnap.exists) {
+          res.status(404).json({ error: `Ship code "${code}" not found or expired.` });
+          return;
+        }
+        const { sessionId } = codeSnap.data();
+        const sessionSnap = await db.collection("tapeSessions").doc(sessionId).get();
+        if (!sessionSnap.exists) {
+          res.status(404).json({ error: "Session no longer active." });
+          return;
+        }
+        const session = sessionSnap.data();
+        const slotOrder = ["krane", "eebek", "fenbin", "human"];
+        const crewPreview = slotOrder
+          .filter((s) => session.crew?.[s])
+          .map((s) => {
+            const m = session.crew[s];
+            const isAvailable = m.controlledByUid === "aiPC";
+            const isMe = m.controlledByUid === uid;
+            return {
+              slotId: s,
+              species: m.species,
+              role: m.role,
+              callsign: m.callsign,
+              portraitUrl: m.portraitUrl,
+              alienEdgeName: m.alienEdgeName,
+              alienEdgeSummary: m.alienEdgeSummary,
+              isAvailable,
+              isMe,
+              playerDisplayName: isAvailable ? "OPEN (aiPC)" : m.playerDisplayName || "PLAYER"
+            };
+          });
+        const existingSlot = crewPreview.find((m) => m.isMe)?.slotId || null;
+        res.status(200).json({
+          shipJoinCode: code,
+          sessionId,
+          tapeId: session.tapeId,
+          currentAct: session.currentAct || 1,
+          turnNumber: session.turnNumber || 0,
+          existingSlot,
+          crew: crewPreview
+        });
+        return;
+      }
+
+      // 4. POST /api/tape/join — Join 4-letter Co-op lobby with optional specialist choice
       if (req.method === "POST" && rawPath.endsWith("/join")) {
         const code = String(body.shipJoinCode || "").trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
         if (code.length !== 4) {
@@ -404,15 +456,23 @@ function createTapeOrchestratorHandlers({
 
         const session = sessionSnap.data();
         const preferredSlot = ["eebek", "fenbin", "krane", "human"].includes(body.slotId) ? body.slotId : null;
-        const displayName = String(body.displayName || decoded.name || "CREW").slice(0, 24);
+        const displayName = String(body.displayName || decoded.name || "CREW").trim().slice(0, 24) || "CREW";
 
-        let assignedSlot = Object.keys(session.crew).find((s) => session.crew[s].controlledByUid === uid) || null;
-        if (!assignedSlot) {
-          if (preferredSlot && session.crew[preferredSlot]?.controlledByUid === "aiPC") {
-            assignedSlot = preferredSlot;
-          } else {
-            assignedSlot = Object.keys(session.crew).find((s) => session.crew[s].controlledByUid === "aiPC") || null;
+        const existingSlot = Object.keys(session.crew).find((s) => session.crew[s].controlledByUid === uid) || null;
+        let assignedSlot = existingSlot;
+
+        if (preferredSlot && session.crew[preferredSlot]) {
+          const targetOwner = session.crew[preferredSlot].controlledByUid;
+          if (targetOwner !== "aiPC" && targetOwner !== uid) {
+            res.status(409).json({
+              error: `${session.crew[preferredSlot].species} was just claimed by another player — please pick another open specialist.`,
+              slotTaken: true
+            });
+            return;
           }
+          assignedSlot = preferredSlot;
+        } else if (!assignedSlot) {
+          assignedSlot = Object.keys(session.crew).find((s) => session.crew[s].controlledByUid === "aiPC") || null;
         }
 
         if (!assignedSlot && !session.memberUids.includes(uid)) {
@@ -422,6 +482,14 @@ function createTapeOrchestratorHandlers({
 
         const updatedMembers = session.memberUids.includes(uid) ? session.memberUids : [...session.memberUids, uid];
         const updatedCrew = { ...session.crew };
+        // If switching from an existing slot to a newly chosen open slot, release the previous slot back to aiPC
+        if (existingSlot && assignedSlot && existingSlot !== assignedSlot && updatedCrew[existingSlot]) {
+          updatedCrew[existingSlot] = {
+            ...updatedCrew[existingSlot],
+            controlledByUid: "aiPC",
+            playerDisplayName: "aiPC"
+          };
+        }
         if (assignedSlot) {
           updatedCrew[assignedSlot] = {
             ...updatedCrew[assignedSlot],
