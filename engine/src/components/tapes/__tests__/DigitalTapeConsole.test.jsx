@@ -138,9 +138,12 @@ describe('DigitalTapeConsole', () => {
     fireEvent.click(screen.getByTestId('open-obituary-btn'));
     const modal = screen.getByTestId('obituary-modal');
     expect(modal.textContent).toContain('Download PNG');
-    expect(modal.textContent).toContain('Post to X');
+    expect(modal.textContent).not.toContain('Post to X');
+    expect(modal.textContent).toContain('Post to Threads');
     expect(modal.textContent).toContain('Bluesky');
     expect(modal.textContent).toContain('Reddit');
+    expect(screen.getByTestId('copy-readout-md-btn')).toBeTruthy();
+    expect(screen.getByTestId('copy-readout-json-btn')).toBeTruthy();
   });
 
   it('previews ship roster and lets joining players choose an open specialist via 4-letter code', async () => {
