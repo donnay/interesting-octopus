@@ -1,7 +1,7 @@
 {
   "version": 1,
   "styleEra": "Year 2239 Hard-Sci-Fi Technical Plate (512x512 WebP, #0b1120)",
-  "updatedAt": "2026-12-24T19:06:05.808Z",
+  "updatedAt": "2026-12-25T07:06:20.651Z",
   "totalPhysicalItems": 572,
   "items": [
     {
@@ -2583,10 +2583,10 @@
       "details": "Humanoid Passengers: 2 • Cargo Limit: 200 kg",
       "massDisplay": "—",
       "loreHint": "The Name WHEEL is already in its plural form so when saying that you had seen more than one wheel you would say \"I saw ten WHEEL\". The WHEEL is basically a center cockpit with a thick, wide tire running completely around its circumference. The tire is about te",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-16-20-wheel.webp"
     },
     {
       "order": 153,
@@ -2600,10 +2600,10 @@
       "details": "Humanoid Passengers: 4 • Cargo Limit: 400 kg",
       "massDisplay": "—",
       "loreHint": "This is a central cockpit suspended between two separate wheels. The central cockpit stays upright regardless of speed due to a large gyroscope that stabilizes it. The hemispherical hub caps on the sides of each wheel are to prevent the WHEELS from coming to r",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-16-21-wheels.webp"
     },
     {
       "order": 154,
@@ -2617,10 +2617,10 @@
       "details": "Humanoid Passengers: 6 • Cargo Limit: 600 kg",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-16-3-auto-car.webp"
     },
     {
       "order": 155,
@@ -2634,10 +2634,10 @@
       "details": "Humanoid Passengers: 4 • Cargo Limit: 600 kg",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-16-4-centaur-class-light-tank.webp"
     },
     {
       "order": 156,
@@ -2651,10 +2651,10 @@
       "details": "Humanoid Passengers: 2 • Cargo Limit: 200 kg",
       "massDisplay": "—",
       "loreHint": "The CLIMBER or TWO-LEGGED MURPHY, as it is sometimes known to the older Prospectors, is a slow, bulky vehicle built for moving over rugged terrain. It was designed by Humans in the 60's and is made for Humans so only closely conforming humanoid races may pilot",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-16-5-climber.webp"
     },
     {
       "order": 157,
@@ -2668,10 +2668,10 @@
       "details": "Humanoid Passengers: 4 • Cargo Limit: 350 kg",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-16-6-hover-car.webp"
     },
     {
       "order": 158,
@@ -2685,10 +2685,10 @@
       "details": "Humanoid Passengers: 3 • Cargo Limit: 10,250 kg",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-16-7-hoverstan.webp"
     },
     {
       "order": 159,
@@ -2702,10 +2702,10 @@
       "details": "Humanoid Passengers: 2 • Cargo Limit: 200 kg",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-16-8-hoverbike.webp"
     },
     {
       "order": 160,
@@ -2719,10 +2719,10 @@
       "details": "Humanoid Passengers: 2 • Cargo Limit: 250 kg",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-16-9-htav.webp"
     },
     {
       "order": 161,
@@ -2736,10 +2736,10 @@
       "details": "Humanoid Passengers: 30 • Cargo Limit: 3,000 kg",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-17-1-aeroplane-passenger.webp"
     },
     {
       "order": 162,
@@ -2753,10 +2753,10 @@
       "details": "Humanoid Passengers: 1 • Cargo Limit: 200 kg",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-17-10-maneuvering-pac-zero-g.webp"
     },
     {
       "order": 163,
@@ -2770,10 +2770,10 @@
       "details": "Humanoid Passengers: 1 • Cargo Limit: 100 kg",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-17-11-maneuvering-pac-planetary.webp"
     },
     {
       "order": 164,
@@ -2787,10 +2787,10 @@
       "details": "Humanoid Passengers: 1 • Cargo Limit: 20 kg",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-17-12-parasoar.webp"
     },
     {
       "order": 165,
@@ -2804,10 +2804,10 @@
       "details": "Humanoid Passengers: 6 • Cargo Limit: 550 kg",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-17-13-skiff-aircar.webp"
     },
     {
       "order": 166,
@@ -2821,10 +2821,10 @@
       "details": "Humanoid Passengers: 2 • Cargo Limit: 200 kg",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-17-14-ultralight.webp"
     },
     {
       "order": 167,
@@ -2838,10 +2838,10 @@
       "details": "Humanoid Passengers: 2 • Cargo Limit: 250 kg",
       "massDisplay": "—",
       "loreHint": "This vehicle is extremely maneuverable and very fast. The WIND CURRENT can travel for long periods of time without interference from the driver. This car only seats one ( two in an EXTREME emergencies ). The car can be started and unlocked with codes entered o",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-17-15-wind-current.webp"
     },
     {
       "order": 168,
@@ -2855,10 +2855,10 @@
       "details": "Humanoid Passengers: 6 • Cargo Limit: 3,000 kg",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-17-2-aeroplane-cargo.webp"
     },
     {
       "order": 169,
@@ -2872,10 +2872,10 @@
       "details": "Humanoid Passengers: 34 • Cargo Limit: 5,000 kg",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-17-3-airship-zeppelin-passenger.webp"
     },
     {
       "order": 170,
@@ -2889,10 +2889,10 @@
       "details": "Humanoid Passengers: 8 • Cargo Limit: 5,000 kg",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-17-4-airship-zeppelin-cargo.webp"
     },
     {
       "order": 171,
@@ -2906,10 +2906,10 @@
       "details": "Humanoid Passengers: 2 • Cargo Limit: 200 kg",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-17-5-fighter-interceptor.webp"
     },
     {
       "order": 172,
