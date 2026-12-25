@@ -1,7 +1,7 @@
 {
   "version": 1,
   "styleEra": "Year 2239 Hard-Sci-Fi Technical Plate (512x512 WebP, #0b1120)",
-  "updatedAt": "2026-12-25T07:06:20.651Z",
+  "updatedAt": "2026-12-25T19:06:55.384Z",
   "totalPhysicalItems": 572,
   "items": [
     {
@@ -2923,10 +2923,10 @@
       "details": "Humanoid Passengers: 2 • Cargo Limit: 200 kg",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-17-6-flycycle.webp"
     },
     {
       "order": 173,
@@ -2940,10 +2940,10 @@
       "details": "Humanoid Passengers: 2 • Cargo Limit: 175 kg",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-17-7-glider.webp"
     },
     {
       "order": 174,
@@ -2957,10 +2957,10 @@
       "details": "Humanoid Passengers: 3 • Cargo Limit: 5,250 kg",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-17-8-heavy-skiff-airtruk.webp"
     },
     {
       "order": 175,
@@ -2974,10 +2974,10 @@
       "details": "Humanoid Passengers: 6 • Cargo Limit: 750 kg",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-17-9-helicopter.webp"
     },
     {
       "order": 176,
@@ -2991,10 +2991,10 @@
       "details": "Humanoid Passengers: 2 • Cargo Limit: 200 kg",
       "massDisplay": "—",
       "loreHint": "A motorized torpedo shaped device that can pull a human sized person through water (or any other liquid), most models include a compass, sonar, and a computer navigation system.",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-18-1-diving-tow.webp"
     },
     {
       "order": 177,
@@ -3008,10 +3008,10 @@
       "details": "Humanoid Passengers: 8 • Cargo Limit: 900 kg",
       "massDisplay": "—",
       "loreHint": "The DOLPHIN is basically a small 8 person submersible that can dive to a depth of 2 kilometers under water or any liquid of similar density . Two persons are required to pilot the DOLPHIN and the other six are passengers. It is equipped with two triple jointed",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-18-2-dolphin.webp"
     },
     {
       "order": 178,
@@ -3025,10 +3025,10 @@
       "details": "",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-18-3-hydrofoil.webp"
     },
     {
       "order": 179,
@@ -3042,10 +3042,10 @@
       "details": "Humanoid Passengers: 4 • Cargo Limit: 400 kg",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-18-4-minisub.webp"
     },
     {
       "order": 180,
@@ -3059,10 +3059,10 @@
       "details": "Humanoid Passengers: 4 • Cargo Limit: 350 kg",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-18-5-rowboat-raft.webp"
     },
     {
       "order": 181,
@@ -3076,10 +3076,10 @@
       "details": "Humanoid Passengers: 8 • Cargo Limit: 1,200 kg",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-18-6-sailboat-catamaran.webp"
     },
     {
       "order": 182,
@@ -3093,10 +3093,10 @@
       "details": "Humanoid Passengers: 6 • Cargo Limit: 550 kg",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-18-7-speedboat.webp"
     },
     {
       "order": 183,
@@ -3110,10 +3110,10 @@
       "details": "Humanoid Passengers: 2 • Cargo Limit: 175 kg",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-18-8-watersled.webp"
     },
     {
       "order": 184,
@@ -3127,10 +3127,10 @@
       "details": "Humanoid Passengers: 20 • Cargo Limit: 4,500 kg",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-18-9-yacht.webp"
     },
     {
       "order": 185,
@@ -3144,10 +3144,10 @@
       "details": "Passengers: 26",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-19-1-aerospace-plane-small-passenger.webp"
     },
     {
       "order": 186,
@@ -3161,10 +3161,10 @@
       "details": "Passengers: 4",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-19-2-aerospace-plane-small-cargo.webp"
     },
     {
       "order": 187,
@@ -3178,10 +3178,10 @@
       "details": "Passengers: 9",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-19-3-conok-lm204-f6-lt-transport.webp"
     },
     {
       "order": 188,
@@ -3195,10 +3195,10 @@
       "details": "Passengers: 11",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-19-4-cricket-lm96.webp"
     },
     {
       "order": 189,
@@ -3212,10 +3212,10 @@
       "details": "Passengers: 3",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-19-5-excalibur-starfighter.webp"
     },
     {
       "order": 190,
@@ -3229,10 +3229,10 @@
       "details": "Passengers: 10",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-19-6-falcon-h-64.webp"
     },
     {
       "order": 191,
@@ -3246,10 +3246,10 @@
       "details": "Passengers: 7",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-19-7-hammerhead.webp"
     },
     {
       "order": 192,
