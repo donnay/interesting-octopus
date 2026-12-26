@@ -71,11 +71,11 @@ export default function TapeShelfView({ onOpenAuth, onOpenGeminiKey }) {
       <header className="border-b border-amber-500/30 bg-slate-950/95 px-4 py-3 flex items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <a
-            href="/"
+            href="/regulum/adventures/"
             className="inline-flex items-center gap-1 text-xs px-2.5 py-1 rounded border border-slate-700 text-slate-400 hover:text-amber-200 hover:border-amber-500/40"
           >
             <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
-            GENESISRPG.COM
+            ADVENTURES
           </a>
           <div className="flex items-center gap-2 text-amber-300 font-bold text-xs sm:text-sm tracking-wider">
             <Disc className="w-4 h-4 text-amber-400" aria-hidden="true" />
