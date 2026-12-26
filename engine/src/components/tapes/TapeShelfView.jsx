@@ -107,6 +107,39 @@ export default function TapeShelfView({ onOpenAuth, onOpenGeminiKey }) {
           </p>
         </section>
 
+        {/* Drop-In Co-op Join Strip */}
+        <section className="rounded-xl border border-cyan-500/30 bg-slate-950/90 p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div className="flex items-start gap-2.5">
+            <Users className="w-5 h-5 text-cyan-400 shrink-0 mt-0.5" aria-hidden="true" />
+            <div>
+              <div className="text-xs font-bold text-cyan-300 uppercase tracking-wider">
+                Joining a Friend&apos;s Ship? (Drop-In Co-op)
+              </div>
+              <p className="text-[11px] text-slate-400">
+                Type the 4-letter ship code from your host&apos;s screen (e.g. ICRS). Do not paste a URL.
+              </p>
+              {joinWarning && <p className="text-[10px] text-amber-400 mt-1">{joinWarning}</p>}
+            </div>
+          </div>
+          <form onSubmit={handleBoardShip} className="flex items-center gap-2 shrink-0">
+            <input
+              type="text"
+              value={joinCode}
+              onChange={(e) => handleJoinChange(e.target.value)}
+              placeholder="CODE"
+              aria-label="4-letter Co-op ship code"
+              className="w-28 px-3 py-2 rounded-lg border border-slate-700 bg-slate-900 text-amber-200 text-xs uppercase tracking-widest text-center"
+            />
+            <button
+              type="submit"
+              disabled={joinCode.length !== 4}
+              className="px-4 py-2 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs uppercase cursor-pointer disabled:opacity-40"
+            >
+              BOARD SHIP
+            </button>
+          </form>
+        </section>
+
         {/* Cassette Shelf Grid */}
         <section className="grid grid-cols-1 md:grid-cols-2 gap-5">
           {/* TAPE 01 — LIVE */}
@@ -202,10 +235,10 @@ export default function TapeShelfView({ onOpenAuth, onOpenGeminiKey }) {
                 <div className="text-[10px] text-center text-slate-500">
                   Prefer physical paper zines?{' '}
                   <a
-                    href="/regulum/adventures/andromedianrose/tape-02-andromedian-rose/"
+                    href="/regulum/adventures/zines/the-andromedian-rose/"
                     className="text-cyan-400 hover:underline"
                   >
-                    Download Tape 02 Print Zine &rarr;
+                    Download Zine 02 (4-Page PDF) &rarr;
                   </a>
                 </div>
               </div>
@@ -257,39 +290,6 @@ export default function TapeShelfView({ onOpenAuth, onOpenGeminiKey }) {
               </div>
             </article>
           ))}
-        </section>
-
-        {/* Drop-In Co-op Join Strip */}
-        <section className="rounded-xl border border-cyan-500/30 bg-slate-950/90 p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-          <div className="flex items-start gap-2.5">
-            <Users className="w-5 h-5 text-cyan-400 shrink-0 mt-0.5" aria-hidden="true" />
-            <div>
-              <div className="text-xs font-bold text-cyan-300 uppercase tracking-wider">
-                Joining a Friend&apos;s Ship? (Drop-In Co-op)
-              </div>
-              <p className="text-[11px] text-slate-400">
-                Type the 4-letter ship code from your host&apos;s screen (e.g. ICRS). Do not paste a URL.
-              </p>
-              {joinWarning && <p className="text-[10px] text-amber-400 mt-1">{joinWarning}</p>}
-            </div>
-          </div>
-          <form onSubmit={handleBoardShip} className="flex items-center gap-2 shrink-0">
-            <input
-              type="text"
-              value={joinCode}
-              onChange={(e) => handleJoinChange(e.target.value)}
-              placeholder="CODE"
-              aria-label="4-letter Co-op ship code"
-              className="w-28 px-3 py-2 rounded-lg border border-slate-700 bg-slate-900 text-amber-200 text-xs uppercase tracking-widest text-center"
-            />
-            <button
-              type="submit"
-              disabled={joinCode.length !== 4}
-              className="px-4 py-2 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs uppercase cursor-pointer disabled:opacity-40"
-            >
-              BOARD SHIP
-            </button>
-          </form>
         </section>
       </main>
     </div>
