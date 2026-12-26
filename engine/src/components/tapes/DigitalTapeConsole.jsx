@@ -121,6 +121,9 @@ export default function DigitalTapeConsole({
   const activeTapeId = tapeSlug || 'tape_01_sedna';
 
   const getBearerToken = useCallback(async () => {
+    if (typeof window !== 'undefined' && window.__GENESIS_TAPE_E2E__?.token) {
+      return window.__GENESIS_TAPE_E2E__.token;
+    }
     let currentUser = auth?.currentUser || user;
     if (!currentUser && auth) {
       const cred = await signInAnonymously(auth);
@@ -205,19 +208,49 @@ export default function DigitalTapeConsole({
             return;
           }
         }
-        if (joinParam.length === 4) {
-          const preview = await callTapeApi('/preview', { shipJoinCode: joinParam });
-          if (!cancelled && preview) {
-            if (preview.existingSlot) {
-              const data = await callTapeApi('/join', { shipJoinCode: joinParam, slotId: preview.existingSlot });
-              if (!cancelled && data.session) {
-                setSession(data.session);
-                if (data.assignedSlot) setSelectedSlot(data.assignedSlot);
+        let savedShipCode = '';
+        if (!joinParam) {
+          try {
+            const raw = sessionStorage.getItem('genesis_active_tape_ship');
+            const parsed = raw ? JSON.parse(raw) : null;
+            if (parsed && parsed.tapeId === activeTapeId && typeof parsed.shipJoinCode === 'string' && parsed.shipJoinCode.length === 4) {
+              savedShipCode = parsed.shipJoinCode.toUpperCase();
+            }
+          } catch {
+            // Ignore storage errors
+          }
+        }
+        const effectiveJoin = joinParam.length === 4 ? joinParam : savedShipCode;
+        if (effectiveJoin.length === 4) {
+          try {
+            const preview = await callTapeApi('/preview', { shipJoinCode: effectiveJoin });
+            if (!cancelled && preview) {
+              if (preview.existingSlot) {
+                const data = await callTapeApi('/join', { shipJoinCode: effectiveJoin, slotId: preview.existingSlot });
+                if (!cancelled && data.session) {
+                  setSession(data.session);
+                  if (data.assignedSlot) setSelectedSlot(data.assignedSlot);
+                }
+              } else if (joinParam.length === 4) {
+                setJoinPreview(preview);
+                setJoinPreviewMethod('url_link');
+                setJoinPickerError('');
+              } else {
+                const data = await callTapeApi('/session', { tapeId: activeTapeId, hostSlot: 'krane' });
+                if (!cancelled && data.session) {
+                  setSession(data.session);
+                  setSelectedSlot('krane');
+                }
               }
-            } else {
-              setJoinPreview(preview);
-              setJoinPreviewMethod('url_link');
-              setJoinPickerError('');
+            }
+          } catch (joinErr) {
+            if (joinParam.length === 4) {
+              throw joinErr;
+            }
+            const data = await callTapeApi('/session', { tapeId: activeTapeId, hostSlot: 'krane' });
+            if (!cancelled && data.session) {
+              setSession(data.session);
+              setSelectedSlot('krane');
             }
           }
         } else {
@@ -243,23 +276,55 @@ export default function DigitalTapeConsole({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [authLoading, activeTapeId]);
 
-  // Real-time Firestore Co-op sync
+  // Persist active ship code per tab so mid-session reloads reconnect cleanly without duplicating slots
   useEffect(() => {
-    if (!session?.sessionId || !db || initialSessionOverride) return undefined;
+    if (!session?.shipJoinCode) return;
+    try {
+      sessionStorage.setItem(
+        'genesis_active_tape_ship',
+        JSON.stringify({ tapeId: activeTapeId, shipJoinCode: session.shipJoinCode })
+      );
+    } catch {
+      // Ignore storage errors
+    }
+  }, [session?.shipJoinCode, activeTapeId]);
+
+  // Real-time Co-op sync (Firestore onSnapshot in production; SSE stream in isolated Playwright E2E)
+  useEffect(() => {
+    if (!session?.sessionId || initialSessionOverride) return undefined;
     const isCheckoutSuccessReturn = searchParams.get('checkout') === 'success';
+    const applyLiveSession = (live) => {
+      setSession(live);
+      if (live.isUnlockedSideB || live.status === 'ACTIVE') {
+        setShowSideFlip(false);
+      } else if (live.status === 'PAYWALL_SIDE_A' && !isCheckoutSuccessReturn) {
+        setShowSideFlip(true);
+      } else if (['VICTORY', 'SURVIVED', 'LOST'].includes(live.status)) {
+        setShowObituary(true);
+      }
+    };
+
+    if (typeof window !== 'undefined' && window.__GENESIS_TAPE_E2E__?.sseStream) {
+      const es = new EventSource(`${apiBaseUrl}/stream/${encodeURIComponent(session.sessionId)}`);
+      es.onmessage = (evt) => {
+        try {
+          const live = JSON.parse(evt.data);
+          if (live && live.sessionId === session.sessionId) {
+            applyLiveSession(live);
+          }
+        } catch {
+          // Ignore malformed SSE frames
+        }
+      };
+      return () => es.close();
+    }
+
+    if (!db) return undefined;
     const unsub = onSnapshot(
       doc(db, 'tapeSessions', session.sessionId),
       (snap) => {
         if (snap.exists()) {
-          const live = snap.data();
-          setSession(live);
-          if (live.isUnlockedSideB || live.status === 'ACTIVE') {
-            setShowSideFlip(false);
-          } else if (live.status === 'PAYWALL_SIDE_A' && !isCheckoutSuccessReturn) {
-            setShowSideFlip(true);
-          } else if (['VICTORY', 'SURVIVED', 'LOST'].includes(live.status)) {
-            setShowObituary(true);
-          }
+          applyLiveSession(snap.data());
         }
       },
       () => {
@@ -267,7 +332,7 @@ export default function DigitalTapeConsole({
       }
     );
     return () => unsub();
-  }, [session?.sessionId, initialSessionOverride, searchParams]);
+  }, [session?.sessionId, initialSessionOverride, searchParams, apiBaseUrl]);
 
   // Dismiss grouped Deck Settings menu on Escape or outside click
   useEffect(() => {
@@ -746,6 +811,7 @@ export default function DigitalTapeConsole({
                 type="button"
                 onClick={handleCopyInvite}
                 title="Copy 4-letter Co-op ship code"
+                data-testid="ship-join-code"
                 className={`inline-flex items-center gap-1 px-2 py-1 text-[10px] font-bold cursor-pointer ${
                   zineMode
                     ? 'text-stone-900 hover:bg-stone-200'

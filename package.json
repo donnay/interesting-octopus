@@ -18,6 +18,7 @@
     "test:mcp": "cd mcp-combat && npm test",
     "test:functions": "cd functions && npm test",
     "test:e2e": "playwright test",
+    "test:e2e:tapes": "playwright test --config=playwright.tapes.config.js",
     "test:e2e:ui": "playwright test --ui",
     "test:all": "npm test && npm run test:e2e"
   },

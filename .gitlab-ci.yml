@@ -46,6 +46,7 @@ e2e:
   script:
     - npm ci --cache .npm --prefer-offline || npm install --cache .npm --prefer-offline
     - npx playwright test e2e/universe-personalities.spec.js
+    - npm run test:e2e:tapes
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
     - if: $CI_COMMIT_BRANCH == "master"
