@@ -1,7 +1,7 @@
 {
   "version": 1,
   "styleEra": "Year 2239 Hard-Sci-Fi Technical Plate (512x512 WebP, #0b1120)",
-  "updatedAt": "2026-12-25T19:06:55.384Z",
+  "updatedAt": "2026-12-26T07:05:39.064Z",
   "totalPhysicalItems": 572,
   "items": [
     {
@@ -3263,10 +3263,10 @@
       "details": "Passengers: 4",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-19-8-osprey-starfighter.webp"
     },
     {
       "order": 193,
@@ -3280,10 +3280,10 @@
       "details": "Passengers: 22",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-19-9-starlet.webp"
     },
     {
       "order": 194,
@@ -3297,10 +3297,10 @@
       "details": "Humanoid Passengers: 16 • Max Velocity: .0410c",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-20-1-cargo-ring.webp"
     },
     {
       "order": 195,
@@ -3314,10 +3314,10 @@
       "details": "Humanoid Passengers: 10 • Max Velocity: .0247c",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-20-2-hoff-tb-16-transport.webp"
     },
     {
       "order": 196,
@@ -3331,10 +3331,10 @@
       "details": "Humanoid Passengers: 14 • Max Velocity: .0003c",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-20-3-interplanetary-shuttle-passenger.webp"
     },
     {
       "order": 197,
@@ -3348,10 +3348,10 @@
       "details": "",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-20-4-interplanetary-shuttle-cargo.webp"
     },
     {
       "order": 198,
@@ -3365,10 +3365,10 @@
       "details": "Designer / Year: Transac / 2212 • Bulk: 4",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-21-1-hyperion-5-series-3780-2.webp"
     },
     {
       "order": 199,
@@ -3382,10 +3382,10 @@
       "details": "Designer / Year: Shu-Keb / 2222 • Bulk: 4",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-21-2-mark-iii.webp"
     },
     {
       "order": 200,
@@ -3399,10 +3399,10 @@
       "details": "Designer / Year: Shu-Keb / 2234 • Bulk: 4",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-21-3-mark-vii.webp"
     },
     {
       "order": 201,
@@ -3416,10 +3416,10 @@
       "details": "Designer / Year: Pandarin / 2236 • Bulk: 3",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-21-4-panthrum.webp"
     },
     {
       "order": 202,
@@ -3433,10 +3433,10 @@
       "details": "Designer / Year: Transac / 2198 • Bulk: 6",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-21-5-hyperion-4-series-3680-0.webp"
     },
     {
       "order": 203,
@@ -3450,10 +3450,10 @@
       "details": "Designer / Year: Shu-Keb / 2213 • Bulk: 5",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-21-6-mark-ii.webp"
     },
     {
       "order": 204,
@@ -3467,10 +3467,10 @@
       "details": "Designer / Year: GTA / 2186 • Bulk: 8",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-21-7-beta-model.webp"
     },
     {
       "order": 205,
@@ -3484,10 +3484,10 @@
       "details": "Designer / Year: Pandarin / 2238",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-21-8-personal-deltawarp-unit.webp"
     },
     {
       "order": 206,
@@ -3501,10 +3501,10 @@
       "details": "Designer / Year: Transac / 2233",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-22-1-monitor-plus.webp"
     },
     {
       "order": 207,
@@ -3518,10 +3518,10 @@
       "details": "Designer / Year: Shu-Keb / 2217",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-22-2-mark-iv.webp"
     },
     {
       "order": 208,
@@ -3535,10 +3535,10 @@
       "details": "Designer / Year: Pandarin / 2234",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-22-3-panthrani.webp"
     },
     {
       "order": 209,
@@ -3552,10 +3552,10 @@
       "details": "Designer / Year: Transac / 2229",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-22-4-hyperion-monitor.webp"
     },
     {
       "order": 210,
@@ -3569,10 +3569,10 @@
       "details": "Value: 1.5",
       "massDisplay": ".75",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-1-1-athletic-shoes.webp"
     },
     {
       "order": 211,
@@ -3586,10 +3586,10 @@
       "details": "Value: 1.3",
       "massDisplay": "8",
       "loreHint": "Laced with heating and cooling coils this suit is more like a bag. By climbing into the suit the wearer is protected for heat and cold extremes. This performs essentially the same function as a thermal suit with none of the mobility it allows.",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-1-10-exposure-suit.webp"
     },
     {
       "order": 212,
