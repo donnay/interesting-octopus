@@ -64,6 +64,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
   - Added `viewport-fit=cover` across portal, `/machina/`, `/play/`, and `/uplink/` and offset `MachinaTutorial` floating coach cards (`bottom-[5.25rem] md:bottom-4` + `env(safe-area-inset-bottom)`) to prevent bottom-bar and home-indicator collisions.
   - Compacted the `MachinaContextBar` Rulebook pill to `Rulebook →` on `< 640px` (`sm:hidden`) so `/machina/` tools start above the fold on mobile.
 
+### Fixed
+- **Google Search Console Indexing & SEO Cleanup (#199)** (`firebase.json`, `engine/index.html`, `engine/scripts/prerender-routes.js`, `src/_includes/layouts/base.njk`, `src/sitemap.xml.njk`, `scripts/verify-links.js`, `src/`, `engine/src/`):
+  - Added single-hop `301` redirects for all 3 GSC `404` legacy paths (`/adventures`, `/characters/characters`, `/technology/equipment-tables`), collapsed the 2-hop `/docs/star-systems/firstshpere` redirect chain to 1 hop, fixed 4 legacy `/index.html` redirect targets, and added `X-Robots-Tag: noindex, nofollow` on `/mcp` and `/mcp/**`.
+  - Added self-referencing `<link rel="canonical">` tags across `theEngine` SPA routes (`engine/index.html` + `prerender-routes.js`), canonicalized alias routes (`outfitter` → `shop`, `navigation` → `flight`), and injected `<meta name="robots" content="noindex, nofollow">` on private routes (`/machina/admin`, `/machina/vault`, `/machina/ai-key`) as well as non-production hosts (`dev.genesisrpg.com`, Firebase preview domains).
+  - Removed legacy `src/_downloads.html`, rewrote 735+ internal `.../index.html` links across 75 files to clean trailing-slash URLs, added `/tapes` and `/tapes/tape-01` to `sitemap.xml`, and added a permanent `/index.html` link regression check in `scripts/verify-links.js`.
+
 ## [1.47.0] - 2026-12-07
 
 ### Added

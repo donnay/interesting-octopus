@@ -27,6 +27,17 @@
   <meta name="twitter:image" content="{{ socialImage or 'https://genesisrpg.com/images/og-image.jpg' }}">
   <meta name="twitter:image:alt" content="{{ title or 'Genesis Role Playing Game' }}">
   <link rel="canonical" href="{{ canonical or ('https://genesisrpg.com' + page.url) }}">
+  <script>
+    (function() {
+      var h = window.location.hostname;
+      if (h && h !== 'genesisrpg.com' && h !== 'www.genesisrpg.com' && !document.querySelector('meta[name="robots"]')) {
+        var m = document.createElement('meta');
+        m.name = 'robots';
+        m.content = 'noindex, nofollow';
+        document.head.appendChild(m);
+      }
+    })();
+  </script>
   {% set headBinderNav = page.url | binderNav %}
   {% if headBinderNav and headBinderNav.prev %}
   <link rel="prev" href="{{ headBinderNav.prev.url }}">
