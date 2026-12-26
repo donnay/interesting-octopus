@@ -39,6 +39,95 @@ import DotMatrixObituaryModal from './DotMatrixObituaryModal';
 import CrewPickerModal from './CrewPickerModal';
 import { useTapeAudio } from './useTapeAudio';
 
+const TAPE_METADATA_MAP = {
+  'tape-01': {
+    slug: 'tape-01',
+    code: 'TAPE 01',
+    shortLabel: 'Tape 01',
+    title: 'Dead Signal at Sedna',
+    directorName: 'MOTHER',
+    headerLine: 'YEAR 2436 // FOUR LIGHT-WEEKS PAST BETA AQUILA:',
+    headerLink: '/centia/star-systems/',
+    briefingKey: 'tape-01'
+  },
+  'tape-02': {
+    slug: 'tape-02',
+    code: 'TAPE 02',
+    shortLabel: 'Tape 02',
+    title: 'The Andromedian Rose',
+    directorName: 'CONCIERGE',
+    headerLine: 'ORBITAL HEIST // M.V. GOLDEN BOREALIS (SPIN-RING DECK A):',
+    headerLink: '/regulum/adventures/andromedianrose/',
+    briefingKey: 'tape-02'
+  },
+  'tape-03': {
+    slug: 'tape-03',
+    code: 'TAPE 03',
+    shortLabel: 'Tape 03',
+    title: 'Cold Signal at Danderon 5',
+    directorName: 'OVERSEER',
+    headerLine: 'SUB-ZERO EXTRACTION // KOSSENAJAR CREVASSE (-40°C):',
+    headerLink: '/regulum/adventures/zines/cold-signal-at-danderon-5/',
+    briefingKey: 'tape-03'
+  },
+  'tape-04': {
+    slug: 'tape-04',
+    code: 'TAPE 04',
+    shortLabel: 'Tape 04',
+    title: 'Claim Jump at Milmoth',
+    directorName: 'DISPATCH',
+    headerLine: 'ZERO-G BELT RUSH // MILMOTH ACCRETION DISK (ASTEROID "9-MIL"):',
+    headerLink: '/regulum/adventures/zines/claim-jump-at-milmoth/',
+    briefingKey: 'tape-04'
+  },
+  'tape-05': {
+    slug: 'tape-05',
+    code: 'TAPE 05',
+    shortLabel: 'Tape 05',
+    title: 'Red Moons of Carakuss',
+    directorName: 'HANDLER',
+    headerLine: 'PRE-DAWN NOIR STING // CARAKUSS (C25-1 • 8°C RAIN):',
+    headerLink: '/regulum/adventures/zines/red-moons-of-carakuss/',
+    briefingKey: 'tape-05'
+  },
+  'tape-07': {
+    slug: 'tape-07',
+    code: 'TAPE 07',
+    shortLabel: 'Tape 07',
+    title: 'Siege at Berland Sea',
+    directorName: 'WATCH-COM',
+    headerLine: 'COASTAL OUTPOST SIEGE // TALEMEED (HOUR 672):',
+    headerLink: '/regulum/adventures/zines/siege-at-berland-sea/',
+    briefingKey: 'tape-07'
+  }
+};
+
+const TAPE_ID_TO_SLUG = {
+  tape_01_sedna: 'tape-01',
+  tape_02_rose: 'tape-02',
+  tape_03_danderon5: 'tape-03',
+  tape_04_milmoth: 'tape-04',
+  tape_05_carakuss: 'tape-05',
+  tape_07_talemeed: 'tape-07'
+};
+
+function resolveTapeMeta(tapeSlug, session) {
+  const rawKey = (session?.tapeId && TAPE_ID_TO_SLUG[session.tapeId]) || TAPE_ID_TO_SLUG[tapeSlug] || tapeSlug || 'tape-01';
+  if (TAPE_METADATA_MAP[rawKey]) return TAPE_METADATA_MAP[rawKey];
+  const cleanSlug = String(rawKey).replace(/[^a-z0-9-_]/gi, '') || 'tape-01';
+  const code = cleanSlug.toUpperCase().replace(/[-_]+/g, ' ');
+  return {
+    slug: cleanSlug,
+    code,
+    shortLabel: code,
+    title: session?.tapeTitle || code,
+    directorName: 'MOTHER',
+    headerLine: `${(session?.currentLocationLabel || 'POLY SOLAR FOUNDATION // ACTIVE DISPATCH').toUpperCase()}:`,
+    headerLink: '/regulum/adventures/',
+    briefingKey: 'custom'
+  };
+}
+
 function computeLocalEffectivePct(crew, intent) {
   const actor = crew?.[intent?.actorSlot];
   if (!actor) return 50;
@@ -119,6 +208,7 @@ export default function DigitalTapeConsole({
   const deckMenuRef = useRef(null);
   const deckMenuPanelRef = useRef(null);
   const activeTapeId = tapeSlug || 'tape_01_sedna';
+  const tapeMeta = resolveTapeMeta(tapeSlug, session);
 
   const getBearerToken = useCallback(async () => {
     if (typeof window !== 'undefined' && window.__GENESIS_TAPE_E2E__?.token) {
@@ -537,12 +627,12 @@ export default function DigitalTapeConsole({
 
   const handleShareInviteLink = async () => {
     if (!session?.shipJoinCode) return;
-    const url = `${window.location.origin}/tapes/tape-01?join=${session.shipJoinCode}`;
+    const url = `${window.location.origin}/tapes/${tapeMeta.slug}?join=${session.shipJoinCode}`;
     try {
       if (navigator?.share) {
         await navigator.share({
-          title: `Genesis RPG Tape 01 — Board Ship ${session.shipJoinCode}`,
-          text: `Join my 1988 hard sci-fi Co-op crew on Tape 01 (Ship Code: ${session.shipJoinCode}):`,
+          title: `Genesis RPG ${tapeMeta.shortLabel} — Board Ship ${session.shipJoinCode}`,
+          text: `Join my 1988 hard sci-fi Co-op crew on ${tapeMeta.shortLabel}: ${tapeMeta.title} (Ship Code: ${session.shipJoinCode}):`,
           url
         });
         trackEvent('tape_coop_share', {
@@ -772,10 +862,10 @@ export default function DigitalTapeConsole({
             <Disc className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-400 shrink-0 hidden xs:block sm:block" aria-hidden="true" />
             <span className="font-bold text-[11px] sm:text-xs tracking-wider truncate">
               <span className="sm:hidden">
-                TAPE 01 • {(session?.currentAct || 1) >= 2 ? `B${session.currentAct}` : 'A1'}
+                {tapeMeta.code} • {(session?.currentAct || 1) >= 2 ? `B${session.currentAct}` : 'A1'}
               </span>
               <span className="hidden sm:inline">
-                TAPE 01 [{(session?.currentAct || 1) >= 2 ? `SIDE B • ACT ${session.currentAct}` : 'SIDE A • ACT 1'}]
+                {tapeMeta.code} [{(session?.currentAct || 1) >= 2 ? `SIDE B • ACT ${session.currentAct}` : 'SIDE A • ACT 1'}]
               </span>
             </span>
           </div>
@@ -893,7 +983,7 @@ export default function DigitalTapeConsole({
             <div className="flex-1 rounded-xl border border-amber-500/30 bg-slate-950/80 p-8 flex flex-col items-center justify-center gap-3 text-center">
               <Radio className="w-8 h-8 text-amber-400 animate-pulse" />
               <div className="text-xs font-bold tracking-widest text-amber-300">
-                BOOTING MOTHER OS v3.88 // INSERTING TAPE 01...
+                BOOTING {tapeMeta.directorName} OS v3.88 // INSERTING {tapeMeta.code}...
               </div>
               <p className="text-[11px] text-slate-400">
                 Calibrating deterministic 1:100sd &amp; 1:10sd relays via theEngine...
@@ -920,7 +1010,7 @@ export default function DigitalTapeConsole({
                 >
                   <span className="flex items-center gap-1.5">
                     <BookOpen className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                    Mission Briefing: Dead Signal at Sedna
+                    Mission Briefing: {tapeMeta.title}
                   </span>
                   {showBriefing ? (
                     <ChevronUp className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
@@ -931,85 +1021,163 @@ export default function DigitalTapeConsole({
 
                 {showBriefing && (
                   <div className="p-3.5 space-y-2.5 text-xs leading-relaxed">
-                    <p>
-                      <strong className={zineMode ? 'text-stone-950' : 'text-amber-300'}>
-                        YEAR 2436 // FOUR LIGHT-WEEKS PAST{' '}
+                    {tapeMeta.briefingKey === 'tape-01' ? (
+                      <p>
+                        <strong className={zineMode ? 'text-stone-950' : 'text-amber-300'}>
+                          YEAR 2436 // FOUR LIGHT-WEEKS PAST{' '}
+                          <a
+                            href="/centia/star-systems/"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="underline decoration-dotted hover:text-cyan-300"
+                          >
+                            BETA AQUILA
+                          </a>
+                          :
+                        </strong>{' '}
+                        You command a 4-specialist{' '}
                         <a
-                          href="/centia/star-systems/"
+                          href="/centia/politics/#poly-solar-foundation"
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="underline decoration-dotted hover:text-cyan-300"
+                          className="underline decoration-dotted text-cyan-400 hover:text-cyan-300"
                         >
-                          BETA AQUILA
-                        </a>
-                        :
-                      </strong>{' '}
-                      You command a 4-specialist{' '}
-                      <a
-                        href="/centia/politics/#poly-solar-foundation"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="underline decoration-dotted text-cyan-400 hover:text-cyan-300"
-                      >
-                        Poly Solar Foundation
-                      </a>{' '}
-                      crew aboard the{' '}
-                      <a
-                        href="/centia/technology/starships/"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="underline decoration-dotted text-cyan-400 hover:text-cyan-300"
-                      >
-                        Eclipse-class cruiser
-                      </a>{' '}
-                      <a
-                        href="/regulum/adventures/sednarendezvous/#e_s_icarus"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="underline decoration-dotted text-amber-300 hover:text-amber-200 italic"
-                      >
-                        E.S. Icarus
-                      </a>{' '}
-                      (
-                      <a
-                        href="/centia/races/krane/"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="font-bold underline decoration-dotted text-cyan-400 hover:text-cyan-300"
-                      >
-                        Krane
-                      </a>{' '}
-                      Breacher,{' '}
-                      <a
-                        href="/centia/races/eebek/"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="font-bold underline decoration-dotted text-cyan-400 hover:text-cyan-300"
-                      >
-                        Eebek
-                      </a>{' '}
-                      4-Armed Engineer,{' '}
-                      <a
-                        href="/centia/races/fenbin/"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="font-bold underline decoration-dotted text-cyan-400 hover:text-cyan-300"
-                      >
-                        Fenbin
-                      </a>{' '}
-                      Exo-Scout, and{' '}
-                      <a
-                        href="/centia/races/human/"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="font-bold underline decoration-dotted text-cyan-400 hover:text-cyan-300"
-                      >
-                        Human
-                      </a>{' '}
-                      Pilot/Medic). Milmoth Sector Command just transmitted a Flash Override: survey ship{' '}
-                      <em>E.S. Racine</em> and escort <em>L.C.M.S. Condor</em> are 14 days overdue. Find out
-                      what happened—and bring your crew home alive.
-                    </p>
+                          Poly Solar Foundation
+                        </a>{' '}
+                        crew aboard the{' '}
+                        <a
+                          href="/centia/technology/starships/"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="underline decoration-dotted text-cyan-400 hover:text-cyan-300"
+                        >
+                          Eclipse-class cruiser
+                        </a>{' '}
+                        <a
+                          href="/regulum/adventures/sednarendezvous/#e_s_icarus"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="underline decoration-dotted text-amber-300 hover:text-amber-200 italic"
+                        >
+                          E.S. Icarus
+                        </a>{' '}
+                        (
+                        <a href="/centia/races/krane/" target="_blank" rel="noopener noreferrer" className="font-bold underline decoration-dotted text-cyan-400 hover:text-cyan-300">Krane</a>{' '}
+                        Breacher,{' '}
+                        <a href="/centia/races/eebek/" target="_blank" rel="noopener noreferrer" className="font-bold underline decoration-dotted text-cyan-400 hover:text-cyan-300">Eebek</a>{' '}
+                        4-Armed Engineer,{' '}
+                        <a href="/centia/races/fenbin/" target="_blank" rel="noopener noreferrer" className="font-bold underline decoration-dotted text-cyan-400 hover:text-cyan-300">Fenbin</a>{' '}
+                        Exo-Scout, and{' '}
+                        <a href="/centia/races/human/" target="_blank" rel="noopener noreferrer" className="font-bold underline decoration-dotted text-cyan-400 hover:text-cyan-300">Human</a>{' '}
+                        Pilot/Medic). Milmoth Sector Command just transmitted a Flash Override: survey ship{' '}
+                        <em>E.S. Racine</em> and escort <em>L.C.M.S. Condor</em> are 14 days overdue. Find out
+                        what happened—and bring your crew home alive.
+                      </p>
+                    ) : tapeMeta.briefingKey === 'tape-02' ? (
+                      <p>
+                        <strong className={zineMode ? 'text-stone-950' : 'text-amber-300'}>
+                          ORBITAL HEIST //{' '}
+                          <a href="/regulum/adventures/andromedianrose/" target="_blank" rel="noopener noreferrer" className="underline decoration-dotted hover:text-cyan-300">
+                            M.V. GOLDEN BOREALIS
+                          </a>
+                          :
+                        </strong>{' '}
+                        Aboard the spinning luxury star-liner above a violet ringed gas giant, your 4-specialist heist crew (
+                        <a href="/centia/races/fenbin/" target="_blank" rel="noopener noreferrer" className="font-bold underline decoration-dotted text-cyan-400 hover:text-cyan-300">Fenbin</a>{' '}
+                        Xeno-Botanist,{' '}
+                        <a href="/centia/races/lowkaa/" target="_blank" rel="noopener noreferrer" className="font-bold underline decoration-dotted text-cyan-400 hover:text-cyan-300">Low Kaa</a>{' '}
+                        Trade Broker,{' '}
+                        <a href="/centia/races/eebek/" target="_blank" rel="noopener noreferrer" className="font-bold underline decoration-dotted text-cyan-400 hover:text-cyan-300">Eebek</a>{' '}
+                        Deep-Suit Rigger, and{' '}
+                        <a href="/centia/races/faborian/" target="_blank" rel="noopener noreferrer" className="font-bold underline decoration-dotted text-cyan-400 hover:text-cyan-300">Faborian</a>{' '}
+                        Bodyguard) holds a 40,000-Dit Milmoth Syndicate contract. Swap Lot #01—the carnivorous{' '}
+                        <em>Andromedian Rose</em>—in the Zero-G Arboretum Vault before the midnight gavel without cracking its glass seal.
+                      </p>
+                    ) : tapeMeta.briefingKey === 'tape-03' ? (
+                      <p>
+                        <strong className={zineMode ? 'text-stone-950' : 'text-amber-300'}>
+                          SUB-ZERO EXTRACTION //{' '}
+                          <a href="/regulum/adventures/zines/cold-signal-at-danderon-5/" target="_blank" rel="noopener noreferrer" className="underline decoration-dotted hover:text-cyan-300">
+                            OUTPOST DANDERON 5
+                          </a>
+                          :
+                        </strong>{' '}
+                        Dropped into a <code>-40°C</code> sulfur-snow gale along the Kossenajar Crevasse, your 4-specialist rescue squad (
+                        <a href="/centia/races/krane/" target="_blank" rel="noopener noreferrer" className="font-bold underline decoration-dotted text-cyan-400 hover:text-cyan-300">Krane</a>{' '}
+                        Heavy Anchor,{' '}
+                        <a href="/centia/races/vjespere/" target="_blank" rel="noopener noreferrer" className="font-bold underline decoration-dotted text-cyan-400 hover:text-cyan-300">Vjesperé</a>{' '}
+                        Cryo-Medic,{' '}
+                        <a href="/centia/races/mahendoshi/" target="_blank" rel="noopener noreferrer" className="font-bold underline decoration-dotted text-cyan-400 hover:text-cyan-300">Mahendoshi</a>{' '}
+                        Tunnel Specialist, and{' '}
+                        <a href="/centia/races/tanaian/" target="_blank" rel="noopener noreferrer" className="font-bold underline decoration-dotted text-cyan-400 hover:text-cyan-300">Tanaian</a>{' '}
+                        Archive Observer) must recover the Gulrus Crater seismic telemetry core before Faborian claim-jumpers and a bypassed geothermal regulator flood the cavern.
+                      </p>
+                    ) : tapeMeta.briefingKey === 'tape-04' ? (
+                      <p>
+                        <strong className={zineMode ? 'text-stone-950' : 'text-amber-300'}>
+                          ZERO-G BELT RUSH //{' '}
+                          <a href="/regulum/adventures/zines/claim-jump-at-milmoth/" target="_blank" rel="noopener noreferrer" className="underline decoration-dotted hover:text-cyan-300">
+                            M.V. KIRKWOOD &amp; ASTEROID &ldquo;9-MIL&rdquo;
+                          </a>
+                          :
+                        </strong>{' '}
+                        In the Milmoth accretion disk, your 4-specialist mining crew (
+                        <a href="/centia/races/aracnian/" target="_blank" rel="noopener noreferrer" className="font-bold underline decoration-dotted text-cyan-400 hover:text-cyan-300">Aracnian</a>{' '}
+                        Outrigger Boss,{' '}
+                        <a href="/centia/races/faborian/" target="_blank" rel="noopener noreferrer" className="font-bold underline decoration-dotted text-cyan-400 hover:text-cyan-300">Faborian</a>{' '}
+                        Claim Guard,{' '}
+                        <a href="/centia/races/sooacoli/" target="_blank" rel="noopener noreferrer" className="font-bold underline decoration-dotted text-cyan-400 hover:text-cyan-300">Sooaacoli</a>{' '}
+                        Plasma Cutter, and{' '}
+                        <a href="/centia/races/human/" target="_blank" rel="noopener noreferrer" className="font-bold underline decoration-dotted text-cyan-400 hover:text-cyan-300">Human</a>{' '}
+                        Drive Tech) has 90 minutes to harvest 0.5% Courant ore before the claim line, fend off a rival syndicate cutter, and stop a drive-core implosion.
+                      </p>
+                    ) : tapeMeta.briefingKey === 'tape-05' ? (
+                      <p>
+                        <strong className={zineMode ? 'text-stone-950' : 'text-amber-300'}>
+                          PRE-DAWN NOIR STING //{' '}
+                          <a href="/regulum/adventures/zines/red-moons-of-carakuss/" target="_blank" rel="noopener noreferrer" className="underline decoration-dotted hover:text-cyan-300">
+                            CARAKUSS (C25-1)
+                          </a>
+                          :
+                        </strong>{' '}
+                        Under three luminous red moons and an <code>8°C</code> pre-dawn chill, your 4-operative CCOP/CSEPS sting team (
+                        <a href="/centia/races/eebek/" target="_blank" rel="noopener noreferrer" className="font-bold underline decoration-dotted text-cyan-400 hover:text-cyan-300">Eebek</a>{' '}
+                        ULF Profiler,{' '}
+                        <a href="/centia/races/lowkaa/" target="_blank" rel="noopener noreferrer" className="font-bold underline decoration-dotted text-cyan-400 hover:text-cyan-300">Low Kaa</a>{' '}
+                        Informant,{' '}
+                        <a href="/centia/races/fenbin/" target="_blank" rel="noopener noreferrer" className="font-bold underline decoration-dotted text-cyan-400 hover:text-cyan-300">Fenbin</a>{' '}
+                        Wiretapper, and{' '}
+                        <a href="/centia/races/aracnian/" target="_blank" rel="noopener noreferrer" className="font-bold underline decoration-dotted text-cyan-400 hover:text-cyan-300">Aracnian</a>{' '}
+                        UV Tracker) has 90 minutes to bust a Chock Pirate &ldquo;Slash&rdquo; ring and stop an armed courier skiff on Pad 9.
+                      </p>
+                    ) : tapeMeta.briefingKey === 'tape-07' ? (
+                      <p>
+                        <strong className={zineMode ? 'text-stone-950' : 'text-amber-300'}>
+                          COASTAL OUTPOST SIEGE //{' '}
+                          <a href="/regulum/adventures/zines/siege-at-berland-sea/" target="_blank" rel="noopener noreferrer" className="underline decoration-dotted hover:text-cyan-300">
+                            TALEMEED &amp; BERLAND SEA
+                          </a>
+                          :
+                        </strong>{' '}
+                        At Hour 672 on the emptied 334-person coastal outpost, your 4-specialist frontier garrison (
+                        <a href="/centia/races/human/" target="_blank" rel="noopener noreferrer" className="font-bold underline decoration-dotted text-cyan-400 hover:text-cyan-300">Human</a>{' '}
+                        Garrison Guard,{' '}
+                        <a href="/centia/races/vjespere/" target="_blank" rel="noopener noreferrer" className="font-bold underline decoration-dotted text-cyan-400 hover:text-cyan-300">Vjesperé</a>{' '}
+                        Hydro-Scout,{' '}
+                        <a href="/centia/races/aracnian/" target="_blank" rel="noopener noreferrer" className="font-bold underline decoration-dotted text-cyan-400 hover:text-cyan-300">Aracnian</a>{' '}
+                        Tracker, and{' '}
+                        <a href="/centia/races/krane/" target="_blank" rel="noopener noreferrer" className="font-bold underline decoration-dotted text-cyan-400 hover:text-cyan-300">Krane</a>{' '}
+                        Droid Mechanic) must hold the seawall against 4.5-meter Throw predators and rescue 14 civilians aboard the disabled ferry <em>Berland Queen</em>.
+                      </p>
+                    ) : (
+                      <p>
+                        <strong className={zineMode ? 'text-stone-950' : 'text-amber-300'}>
+                          {tapeMeta.headerLine}
+                        </strong>{' '}
+                        {session?.log?.[0]?.narration ||
+                          `Command your 4-specialist Poly Solar Foundation crew on ${tapeMeta.title}. Watch your O₂ survival clock and use each species' canonical biology and skills to survive.`}
+                      </p>
+                    )}
                     <div
                       className={`rounded-lg border overflow-hidden ${
                         zineMode ? 'border-stone-300 bg-stone-100/70' : 'border-slate-800 bg-slate-900/50'
