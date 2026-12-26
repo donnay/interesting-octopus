@@ -20,7 +20,7 @@ eleventyNavigation:
 
 > **Play Tonight with `theEngine`:** Print any 4-page PDF below (double-sided on US Letter `8.5" × 11"`), stack the phones in the center of the table, and use two 10-sided dice (`1:100sd`) or launch the [Online `1:100sd` Dice Roller](/machina/dice) in **Caudex Machina (`theEngine`)**.
 
-### Jump to Section
+**Quick Jump**
 * [1. How to Host a Free Zine Night](#how_to_host)
 * [2. Complete Zine Catalog (Issues 01–06)](#zine_catalog)
 * [3. Core `1:100sd` Rules at a Glance](#quick_rules)
@@ -28,7 +28,9 @@ eleventyNavigation:
 
 ---
 
-## 1. How to Host a Free Zine Night {#how_to_host}
+## 1. How to Host {#how_to_host}
+
+*How to Host a Free Zine Night*
 
 Each Free Zine is formatted as a **4-page US Letter (`8.5" × 11"`) table handout** designed for effortless home printing:
 
@@ -43,7 +45,9 @@ Each Free Zine is formatted as a **4-page US Letter (`8.5" × 11"`) table handou
 
 ---
 
-## 2. Complete Zine Catalog (Issues 01–06) {#zine_catalog}
+## 2. Zine Catalog {#zine_catalog}
+
+*Complete Zine Catalog (Issues 01–06)*
 
 | # | Zine Title | Setting & Genre | Pre-Gen Crew (4 Specialists) | Director Role | Web & Print |
 | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -56,7 +60,9 @@ Each Free Zine is formatted as a **4-page US Letter (`8.5" × 11"`) table handou
 
 ---
 
-## 3. Core `1:100sd` Rules at a Glance {#quick_rules}
+## 3. Core Rules {#quick_rules}
+
+*Core `1:100sd` Rules at a Glance*
 
 * **Percentile Check:** Designate one 10-sided die as **Tens** and one as **Ones** (`0 + 0 = 100`). Roll **equal to or under** your Skill % to succeed; rolling **over** triggers alarms, suit leaks, or hostile pressure.
 * **No Hit Points:** In combat, rolling **`> 20` under** your Aim % scores a **Direct Hit** (choose the target's body segment). Rolling **`≤ 20` under** rolls `1:10sd` on the **Body-Segment Table** (`1–2` Head, `3–4` Torso, `5–6` Upper/R. Arm, `7–8` Lower/L. Arm, `9/0` R./L. Leg). **1st Hit** = Grazed / Suit Leak; **2nd Hit** = Crippled / Down.
@@ -64,7 +70,9 @@ Each Free Zine is formatted as a **4-page US Letter (`8.5" × 11"`) table handou
 
 ---
 
-## 4. Continue in Caudex Regulum & `theEngine` {#continue_universe}
+## 4. Continue Playing {#continue_universe}
+
+*Continue in Caudex Regulum & `theEngine`*
 
 * **Roll Custom Operatives:** Launch the [Character Generator](/machina/generator) in **Caudex Machina (`theEngine`)** to create permanent characters across all 11 canonical species.
 * **Full Campaign Modules:** Explore [Caudex Regulum: Adventures](/regulum/adventures/), including [Sedna Rendezvous](/regulum/adventures/sednarendezvous/) and [The Andromedian Rose](/regulum/adventures/andromedianrose/).

@@ -23,7 +23,7 @@ eleventyNavigation:
 
 > **Print & Host at Home:** [Download the Printable 4-Page PDF](/downloads/zines/genesis_zine_04_claim_jump_at_milmoth.pdf) (US Letter `8.5" × 11"`) to print copies for your table, or use the [Online `1:100sd` Dice Roller](/machina/dice) in **Caudex Machina (`theEngine`)**.
 
-### Jump to Section
+**Quick Jump**
 * [1. Tonight's 1988 Table Ritual](#table_ritual)
 * [2. The 60-Second Percentile Rule (`1:100sd`)](#percentile_rule)
 * [3. Pre-Generated Crew ID Dossiers](#crew_dossiers)
@@ -33,7 +33,9 @@ eleventyNavigation:
 
 ---
 
-## 1. Tonight's 1988 Table Ritual {#table_ritual}
+## 1. Table Ritual {#table_ritual}
+
+*Tonight's 1988 Table Ritual*
 
 Zine 04 straps your crew into outrigger pods inside the chaotic Milmoth (Vega) accretion disk. With 90 minutes before a Courant-rich rogue asteroid drifts across the claim line, your four-being salvage crew must survive failing pod batteries, rival claim-jumpers, M.A.S.S. patrol sweeps, and a drive core threatening to implode!
 
@@ -46,7 +48,9 @@ Zine 04 straps your crew into outrigger pods inside the chaotic Milmoth (Vega) a
 
 ---
 
-## 2. The 60-Second Percentile Rule (`1:100sd`) {#percentile_rule}
+## 2. Percentile Rule {#percentile_rule}
+
+*The 60-Second Percentile Rule (`1:100sd`)*
 
 *Genesis* uses two 10-sided dice (`1:100sd`) instead of bloated hit-point pools. Designate one die as the **Tens** digit and the other as the **Ones** digit (for example, Red `7` + Green `3` = `73`; `0` + `0` = `100`). Whenever you fire a piton into tumbling rock, push a mining pod to 130%, or trade shots in zero-G, roll 1:100sd:
 
@@ -55,7 +59,9 @@ Zine 04 straps your crew into outrigger pods inside the chaotic Milmoth (Vega) a
 * **Direct Hit (>20 Under):** In a firefight, rolling more than 20 under your Aim % scores a Direct Hit—you choose the target's body segment.
 * **Random Hit (≤20 Under):** Otherwise, roll `1:10sd` on the Body-Segment Table below.
 
-### Body-Segment Hit Locations (`1:10sd` — No Hit-Point Math)
+### Hit Locations
+
+*Body-Segment Hit Locations (`1:10sd` — No Hit-Point Math)*
 
 | `1:10sd` | Body Segment | 1st Hit (Grazed / Suit Leak) | 2nd Hit (Crippled / Down) |
 | :--- | :--- | :--- | :--- |
@@ -69,32 +75,42 @@ Zine 04 straps your crew into outrigger pods inside the chaotic Milmoth (Vega) a
 
 ---
 
-## 3. Pre-Generated Crew ID Dossiers {#crew_dossiers}
+## 3. Crew Dossiers {#crew_dossiers}
+
+*Pre-Generated Crew ID Dossiers*
 
 Spread these four specialists across the table. Read your **Biology** and **Alien Edge** aloud, invent a gritty 1980s callsign, and keep your **Personal Agenda** in mind when tough calls hit.
 
-### ARACNIAN (BLUE) // Zero-G Outrigger Boss (`2.1m • 76 kg`)
+### Aracnian (Blue)
+
+**Zero-G Outrigger Boss** (`2.1m • 76 kg`)
 * **Biology:** Tall, gaunt biped evolved in 0.7G gravity (Tabell) with segmented blue exoskeleton, sensory hairs, and Chk'Chieb click-speech.
 * **Alien Edge:** 0.7G Acrobatic Rigging & Book-Lung Surge — Move effortlessly across tumbling asteroids without mag-boots; anchor yourself or a drifting pod with a single piton shot.
 * **Core Skills (Roll ≤ %):** Acrobatics & Zero-G 85% • Mining & Rigging 78% • Archaic / Piton Gear 70% • Mental Control 68%
 * **Issued Kit:** Custom Blue-Aracnian Vacc Rig, magnetic piton launcher, 50m high-tensile tether, sensor slate.
 * **Personal Agenda:** Hit 100% dust extraction on the far-side Courant vein (0.5% purity!)—your commission pays off your clan's Tabell debt.
 
-### FABORIAN // Heavy Enforcer & Claim Guard (`2.02m • 117 kg`)
+### Faborian
+
+**Heavy Enforcer & Claim Guard** (`2.02m • 117 kg`)
 * **Biology:** Sturdy, muscular 4-limbed feline carnivore from Fabi with keen ears, Hrenarr growl-speech, and an enlarged wrist pad instead of a thumb.
 * **Alien Edge:** Predator Reflexes & Acoustic/Scent Tracking — Detect approaching boarding thrusters or ambushers inside dusty ore clouds before sensors lock on.
 * **Core Skills (Roll ≤ %):** Brawl & Grappling 86% • Aim (AM) 62% • Surveillance 75% • Mental Control 70%
 * **Issued Kit:** Reinforced Faborian EVA harness, wrist-mounted stunner, boarding shield, heavy utility grapple.
 * **Personal Agenda:** Uphold your Anclacha honor—never let a rival claim-jumper or M.A.S.S. inspector board the Kirkwood unchallenged.
 
-### SOOAACOLI // Plasma Cutter & Hull Specialist (`1.12m • 55 kg`)
+### Sooaacoli
+
+**Plasma Cutter & Hull Specialist** (`1.12m • 55 kg`)
 * **Biology:** Squat, dense-muscled aquatic-turtle-ancestry herbivore with curved lever-bones, seven protruding back-bones, and no salivary glands.
 * **Alien Edge:** Curved-Bone Leverage & Plasma Doctrine — Brace against 130% industrial drill recoil or zero-G plasma kickback without drifting; never drop a two-handed cutter on a 1st arm hit.
 * **Core Skills (Roll ≤ %):** Plasma & Thermal Tech 82% • Concealment & Hulls 76% • EVA & Thrusters 75% • Mental Control 66%
 * **Issued Kit:** Heavy industrial plasma cutter, moisture-ration pack, hull patch foam, compact flare gun.
 * **Personal Agenda:** Keep the Kirkwood's pods intact—your previous squad lost a leg to a blown battery bank, and you won't leave anyone adrift.
 
-### HUMAN // Drive Specialist & Telemetry Tech (`1.84m • 82 kg`)
+### Human
+
+**Drive Specialist & Telemetry Tech** (`1.84m • 82 kg`)
 * **Biology:** Adaptable Sol III spacer—rugged, caffeinated, and fluent in jury-rigging failing corporate-era starship drives under impossible deadlines.
 * **Alien Edge:** Jury-Rig Under Pressure — Once per Act, bypass a severed command bus or failing battery bank by feeding raw telemetry directly into the drive computer.
 * **Core Skills (Roll ≤ %):** Mechanics & Drive Core 84% • Data & Sensors 78% • Piloting 72% • Aim (AM) 58%
@@ -103,7 +119,9 @@ Spread these four specialists across the table. Read your **Biology** and **Alie
 
 ---
 
-## 4. Claim Sector & Vessel Directory & Cut-Out Prop {#sector_directory}
+## 4. Directory & Prop {#sector_directory}
+
+*Claim Sector & Vessel Directory & Cut-Out Prop*
 
 Keep this directory visible in the center of the table so the crew can track the 90-minute transfer orbit across the claim line.
 
@@ -115,7 +133,9 @@ Keep this directory visible in the center of the table so the crew can track the
 | **Far-Side Courant Vein** | 0.5% Courant concentration on the shadowed face; zero comms line-of-sight to the Kirkwood bridge. |
 | **The Claim Line & Belt** | Beyond the boundary, rival syndicate cutters wait with M.A.S.S. patrol corvettes two minutes out. |
 
-### Cut-Out Telemetry Prop — Hand to the Human Drive Specialist in Act I
+### Cut-Out Prop
+
+**Cut-Out Telemetry Prop** — *Hand to the Human Drive Specialist in Act I*
 
 > **++ MILMOTH BELT DISPATCH // KIRKWOOD TELEMETRY RELAY ++**
 > TARGET: M.V. KIRKWOOD // CLAIM: SECTOR 4-KAPPA (ACCRETION DISK)
@@ -125,25 +145,33 @@ Keep this directory visible in the center of the table so the crew can track the
 
 ---
 
-## 5. DISPATCH's Confidential Log (Director Eyes Only) {#director_log}
+## 5. Director Log {#director_log}
+
+*DISPATCH's Confidential Log (Director Eyes Only)*
 
 *Players stop reading here!* Print Pages 3–4 separately for the Director. Reward bold 1980s sci-fi improvisation and alien biology solutions over strict rules.
 
-### Act I: Fast and Dirty Drop (Minutes 15–50)
+### Act I
+
+**Fast and Dirty Drop** *(Minutes 15–50)*
 
 > **[READ ALOUD]:** "Sensors scream as your battered tender threads a narrow Kirkwood gap in the Milmoth disk. Ahead tumbles a nine-million-cubic-meter prize—Gold, Platinum, Palladium, and a shimmering vein of Courant. The bridge clock flashes 90:00 until it crosses out of your claim. Pod bay doors open—deploy!"
 
 * Step 1 (Icebreaker): Hand the Telemetry Strip to the Human Specialist to read aloud. Ask each player what they are strapping onto their EVA harness before launching into the dust cloud.
 * Step 2 (Pods Deployed): The Aracnian (Acrobatics 85%) anchors the far-side Courant line with pitons while the Sooaacoli (Plasma Tech 82%) fires up the dust-extractors. Pushing to 130% doubles the dust rate—but every 5 minutes risks a battery blowout!
 
-### Act II: Power Loss & Claim-Jumpers (Minutes 50–105)
+### Act II
+
+**Power Loss & Claim-Jumpers** *(Minutes 50–105)*
 
 > **[READ ALOUD]:** "Static crackles across short-range pod comms as ore dust clogs the floodlights. Somewhere on the dark side of the tumbling rock, thruster plumes flare—and two outrigger power gauges drop straight into the red."
 
 * Obstacle 1 (Drifting Outriggers): At 83% dusted, Pods 3 and 7 lose all main power and begin drifting toward the claim boundary on backup batteries! The Aracnian leaps across the tumbling rock to snag them with piton lines.
 * Obstacle 2 (Rival Intercept): A rival syndicate cutter drops out of the accretion dust, demanding you abandon the asteroid for 'claim-jumping'—and launches two Human & Sooaacoli Boarders (Aim 55%, Brawl 65%, 2 hits to drop) toward the far-side Courant rig! Let the Faborian (Brawl 86%) hold the ore ridge.
 
-### Act III: Drive Core Fizzing! (Minutes 105–140)
+### Act III
+
+**Drive Core Fizzing!** *(Minutes 105–140)*
 
 **The Act II Twist: Just as the crew hauls the Courant pods back toward the Kirkwood, a stray asteroid fragment smashes the command bus between the ship's computer and the main drive—and the drive core begins fizzing toward implosion!**
 
@@ -155,11 +183,15 @@ Keep this directory visible in the center of the table so the crew can track the
 
 ---
 
-## 6. Freeze-Frame Credits, Home Printing & `theEngine` {#credits_hosting}
+## 6. Credits & Hosting {#credits_hosting}
+
+*Freeze-Frame Credits, Home Printing & `theEngine`*
 
 **Roll Credits (Minutes 140–150):** Crank the 1980s soundtrack. Point around the table to each survivor and ask: "If this were a 1988 sci-fi thriller and the frame froze on your alien right before the credits rolled, what do we see?"
 
-### How to Print & Host This Zine at Home
+### Print & Host
+
+*How to Print & Host This Zine at Home*
 
 | Step | Table Setup Instruction |
 | :--- | :--- |

@@ -23,7 +23,7 @@ eleventyNavigation:
 
 > **Print & Host at Home:** [Download the Printable 4-Page PDF](/downloads/zines/genesis_zine_03_cold_signal_at_danderon_5.pdf) (US Letter `8.5" × 11"`) to print copies for your table, or use the [Online `1:100sd` Dice Roller](/machina/dice) in **Caudex Machina (`theEngine`)**.
 
-### Jump to Section
+**Quick Jump**
 * [1. Tonight's 1988 Table Ritual](#table_ritual)
 * [2. The 60-Second Percentile Rule (`1:100sd`)](#percentile_rule)
 * [3. Pre-Generated Crew ID Dossiers](#crew_dossiers)
@@ -33,7 +33,9 @@ eleventyNavigation:
 
 ---
 
-## 1. Tonight's 1988 Table Ritual {#table_ritual}
+## 1. Table Ritual {#table_ritual}
+
+*Tonight's 1988 Table Ritual*
 
 If Zine 01 is a cold orbital rescue and Zine 02 is a neon casino heist, Zine 03 drops your crew into a freezing volcanic-ice wasteland. Trapped inside Outpost Danderon 5 along the Kossenajar Crevasse, four Second-Sphere and frontier specialists must survive cave-ins, warm thermal tunnels, and rival claim-jumpers before Gulrus Crater erupts.
 
@@ -46,7 +48,9 @@ If Zine 01 is a cold orbital rescue and Zine 02 is a neon casino heist, Zine 03 
 
 ---
 
-## 2. The 60-Second Percentile Rule (`1:100sd`) {#percentile_rule}
+## 2. Percentile Rule {#percentile_rule}
+
+*The 60-Second Percentile Rule (`1:100sd`)*
 
 *Genesis* uses two 10-sided dice (`1:100sd`) instead of bloated hit-point pools. Designate one die as the **Tens** digit and the other as the **Ones** digit (for example, Red `7` + Green `3` = `73`; `0` + `0` = `100`). Whenever you force a jammed hatch, dive into a thermal vent, or take a risky shot, roll 1:100sd:
 
@@ -55,7 +59,9 @@ If Zine 01 is a cold orbital rescue and Zine 02 is a neon casino heist, Zine 03 
 * **Direct Hit (>20 Under):** In a firefight, rolling more than 20 under your Aim % scores a Direct Hit—you choose the target's body segment.
 * **Random Hit (≤20 Under):** Otherwise, roll `1:10sd` on the Body-Segment Table below.
 
-### Body-Segment Hit Locations (`1:10sd` — No Hit-Point Math)
+### Hit Locations
+
+*Body-Segment Hit Locations (`1:10sd` — No Hit-Point Math)*
 
 | `1:10sd` | Body Segment | 1st Hit (Grazed / Suit Leak) | 2nd Hit (Crippled / Down) |
 | :--- | :--- | :--- | :--- |
@@ -69,32 +75,42 @@ If Zine 01 is a cold orbital rescue and Zine 02 is a neon casino heist, Zine 03 
 
 ---
 
-## 3. Pre-Generated Crew ID Dossiers {#crew_dossiers}
+## 3. Crew Dossiers {#crew_dossiers}
+
+*Pre-Generated Crew ID Dossiers*
 
 Spread these four specialists across the table. Read your **Biology** and **Alien Edge** aloud, invent a gritty 1980s callsign, and keep your **Personal Agenda** in mind when tough calls hit.
 
-### KRANE // Heavy Anchor & Acoustic Scout (`3.0m • 421 kg`)
+### Krane
+
+**Heavy Anchor & Acoustic Scout** (`3.0m • 421 kg`)
 * **Biology:** Massive biped with a single 12–25cm black eye, low-cord voice, shoulder balance globes, and a 70m back-mounted ear hole.
 * **Alien Edge:** 70m Acoustic Sense & Titan Bulk — Automatically detect footsteps, drilling, or movement through rock and ice within 70m; wrench open jammed hatches without tools.
 * **Core Skills (Roll ≤ %):** Brawl & Grappling 82% • Heavy Gear 76% • Civil Engineering 65% • Mental Control 68%
 * **Issued Kit:** Reinforced Krane pressure rig (2x cost), laser torch, power pry bar, heavy shock-staff.
 * **Personal Agenda:** Recover the Gulrus Crater seismic core intact—your clan in Sector B37-1 pays double for Second-Sphere core samples.
 
-### VJESPÉRÉ // Cryo-Diver & Field Medic (`2.6m • 130 kg`)
+### Vjesperé
+
+**Cryo-Diver & Field Medic** (`2.6m • 130 kg`)
 * **Biology:** Aquatic, hexapoid-derived mammalian-amphibian with dual rows of triple gills, clear underwater eyelid, and Mrii gut symbionts.
 * **Alien Edge:** Sub-Glacial Amphibious Diver — Breathe freely underwater (150 min minus age) and see through warm or murky thermal pools with your third eyelid.
 * **Core Skills (Roll ≤ %):** First Aid & Med 78% • Underwater & Zero-Vis 84% • Surveillance 72% • Mental Control 64%
 * **Issued Kit:** Mineralized hydration pack, Med-Scanner, 3 stim-injectors, sleep-dart launcher.
 * **Personal Agenda:** Prove the missing outpost staff were hit by claim-jumper interference—not a biological outbreak.
 
-### MAHENDOSHI // Tunnel & Excavation Specialist (`0.6m • 48 kg`)
+### Mahendoshi
+
+**Tunnel & Excavation Specialist** (`0.6m • 48 kg`)
 * **Biology:** Compact subterranean mole-dweller with a 5-chambered heart, 4 lungs, copper blood, 7-digit shovel hands, and filter fur.
 * **Alien Edge:** 0.6m Burrower & Mineral Filter — Slip through collapsed 0.5m cave-in shafts and vents no giant can reach; volcanic sulfur is absorbed harmlessly by your fur.
 * **Core Skills (Roll ≤ %):** Mining & Cave-Ins 85% • Mechanics & Tech 75% • Appraisal 82% • Aim (AM) 58%
 * **Issued Kit:** Mahendoshi Lander beacon, rotary multi-drill, 3 thermal flares, compact shock-tool, ionic bonding tape.
 * **Personal Agenda:** Appraise and claim any unlogged Courant or Platinum veins beneath Danderon 5 before M.A.S.S. locks down the sector.
 
-### TANAIAN // Inorganic Archive Observer (`2.4m • 194 kg`)
+### Tanaian
+
+**Inorganic Archive Observer** (`2.4m • 194 kg`)
 * **Biology:** Designed by the master computer of Tanai (Constella B). Fluid chromium-metal upper cone shaped by force fields around an internal rod.
 * **Alien Edge:** Fluid-Chromium Morph & Cold Immunity — Reshape your upper cone into a sealable hull plug, parabolic dish, or heavy ram; immune to sub-zero blizzards and vacuum.
 * **Core Skills (Roll ≤ %):** Cryptography & Data 86% • Sensor Arrays 75% • Surveillance 88% • Mental Control 90%
@@ -103,7 +119,9 @@ Spread these four specialists across the table. Read your **Biology** and **Alie
 
 ---
 
-## 4. Outpost Danderon 5 Directory & Cut-Out Prop {#sector_directory}
+## 4. Directory & Prop {#sector_directory}
+
+*Outpost Danderon 5 Directory & Cut-Out Prop*
 
 Keep this sector directory visible in the center of the table so the crew can plan routes between the blizzard-swept Danderon Waste and the outpost's three linked complexes.
 
@@ -115,7 +133,9 @@ Keep this sector directory visible in the center of the table so the crew can pl
 | **Garage Section (22–26)** | Southern vehicle bay along the Kossenajar Crevasse; holds a damaged High-Gravity Skiff and a Mahendoshi Lander. |
 | **Danderon Waste (Ext.)** | 20km volcanic-ice plain between Gulrus Crater, Noole's Pike, Pinnacles of Tirrax, and Danderon 7. |
 
-### Cut-Out Telex Prop — Hand to the Tanaian Observer in Act I
+### Cut-Out Prop
+
+**Cut-Out Telex Prop** — *Hand to the Tanaian Observer in Act I*
 
 > **++ DANDERON 7 RELAY // PRIME-KEY ENCRYPTED TELEX ++**
 > TARGET: EXTRACTION TEAM // SITE: OUTPOST DANDERON 5 (KOSSENAJAR CREVASSE)
@@ -125,25 +145,33 @@ Keep this sector directory visible in the center of the table so the crew can pl
 
 ---
 
-## 5. OVERSEER's Confidential Log (Director Eyes Only) {#director_log}
+## 5. Director Log {#director_log}
+
+*OVERSEER's Confidential Log (Director Eyes Only)*
 
 *Players stop reading here!* Print Pages 3–4 separately for the Director. Reward bold 1980s sci-fi improvisation and alien biology solutions over strict rules.
 
-### Act I: The Whiteout Drop (Minutes 15–50)
+### Act I
+
+**The Whiteout Drop** *(Minutes 15–50)*
 
 > **[READ ALOUD]:** "Sulfur snow lashes your visors as your skiff skids to a halt beside the Kossenajar Crevasse. Ahead looms Outpost Danderon 5—its circular Command dome half-buried in volcanic ash and ice, its beacons dead. Suddenly, the Tanaian's slate chirps with an encrypted relay from Danderon 7."
 
 * Step 1 (Icebreaker): Hand the Telex Strip to the Tanaian to read aloud. Ask each player what piece of gear they are double-checking in the -40°C gale.
 * Step 2 (Garage Entry): Fresh boot tracks lead into the Garage Section (Areas 22–26). The Krane listens at the airlock (automatic 70m acoustic sense!) and hears metallic clanking inside: a malfunctioning Old Droid welding the inner hatch shut!
 
-### Act II: Cave-In & Thermal Tunnels (Minutes 50–105)
+### Act II
+
+**Cave-In & Thermal Tunnels** *(Minutes 50–105)*
 
 > **[READ ALOUD]:** "Beyond the Garage, the main corridor toward Command is crushed beneath fractured basalt and ice—while warm mineral steam rises from a submerged thermal passage glowing faintly blue beneath your boots."
 
 * Obstacle 1 (The Command Cave-In): The corridor to Command (Areas 1–11) is crushed. Only the 0.6m Mahendoshi fits through the 0.5m rubble vent (Mining 85%) to clear the latch—while thick sulfur steam is absorbed harmlessly by their fur!
 * Obstacle 2 (Hot-Spring Standoff): Two Faborian Claim-Jumpers (Aim 55%, Brawl 70%, 2 hits to drop) and one Sooaacoli Scout (Aim 60%, Stealth 70%) guard the State Room. The Vjesperé can slip through the warm Hot-Spring Caves (Areas 12–13) underwater to flank them!
 
-### Act III: The Geothermal Gambit (Minutes 105–140)
+### Act III
+
+**The Geothermal Gambit** *(Minutes 105–140)*
 
 **The Act II Twist: Inside the Command Section terminal, the Tanaian (Cryptography 86%) uncovers the truth: a Corporate Loyalist agent didn't just take the seismic core—they bypassed the State Room (Area 15) geothermal regulator, threatening to flood Danderon 5 with superheated steam to conceal an unlogged Courant vein!**
 
@@ -155,11 +183,15 @@ Keep this sector directory visible in the center of the table so the crew can pl
 
 ---
 
-## 6. Freeze-Frame Credits, Home Printing & `theEngine` {#credits_hosting}
+## 6. Credits & Hosting {#credits_hosting}
+
+*Freeze-Frame Credits, Home Printing & `theEngine`*
 
 **Roll Credits (Minutes 140–150):** Crank the 1980s soundtrack. Point around the table to each survivor and ask: "If this were a 1988 sci-fi thriller and the frame froze on your alien right before the credits rolled, what do we see?"
 
-### How to Print & Host This Zine at Home
+### Print & Host
+
+*How to Print & Host This Zine at Home*
 
 | Step | Table Setup Instruction |
 | :--- | :--- |

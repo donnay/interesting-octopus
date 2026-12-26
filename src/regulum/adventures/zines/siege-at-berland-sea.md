@@ -23,7 +23,7 @@ eleventyNavigation:
 
 > **Print & Host at Home:** [Download the Printable 4-Page PDF](/downloads/zines/genesis_zine_06_siege_at_berland_sea.pdf) (US Letter `8.5" × 11"`) to print copies for your table, or use the [Online `1:100sd` Dice Roller](/machina/dice) in **Caudex Machina (`theEngine`)**.
 
-### Jump to Section
+**Quick Jump**
 * [1. Tonight's 1988 Table Ritual](#table_ritual)
 * [2. The 60-Second Percentile Rule (`1:100sd`)](#percentile_rule)
 * [3. Pre-Generated Crew ID Dossiers](#crew_dossiers)
@@ -33,7 +33,9 @@ eleventyNavigation:
 
 ---
 
-## 1. Tonight's 1988 Table Ritual {#table_ritual}
+## 1. Table Ritual {#table_ritual}
+
+*Tonight's 1988 Table Ritual*
 
 Zine 06 traps your crew on Talemeed—a quiet, emptied 334-person planetoid outpost on the fringes of the Berland Sea, just 2 light-years from the Zeflin front lines. Armed with 26 Epsilon droids, 6 CO3 combots, and a Dolphin submersible, four specialists must survive a hunting pack of 4.5-meter Throw predators before the coastal seawall falls!
 
@@ -46,7 +48,9 @@ Zine 06 traps your crew on Talemeed—a quiet, emptied 334-person planetoid outp
 
 ---
 
-## 2. The 60-Second Percentile Rule (`1:100sd`) {#percentile_rule}
+## 2. Percentile Rule {#percentile_rule}
+
+*The 60-Second Percentile Rule (`1:100sd`)*
 
 *Genesis* uses two 10-sided dice (`1:100sd`) instead of bloated hit-point pools. Designate one die as the **Tens** digit and the other as the **Ones** digit (for example, Red `7` + Green `3` = `73`; `0` + `0` = `100`). Whenever you override a CO3 combot, dive into the Berland Sea, or fire into coastal fog, roll 1:100sd:
 
@@ -55,7 +59,9 @@ Zine 06 traps your crew on Talemeed—a quiet, emptied 334-person planetoid outp
 * **Direct Hit (>20 Under):** In a firefight, rolling more than 20 under your Aim % scores a Direct Hit—you choose the target's body segment.
 * **Random Hit (≤20 Under):** Otherwise, roll `1:10sd` on the Body-Segment Table below.
 
-### Body-Segment Hit Locations (`1:10sd` — No Hit-Point Math)
+### Hit Locations
+
+*Body-Segment Hit Locations (`1:10sd` — No Hit-Point Math)*
 
 | `1:10sd` | Body Segment | 1st Hit (Grazed / Suit Leak) | 2nd Hit (Crippled / Down) |
 | :--- | :--- | :--- | :--- |
@@ -69,32 +75,42 @@ Zine 06 traps your crew on Talemeed—a quiet, emptied 334-person planetoid outp
 
 ---
 
-## 3. Pre-Generated Crew ID Dossiers {#crew_dossiers}
+## 3. Crew Dossiers {#crew_dossiers}
+
+*Pre-Generated Crew ID Dossiers*
 
 Spread these four specialists across the table. Read your **Biology** and **Alien Edge** aloud, invent a gritty 1980s callsign, and keep your **Personal Agenda** in mind when tough calls hit.
 
-### HUMAN // Relief Garrison Guard (`1.84m • 82 kg`)
+### Human
+
+**Relief Garrison Guard** (`1.84m • 82 kg`)
 * **Biology:** Adaptable Sol III spacer—long-distance endurance runner with productive sweat glands and steady hands under siege.
 * **Alien Edge:** Garrison Override & Endurance Runner — Carry the 9-digit Sphere Gun & CO3 Combot override slate for Talemeed's automated perimeter; sprint the seawall without heat exhaustion.
 * **Core Skills (Roll ≤ %):** Small Technologies 80% • Personal Weaponry 76% • Data Handling 75% • Aim (AM) 68%
 * **Issued Kit:** Laser Pistol (30 shots), 9-Digit Perimeter Override Slate, Long-Range Commpac, Ablative Vest, First-Aid Kit (Bioxin, End Bleed, Spray Skin).
 * **Personal Agenda:** Keep the 26 Epsilon droids and 6 CO3 combots online long enough to transmit Zeflin's tactical telemetry off-world—and don't miss the shuttle.
 
-### VJESPERÉ // Berland Sea Hydro-Scout (`2.60m • 130 kg`)
+### Vjesperé
+
+**Berland Sea Hydro-Scout** (`2.60m • 130 kg`)
 * **Biology:** Aquatic, hexapoid-derived mammalian-amphibian with dual rows of triple gills, clear underwater eyelid, and Mrii gut symbionts.
 * **Alien Edge:** Berland Sea Gill-Diver & Dolphin Pilot — Breathe freely underwater (150 min minus age) in the Berland Sea and pilot the Dolphin submersible through submerged sea-caves.
 * **Core Skills (Roll ≤ %):** Swimming & Marine Tactics 90% • Surveillance 75% • First Aid & Pharma 72% • Conk Gun / Aim 62%
 * **Issued Kit:** Dolphin Submersible Key, SCUB / Moisture gear, Conk Gun (4-shot), Mineralized Waterpac, IR Visor.
 * **Personal Agenda:** Verify whether Throw drop-pods have contaminated the Berland Sea—and uphold Vjesperan respect for life even facing a 4.5m predator.
 
-### ARACNIAN (BROWN) // Frontier Tracker & Rigging Acrobat (`2.35m • 96 kg`)
+### Aracnian (Brown)
+
+**Frontier Tracker & Rigging Acrobat** (`2.35m • 96 kg`)
 * **Biology:** Tall, gaunt 0.7G-evolved biped with brown exoskeleton, pressurized back book-lung sac, UV compound eyes, and 45% olfactory antennae.
 * **Alien Edge:** Scent Lock & Gantry Leap — Like the lone Aracnian who escaped the Throw on Zeflin's moon, bound up comms towers and seawall cranes out of reach while locking onto alien odor.
 * **Core Skills (Roll ≤ %):** Tracking & Survival Science 85% • Special HtH Combat 82% • Stealth 72% • Aim (AM) 66%
 * **Issued Kit:** Fusion Rifle (5cm beam, 5.2 kg), Gravity Pants (-1G stabilizer), Climbing Gear (30m rope & pitons), Visor.
 * **Personal Agenda:** Your clanmate was one of the nine Aracnians on Zeflin's moon—capture tissue or ship-hull scans from a Throw scout to prove how they travel.
 
-### KRANE // Heavy Perimeter Anchor & Droid Mechanic (`3.00m • 421 kg`)
+### Krane
+
+**Heavy Perimeter Anchor & Droid Mechanic** (`3.00m • 421 kg`)
 * **Biology:** Massive 46°C biped with a single 12–25cm black eye, shoulder balance globes, a 70m back-mounted ear hole, and dense calcium-carbon bones.
 * **Alien Edge:** 70m Acoustic Early-Warning & Heavy Ordnance — Hear a Throw talon scrape stone or a landing pad compress 70m away through coastal fog; fire a Grenade Launcher one-handed!
 * **Core Skills (Roll ≤ %):** Personal Weaponry & Grenades 80% • Mechanics & Civil Eng 72% • Surveillance 68% • Mental Control 66%
@@ -103,7 +119,9 @@ Spread these four specialists across the table. Read your **Biology** and **Alie
 
 ---
 
-## 4. Talemeed Coastal Outpost Directory & Cut-Out Prop {#sector_directory}
+## 4. Directory & Prop {#sector_directory}
+
+*Talemeed Coastal Outpost Directory & Cut-Out Prop*
 
 Keep this sector directory visible in the center of the table so the crew can coordinate droids, seawall defenses, and Berland Sea escapes.
 
@@ -115,7 +133,9 @@ Keep this sector directory visible in the center of the table so the crew can co
 | **Abandoned Townsite** | Empty quarters for 334 former colonists; silent streets, flickering amber lamps, and HED Pac ambush choke-points. |
 | **Landing Pad #2 (Outer)** | Scorched tarmac showing fresh Arqo-sized shuttle depressions—signs a Throw scout vessel just touched down! |
 
-### Cut-Out Intercept Prop — Hand to the Human Guard in Act I
+### Cut-Out Prop
+
+**Cut-Out Intercept Prop** — *Hand to the Human Guard in Act I*
 
 > **++ ZEFLIN SECTOR INTERCEPT // TALEMEED OUTPOST WATCH ++**
 > FROM: ZEFLIN PROTECTORATE RELAY // TO: TALEMEED GARRISON (HOUR 672 RELIEF)
@@ -125,25 +145,33 @@ Keep this sector directory visible in the center of the table so the crew can co
 
 ---
 
-## 5. WATCH-COM's Confidential Log (Director Eyes Only) {#director_log}
+## 5. Director Log {#director_log}
+
+*WATCH-COM's Confidential Log (Director Eyes Only)*
 
 *Players stop reading here!* Print Pages 3–4 separately for the Director. Reward bold 1980s sci-fi improvisation and alien biology solutions over strict rules.
 
-### Act I: Hour 672 — The Empty Town (Minutes 15–50)
+### Act I
+
+**Hour 672 — The Empty Town** *(Minutes 15–50)*
 
 > **[READ ALOUD]:** "Salt mist from the Berland Sea clings to your visors as your relief shuttle lifts off, leaving Talemeed's 334-person townsite dead silent. Twenty-six Epsilon droids stand at attention along the concrete seawall, while six towering CO3 combots hum in standby. Inside the Communications Bunker, the outgoing guard grins thinly—'Welcome to Talemeed'—just as the Zeflin intercept printer begins to clatter."
 
 * Step 1 (Icebreaker): Hand the Zeflin Intercept Strip to the Human Guard to read aloud. Ask each player what they check first during the hour-672 handover.
 * Step 2 (Tracks on Pad #2): The Krane (70m acoustic sense!) hears heavy rhythmic thuds beyond the seawall, and the Aracnian (45% scent) catches a sharp predator musk—Arqo-sized landing depressions are cooling on Landing Pad #2!
 
-### Act II: Fog on the Seawall (Minutes 50–105)
+### Act II
+
+**Fog on the Seawall** *(Minutes 50–105)*
 
 > **[READ ALOUD]:** "Coastal fog swallows the outer floodlights. Along the concrete seawall, two Epsilon droids suddenly swivel their sensors toward the darkened townsite—and a heavy, rhythmic scraping echoes from the mist."
 
 * Obstacle 1 (The Stalking Pack): Two Throw Scouts (4.5m, 1 tonne, Aim 55%, Brawl 78%, tan bony carapace: 3 hits or 1 Fusion/Grenade Direct Hit to drop) burst out of the fog! Let the Aracnian leap onto the comms gantry (Tracking/Survival 85%) to draw fire while the Human (Data Handling 75%) deploys two CO3 Combots!
 * Obstacle 2 (The Submerged Conduit): A stray Throw volley severs the seawall power trunk under the Berland Sea jetty, killing the Sphere Guns. The Vjesperé (Swimming 90%) dives into the dark Berland Sea (150 min minus age) or launches the Dolphin submersible to splice the junction!
 
-### Act III: Breakout Across the Berland Sea (Minutes 105–140)
+### Act III
+
+**Breakout Across the Berland Sea** *(Minutes 105–140)*
 
 **The Act II Twist: With seawall power restored, the Human (Small Tech 80%) clears the static on coastal radar: 14 civilian stragglers aboard the disabled hydro-ferry Berland Queen are drifting 4 km offshore—and a Throw Dropship is descending toward the water to feed!**
 
@@ -155,11 +183,15 @@ Keep this sector directory visible in the center of the table so the crew can co
 
 ---
 
-## 6. Freeze-Frame Credits, Home Printing & `theEngine` {#credits_hosting}
+## 6. Credits & Hosting {#credits_hosting}
+
+*Freeze-Frame Credits, Home Printing & `theEngine`*
 
 **Roll Credits (Minutes 140–150):** Crank the 1980s soundtrack. Point around the table to each survivor and ask: "If this were a 1988 sci-fi thriller and the frame froze on your alien overlooking the Berland Sea right before the credits rolled, what do we see?"
 
-### How to Print & Host This Zine at Home
+### Print & Host
+
+*How to Print & Host This Zine at Home*
 
 | Step | Table Setup Instruction |
 | :--- | :--- |

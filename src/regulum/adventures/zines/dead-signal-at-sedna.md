@@ -23,7 +23,7 @@ eleventyNavigation:
 
 > **Print & Host at Home:** [Download the Printable 4-Page PDF](/downloads/zines/genesis_zine_01_dead_signal_at_sedna.pdf) (US Letter `8.5" × 11"`) to print copies for your table, or use the [Online `1:100sd` Dice Roller](/machina/dice) in **Caudex Machina (`theEngine`)**.
 
-### Jump to Section
+**Quick Jump**
 * [1. Tonight's 1988 Table Ritual](#table_ritual)
 * [2. The 60-Second Percentile Rule (`1:100sd`)](#percentile_rule)
 * [3. Pre-Generated Crew ID Dossiers](#crew_dossiers)
@@ -33,7 +33,9 @@ eleventyNavigation:
 
 ---
 
-## 1. Tonight's 1988 Table Ritual {#table_ritual}
+## 1. Table Ritual {#table_ritual}
+
+*Tonight's 1988 Table Ritual*
 
 In the late 1980s, a group of friends in Calgary hand-wrote and illustrated a sprawling hard science fiction universe on paper binders. There were no glowing fantasy swords—only vacuum seals, orbital physics, weird alien biology, and cold interstellar space. Four light-weeks past Beta Aquila, the skeleton crew of the Poly Solar Foundation cruiser E.S. Icarus must board a silent, spinning derelict and rescue stranded scientists from Aracnian corsairs.
 
@@ -46,7 +48,9 @@ In the late 1980s, a group of friends in Calgary hand-wrote and illustrated a sp
 
 ---
 
-## 2. The 60-Second Percentile Rule (`1:100sd`) {#percentile_rule}
+## 2. Percentile Rule {#percentile_rule}
+
+*The 60-Second Percentile Rule (`1:100sd`)*
 
 *Genesis* uses two 10-sided dice (`1:100sd`) instead of bloated hit-point pools. Designate one die as the **Tens** digit and the other as the **Ones** digit (for example, Red `7` + Green `3` = `73`; `0` + `0` = `100`). Whenever a player tries something risky—matching a spinning hull, squeezing through a crushed vent, or firing in zero-G—roll 1:100sd:
 
@@ -55,7 +59,9 @@ In the late 1980s, a group of friends in Calgary hand-wrote and illustrated a sp
 * **Direct Hit (>20 Under):** In a firefight, rolling more than 20 under your Aim % scores a Direct Hit—you choose the target's body segment.
 * **Random Hit (≤20 Under):** Otherwise, roll `1:10sd` on the Body-Segment Table below.
 
-### Body-Segment Hit Locations (`1:10sd` — No Hit-Point Math)
+### Hit Locations
+
+*Body-Segment Hit Locations (`1:10sd` — No Hit-Point Math)*
 
 | `1:10sd` | Body Segment | 1st Hit (Grazed / Suit Leak) | 2nd Hit (Crippled / Down) |
 | :--- | :--- | :--- | :--- |
@@ -69,32 +75,42 @@ In the late 1980s, a group of friends in Calgary hand-wrote and illustrated a sp
 
 ---
 
-## 3. Pre-Generated Crew ID Dossiers {#crew_dossiers}
+## 3. Crew Dossiers {#crew_dossiers}
+
+*Pre-Generated Crew ID Dossiers*
 
 Spread these four specialists across the table. Read your **Biology** and **Alien Edge** aloud, invent a gritty 1980s callsign, and keep your **Personal Agenda** in mind when tough calls hit.
 
-### EEBEK // Chief Engineer (`1.53m • 75 kg`)
+### Eebek
+
+**Chief Engineer** (`1.53m • 75 kg`)
 * **Biology:** Four-armed, three-fingered sand-colored biped with a 360-degree telescoping eyestalk and nitrogen-breathing wet mane.
 * **Alien Edge:** 4-Arm Tech — Hold two live plasma conduits apart while welding or firing at the same time; ignore the first arm injury penalty.
 * **Core Skills (Roll ≤ %):** Tech & Jury-Rig 78% • Orbital Math 72% • Nerve (MC) 65% • Aim (AM) 45%
 * **Issued Kit:** Arc-plasma torch, 4-arm magnetic wrench set, hull patch foam, Vacc Suit.
 * **Personal Agenda:** Never abandon working P.S.F. hardware—salvaged cores fetch thousands of Dits in Milmoth Sector.
 
-### FENBIN // Exo-Scout & Comms (`0.90m • 35 kg`)
+### Fenbin
+
+**Exo-Scout & Comms** (`0.90m • 35 kg`)
 * **Biology:** Compact six-legged, two-armed insectoid exoskeleton with abdominal silk spinnerets and 3-layer compound eyes.
 * **Alien Edge:** 0.5m Ducts — Compact frame lets you skitter inside 0.5-meter air ducts, maintenance shafts, and crushed hull gaps no human can enter.
 * **Core Skills (Roll ≤ %):** Sensors & Code 80% • Stealth & Ducts 78% • Nerve (MC) 60% • Aim (AM) 55%
 * **Issued Kit:** Portable signal decryptor, 30m micro-tether, flare launcher, custom hex-limb Vacc Suit.
 * **Personal Agenda:** Prove the vanished science vessel Racine discovered real data—recover its black box intact.
 
-### LOW KAA // Security Officer (`1.70m • 68 kg`)
+### Low Kaa
+
+**Security Officer** (`1.70m • 68 kg`)
 * **Biology:** Stoic, hairless biped with a helical spring-bone spine and acute distance vision, survivor of a shattered homeworld.
 * **Alien Edge:** Boarding Reflexes — Once per scene, step directly in front of a teammate to absorb a laser or flechette hit onto your boarding shield.
 * **Core Skills (Roll ≤ %):** Aim (AM) 75% • Brawl & Breach 72% • Nerve (MC) 70% • Zero-G Tactics 65%
 * **Issued Kit:** Recoilless flechette carbine, alloy boarding shield, 2 shaped breach tools, armored Vacc Suit.
 * **Personal Agenda:** Leave zero living P.S.F. personnel behind to pirates—not on your watch.
 
-### HUMAN // Flight Pilot & Medic (`1.84m • 82 kg`)
+### Human
+
+**Flight Pilot & Medic** (`1.84m • 82 kg`)
 * **Biology:** Adaptable Sol III spacer—rugged frontier hotshot built for long-haul endurance and split-second shuttle burns.
 * **Alien Edge:** Adrenaline Surge — Once per Act, flip the tens and ones dice on any Piloting or Field Medicine roll (turning an 83 into a 38!).
 * **Core Skills (Roll ≤ %):** Piloting / Zero-G 80% • Field Medicine 68% • Nerve (MC) 62% • Aim (AM) 55%
@@ -103,7 +119,9 @@ Spread these four specialists across the table. Read your **Biology** and **Alie
 
 ---
 
-## 4. E.S. Icarus & Sedna Sector Directory & Cut-Out Prop {#sector_directory}
+## 4. Directory & Prop {#sector_directory}
+
+*E.S. Icarus & Sedna Sector Directory & Cut-Out Prop*
 
 Keep this directory visible in the center of the table so the crew can coordinate EVA gear, shuttle launches, and medical recovery.
 
@@ -115,7 +133,9 @@ Keep this directory visible in the center of the table so the crew can coordinat
 | **04 // Air Lock #1** | External umbilical docking collar, magnetic safety tethers, emergency explosive bolt release. |
 | **05 // Hangar Deck** | Houses the P-41 Iguana—a boxy, nimble short-range shuttlecraft with cargo clamps for hauling Life Bubbles or debris. |
 
-### Cut-Out Dispatch Prop — Hand to the Fenbin Comms Officer in Act I
+### Cut-Out Prop
+
+**Cut-Out Dispatch Prop** — *Hand to the Fenbin Comms Officer in Act I*
 
 > **++ P.S.F. TIGHT-BEAM LASER RELAY // MILMOTH SECTOR COMMAND ++**
 > DATE: 2436.114 // TARGET VESSEL: E.S. ICARUS (CRUISER REG #44-EC)
@@ -127,11 +147,15 @@ Keep this directory visible in the center of the table so the crew can coordinat
 
 ---
 
-## 5. MOTHER's Confidential Log (Director Eyes Only) {#director_log}
+## 5. Director Log {#director_log}
+
+*MOTHER's Confidential Log (Director Eyes Only)*
 
 *Players stop reading here!* Print Pages 3–4 separately for the Director. Reward bold 1980s sci-fi improvisation and alien biology solutions over strict rules.
 
-### Act I: The Printout Wake-Up (Minutes 15–45)
+### Act I
+
+**The Printout Wake-Up** *(Minutes 15–45)*
 
 > **[READ ALOUD]:** "Year 2436. Four light-weeks past Beta Aquila, deep in the cold dark. You are the four-being skeleton crew of the Poly Solar Foundation cruiser E.S. Icarus. Two weeks ago, a P.S.F. science vessel called the Racine and its military escort, the Condor, vanished in the newly charted Sedna System. Suddenly, amber klaxons bathe the Bridge in pulsing orange light. A dot-matrix printer clatters furiously at the Comms station—the Icarus just sliced through a tight-beam laser transmission from Milmoth Sector."
 
@@ -139,7 +163,9 @@ Keep this directory visible in the center of the table so the crew can coordinat
 * Step 2 (Arrival in Sedna): Fenbin rolls Sensors (80%). Even on a fail they spot the horror (a fail just means micro-meteoroids ping the hull first): L.C.M.S. Condor has been blasted apart above moon Sedna-IVb, while E.S. Racine drifts dark two kilometers away, venting frozen oxygen.
 * Step 3 (Locker Prep): Ask how the crew is boarding the spinning Racine (umbilical spacewalk, Grav Packs, or the P-41 Iguana shuttle) and what they grab from the Storage Lockers.
 
-### Act II: Zero-G Derelict — Aboard the Racine (Minutes 45–95)
+### Act II
+
+**Zero-G Derelict — Aboard the Racine** *(Minutes 45–95)*
 
 > **[READ ALOUD]:** "Your boots click onto the frost-covered hull of the Racine. Inside, gravity is dead. Globules of black coffee, snapped clipboards, and spent brass shell casings hang motionless in the beam of your helmet lamps. The outer airlock hatch is warped and fused shut by a precision laser strike—and through the porthole, red emergency battery lights blink down the corridor toward the Data Core."
 
@@ -147,7 +173,9 @@ Keep this directory visible in the center of the table so the crew can coordinat
 * Obstacle 2 (Alien Biology Spotlight): The Fenbin Way uses an exterior 0.5m life-support vent (Stealth & Ducts 78%) to cycle the inner manual lever. The Eebek/Low Kaa Way plasma-cuts the hydraulic rams (Tech 78%), risking explosive air venting in zero-G.
 * Obstacle 3 (Zero-G Cargo Bay Ambush): Floating inside the Data Core are two Aracnian Corsair Boarders (Aim 50%, Brawl 55%, Light Vacc Rig: 2 hits to drop) prying out the navigation computer! Run a fast 2–3 round firefight in weightlessness.
 
-### Act III: The Crater & The Meteor Gambit (Minutes 95–140)
+### Act III
+
+**The Crater & The Meteor Gambit** *(Minutes 95–140)*
 
 **The Act II Twist (Splicing the Black Box): Once the boarders are down, the Eebek Engineer uses all four arms simultaneously (Tech 78%) to hot-wire the Racine's sparking flight recorder. Six P.S.F. scientists are still alive! They ejected in pressurized Life Bubbles down to a cratered ridge on moon Sedna-IVb—right where an Aracnian Pirate Outpost and a massive Surface-to-Orbit Heavy Laser Battery sit ready to slice the Icarus in half if it flies straight in.**
 
@@ -159,11 +187,15 @@ Keep this directory visible in the center of the table so the crew can coordinat
 
 ---
 
-## 6. Freeze-Frame Credits, Home Printing & `theEngine` {#credits_hosting}
+## 6. Credits & Hosting {#credits_hosting}
+
+*Freeze-Frame Credits, Home Printing & `theEngine`*
 
 **Roll Credits (Minutes 140–150):** Crank the 1980s soundtrack. Point around the table to each survivor and ask: "If this were a 1988 VHS sci-fi movie and the frame froze on your character right before the end credits rolled, what do we see?"
 
-### How to Print & Host This Zine at Home
+### Print & Host
+
+*How to Print & Host This Zine at Home*
 
 | Step | Table Setup Instruction |
 | :--- | :--- |

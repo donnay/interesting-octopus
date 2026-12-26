@@ -23,7 +23,7 @@ eleventyNavigation:
 
 > **Print & Host at Home:** [Download the Printable 4-Page PDF](/downloads/zines/genesis_zine_05_red_moons_of_carakuss.pdf) (US Letter `8.5" × 11"`) to print copies for your table, or use the [Online `1:100sd` Dice Roller](/machina/dice) in **Caudex Machina (`theEngine`)**.
 
-### Jump to Section
+**Quick Jump**
 * [1. Tonight's 1988 Table Ritual](#table_ritual)
 * [2. The 60-Second Percentile Rule (`1:100sd`)](#percentile_rule)
 * [3. Pre-Generated Crew ID Dossiers](#crew_dossiers)
@@ -33,7 +33,9 @@ eleventyNavigation:
 
 ---
 
-## 1. Tonight's 1988 Table Ritual {#table_ritual}
+## 1. Table Ritual {#table_ritual}
+
+*Tonight's 1988 Table Ritual*
 
 Zine 05 drops your crew into a rain-slicked 1980s sci-fi noir sting on Carakuss (Constella B system, C25-1). Under three luminous red moons and a pre-dawn 8°C chill, four CCOP / CSEPS operatives have 90 minutes to bust a Chock Pirate techno-pollution and 'Slash' smuggling ring before their gravitic-mine courier lifts off!
 
@@ -46,7 +48,9 @@ Zine 05 drops your crew into a rain-slicked 1980s sci-fi noir sting on Carakuss 
 
 ---
 
-## 2. The 60-Second Percentile Rule (`1:100sd`) {#percentile_rule}
+## 2. Percentile Rule {#percentile_rule}
+
+*The 60-Second Percentile Rule (`1:100sd`)*
 
 *Genesis* uses two 10-sided dice (`1:100sd`) instead of bloated hit-point pools. Designate one die as the **Tens** digit and the other as the **Ones** digit (for example, Red `7` + Green `3` = `73`; `0` + `0` = `100`). Whenever you sweep a street for a tail, plant a micro-listener, or fire under red moonlight, roll 1:100sd:
 
@@ -55,7 +59,9 @@ Zine 05 drops your crew into a rain-slicked 1980s sci-fi noir sting on Carakuss 
 * **Direct Hit (>20 Under):** In a firefight, rolling more than 20 under your Aim % scores a Direct Hit—you choose the target's body segment.
 * **Random Hit (≤20 Under):** Otherwise, roll `1:10sd` on the Body-Segment Table below.
 
-### Body-Segment Hit Locations (`1:10sd` — No Hit-Point Math)
+### Hit Locations
+
+*Body-Segment Hit Locations (`1:10sd` — No Hit-Point Math)*
 
 | `1:10sd` | Body Segment | 1st Hit (Grazed / Suit Leak) | 2nd Hit (Crippled / Down) |
 | :--- | :--- | :--- | :--- |
@@ -69,32 +75,42 @@ Zine 05 drops your crew into a rain-slicked 1980s sci-fi noir sting on Carakuss 
 
 ---
 
-## 3. Pre-Generated Crew ID Dossiers {#crew_dossiers}
+## 3. Crew Dossiers {#crew_dossiers}
+
+*Pre-Generated Crew ID Dossiers*
 
 Spread these four specialists across the table. Read your **Biology** and **Alien Edge** aloud, invent a gritty 1980s callsign, and keep your **Personal Agenda** in mind when tough calls hit.
 
-### EEBEK // ULF Profiler & Covert Medic (`1.53m • 75 kg`)
+### Eebek
+
+**ULF Profiler & Covert Medic** (`1.53m • 75 kg`)
 * **Biology:** Sand-colored, 4-armed, 3-toed biped with a 25–30cm telescoping eyestalk (360-degree view), nitrogen-breathing mane, and ULF trinary brain.
 * **Alien Edge:** 360° Stalk & ULF Wave Read — Spot tails behind you without turning around; using your ULF Wave Transceiver, read surface panic pictures from suspects under stress.
 * **Core Skills (Roll ≤ %):** Communications & ULF 82% • Psychology 75% • Small Tech / First Aid 78% • Aim (AM) 52%
 * **Issued Kit:** Weather-stained trenchcoat, ULF Wave Transceiver, First-Aid Kit (Endbleed + E-dorphs), compact tranquilizer pistol.
 * **Personal Agenda:** Track down the assassin who hit Jonathan Bishop's informant—and keep the Grim Reaper unit ready if a teammate goes down.
 
-### LOW KAA // Streetwise Translator & Latagrea Informant (`1.70m • 68 kg`)
+### Low Kaa
+
+**Streetwise Translator & Latagrea Informant** (`1.70m • 68 kg`)
 * **Biology:** Hairless, blue-to-red aging biped from Carakuss with helical spring-bone spine, dust eyelids, poor night vision, and zero fat reserves.
 * **Alien Edge:** Sebutuik / Draelsik Fluency & Extra Ear — Speak every street dialect like a local; once per Act, project an invisible Latagrea Extra Ear through a locked door.
 * **Core Skills (Roll ≤ %):** Streetwise 85% • Negotiation 80% • Folklore & Underworld 72% • Archaic / Sidearm 58%
 * **Issued Kit:** High-calorie ration pack, Chamaeleon Screen (196 Dits), forged 'Slash' ledger, concealed stun-baton.
 * **Personal Agenda:** Expose the off-world Chock boss flooding your Carakuss neighborhood with banned cerebral implants and shred bread debt.
 
-### FENBIN // Chitinous Roof-Runner & Wiretapper (`0.90m • 35 kg`)
+### Fenbin
+
+**Chitinous Roof-Runner & Wiretapper** (`0.90m • 35 kg`)
 * **Biology:** Compact 6-legged, 2-armed exoskeleton (1.3m to horn tip) with 7-fingered radial-disk hands, silk spinneret (2x body weight), and compound eyes.
 * **Alien Edge:** Silk Rappel & 7-Finger Wiretap — Silently rappel down sheer warehouse walls on spun fiber and plant Bug / Micro Listeners inside locked vents without tool marks.
 * **Core Skills (Roll ≤ %):** Concealment & Rooftops 82% • Orientation 85% • Thermal Energy & Locks 72% • Aim (AM) 65%
 * **Issued Kit:** 3x Bug / Micro Listeners, Hush Screen (blocks sonic weapons within 3m), lock-picks, dark thermal cloak.
 * **Personal Agenda:** Retrieve the encrypted CSEPS cargo manifest before the Chock syndicate burns the warehouse server.
 
-### ARACNIAN (GREEN) // UV Tracker & Urban Shadow (`2.20m • 88 kg`)
+### Aracnian (Green)
+
+**UV Tracker & Urban Shadow** (`2.20m • 88 kg`)
 * **Biology:** Gaunt 0.7G-evolved biped with green camouflage exoskeleton, pressurized back book-lung sac, UV compound eyes, and 45% olfactory antennae.
 * **Alien Edge:** Antenna Scent Lock & UV Shadow — Track smuggled chemicals or blood trails by scent through fog and rain; blend effortlessly into the tropical forest edge (Stealth 90%).
 * **Core Skills (Roll ≤ %):** Stealth 90% • Tracking 75% • Special HtH Combat 80% • Survival Science 80%
@@ -103,7 +119,9 @@ Spread these four specialists across the table. Read your **Biology** and **Alie
 
 ---
 
-## 4. Carakuss Sting Sector Directory & Cut-Out Prop {#sector_directory}
+## 4. Directory & Prop {#sector_directory}
+
+*Carakuss Sting Sector Directory & Cut-Out Prop*
 
 Keep this directory visible in the center of the table so the crew can coordinate surveillance between Three-Moons Alley and the Spaceport Perimeter.
 
@@ -115,7 +133,9 @@ Keep this directory visible in the center of the table so the crew can coordinat
 | **Tropical Forest Edge (Perimeter)** | Thick underbrush at 8°C; dark cover for Green Aracnian (Stealth 90%) overlooking the hidden landing pad. |
 | **Pad 9 — Chock Ambush Skiff** | Unmarked courier vessel armed with gravitic mines (trip out ships dropping from DWarp); liftoff in 90 minutes! |
 
-### Cut-Out Dispatch Prop — Hand to the Eebek Profiler in Act I
+### Cut-Out Prop
+
+**Cut-Out Dispatch Prop** — *Hand to the Eebek Profiler in Act I*
 
 > **++ CCOP ENCRYPTED DISPATCH // CONSTELLA B (CARAKUSS) ++**
 > CASE: THE RISING SUN // STATUS: INFORMANT COMPROMISED AT K'DIT MARKET
@@ -125,25 +145,33 @@ Keep this directory visible in the center of the table so the crew can coordinat
 
 ---
 
-## 5. HANDLER's Confidential Log (Director Eyes Only) {#director_log}
+## 5. Director Log {#director_log}
+
+*HANDLER's Confidential Log (Director Eyes Only)*
 
 *Players stop reading here!* Print Pages 3–4 separately for the Director. Reward bold 1980s sci-fi improvisation and alien biology solutions over strict rules.
 
-### Act I: Three Red Moons & Cold Coffee (Minutes 15–50)
+### Act I
+
+**Three Red Moons & Cold Coffee** *(Minutes 15–50)*
 
 > **[READ ALOUD]:** "Rain beads on your collar as Carakuss's three luminous red moons paint the empty street crimson. Steam curls off a cup of bad synthetic coffee at the corner stall. Ahead, the shuttered windows of the old CSEPS Customs Annex hide the Chock syndicate's latest drop—and your Eebek's transceiver just pinged a fresh CCOP flash."
 
 * Step 1 (Icebreaker): Hand the CCOP Dispatch to the Eebek to read aloud. Ask each player what habit their alien relies on to stay warm or alert in the 8°C pre-dawn chill.
 * Step 2 (The K'dit Market Lead): The Low Kaa (Streetwise 85%) spots a nervous local courier nursing a fresh 'Slash' bandaged hand (1,000 Dits debt). The Eebek (ULF Transceiver / Psychology 75%) reads panic pictures of 'Pad 9' and 'the Rising Sun clinic.'
 
-### Act II: Wiretaps & The Slash Clinic (Minutes 50–105)
+### Act II
+
+**Wiretaps & The Slash Clinic** *(Minutes 50–105)*
 
 > **[READ ALOUD]:** "Beneath the neon flicker of the shuttered customs annex, rainwater drips down a rusted drainage pipe. Inside the back office, encrypted holo-ledgers hum—while two blocks away, muted shouts echo from the stairwell of The Rising Sun."
 
 * Obstacle 1 (The Customs Annex Wiretap): The Fenbin (Concealment 82%) rappels across the rooftop skylights on silk thread to plant a Bug / Micro Listener (Thermal Energy 72%), while the Low Kaa casts Latagrea Extra Ear through the steel door—overhearing a Chock Syndicate Lieutenant (Aim 65%, Brawl 70%) ordering the Pad 9 Gravitic Mines armed!
 * Obstacle 2 (The Rising Sun Alley Ambush): Inside the chop-shop clinic, two Merikann / Chock Street Toughs (Aim 55%, Brawl 68%, 2 hits to drop) corner the wounded witness. The Green Aracnian (Stealth 90%) drops from the alley eaves while the Eebek (First Aid 78%) stabilizes the witness.
 
-### Act III: Dawn Over Pad 9 (Minutes 105–140)
+### Act III
+
+**Dawn Over Pad 9** *(Minutes 105–140)*
 
 **The Act II Twist: The witness whispers the truth before blacking out: the Chock Lieutenant isn't just smuggling implants—they've rigged a Gravitic Mine to detonate in low orbit the moment the M.A.S.S. customs corvette drops out of Delta Warp at dawn!**
 
@@ -155,11 +183,15 @@ Keep this directory visible in the center of the table so the crew can coordinat
 
 ---
 
-## 6. Freeze-Frame Credits, Home Printing & `theEngine` {#credits_hosting}
+## 6. Credits & Hosting {#credits_hosting}
+
+*Freeze-Frame Credits, Home Printing & `theEngine`*
 
 **Roll Credits (Minutes 140–150):** Crank the 1980s soundtrack. Point around the table to each survivor and ask: "If this were a 1988 sci-fi detective movie and the frame froze on your alien under Carakuss's three red moons right before the credits rolled, what do we see?"
 
-### How to Print & Host This Zine at Home
+### Print & Host
+
+*How to Print & Host This Zine at Home*
 
 | Step | Table Setup Instruction |
 | :--- | :--- |
