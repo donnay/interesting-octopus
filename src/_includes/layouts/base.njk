@@ -27,6 +27,9 @@
   <meta name="twitter:image" content="{{ socialImage or 'https://genesisrpg.com/images/og-image.jpg' }}">
   <meta name="twitter:image:alt" content="{{ title or 'Genesis Role Playing Game' }}">
   <link rel="canonical" href="{{ canonical or ('https://genesisrpg.com' + page.url) }}">
+  {% if robots %}
+  <meta name="robots" content="{{ robots }}">
+  {% endif %}
   <script>
     (function() {
       var h = window.location.hostname;

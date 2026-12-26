@@ -1,5 +1,6 @@
 const crypto = require("node:crypto");
 const { TAPE_CARTRIDGES, getTapeCartridge, createInitialTapeSession, resolveTapeTurn, buildCompactSnapshot, computeGeminiCostUsd } = require("../generated/tapeEngineBundle.cjs");
+const { DRAFT_TAPE_CARTRIDGES, findDraftTapeRecord } = require("./draftTapeCartridges");
 
 const BUILTIN_TAPE_ALIASES = {
   "tape-01": "tape_01_sedna",
@@ -268,11 +269,23 @@ function createTapeOrchestratorHandlers({
       }
     }
 
-    if (!docSnap || !docSnap.exists) {
+    let data = null;
+    let resolvedDocId = lower;
+    if (docSnap && docSnap.exists) {
+      data = docSnap.data() || {};
+      resolvedDocId = docSnap.id;
+    } else {
+      const draftEntry = findDraftTapeRecord(raw);
+      if (draftEntry) {
+        data = draftEntry;
+        resolvedDocId = draftEntry.id;
+      }
+    }
+
+    if (!data) {
       return { error: `Digital Tape "${raw}" was not found.`, status: 404 };
     }
 
-    const data = docSnap.data() || {};
     const vis = data.visibility || "draft";
     const isStaff = isEngineStaffDecoded(decodedUser);
     const isOwner = Boolean(decodedUser?.uid && data.ownerUid && decodedUser.uid === data.ownerUid);
@@ -289,12 +302,12 @@ function createTapeOrchestratorHandlers({
     return {
       cartridge: {
         ...cart,
-        tapeId: cart.tapeId || docSnap.id,
-        slug: data.tapeSlug || docSnap.id
+        tapeId: cart.tapeId || resolvedDocId,
+        slug: data.tapeSlug || resolvedDocId
       },
       isCustom: true,
       meta: {
-        slug: data.tapeSlug || docSnap.id,
+        slug: data.tapeSlug || resolvedDocId,
         visibility: vis,
         ownerUid: data.ownerUid || null
       }
@@ -461,16 +474,19 @@ ${historyRows || '<p style="color:#94a3b8;font-size:13px;">No turn narration ent
           }
         ];
 
+        const seenSlugs = new Set(["tape-01"]);
         try {
           const snap = await db.collection("tapes_catalog").limit(50).get();
           snap.forEach((doc) => {
             const d = doc.data() || {};
+            const slug = d.tapeSlug || doc.id;
+            seenSlugs.add(slug);
             const vis = d.visibility || "draft";
             const isOwner = Boolean(optionalDecoded?.uid && d.ownerUid === optionalDecoded.uid);
             if (vis === "published" || isStaff || isOwner) {
               const c = d.tapeCartridge || {};
               catalog.push({
-                slug: d.tapeSlug || doc.id,
+                slug,
                 tapeId: c.tapeId || doc.id,
                 code: c.code || "CUSTOM TAPE",
                 title: d.title || c.title || doc.id,
@@ -487,6 +503,29 @@ ${historyRows || '<p style="color:#94a3b8;font-size:13px;">No turn narration ent
           });
         } catch (catalogErr) {
           console.warn("Unable to read tapes_catalog:", catalogErr?.message || catalogErr);
+        }
+
+        // Include repo-backed draft cartridges (staff-only until published in /machina/admin)
+        if (isStaff) {
+          Object.values(DRAFT_TAPE_CARTRIDGES).forEach((d) => {
+            const slug = d.tapeSlug || d.id;
+            if (seenSlugs.has(slug)) return;
+            const c = d.tapeCartridge || {};
+            catalog.push({
+              slug,
+              tapeId: c.tapeId || slug,
+              code: c.code || "DRAFT TAPE",
+              title: d.title || c.title || slug,
+              subtitle: d.subtitle || c.subtitle || "",
+              summary: d.summary || c.openingNarration || "",
+              image: d.image || "/images/ESIcarus.webp",
+              maxOxygenTicks: c.maxOxygenTicks || 24,
+              maxTurns: c.maxTurns || 60,
+              isOfficialBuiltIn: false,
+              visibility: d.visibility || "draft",
+              ownerUid: d.ownerUid || null
+            });
+          });
         }
 
         res.status(200).json({ tapes: catalog });
