@@ -1,7 +1,7 @@
 {
   "version": 1,
   "styleEra": "Year 2239 Hard-Sci-Fi Technical Plate (512x512 WebP, #0b1120)",
-  "updatedAt": "2026-12-26T18:46:10.157Z",
+  "updatedAt": "2026-12-26T19:06:02.099Z",
   "totalPhysicalItems": 572,
   "items": [
     {
@@ -3603,10 +3603,10 @@
       "details": "Value: .2",
       "massDisplay": "5",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-1-11-fatigues.webp"
     },
     {
       "order": 213,
@@ -3620,10 +3620,10 @@
       "details": "Value: .4",
       "massDisplay": "3",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-1-12-flippers.webp"
     },
     {
       "order": 214,
@@ -3637,10 +3637,10 @@
       "details": "Value: .5",
       "massDisplay": "10",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-1-13-fire-suit.webp"
     },
     {
       "order": 215,
@@ -3654,10 +3654,10 @@
       "details": "Value: 0",
       "massDisplay": "2",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-1-14-formal-clothes.webp"
     },
     {
       "order": 216,
@@ -3671,10 +3671,10 @@
       "details": "Value: .1",
       "massDisplay": ".1",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-1-15-gloves.webp"
     },
     {
       "order": 217,
@@ -3688,10 +3688,10 @@
       "details": "Value: .8",
       "massDisplay": "4",
       "loreHint": "Used to lessen the number of G's the wearer feels, these can counter up 1 G of force. They effectively return the wearer to normal functioning even in high gravity environments.",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-1-16-gravity-pants.webp"
     },
     {
       "order": 218,
@@ -3705,10 +3705,10 @@
       "details": "Value: .1",
       "massDisplay": ".1",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-1-17-hat.webp"
     },
     {
       "order": 219,
@@ -3722,10 +3722,10 @@
       "details": "Value: .2",
       "massDisplay": "2",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-1-18-jacket.webp"
     },
     {
       "order": 220,
@@ -3739,10 +3739,10 @@
       "details": "Value: 0",
       "massDisplay": ".1",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-1-19-jumpsuit.webp"
     },
     {
       "order": 221,
@@ -3756,10 +3756,10 @@
       "details": "Value: 2",
       "massDisplay": ".1",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-1-2-belt.webp"
     },
     {
       "order": 222,
@@ -3773,10 +3773,10 @@
       "details": "Value: 0",
       "massDisplay": "5",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-1-20-kimono.webp"
     },
     {
       "order": 223,
@@ -3790,10 +3790,10 @@
       "details": "Value: 0",
       "massDisplay": ".2",
       "loreHint": "This are used in zero-G environments to hold the wearer on to the floor. Especially useful on space platforms and stations without synthetic gravity these are often equipment found on such installations.",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-1-21-magnesocks.webp"
     },
     {
       "order": 224,
@@ -3807,10 +3807,10 @@
       "details": "Value: .7",
       "massDisplay": "2",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-1-22-moisture-suit.webp"
     },
     {
       "order": 225,
@@ -3824,10 +3824,10 @@
       "details": "Value: 0",
       "massDisplay": "1",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-1-23-nightshirt.webp"
     },
     {
       "order": 226,
@@ -3841,10 +3841,10 @@
       "details": "Value: 1.3",
       "massDisplay": "4",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-1-24-overcoat.webp"
     },
     {
       "order": 227,
@@ -3858,10 +3858,10 @@
       "details": "Value: 1.8",
       "massDisplay": "5",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-1-25-parka.webp"
     },
     {
       "order": 228,
@@ -3875,10 +3875,10 @@
       "details": "Value: 1.3",
       "massDisplay": "5",
       "loreHint": "Consisting of multiple layers of fabrics and liners the suit will reflect excess radiation (within reason) and bring levels down to livable limits.",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-1-26-radiation-suit.webp"
     },
     {
       "order": 229,
@@ -3892,10 +3892,10 @@
       "details": "Value: 0",
       "massDisplay": ".5",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-1-27-raincover.webp"
     },
     {
       "order": 230,
@@ -3909,10 +3909,10 @@
       "details": "Value: .5",
       "massDisplay": "2",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-1-28-rugged-clothes.webp"
     },
     {
       "order": 231,
@@ -3926,10 +3926,10 @@
       "details": "Value: .6",
       "massDisplay": ".5",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-1-29-sandals.webp"
     },
     {
       "order": 232,
