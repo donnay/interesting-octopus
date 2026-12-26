@@ -274,11 +274,24 @@ export interface AdventureScenarioDefinition {
   recommendedProcedure: 1 | 2 | 3;
 }
 
+export type AdventureFormat = 'standard' | 'mini_zine' | 'digital_tape';
+export type AdventureVisibility = 'draft' | 'private' | 'pending_review' | 'published';
+
 export interface AdventureCatalogEntry {
   id: string;
   title: string;
   subtitle: string;
   summary: string;
+  format?: AdventureFormat;
+  isCanon?: boolean;
+  visibility?: AdventureVisibility;
+  ownerUid?: string | null;
+  ownerEmail?: string | null;
+  tapeSlug?: string | null;
+  zineUrl?: string | null;
+  pdfUrl?: string | null;
+  qrAidUrl?: string | null;
+  o2ClockNote?: string | null;
   moduleUrl: string;
   image: string;
   imageAlt: string;
@@ -1071,6 +1084,268 @@ export const ADVENTURES_CATALOG: AdventureCatalogEntry[] = [
             stance: 'coverQuarter'
           }
         ]
+      }
+    ]
+  },
+  {
+    id: 'tape-01-zine',
+    title: 'Tape 01: Dead Signal at Sedna (Mini-Adventure Zine)',
+    subtitle: '20–45 Min Kitchen-Table Cassette Zine • 4 Pre-Gen Crew + O₂ Clock',
+    summary:
+      'Non-canon cassette zine mini-adventure set aboard E.S. Icarus at the Sedna fringe. Investigate the blackened wreckage of L.C.M.S. Condor, board the drifting survey vessel E.S. Racine under a 24-tick O₂ clock, and extract its black box before pirate scavengers seal the airlock.',
+    format: 'mini_zine',
+    isCanon: false,
+    visibility: 'published',
+    zineUrl: '/regulum/adventures/sednarendezvous/tape-01-dead-signal/',
+    pdfUrl: '/downloads/GENESIS-Tape-01-Dead-Signal-Zine.pdf',
+    qrAidUrl: '/play/',
+    o2ClockNote: '24-tick O₂ survival clock; every failed roll or hull breach costs 1–2 ticks.',
+    moduleUrl: '/regulum/adventures/sednarendezvous/tape-01-dead-signal/',
+    image: '/images/ESIcarus.webp',
+    imageAlt: 'Eclipse-class cruiser E.S. Icarus schematic for Tape 01',
+    difficulty: 'Introductory • One-Shot Zine',
+    themeThesis: 'Hard-vacuum industrial survival where every roll and breath counts.',
+    lure: 'Flash Override from Milmoth Sector Command: E.S. Racine and L.C.M.S. Condor are 14 days overdue at Sedna.',
+    motivation: 'Recover the Racine black box before oxygen runs dry or pirate boarders strip the core.',
+    disclosureEpiphany: 'The Condor was ambushed by precision pirate railguns—and the Racine SOS is an active salvage trap.',
+    conclusion: 'Escape via the P-41 Iguana shuttle with the black box intact and outrun the pirate pursuit.',
+    scenarios: null,
+    scenes: [
+      {
+        id: 'tape01-act1-bridge',
+        title: 'Act I: Bridge SOS & Condor Wreckage',
+        purpose: 'Decrypt the Racine SOS carrier wave and plot a clean docking vector through Condor debris.',
+        location: 'E.S. Icarus Bridge / Sedna-IVb Orbit',
+        rangeM: 25,
+        terrainClass: 1,
+        inMediaRes: true,
+        recommendedProcedure: 1,
+        ambient: 'Sodium-amber CRT hum and clattering tight-beam printer',
+        sight: 'The blackened ribcage of L.C.M.S. Condor tumbling past the viewport.',
+        sound: 'Faint repeating SOS carrier pulse crackling over the comm speaker.',
+        smell: 'Warm ozone and recycled cabin air.',
+        readAloud:
+          'E.S. Icarus drops out of Delta-Warp at the Sedna fringe. Through the optical array, the Condor is a blackened hull ribcage—and the Racine drifts dark near Sedna-IVb, pulsing a faint SOS.',
+        airTempC: 20,
+        humidityPct: 35,
+        windKmh: 0,
+        localGravityG: 1.0,
+        atmosphere: 'Standard Shipboard N2/O2',
+        radiationIntensity: 0,
+        disclosureClue: 'Signal decryption reveals manual override timestamps from 36 hours ago.',
+        requiredChecks: [
+          { type: 'skill', label: 'Decrypt SOS Carrier Pulse', statOrSkill: 'Sensors', category: 'TECH', adversity: 0 }
+        ],
+        hostiles: []
+      },
+      {
+        id: 'tape01-act2-cargo',
+        title: 'Act II: Zero-G Cargo Bay Breach',
+        purpose: 'Cut into the Racine zero-G cargo bay and survive the pirate scavenger ambush.',
+        location: 'E.S. Racine — Zero-G Cargo Bay',
+        rangeM: 14,
+        terrainClass: 3,
+        inMediaRes: true,
+        recommendedProcedure: 2,
+        ambient: 'Mag-boot thuds and frozen condensation drifting in zero-G',
+        sight: 'Floating cargo crates and two pirate scavengers bracing behind bulkheads.',
+        sound: 'Hissing nitrogen vents and crackling laser fire through suit comms.',
+        smell: 'Burnt insulation inside your helmet seal.',
+        readAloud:
+          'The mag-lock seals pop with a dull thud. Beyond the airlock, the Racine cargo bay is dark, freezing, and zero-G—and red targeting pips flare from behind the strapped ore canisters.',
+        airTempC: -40,
+        humidityPct: 0,
+        windKmh: 0,
+        localGravityG: 0.0,
+        atmosphere: 'Hard Vacuum (Vacc Suit Required)',
+        radiationIntensity: 1,
+        disclosureClue: 'Pirate comm chatter confirms a second boarding team cutting into the bridge.',
+        requiredChecks: [
+          { type: 'combat', label: 'Clear Zero-G Cargo Bay', statOrSkill: 'Combat', procedure: 2 }
+        ],
+        hostiles: [
+          {
+            id: 'tape01-pirate-1',
+            name: 'Sedna Pirate Scavenger',
+            role: 'Zero-G Boarder',
+            npcType: 'type1_static',
+            faction: 'hostile',
+            race: 'Human',
+            weaponId: 'autolaser',
+            armorId: 'vacSuit',
+            alertness: 'Combat',
+            stance: 'coverQuarter'
+          }
+        ]
+      },
+      {
+        id: 'tape01-act3-extraction',
+        title: 'Act III: Black Box Extraction & Shuttle Burn',
+        purpose: 'Pull the Racine flight recorder from the reactor spine and burn clear aboard the P-41 Iguana.',
+        location: 'E.S. Racine Bridge & P-41 Iguana Airlock',
+        rangeM: 12,
+        terrainClass: 2,
+        inMediaRes: true,
+        recommendedProcedure: 2,
+        ambient: 'Klaxon pulses and failing reactor coolant pumps',
+        sight: 'Amber emergency strobes reflecting off the black-box housing as bulkheads buckle.',
+        sound: 'Groaning titanium ribs and pirate plasma cutters chewing through the aft hatch.',
+        smell: 'Acrid suit scrubber exhaust as O₂ ticks drop into the red.',
+        readAloud:
+          'The black box is locked into the forward console—and the Racine’s backup batteries are dying. Behind you, plasma sparks spit through the aft bulkhead as the pirate cutter closes in.',
+        airTempC: -20,
+        humidityPct: 0,
+        windKmh: 0,
+        localGravityG: 0.0,
+        atmosphere: 'Depressurizing Hull',
+        radiationIntensity: 2,
+        disclosureClue: 'The flight recorder contains the pirate fleet’s hidden Delta-Warp relay coordinates.',
+        requiredChecks: [
+          { type: 'skill', label: 'Hot-Start P-41 Iguana Shuttle', statOrSkill: 'Piloting', category: 'TECH', adversity: 10 }
+        ],
+        hostiles: []
+      }
+    ]
+  },
+  {
+    id: 'tape-02-zine',
+    title: 'Tape 02: The Andromedian Rose (Mini-Adventure Zine)',
+    subtitle: '20–45 Min Kitchen-Table Cassette Zine • Quito Skyhook Extraction',
+    summary:
+      'Fast-play cassette zine adaptation of The Andromedian Rose. Escort Princess Agina Jerado from the Quito Skyhook vacuum tube ambush through the 100,000-Dit bounty tavern brawl to Docking Bay 7 before Corporate Loyalists lock down the orbital lift.',
+    format: 'mini_zine',
+    isCanon: false,
+    visibility: 'published',
+    zineUrl: '/regulum/adventures/andromedianrose/tape-02-andromedian-rose/',
+    pdfUrl: '/downloads/GENESIS-Tape-02-Andromedian-Rose-Zine.pdf',
+    qrAidUrl: '/play/',
+    o2ClockNote: '18-tick Lockdown Clock until Corporate Loyalists seal Quito Docking Bay 7.',
+    moduleUrl: '/regulum/adventures/andromedianrose/tape-02-andromedian-rose/',
+    image: '/images/Uni-ARoseFlight-thumb.webp',
+    imageAlt: 'The Andromedian Rose luxury yacht for Tape 02 Zine',
+    difficulty: 'Introductory • One-Shot Zine',
+    themeThesis: 'High-velocity urban extraction and corporate espionage under a ticking lockdown clock.',
+    lure: 'A fugitive royal dives into your Quito Skyhook tube car seconds before armed kidnappers open fire.',
+    motivation: 'Keep Princess Agina alive and clear the planetary customs cordon before the Two Moons Joining.',
+    disclosureEpiphany: 'The local syndicate Boss is bankrolling pirate raids to sabotage the royal treaty.',
+    conclusion: 'Breach Docking Bay 7, launch aboard the Andromedian Rose, and jump to Minarus.',
+    scenarios: null,
+    scenes: [
+      {
+        id: 'tape02-act1-tube',
+        title: 'Act I: Quito Skyhook Tube Ambush',
+        purpose: 'Shield Princess Agina and break clear of the Corporate Loyalist hit team.',
+        location: 'Quito Skyhook Vacuum Tube Platform',
+        rangeM: 16,
+        terrainClass: 2,
+        inMediaRes: true,
+        recommendedProcedure: 2,
+        ambient: 'Pneumatic mag-train whine and panicked commuter shouts',
+        sight: 'Shattered glass partitions and three Loyalist gunmen fanning across the concourse.',
+        sound: 'Crackling stun-bolts and screeching platform security shutters.',
+        smell: 'Ozone and hot brake dust.',
+        readAloud:
+          'The vacuum tube doors hiss open and a breathless woman in torn royal silk dives behind your luggage—just as three suited Corporate Loyalists level autolasers down the concourse.',
+        airTempC: 22,
+        humidityPct: 50,
+        windKmh: 5,
+        localGravityG: 1.0,
+        atmosphere: 'Standard Earth Breathable',
+        radiationIntensity: 0,
+        disclosureClue: 'A dropped Loyalist comm-slate bears Docking Bay 7 clearance codes.',
+        requiredChecks: [
+          { type: 'combat', label: 'Repel Platform Hit Team', statOrSkill: 'Combat', procedure: 2 }
+        ],
+        hostiles: [
+          {
+            id: 'tape02-loyalist-1',
+            name: 'Corporate Loyalist Enforcer',
+            role: 'Extraction Squad',
+            npcType: 'type1_static',
+            faction: 'hostile',
+            race: 'Human',
+            weaponId: 'autolaser',
+            armorId: 'armoredVest',
+            alertness: 'Combat',
+            stance: 'standing'
+          }
+        ]
+      },
+      {
+        id: 'tape02-act2-bay7',
+        title: 'Act II: Docking Bay 7 Launch Dash',
+        purpose: 'Override the gantry lockdown and lift off aboard the Andromedian Rose.',
+        location: 'Quito Orbital Port — Docking Bay 7',
+        rangeM: 22,
+        terrainClass: 2,
+        inMediaRes: true,
+        recommendedProcedure: 2,
+        ambient: 'Thruster pre-heat rumble and customs alarm sirens',
+        sight: 'Blast doors descending over the launch pit while security skiffs converge.',
+        sound: 'Roaring pre-ignition turbines and laser bolts ricocheting off the boarding ramp.',
+        smell: 'Kerosene-grade thruster exhaust and hot steel.',
+        readAloud:
+          'The Andromedian Rose sits gleaming on Pad 7 with her ramp halfway up. Overhead, the blast iris begins to grind shut as armored port security rushes the gantry.',
+        airTempC: 26,
+        humidityPct: 45,
+        windKmh: 15,
+        localGravityG: 1.0,
+        atmosphere: 'Standard Earth Breathable',
+        radiationIntensity: 0,
+        disclosureClue: 'The customs transponder was overridden from the Boss’s private penthouse.',
+        requiredChecks: [
+          { type: 'skill', label: 'Override Gantry Blast Iris', statOrSkill: 'Tech', category: 'TECH', adversity: 10 }
+        ],
+        hostiles: []
+      }
+    ]
+  },
+  {
+    id: 'tape-01-digital',
+    title: 'Digital Tape 01: Dead Signal at Sedna (Solo / Co-op)',
+    subtitle: 'Interactive AI-Narrated 1988 CRT Survival Console • Solo + 4-Letter Co-op',
+    summary:
+      'Play Act I free with zero login! Command the E.S. Icarus crew (Eebek, Fenbin, Krane, Human) solo with aiPCs or invite up to 3 friends via a 4-letter ship code. Narrated live by MOTHER with zero-fudge 1:100sd & 1:10sd limb trauma math by theEngine.',
+    format: 'digital_tape',
+    isCanon: false,
+    visibility: 'published',
+    tapeSlug: 'tape-01',
+    o2ClockNote: '24 O₂ ticks / 75 turn hard cap • 3 Acts • Shareable 1988 Dot-Matrix Mission Log',
+    moduleUrl: '/tapes/tape-01',
+    image: '/images/ESIcarus.webp',
+    imageAlt: 'Digital Tape 01: Dead Signal at Sedna interactive CRT console',
+    difficulty: 'Zero-Prep • Solo or Co-op',
+    themeThesis: 'Playable 1988 cassette-futurism survival powered by deterministic Genesis math.',
+    lure: 'E.S. Icarus drops out of Delta-Warp to find L.C.M.S. Condor gutted and E.S. Racine pulsing an SOS.',
+    motivation: 'Keep your 4 specialists alive, conserve 24 O₂ ticks, and extract the Racine black box.',
+    disclosureEpiphany: 'Uncover the pirate salvage ambush and survive Act II & III aboard the derelict hull.',
+    conclusion: 'Escape with the black box to print and share your 1988 Dot-Matrix Crew Obituary / Victory Strip.',
+    scenarios: null,
+    scenes: [
+      {
+        id: 'digital-tape01-launch',
+        title: 'Launch Interactive Digital Tape 01 Console',
+        purpose: 'Open the full-bleed 1988 CRT Console at /tapes/tape-01 for Solo or Drop-In Co-op play.',
+        location: 'E.S. Icarus // Poly Solar Foundation Tape Deck',
+        rangeM: 15,
+        terrainClass: 1,
+        inMediaRes: true,
+        recommendedProcedure: 1,
+        ambient: 'Analog cassette deck clack and low hull drone',
+        sight: 'Amber CRT telemetry readout showing 24/24 O₂ and 4 specialist status bars.',
+        sound: 'Two plastic 10-sided dice rattling before MOTHER prints the outcome.',
+        smell: 'Warm 1988 phosphor and vacuum-sealed bulkhead steel.',
+        readAloud:
+          'Insert Tape 01 into the Poly Solar Foundation Digital Tape Deck to begin Dead Signal at Sedna immediately—solo or with up to 3 drop-in co-op crewmates.',
+        airTempC: 20,
+        humidityPct: 35,
+        windKmh: 0,
+        localGravityG: 1.0,
+        atmosphere: 'Standard Shipboard N2/O2',
+        radiationIntensity: 0,
+        disclosureClue: 'Click Launch Digital Tape Console below to boot straight into /tapes/tape-01.',
+        requiredChecks: [],
+        hostiles: []
       }
     ]
   }

@@ -61,6 +61,18 @@ rules_version = '2';
 //              Adventure Setup, Flight Calculator, Character Life, and Combat Wizard.
 //              Creatable, updatable, and deletable exclusively by Engine Staff / Super Admins.
 //
+// Collection: tapes_catalog/{tapeId}
+// Document ID: Digital Tape cartridge slug or UUID
+// Description: Hybrid Repo + Firestore Digital Tape cartridges catalog (Issue #196).
+//              Readable by all visitors when visibility == 'published', by Engine Staff / Super Admins,
+//              or by the non-anonymous owner (ownerUid == request.auth.uid).
+//              Creatable, updatable, and deletable exclusively by Engine Staff / Super Admins.
+// Fields for tapes_catalog/{tapeId}:
+//   - title: string (required, 1 to 200 characters)
+//   - visibility: string (required, enum in ['draft', 'private', 'pending_review', 'published'])
+//   - tapeCartridge: map (required, Digital Tape cartridge payload)
+//   - ownerUid: string or null (optional, max 128 characters, creator Firebase Auth UID)
+//
 // Collection: tapeSessions/{sessionId}
 // Document ID: server-generated Digital Tapes session ID
 // Description: Server-authoritative Digital Tapes / Cassette-Lite Co-op game sessions.
@@ -680,6 +692,18 @@ service cloud.firestore {
     }
 
     // ===============================================================
+    // Tapes Catalog Domain Validators
+    // ===============================================================
+
+    function isValidTapeCatalogPayload(data) {
+      return hasRequiredFields(['title', 'visibility', 'tapeCartridge']) &&
+        data.title is string && data.title.size() > 0 && data.title.size() <= 200 &&
+        data.visibility is string && data.visibility in ['draft', 'private', 'pending_review', 'published'] &&
+        data.tapeCartridge is map &&
+        (!('ownerUid' in data) || data.ownerUid == null || (data.ownerUid is string && data.ownerUid.size() <= 128));
+    }
+
+    // ===============================================================
     // Default Deny Rule
     // ===============================================================
     match /{document=**} {
@@ -908,6 +932,25 @@ service cloud.firestore {
         isValidSystemCatalogPayload(request.resource.data, domain);
 
       // Only Engine Staff / Super Admins may delete a catalog overlay document
+      allow delete: if isEngineStaff();
+    }
+
+    // ===============================================================
+    // Digital Tapes — Hybrid Catalog (Repo + Firestore Cartridges)
+    // ===============================================================
+    match /tapes_catalog/{tapeId} {
+      // Published cartridges are readable by all visitors;
+      // Engine Staff / Super Admins may read any cartridge;
+      // non-anonymous owners may read their own drafts/private/pending cartridges
+      allow read: if isEngineStaff() ||
+        ('visibility' in resource.data && resource.data.visibility == 'published') ||
+        (isNonAnonymousAuth() && 'ownerUid' in resource.data && resource.data.ownerUid == request.auth.uid);
+
+      // Only Engine Staff / Super Admins may create or update validated tape catalog entries
+      allow create, update: if isEngineStaff() &&
+        isValidTapeCatalogPayload(request.resource.data);
+
+      // Only Engine Staff / Super Admins may delete tape catalog entries
       allow delete: if isEngineStaff();
     }
 

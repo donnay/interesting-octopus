@@ -1,5 +1,11 @@
 const crypto = require("node:crypto");
-const { getTapeCartridge, createInitialTapeSession, resolveTapeTurn, buildCompactSnapshot, computeGeminiCostUsd } = require("../generated/tapeEngineBundle.cjs");
+const { TAPE_CARTRIDGES, getTapeCartridge, createInitialTapeSession, resolveTapeTurn, buildCompactSnapshot, computeGeminiCostUsd } = require("../generated/tapeEngineBundle.cjs");
+
+const BUILTIN_TAPE_ALIASES = {
+  "tape-01": "tape_01_sedna",
+  tape_01_sedna: "tape_01_sedna",
+  "tape-01-sedna": "tape_01_sedna"
+};
 
 const ANONYMOUS_FREE_TURN_CAP_24H = 20;
 const ANONYMOUS_TTL_MS = 24 * 60 * 60 * 1000;
@@ -239,6 +245,69 @@ function createTapeOrchestratorHandlers({
     ]);
   }
 
+  async function resolveTapeCartridge(db, tapeIdOrSlug, decodedUser = null) {
+    const raw = String(tapeIdOrSlug || "tape_01_sedna").trim();
+    const lower = raw.toLowerCase();
+    const builtinKey = BUILTIN_TAPE_ALIASES[lower] || (TAPE_CARTRIDGES && TAPE_CARTRIDGES[raw] ? raw : null);
+    if (builtinKey) {
+      return {
+        cartridge: getTapeCartridge(builtinKey),
+        isCustom: false
+      };
+    }
+
+    const candidates = Array.from(
+      new Set([lower, lower.replace(/_/g, "-"), lower.replace(/-/g, "_")])
+    );
+    let docSnap = null;
+    for (const candidate of candidates) {
+      const snap = await db.collection("tapes_catalog").doc(candidate).get();
+      if (snap.exists) {
+        docSnap = snap;
+        break;
+      }
+    }
+
+    if (!docSnap || !docSnap.exists) {
+      return { error: `Digital Tape "${raw}" was not found.`, status: 404 };
+    }
+
+    const data = docSnap.data() || {};
+    const vis = data.visibility || "draft";
+    const isStaff = isEngineStaffDecoded(decodedUser);
+    const isOwner = Boolean(decodedUser?.uid && data.ownerUid && decodedUser.uid === data.ownerUid);
+
+    if (vis !== "published" && !isStaff && !isOwner) {
+      return { error: "This custom Digital Tape is private or still in draft.", status: 403 };
+    }
+
+    const cart = data.tapeCartridge;
+    if (!cart || typeof cart !== "object" || !cart.nodes || !cart.initialNodeId) {
+      return { error: `Custom Digital Tape "${raw}" has an incomplete cartridge definition.`, status: 500 };
+    }
+
+    return {
+      cartridge: {
+        ...cart,
+        tapeId: cart.tapeId || docSnap.id,
+        slug: data.tapeSlug || docSnap.id
+      },
+      isCustom: true,
+      meta: {
+        slug: data.tapeSlug || docSnap.id,
+        visibility: vis,
+        ownerUid: data.ownerUid || null
+      }
+    };
+  }
+
+  async function hasSolarUplinkEntitlement(db, uid, isAnonymous) {
+    if (!uid || isAnonymous) return false;
+    const entSnap = await db.collection("tapeEntitlements").doc(uid).get();
+    const ent = entSnap.exists ? entSnap.data() : null;
+    return Boolean(ent && ent.active === true && ent.allTapesUnlocked === true);
+  }
+
   async function handleRequest(req, res) {
     // Allow same-origin & genesisrpg.com calls
     res.set("Access-Control-Allow-Origin", req.headers?.origin || "https://genesisrpg.com");
@@ -370,6 +439,60 @@ ${historyRows || '<p style="color:#94a3b8;font-size:13px;">No turn narration ent
         return;
       }
 
+      // 2b. GET /api/tape/catalog — List built-in + published (and staff/owner-visible) custom Digital Tapes
+      if (req.method === "GET" && rawPath.endsWith("/catalog")) {
+        const optionalDecoded = await verifyBearerUser(req);
+        const isStaff = isEngineStaffDecoded(optionalDecoded);
+        const builtIn = getTapeCartridge("tape_01_sedna");
+        const catalog = [
+          {
+            slug: "tape-01",
+            tapeId: builtIn.tapeId,
+            code: builtIn.code,
+            title: builtIn.title,
+            subtitle: builtIn.subtitle,
+            summary:
+              "Drop out of Delta-Warp aboard E.S. Icarus, investigate L.C.M.S. Condor, board E.S. Racine under a 24-tick O₂ clock, and extract the black box.",
+            image: "/images/ESIcarus.webp",
+            maxOxygenTicks: builtIn.maxOxygenTicks,
+            maxTurns: builtIn.maxTurns,
+            isOfficialBuiltIn: true,
+            visibility: "published"
+          }
+        ];
+
+        try {
+          const snap = await db.collection("tapes_catalog").limit(50).get();
+          snap.forEach((doc) => {
+            const d = doc.data() || {};
+            const vis = d.visibility || "draft";
+            const isOwner = Boolean(optionalDecoded?.uid && d.ownerUid === optionalDecoded.uid);
+            if (vis === "published" || isStaff || isOwner) {
+              const c = d.tapeCartridge || {};
+              catalog.push({
+                slug: d.tapeSlug || doc.id,
+                tapeId: c.tapeId || doc.id,
+                code: c.code || "CUSTOM TAPE",
+                title: d.title || c.title || doc.id,
+                subtitle: d.subtitle || c.subtitle || "Custom Community Digital Tape",
+                summary: d.summary || c.openingNarration || "",
+                image: d.image || "/images/ESIcarus.webp",
+                maxOxygenTicks: c.maxOxygenTicks || 24,
+                maxTurns: c.maxTurns || 60,
+                isOfficialBuiltIn: false,
+                visibility: vis,
+                ownerUid: d.ownerUid || null
+              });
+            }
+          });
+        } catch (catalogErr) {
+          console.warn("Unable to read tapes_catalog:", catalogErr?.message || catalogErr);
+        }
+
+        res.status(200).json({ tapes: catalog });
+        return;
+      }
+
       // All POST endpoints require Firebase Auth Bearer Token (Anonymous or Registered)
       const decoded = await verifyBearerUser(req);
       if (!decoded?.uid) {
@@ -383,9 +506,29 @@ ${historyRows || '<p style="color:#94a3b8;font-size:13px;">No turn narration ent
       // 3. POST /api/tape/session — Create new Digital Tape session
       if (req.method === "POST" && rawPath.endsWith("/session")) {
         const tapeId = String(body.tapeId || "tape_01_sedna");
-        const hostSlot = ["eebek", "fenbin", "krane", "human"].includes(body.hostSlot) ? body.hostSlot : "krane";
+        const byokApiKey = String(req.headers?.["x-genesis-gemini-key"] || "").trim();
+        const isByok = byokApiKey.length > 10;
+        const resolved = await resolveTapeCartridge(db, tapeId, decoded);
+        if (resolved.error) {
+          res.status(resolved.status || 404).json({ error: resolved.error });
+          return;
+        }
+        const { cartridge, isCustom } = resolved;
+        const isStaff = isEngineStaffDecoded(decoded);
+        const hasUplink = isCustom && !isStaff && !isByok ? await hasSolarUplinkEntitlement(db, uid, isAnonymous) : false;
+
+        if (isCustom && !isStaff && !isByok && !hasUplink) {
+          res.status(402).json({
+            code: "CUSTOM_TAPE_REQUIRES_BYOK_OR_UPLINK",
+            error:
+              "Custom & Community Digital Tapes require your own BYOK Gemini API key (free) or an active Poly Solar Uplink subscription."
+          });
+          return;
+        }
+
+        const availableSlots = Object.keys(cartridge.crewTemplates || {});
+        const hostSlot = availableSlots.includes(body.hostSlot) ? body.hostSlot : availableSlots[0] || "krane";
         const hostDisplayName = String(body.displayName || decoded.name || (isAnonymous ? "GUEST" : "COMMANDER")).slice(0, 24);
-        const cartridge = getTapeCartridge(tapeId);
         const sessionId = `tape_${crypto.randomBytes(8).toString("hex")}`;
         const now = nowFn();
 
@@ -398,8 +541,8 @@ ${historyRows || '<p style="color:#94a3b8;font-size:13px;">No turn narration ent
           nowIso: now.toISOString()
         });
 
-        // Check staff bypass or existing Stripe entitlement for registered users
-        if (isEngineStaffDecoded(decoded)) {
+        // Custom tapes (already gated by BYOK/Uplink/Staff) unlock all acts automatically
+        if (isCustom || isStaff) {
           session.isUnlockedSideB = true;
         } else if (!isAnonymous) {
           const entSnap = await db.collection("tapeEntitlements").doc(uid).get();
@@ -417,6 +560,7 @@ ${historyRows || '<p style="color:#94a3b8;font-size:13px;">No turn narration ent
         const expiresAtMs = now.getTime() + (isAnonymous ? ANONYMOUS_TTL_MS : REGISTERED_TTL_MS);
         const docData = {
           ...session,
+          isCustomTape: isCustom,
           isAnonymousHost: isAnonymous,
           expiresAtMs,
           expiresAtIso: new Date(expiresAtMs).toISOString()
@@ -702,7 +846,26 @@ ${historyRows || '<p style="color:#94a3b8;font-size:13px;">No turn narration ent
           return;
         }
 
-        const cartridge = getTapeCartridge(session.tapeId);
+        const resolved = await resolveTapeCartridge(db, session.tapeId, decoded);
+        if (resolved.error) {
+          res.status(resolved.status || 404).json({ error: resolved.error });
+          return;
+        }
+        const { cartridge, isCustom } = resolved;
+
+        // Cost protection: Custom/Community Tapes require BYOK, active Solar Uplink, or Engine Staff
+        if (isCustom && !isEngineStaffDecoded(decoded) && !isByok) {
+          const hasUplink = await hasSolarUplinkEntitlement(db, uid, isAnonymous);
+          if (!hasUplink) {
+            res.status(402).json({
+              code: "CUSTOM_TAPE_REQUIRES_BYOK_OR_UPLINK",
+              error:
+                "Custom & Community Digital Tapes require your own BYOK Gemini API key (free) or an active Poly Solar Uplink subscription."
+            });
+            return;
+          }
+        }
+
         const currentNode = cartridge.nodes[session.currentNodeId];
         let totalUsage = { promptTokenCount: 0, cachedContentTokenCount: 0, candidatesTokenCount: 0 };
 

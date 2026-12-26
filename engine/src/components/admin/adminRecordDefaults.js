@@ -1,3 +1,5 @@
+import { buildBlankStandardAdventure } from '../../data/adventureSchema';
+
 export const SPECIES_OPTIONS = [
   { value: 'human', label: 'Human' },
   { value: 'lowkaa', label: 'Low Kaa' },
@@ -92,46 +94,7 @@ export function buildDefaultRecordForDomain(domain, currentUser = null) {
         combatArmorId: null
       };
     case 'adventures':
-      return {
-        id: `custom-adventure-${stamp}`,
-        title: 'New Genesis Adventure',
-        subtitle: 'Custom Caudex Regulum Mission Module',
-        summary: 'Enter a concise briefing summary for Game Masters and Squad leaders.',
-        moduleUrl: '/regulum/adventures/',
-        image: '/images/Genesislogo1.webp',
-        imageAlt: 'Genesis Adventure Banner',
-        difficulty: 'Standard',
-        themeThesis: 'Core dramatic theme of the adventure.',
-        lure: 'Initial hook drawing the squad into action.',
-        motivation: 'Stakes keeping the operatives committed.',
-        disclosureEpiphany: 'Key revelation unlocked mid-operation.',
-        conclusion: 'Climactic resolution conditions.',
-        scenarios: null,
-        scenes: [
-          {
-            id: `scene-1-${stamp}`,
-            title: 'Scene 1: Arrival & Reconnaissance',
-            purpose: 'Establish perimeter and assess local conditions.',
-            location: 'Frontier Outpost',
-            rangeM: 18,
-            terrainClass: 2,
-            inMediaRes: false,
-            recommendedProcedure: 2,
-            ambient: 'Low wind across the landing pad',
-            readAloud: 'Your shuttle settles onto the ferrocrete pad as sensors sweep the ridge.',
-            coachTip: 'Start with a Perception or Recon check before advancing.',
-            airTempC: 18,
-            humidityPct: 45,
-            windKmh: 12,
-            localGravityG: 1.0,
-            atmosphere: 'Standard breathable N2/O2',
-            radiationIntensity: 0,
-            disclosureClue: 'Encrypted transponder beacon log.',
-            requiredChecks: [],
-            hostiles: []
-          }
-        ]
-      };
+      return buildBlankStandardAdventure(currentUser);
     case 'adventure_sessions':
       return {
         id: `adv-session-${stamp}`,

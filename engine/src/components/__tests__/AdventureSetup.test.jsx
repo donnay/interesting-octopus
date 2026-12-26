@@ -91,7 +91,7 @@ describe('AdventureSetup Component (Team -> Adventure -> Scene)', () => {
     expect(screen.getByText(/Scenario 3: Search & Rescue/i)).toBeInTheDocument();
 
     // Switch back to Andromedian Rose
-    fireEvent.click(screen.getByLabelText(/The Andromedian Rose/i));
+    fireEvent.click(screen.getByLabelText(/^The Andromedian Rose/i));
 
     // Next -> Step 3: Select Scene
     fireEvent.click(screen.getByRole('button', { name: /Continue to Step 3: Select Scene/i }));

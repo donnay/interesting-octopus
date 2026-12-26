@@ -80,6 +80,7 @@ export default function AdventureSetup({ onSelectCharacter, onOpenAuth }) {
   const [stepError, setStepError] = useState('');
 
   // Step 2: Adventure + Scenario State
+  const [adventureFormatFilter, setAdventureFormatFilter] = useState('all');
   const [selectedAdventureId, setSelectedAdventureId] = useState(
     () => savedCtx.adventureId || ADVENTURES_CATALOG[0].id
   );
@@ -1002,13 +1003,52 @@ export default function AdventureSetup({ onSelectCharacter, onOpenAuth }) {
           </div>
 
           <fieldset className="space-y-3">
-            <legend className="text-sm font-semibold text-slate-200 mb-2">
-              Choose a Canonical Genesis RPG Adventure Module
-            </legend>
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <legend className="text-sm font-semibold text-slate-200">
+                Choose a Genesis RPG Adventure Module, Mini-Zine, or Solo / Co-op Tape
+              </legend>
+              <div className="flex flex-wrap gap-1.5" role="group" aria-label="Filter adventures by format">
+                {[
+                  { id: 'all', label: 'All' },
+                  { id: 'standard', label: 'Standard Modules' },
+                  { id: 'mini_zine', label: 'Mini-Adventures' },
+                  { id: 'digital_tape', label: 'Solo / Co-op Tapes' }
+                ].map((tab) => (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => setAdventureFormatFilter(tab.id)}
+                    className={`px-2.5 py-1 rounded-lg text-[11px] font-mono font-bold border transition ${
+                      adventureFormatFilter === tab.id
+                        ? 'bg-cyan-500/20 border-cyan-400 text-cyan-200'
+                        : 'bg-slate-950 border-slate-800 text-slate-400 hover:border-slate-600 hover:text-slate-200'
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                ))}
+              </div>
+            </div>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              {effectiveAdventures.map((adv) => {
+              {effectiveAdventures
+                .filter((adv) => {
+                  const vis = adv.visibility || 'published';
+                  if (vis !== 'published' && !user?.email?.toLowerCase().endsWith('@theengine.com') && user?.email?.toLowerCase() !== 'kevindclarke@gmail.com') {
+                    return false;
+                  }
+                  const fmt = adv.format || 'standard';
+                  return adventureFormatFilter === 'all' || fmt === adventureFormatFilter;
+                })
+                .map((adv) => {
                 const radioId = `adv-${adv.id}`;
                 const checked = selectedAdventureId === adv.id;
+                const fmt = adv.format || 'standard';
+                const formatBadge =
+                  fmt === 'digital_tape'
+                    ? { label: 'SOLO / CO-OP TAPE', cls: 'bg-amber-500/20 text-amber-300 border-amber-500/40' }
+                    : fmt === 'mini_zine'
+                    ? { label: 'MINI-ZINE', cls: 'bg-fuchsia-500/20 text-fuchsia-300 border-fuchsia-500/40' }
+                    : { label: 'CANON MODULE', cls: 'bg-cyan-500/15 text-cyan-300 border-cyan-500/35' };
                 return (
                   <div
                     key={adv.id}
@@ -1018,11 +1058,23 @@ export default function AdventureSetup({ onSelectCharacter, onOpenAuth }) {
                         : 'border-slate-800 bg-slate-950/70 hover:border-slate-600'
                     }`}
                   >
-                    <img
-                      src={adv.image}
-                      alt={adv.imageAlt}
-                      className="w-full h-40 object-cover border-b border-slate-800"
-                    />
+                    <div className="relative">
+                      <img
+                        src={adv.image}
+                        alt={adv.imageAlt}
+                        className="w-full h-40 object-cover border-b border-slate-800"
+                      />
+                      <span
+                        className={`absolute top-2.5 left-2.5 px-2 py-0.5 rounded border text-[10px] font-mono font-bold tracking-wider backdrop-blur-sm ${formatBadge.cls}`}
+                      >
+                        {formatBadge.label}
+                      </span>
+                      {adv.visibility && adv.visibility !== 'published' && (
+                        <span className="absolute top-2.5 right-2.5 px-2 py-0.5 rounded border border-rose-500/50 bg-rose-950/85 text-rose-200 text-[10px] font-mono font-bold uppercase">
+                          {adv.visibility}
+                        </span>
+                      )}
+                    </div>
                     <div className="p-4 flex-1 flex flex-col justify-between gap-3">
                       <div className="space-y-2">
                         <div className="flex items-start gap-2.5">
@@ -1047,9 +1099,18 @@ export default function AdventureSetup({ onSelectCharacter, onOpenAuth }) {
                         <p className="text-xs text-slate-300 leading-relaxed">{adv.summary}</p>
                       </div>
 
-                      <div className="pt-2 border-t border-slate-800/80 flex items-center justify-between text-[11px] font-mono text-slate-400">
-                        <span>{adv.scenes.length} Scenes</span>
-                        <span>{adv.difficulty}</span>
+                      <div className="pt-2 border-t border-slate-800/80 flex items-center justify-between gap-2 text-[11px] font-mono text-slate-400">
+                        <span>{(adv.scenes || []).length} Scenes</span>
+                        {fmt === 'digital_tape' ? (
+                          <a
+                            href={`/tapes/${adv.tapeSlug || adv.id}`}
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-[11px] transition"
+                          >
+                            <span>Play Tape &rarr;</span>
+                          </a>
+                        ) : (
+                          <span>{adv.difficulty}</span>
+                        )}
                       </div>
                     </div>
                   </div>

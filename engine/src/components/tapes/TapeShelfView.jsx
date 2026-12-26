@@ -1,13 +1,41 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Disc, Play, Lock, Users, ArrowLeft, Sparkles, ShieldCheck } from 'lucide-react';
 import DigitalTapeConsole from './DigitalTapeConsole';
+import { useAuth } from '../../context/AuthContext';
 
 export default function TapeShelfView({ onOpenAuth, onOpenGeminiKey }) {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
+  const { user } = useAuth();
   const [joinCode, setJoinCode] = useState('');
   const [joinWarning, setJoinWarning] = useState('');
+  const [customTapes, setCustomTapes] = useState([]);
+
+  useEffect(() => {
+    let active = true;
+    const loadCatalog = async () => {
+      try {
+        const headers = {};
+        if (user && typeof user.getIdToken === 'function') {
+          const tok = await user.getIdToken().catch(() => '');
+          if (tok) headers.Authorization = `Bearer ${tok}`;
+        }
+        const res = await fetch('/api/tape/catalog', { headers });
+        if (!res.ok) return;
+        const json = await res.json();
+        if (active && Array.isArray(json?.tapes)) {
+          setCustomTapes(json.tapes.filter((t) => !t.isOfficialBuiltIn));
+        }
+      } catch {
+        // Ignore offline/local dev fetch errors
+      }
+    };
+    loadCatalog();
+    return () => {
+      active = false;
+    };
+  }, [user]);
 
   // If someone landed on /tapes?join=ICRS directly, boot straight into the console
   const directJoin = (searchParams.get('join') || '').trim().toUpperCase();
@@ -183,6 +211,52 @@ export default function TapeShelfView({ onOpenAuth, onOpenGeminiKey }) {
               </div>
             </div>
           </article>
+
+          {/* DYNAMIC CUSTOM / COMMUNITY TAPES FROM FIRESTORE */}
+          {customTapes.map((tape) => (
+            <article
+              key={tape.slug}
+              className="rounded-2xl border border-cyan-500/50 bg-slate-950 overflow-hidden shadow-xl flex flex-col"
+            >
+              <div className="relative h-44 bg-slate-900 overflow-hidden border-b border-cyan-500/30">
+                <img
+                  src={tape.image || '/images/ESIcarus.webp'}
+                  alt={tape.title}
+                  className="w-full h-full object-cover opacity-80"
+                />
+                <div className="absolute top-3 left-3 px-2.5 py-1 rounded bg-cyan-500 text-slate-950 font-black text-[10px] uppercase tracking-wider">
+                  CUSTOM TAPE • BYOK OR UPLINK
+                </div>
+                {tape.visibility && tape.visibility !== 'published' && (
+                  <div className="absolute top-3 right-3 px-2 py-0.5 rounded bg-rose-950/90 border border-rose-500/60 text-rose-200 font-bold text-[10px] uppercase">
+                    {tape.visibility}
+                  </div>
+                )}
+                <div className="absolute bottom-3 left-3 right-3 bg-slate-950/85 backdrop-blur px-3 py-1.5 rounded border border-cyan-500/40">
+                  <div className="text-[10px] text-cyan-300 font-bold">
+                    {tape.code || 'CUSTOM TAPE'} // {tape.maxOxygenTicks || 24} O₂ TICKS
+                  </div>
+                  <div className="text-base font-black text-amber-200">{tape.title}</div>
+                </div>
+              </div>
+              <div className="p-5 flex-1 flex flex-col justify-between gap-4">
+                <p className="text-xs text-slate-300 leading-relaxed line-clamp-4">{tape.summary}</p>
+                <div className="space-y-2">
+                  <button
+                    type="button"
+                    onClick={() => navigate(`/tapes/${tape.slug}`)}
+                    className="w-full py-3 px-4 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-black text-xs uppercase tracking-widest inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                  >
+                    <Play className="w-4 h-4 fill-current" aria-hidden="true" />
+                    INSERT {tape.code || 'TAPE'} — LAUNCH CONSOLE
+                  </button>
+                  <div className="text-[10px] text-center text-slate-400">
+                    Play free with your own BYOK Gemini key or an active Poly Solar Uplink Pass
+                  </div>
+                </div>
+              </div>
+            </article>
+          ))}
         </section>
 
         {/* Drop-In Co-op Join Strip */}

@@ -31,6 +31,9 @@ import {
 import { SHOPPING_CATEGORY_GROUPS } from '../data/shoppingCatalogMeta';
 import { RACE_VISUAL_PROFILES } from '../data/raceVisuals';
 import AdminRecordModal, { buildDefaultRecordForDomain } from './AdminRecordModal';
+import { validateAdventureRecord, slugifyAdventureId } from '../data/adventureSchema';
+import { db } from '../firebase';
+import { doc, setDoc, deleteDoc, serverTimestamp } from 'firebase/firestore';
 import AdminExportImportTab from './admin/AdminExportImportTab';
 import AdminStarsTab from './admin/AdminStarsTab';
 import AdminReferenceTab from './admin/AdminReferenceTab';
@@ -276,7 +279,38 @@ export default function AdminDashboard({ onSelectCharacter, onOpenAuth }) {
       await loadAdminOverview();
       notifyAction(`Saved user profile "${payload.displayName || payload.uid}".`);
     } else if (CATALOG_DOMAIN_META[domain]) {
+      if (domain === 'adventures') {
+        const check = validateAdventureRecord(payload);
+        if (!check.valid) {
+          throw new Error(`Validation failed: ${check.errors[0]}`);
+        }
+      }
       const saved = await saveCatalogItemOverride(domain, payload, user);
+      if (domain === 'adventures' && payload.format === 'digital_tape' && payload.tapeCartridge && db) {
+        const slug = slugifyAdventureId(payload.tapeSlug || payload.id || payload.title);
+        await setDoc(
+          doc(db, 'tapes_catalog', slug),
+          {
+            id: slug,
+            tapeSlug: slug,
+            title: payload.title,
+            subtitle: payload.subtitle || '',
+            summary: payload.summary || '',
+            image: payload.image || '/images/ESIcarus.webp',
+            visibility: payload.visibility || 'draft',
+            isCanon: Boolean(payload.isCanon),
+            ownerUid: payload.ownerUid || user?.uid || '',
+            ownerEmail: payload.ownerEmail || user?.email || '',
+            tapeCartridge: {
+              ...payload.tapeCartridge,
+              tapeId: payload.tapeCartridge.tapeId || slug.replace(/-/g, '_'),
+              slug
+            },
+            updatedAt: serverTimestamp()
+          },
+          { merge: true }
+        );
+      }
       await refreshOverlaysOnly();
       notifyAction(
         `Saved ${CATALOG_DOMAIN_META[domain].shortLabel} override "${
@@ -288,6 +322,10 @@ export default function AdminDashboard({ onSelectCharacter, onOpenAuth }) {
 
   const handleHideCatalogRow = async (domain, row) => {
     await hideOrDeleteCatalogItem(domain, row.id, { hardDeleteCustom: !row.isCanon, user });
+    if (domain === 'adventures' && !row.isCanon && row.format === 'digital_tape' && db) {
+      const slug = slugifyAdventureId(row.tapeSlug || row.id);
+      await deleteDoc(doc(db, 'tapes_catalog', slug)).catch(() => {});
+    }
     await refreshOverlaysOnly();
     notifyAction(
       row.isCanon
@@ -1935,6 +1973,7 @@ export default function AdminDashboard({ onSelectCharacter, onOpenAuth }) {
         domainLabel={modalConfig.domainLabel}
         initialRecord={modalConfig.initialRecord}
         isCreate={modalConfig.isCreate}
+        currentUser={user}
         onClose={() => setModalConfig((prev) => ({ ...prev, isOpen: false }))}
         onSave={handleSaveModalRecord}
       />

@@ -673,3 +673,167 @@ test("getAdminUsageMetrics enforces staff auth, aggregates Cloud Monitoring metr
   assert.ok(overage.breakdown.agentAndFunctionsUsd > 0.8);
   assert.ok(overage.totalEstimatedUsd > 1.7);
 });
+
+test("tapeOrchestrator: Hybrid Firestore custom tapes enforce visibility & BYOK/Uplink cost guard", async () => {
+  const { createTapeOrchestratorHandlers } = require("../src/tapeOrchestrator");
+
+  const store = {
+    tapes_catalog: {
+      "tape-03-europa": {
+        id: "tape-03-europa",
+        tapeSlug: "tape-03-europa",
+        title: "Europa Drift",
+        subtitle: "Custom Community Cartridge",
+        summary: "Survive an orbital mining rig failure above Europa.",
+        visibility: "published",
+        ownerUid: "author-1",
+        tapeCartridge: {
+          tapeId: "tape_03_europa",
+          slug: "tape-03-europa",
+          code: "TAPE 03",
+          title: "EUROPA DRIFT",
+          subtitle: "Custom Cartridge",
+          initialNodeId: "act1_open",
+          maxOxygenTicks: 20,
+          maxTurns: 40,
+          openingNarration: "Ice dust pelts the hull.",
+          cachedSystemLore: "You are MOTHER.",
+          crewTemplates: {
+            krane: {
+              slotId: "krane",
+              species: "Krane",
+              role: "Breacher",
+              callsign: "SEC. KRANE",
+              portraitUrl: "/images/Krane_grey.webp",
+              alienEdgeName: "Shield",
+              alienEdgeSummary: "Blocks one hit.",
+              agenda: "Survive",
+              skills: { tech: 50, orbital: 50, sensors: 50, stealth: 50, aim: 70, brawl: 70, zerog: 60, piloting: 50, medicine: 50, nerve: 70 },
+              inventory: ["Vacc Suit"]
+            }
+          },
+          nodes: {
+            act1_open: {
+              nodeId: "act1_open",
+              act: 1,
+              locationLabel: "RIG BRIDGE",
+              objectiveBrief: "Restore power.",
+              hazards: [],
+              enemies: [],
+              defaultActions: [
+                { id: "a1", label: "Scan", actorSlot: "krane", skillKey: "sensors", situationalMod: 0, requiredLimbs: ["head"], oxygenCost: 1 }
+              ],
+              exitTriggers: []
+            }
+          }
+        }
+      },
+      "tape-secret-draft": {
+        id: "tape-secret-draft",
+        tapeSlug: "tape-secret-draft",
+        title: "Secret Draft",
+        visibility: "draft",
+        ownerUid: "author-1",
+        tapeCartridge: { tapeId: "tape_secret_draft", initialNodeId: "n1", nodes: { n1: { nodeId: "n1", act: 1, defaultActions: [], exitTriggers: [] } }, crewTemplates: {} }
+      }
+    },
+    tapeSessions: {},
+    tapeJoinCodes: {},
+    tapeEntitlements: {},
+    adminMetrics: {}
+  };
+
+  const mockAdmin = {
+    auth: () => ({
+      verifyIdToken: async (tok) => {
+        if (tok === "anon-token") return { uid: "anon-1", firebase: { sign_in_provider: "anonymous" } };
+        if (tok === "staff-token") return { uid: "staff-1", email: "kevin@theengine.com", email_verified: true, firebase: { sign_in_provider: "google.com" } };
+        return null;
+      }
+    }),
+    firestore: Object.assign(
+      () => ({
+        collection: (col) => ({
+          doc: (id) => ({
+            get: async () => ({
+              exists: Boolean(store[col]?.[id]),
+              id,
+              data: () => store[col]?.[id]
+            }),
+            set: async (data) => {
+              store[col] = store[col] || {};
+              store[col][id] = { ...(store[col][id] || {}), ...data };
+            }
+          }),
+          limit: () => ({
+            get: async () => {
+              const entries = Object.entries(store[col] || {});
+              return {
+                forEach: (fn) => entries.forEach(([id, d]) => fn({ id, data: () => d }))
+              };
+            }
+          })
+        })
+      }),
+      { FieldValue: { increment: (n) => n, serverTimestamp: () => "TS" } }
+    )
+  };
+
+  const { handleRequest } = createTapeOrchestratorHandlers({ admin: mockAdmin });
+  const call = async (method, path, headers = {}, body = {}) => {
+    let statusCode = 200;
+    let jsonBody = null;
+    const res = {
+      set: () => {},
+      status: (c) => {
+        statusCode = c;
+        return res;
+      },
+      json: (j) => {
+        jsonBody = j;
+      },
+      send: (s) => {
+        jsonBody = s;
+      }
+    };
+    await handleRequest({ method, path, headers, body }, res);
+    return { statusCode, jsonBody };
+  };
+
+  // 1. Public GET /api/tape/catalog returns built-in Tape 01 + published custom tape, hiding drafts
+  const catPublic = await call("GET", "/api/tape/catalog");
+  assert.equal(catPublic.statusCode, 200);
+  assert.equal(catPublic.jsonBody.tapes.some((t) => t.slug === "tape-01"), true);
+  assert.equal(catPublic.jsonBody.tapes.some((t) => t.slug === "tape-03-europa"), true);
+  assert.equal(catPublic.jsonBody.tapes.some((t) => t.slug === "tape-secret-draft"), false);
+
+  // 2. Anonymous user without BYOK or Uplink gets 402 CUSTOM_TAPE_REQUIRES_BYOK_OR_UPLINK
+  const blocked = await call(
+    "POST",
+    "/api/tape/session",
+    { authorization: "Bearer anon-token" },
+    { tapeId: "tape-03-europa" }
+  );
+  assert.equal(blocked.statusCode, 402);
+  assert.equal(blocked.jsonBody.code, "CUSTOM_TAPE_REQUIRES_BYOK_OR_UPLINK");
+
+  // 3. Anonymous user WITH BYOK key can launch custom tape cleanly
+  const allowedByok = await call(
+    "POST",
+    "/api/tape/session",
+    { authorization: "Bearer anon-token", "x-genesis-gemini-key": "AIzaSyFakeTestKey12345" },
+    { tapeId: "tape-03-europa" }
+  );
+  assert.equal(allowedByok.statusCode, 200);
+  assert.equal(allowedByok.jsonBody.session.tapeId, "tape_03_europa");
+  assert.equal(allowedByok.jsonBody.session.isCustomTape, true);
+
+  // 4. Non-staff cannot access draft custom tape (403)
+  const draftBlocked = await call(
+    "POST",
+    "/api/tape/session",
+    { authorization: "Bearer anon-token", "x-genesis-gemini-key": "AIzaSyFakeTestKey12345" },
+    { tapeId: "tape-secret-draft" }
+  );
+  assert.equal(draftBlocked.statusCode, 403);
+});

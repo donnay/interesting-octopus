@@ -6,6 +6,7 @@ import {
   DOCTRINE_OPTIONS,
   buildDefaultRecordForDomain
 } from './admin/adminRecordDefaults';
+import AdminAdventureEditor from './admin/AdminAdventureEditor';
 
 export { buildDefaultRecordForDomain };
 
@@ -15,6 +16,7 @@ export default function AdminRecordModal({
   domainLabel,
   initialRecord,
   isCreate = false,
+  currentUser = null,
   onClose,
   onSave
 }) {
@@ -65,6 +67,12 @@ export default function AdminRecordModal({
   }, [isOpen]);
 
   if (!isOpen) return null;
+
+  const replaceDraft = (nextRecord) => {
+    setDraft(nextRecord);
+    setRawJson(JSON.stringify(nextRecord, null, 2));
+    setJsonError('');
+  };
 
   const updateField = (key, value) => {
     setDraft((prev) => {
@@ -149,7 +157,9 @@ export default function AdminRecordModal({
       ref={dialogRef}
       aria-labelledby={titleId}
       onClose={onClose}
-      className="w-[min(860px,calc(100vw-24px))] max-h-[90vh] bg-[#0b0f19] text-slate-100 border border-cyan-500/40 rounded-2xl p-0 shadow-2xl overflow-hidden"
+      className={`${
+        domain === 'adventures' ? 'w-[min(1040px,calc(100vw-24px))]' : 'w-[min(860px,calc(100vw-24px))]'
+      } max-h-[90vh] bg-[#0b0f19] text-slate-100 border border-cyan-500/40 rounded-2xl p-0 shadow-2xl overflow-hidden`}
     >
       <form onSubmit={handleSubmit} className="flex flex-col max-h-[90vh]">
         {/* Modal Header (level-1 heading per modern-web-guidance dialog spec) */}
@@ -632,85 +642,17 @@ export default function AdminRecordModal({
                 </>
               )}
 
-              {/* ADVENTURE TEMPLATES FORM */}
+              {/* ADVENTURE TEMPLATES FORM (Unified 3-Format Editor — #196) */}
               {domain === 'adventures' && (
-                <>
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    <div>
-                      <label className={labelCls}>Module ID</label>
-                      <input
-                        type="text"
-                        value={draft.id || ''}
-                        disabled={!isCreate}
-                        onChange={(e) => updateField('id', e.target.value)}
-                        className={`${inputCls} disabled:opacity-60`}
-                      />
-                    </div>
-                    <div className="sm:col-span-2">
-                      <label className={labelCls}>Adventure Title *</label>
-                      <input
-                        type="text"
-                        required
-                        autoFocus
-                        value={draft.title || ''}
-                        onChange={(e) => updateField('title', e.target.value)}
-                        className={inputCls}
-                      />
-                    </div>
-                  </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
-                      <label className={labelCls}>Subtitle</label>
-                      <input
-                        type="text"
-                        value={draft.subtitle || ''}
-                        onChange={(e) => updateField('subtitle', e.target.value)}
-                        className={inputCls}
-                      />
-                    </div>
-                    <div>
-                      <label className={labelCls}>Difficulty</label>
-                      <input
-                        type="text"
-                        value={draft.difficulty || ''}
-                        onChange={(e) => updateField('difficulty', e.target.value)}
-                        className={inputCls}
-                      />
-                    </div>
-                  </div>
-                  <div>
-                    <label className={labelCls}>Summary</label>
-                    <textarea
-                      rows={2}
-                      value={draft.summary || ''}
-                      onChange={(e) => updateField('summary', e.target.value)}
-                      className={inputCls}
-                    />
-                  </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
-                      <label className={labelCls}>Theme / Thesis</label>
-                      <textarea
-                        rows={2}
-                        value={draft.themeThesis || ''}
-                        onChange={(e) => updateField('themeThesis', e.target.value)}
-                        className={inputCls}
-                      />
-                    </div>
-                    <div>
-                      <label className={labelCls}>Lure (Initial Hook)</label>
-                      <textarea
-                        rows={2}
-                        value={draft.lure || ''}
-                        onChange={(e) => updateField('lure', e.target.value)}
-                        className={inputCls}
-                      />
-                    </div>
-                  </div>
-                  <p className="text-[11px] font-mono text-cyan-300">
-                    Scenes ({Array.isArray(draft.scenes) ? draft.scenes.length : 0}) &amp; Hostile NPC specs can be edited in full under the &quot;Advanced Raw JSON&quot; tab.
-                  </p>
-                </>
+                <AdminAdventureEditor
+                  draft={draft}
+                  isCreate={isCreate}
+                  currentUser={currentUser}
+                  onReplaceDraft={replaceDraft}
+                  onUpdateField={updateField}
+                  inputCls={inputCls}
+                  labelCls={labelCls}
+                />
               )}
 
               {/* CLOUD ADVENTURE SESSIONS FORM */}
