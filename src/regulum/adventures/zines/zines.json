@@ -1,3 +1,4 @@
 {
-  "templateEngineOverride": "md"
+  "templateEngineOverride": "md",
+  "hideCanonPrintBtn": true
 }
