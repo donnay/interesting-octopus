@@ -133,8 +133,7 @@ export async function generateGeminiNanoBananaPortrait(prompt, customApiKey = nu
 
 export const CHARACTER_LIFE_NARRATION_MODELS = [
   'gemini-3.5-flash-lite',
-  'gemini-2.5-flash-lite',
-  'gemini-2.5-flash'
+  'gemini-3-flash-preview'
 ];
 
 function extractReadableGeminiErrorMessage(err) {

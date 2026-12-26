@@ -12,7 +12,7 @@ import {
   TAPE_SKILL_KEYS
 } from '../data/adventureSchema';
 
-const DRAFT_MODEL = 'gemini-2.5-flash';
+const DRAFT_MODEL = 'gemini-3.5-flash-lite';
 
 export async function generateAdventureDraftWithByok({
   format = 'standard',
