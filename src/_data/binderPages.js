@@ -31,6 +31,13 @@ const BINDER_PAGES = [
   { path: "/regulum/adventures/andromedianrose/tape-02-andromedian-rose/", url: "/regulum/adventures/andromedianrose/tape-02-andromedian-rose/", title: "Tape 02: The Andromedian Rose Zine", book: "Caudex Regulum" },
   { path: "/regulum/adventures/sednarendezvous/", url: "/regulum/adventures/sednarendezvous/", title: "Sedna Rendezvous", book: "Caudex Regulum" },
   { path: "/regulum/adventures/sednarendezvous/tape-01-dead-signal/", url: "/regulum/adventures/sednarendezvous/tape-01-dead-signal/", title: "Tape 01: Dead Signal at Sedna Zine", book: "Caudex Regulum" },
+  { path: "/regulum/adventures/zines/", url: "/regulum/adventures/zines/", title: "Free Zines (Issues 01–06)", book: "Caudex Regulum" },
+  { path: "/regulum/adventures/zines/dead-signal-at-sedna/", url: "/regulum/adventures/zines/dead-signal-at-sedna/", title: "Zine 01: Dead Signal at Sedna", book: "Caudex Regulum" },
+  { path: "/regulum/adventures/zines/the-andromedian-rose/", url: "/regulum/adventures/zines/the-andromedian-rose/", title: "Zine 02: The Andromedian Rose", book: "Caudex Regulum" },
+  { path: "/regulum/adventures/zines/cold-signal-at-danderon-5/", url: "/regulum/adventures/zines/cold-signal-at-danderon-5/", title: "Zine 03: Cold Signal at Danderon 5", book: "Caudex Regulum" },
+  { path: "/regulum/adventures/zines/claim-jump-at-milmoth/", url: "/regulum/adventures/zines/claim-jump-at-milmoth/", title: "Zine 04: Claim Jump at Milmoth", book: "Caudex Regulum" },
+  { path: "/regulum/adventures/zines/red-moons-of-carakuss/", url: "/regulum/adventures/zines/red-moons-of-carakuss/", title: "Zine 05: Red Moons of Carakuss", book: "Caudex Regulum" },
+  { path: "/regulum/adventures/zines/siege-at-berland-sea/", url: "/regulum/adventures/zines/siege-at-berland-sea/", title: "Zine 06: Siege at Berland Sea", book: "Caudex Regulum" },
 
   // Caudex Centia (34 pages)
   { path: "/centia/", url: "/centia/", title: "Introduction", book: "Caudex Centia" },

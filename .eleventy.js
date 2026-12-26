@@ -50,6 +50,15 @@ module.exports = function(eleventyConfig) {
   eleventyConfig.addPassthroughCopy({ "src/sw.js": "sw.js" });
   eleventyConfig.addPassthroughCopy({ "src/.well-known": ".well-known" });
 
+  // Support {#custom_id} anchor syntax in Markdown headings (e.g. ## Title {#my_id})
+  eleventyConfig.addTransform("headingIds", function(content, outputPath) {
+    if (!outputPath || !outputPath.endsWith(".html")) return content;
+    return content.replace(/<h([1-6])([^>]*)>([\s\S]*?)\s*\{#([A-Za-z0-9_-]+)\}\s*<\/h\1>/g, (full, level, attrs, inner, id) => {
+      if (/\bid\s*=/i.test(attrs)) return `<h${level}${attrs}>${inner}</h${level}>`;
+      return `<h${level}${attrs} id="${id}">${inner}</h${level}>`;
+    });
+  });
+
   // Automatically add loading="lazy" and decoding="async" to below-the-fold images
   eleventyConfig.addTransform("lazyImages", function(content, outputPath) {
     if (!outputPath || !outputPath.endsWith(".html")) return content;

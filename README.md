@@ -27,7 +27,7 @@
 - [Tech Stack & Architecture](#tech-stack--architecture)
 - [Local Development, Testing & Deployment](#local-development-testing--deployment)
 - [Security, Authentication & Privacy](#security-authentication--privacy)
-- [Changelog Summary (`v1.0.0` – `v1.47.0`)](#changelog-summary-v100--v1470)
+- [Changelog Summary (`v1.0.0` – `v1.48.0`)](#changelog-summary-v100--v1480)
 - [Contributing & Issue Tracking](#contributing--issue-tracking)
 - [Copyright & Dual License](#copyright--dual-license)
 
@@ -43,7 +43,9 @@ Genesis is organized into four interconnected books ("caudex") unified under `ht
 | **Caudex Centia** | [genesisrpg.com/centia](https://genesisrpg.com/centia/) | The Book of Knowledge: 11 player species with anatomical reference plates, PSF branch seals, economics & 605 equipment items, technology, and the 55-system 3D Star Catalog. |
 | **Caudex Universum** | [genesisrpg.com/universum](https://genesisrpg.com/universum/) | The Book of Stories: canonical sci-fi short fiction and historical vignettes cross-linked directly to interactive operative dossiers and combat scenarios. |
 | **Caudex Machina (`theEngine`)** | [genesisrpg.com/machina](https://genesisrpg.com/machina/) | Interactive React SPA suite with Just-in-Time Tutorial & Guided Tour (`? Tour`): Character Generator, Manual Character Creator (`/machina/manual`), Outfitter & Shop, Adventure Setup, Character Life, 5-Step Combat Wizard, Flight Calculator, Universe Personalities, Squads (`pc` & `aiPC`), Floating Dice Tray, and Admin Console. |
-| **QR Tabletop Aids (Non-Canon)** | [`/play/`](https://genesisrpg.com/play/) & [`/uplink/`](https://genesisrpg.com/uplink/) | Offline-ready, mobile-first cassette mini-adventure companion aids (*MOTHER OS v3.88 QR Dice Deck* & *New Player Uplink*) paired with the non-canon Tape 01 & Tape 02 zines under *Caudex Regulum → Adventures*. |
+| **Digital Survival Tapes** | [genesisrpg.com/tapes](https://genesisrpg.com/tapes) | 1988 CRT solo & 4-player drop-in Co-op survival console powered by deterministic `theEngine` `1:100sd` math, live Gemini **MOTHER** narration, `MathAudit` telemetry, and Stripe Poly Solar Uplink billing. |
+| **Free Zines (Issues 01–06)** | [`/regulum/adventures/zines/`](https://genesisrpg.com/regulum/adventures/zines/) | Six standalone 2.5-hour printable 4-page US Letter tabletop zines (*Dead Signal at Sedna* through *Siege at Berland Sea*) with downloadable PDFs under `/downloads/zines/` and zero rulebooks required. |
+| **QR Tabletop Aids (Non-Canon)** | [`/play/`](https://genesisrpg.com/play/) & [`/uplink/`](https://genesisrpg.com/uplink/) | Offline-ready, mobile-first cassette mini-adventure companion aids (*MOTHER OS v3.88 QR Dice Deck* & *New Player Uplink*) paired with the cassette zines under *Caudex Regulum → Adventures*. |
 | **Public MCP Endpoint** | [genesisrpg.com/mcp](https://genesisrpg.com/mcp) | Zero-auth Streamable HTTP MCP endpoint running the *Carakuss Dawn* combat showcase with HMAC-signed stateless `stateToken` continuity (`com.genesisrpg/the-engine`). Guide at [`/regulum/about/mcp/`](https://genesisrpg.com/regulum/about/mcp/). |
 | **Print & LLM Indexes** | [`/downloads/Genesis-RPG-Original-Rulebook.pdf`](https://genesisrpg.com/downloads/Genesis-RPG-Original-Rulebook.pdf) | Print-ready 1988 two-column Original Canon Rulebook PDF (`18 MB`), plus machine-readable [`/llms.txt`](https://genesisrpg.com/llms.txt), [`/llms-full.txt`](https://genesisrpg.com/llms-full.txt), and [`/search-index.json`](https://genesisrpg.com/search-index.json). |
 
@@ -164,6 +166,9 @@ npm test
 
 # Run Playwright cross-browser & mobile Safari E2E tests against public/
 npm run test:e2e
+
+# Run isolated 7-scenario Digital Tapes Solo & 4-player Co-op E2E suite
+npm run test:e2e:tapes
 ```
 
 ### 4. CI/CD & Remotes
@@ -181,9 +186,14 @@ npm run test:e2e
 
 ---
 
-## Changelog Summary (`v1.0.0` – `v1.47.0`)
+## Changelog Summary (`v1.0.0` – `v1.48.0`)
 
-Currently at **v1.47.0** (2026-12-07). See [CHANGELOG.md](./CHANGELOG.md) for file-by-file details across every release.
+Currently at **v1.48.0** (2026-12-26). See [CHANGELOG.md](./CHANGELOG.md) for file-by-file details across every release.
+
+- **`v1.48.0` (2026-12-26) — Digital Survival Tapes (`/tapes`), Free Tabletop Zines (Issues 01–06), Unified Adventures CRUD, Universal `mathAudit`, & SEO/Mobile Polish:**
+  - Published the **Free Zines (Issues 01–06)** archive at [`/regulum/adventures/zines/`](https://genesisrpg.com/regulum/adventures/zines/) with 6 standalone 2.5-hour printable 4-page US Letter PDFs (`/downloads/zines/`), sidebar & breadcrumb integration, and Markdown `{#id}` heading anchors.
+  - Launched **Digital Survival Tapes (`/tapes`, `/tapes/tape-01`)** with deterministic `theEngine` `1:100sd`/`1:10sd` combat & trauma math, live Gemini **MOTHER** narration, 4-player drop-in Co-op via 4-letter ship codes, Stripe Checkout/Billing Portal, and an isolated 7-scenario Playwright E2E suite (`npm run test:e2e:tapes`) wired into GitLab CI (`#200`, `#201`).
+  - Shipped the **Unified 3-Format Admin Adventures & Digital Tapes CRUD** (`#196`) with BYOK Gemini drafting (`gemini-3.5-flash-lite`) & Export-for-Repo packs, **Universal `mathAudit` Telemetry** across MCP tools & `/machina/`, **Feature Updates & Tool Guides Hub** (`/regulum/about/updates/`, `#195`), **Admin Firebase Usage & Blaze Cost Widget**, expanded **Writers' Guide to Genesis**, bespoke *Caudex Universum* story illustrations, mobile bottom nav + offline rulebook SW caching, Mailgun squad invites, print/iOS PWA polish, and **GSC SEO & Indexing Cleanup** (`#199`).
 
 - **`v1.47.0` (2026-12-07) — Just-in-Time Machina Tutorial, 1988 Two-Column Canon PDF, Cassette Mini-Adventures & QR Aids, and Performance/Security Hardening:**
   - Shipped the **Just-in-Time Caudex Machina Tutorial & Guided Tour** (`MachinaTutorial`) with first-visit Welcome Modal, non-blocking bottom-right coach cards across all 12 tools, **`? Tour`** Hub, and zero-PII GA4 telemetry (`tutorial_begin`, `tutorial_complete`, `machina_tutorial_step`).

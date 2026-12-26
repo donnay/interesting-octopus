@@ -6,7 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+## [1.48.0] - 2026-12-26
+
 ### Added
+- **Free Tabletop Zines Archive (Issues 01–06)** (`src/regulum/adventures/zines/`, `src/assets/downloads/zines/`, `src/regulum/adventures/index.html`, `src/_includes/partials/regulum-sidebar.njk`, `src/_includes/layouts/regulum.njk`, `src/_data/binderPages.js`, `.eleventy.js`):
+  - Published the new **Free Zines (Issues 01–06)** index (`/regulum/adventures/zines/`) and all 6 standalone 2.5-hour printable US Letter zines (*Dead Signal at Sedna*, *The Andromedian Rose*, *Cold Signal at Danderon 5*, *Claim Jump at Milmoth*, *Red Moons of Carakuss*, and *Siege at Berland Sea*) alongside their 6 downloadable 4-page PDFs under `/downloads/zines/`.
+  - Added prominent **Free Zines (Issues 01–06)** callout & catalog links on `/regulum/adventures/`, wired the full submenu into `regulum-sidebar.njk` and `binderPages.js` (breadcrumbs + prev/next binder pager), wired `pdf_download` into `layouts/regulum.njk`'s top-right PDF button, and added a `{#id}` Markdown heading-anchor transform in `.eleventy.js`.
 - **Digital Tapes Solo & 4-Player Co-op Playwright E2E Suite & GitLab CI Integration (#200, #201)** (`e2e/tapes-coop.spec.js`, `scripts/tapes-e2e-server.cjs`, `playwright.tapes.config.js`, `docs/TAPES_E2E_TESTING.md`, `package.json`, `.gitlab-ci.yml`, `engine/src/components/tapes/DigitalTapeConsole.jsx`):
   - Added an isolated local/CI E2E harness (`npm run test:e2e:tapes`) running the real `tapeOrchestrator.js` + `theEngine` deterministic `1:100sd`/`1:10sd` engine over in-memory Firestore and live SSE push (zero production Firebase or Gemini API calls), covering all 7 critical journeys (Solo Act I free, Host 4-letter ship code, 4-player Co-op real-time sync across isolated `BrowserContext`s, 5th-player capacity cap, invalid code handling, mid-session guest reload reconnect, and Side B gate + Function-call hygiene).
   - Fixed mid-session reload reconnect in `DigitalTapeConsole.jsx` via per-tab `sessionStorage` ship persistence so manual-code and `?join=` guests reconnect cleanly without duplicating slots or spawning stray sessions.
@@ -1588,7 +1593,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **Firebase Deployment**: Initial setup and deployment to Firebase Hosting.
 - **Multi-Remote Support**: Configured concurrent synchronization with GitHub and GitLab.
 
-[unreleased]: https://gitlab.com/theengine-public/interesting-octopus/-/compare/v1.47.0...HEAD
+[unreleased]: https://gitlab.com/theengine-public/interesting-octopus/-/compare/v1.48.0...HEAD
+[1.48.0]: https://gitlab.com/theengine-public/interesting-octopus/-/compare/v1.47.0...v1.48.0
 [1.47.0]: https://gitlab.com/theengine-public/interesting-octopus/-/compare/v1.46.0...v1.47.0
 [1.46.0]: https://gitlab.com/theengine-public/interesting-octopus/-/compare/v1.42.0...v1.46.0
 [1.41.3]: https://gitlab.com/theengine-public/interesting-octopus/-/compare/v1.41.2...v1.41.3
