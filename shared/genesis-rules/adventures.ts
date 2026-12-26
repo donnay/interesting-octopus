@@ -247,6 +247,9 @@ export interface AdventureSceneDefinition {
   inMediaRes: boolean;
   recommendedProcedure: 1 | 2 | 3;
   ambient: string;
+  sight?: string;
+  sound?: string;
+  smell?: string;
   readAloud: string;
   coachTip?: string;
   airTempC: number;
