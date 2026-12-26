@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+### Changed
+- **Standardized Zine vs. Tape Terminology Across Portal & `theEngine`** (`src/_includes/partials/regulum-sidebar.njk`, `src/_data/binderPages.js`, `src/regulum/adventures/index.html`, `src/regulum/adventures/sednarendezvous/index.html`, `src/regulum/adventures/andromedianrose/index.html`, `src/assets/qr/uplink/index.html`, `src/universum/writersguidetogenesis/index.html`, `src/_data/featureUpdates.json`, `shared/genesis-rules/adventures.ts`, `engine/src/components/AdventureSetup.jsx`, `engine/src/data/adventureSchema.js`, `firebase.json`):
+  - Unified all printable tabletop adventures under **Zine** (`Zine 01`–`Zine 06` at `/regulum/adventures/zines/` and `/downloads/zines/`) while reserving **Tape** strictly for interactive Solo / Co-op Digital Tapes (`/tapes`).
+  - Removed the 6 superseded legacy `tape-01`..`07` zine markdown pages and added `301` redirects in `firebase.json` from the two previously published URLs (`/regulum/adventures/sednarendezvous/tape-01-dead-signal/` and `/regulum/adventures/andromedianrose/tape-02-andromedian-rose/`) to their new `/regulum/adventures/zines/` canonical pages.
+
 ## [1.48.0] - 2026-12-26
 
 ### Added

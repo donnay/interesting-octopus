@@ -275,7 +275,7 @@ export default function AdminAdventureEditor({
               >
                 <option value="">Load Starter Template…</option>
                 <option value="standard">Blank Standard GM Module</option>
-                <option value="mini_zine">Blank Mini-Adventure Zine</option>
+                <option value="mini_zine">Blank Tabletop Zine</option>
                 <option value="tape01_clone">Clone Tape 01 (Solo / Co-op)</option>
               </select>
             )}

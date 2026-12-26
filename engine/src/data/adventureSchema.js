@@ -12,9 +12,9 @@ export const ADVENTURE_FORMATS = [
   },
   {
     id: 'mini_zine',
-    label: 'Mini-Adventure Zine',
-    shortLabel: 'MINI-ZINE',
-    description: 'Compact 20–45 minute kitchen-table cassette zine with printable PDF, /play QR aid, and O₂ / lockdown clock.'
+    label: 'Tabletop Zine',
+    shortLabel: 'ZINE',
+    description: 'Compact 2.5-hour printable 4-page US Letter tabletop zine with PDF download, /play QR aid, and pre-gen alien crew.'
   },
   {
     id: 'digital_tape',
@@ -117,13 +117,13 @@ export function buildBlankMiniZineAdventure(currentUser = null) {
   const stamp = Date.now();
   return {
     ...buildBlankStandardAdventure(currentUser),
-    id: `tape-mini-${stamp}`,
-    title: 'Tape XX: New Mini-Adventure (Zine)',
-    subtitle: '20–45 Min Kitchen-Table Cassette Zine • Pre-Gen Crew + Survival Clock',
-    summary: 'A fast-play one-shot cassette zine built for zero-prep kitchen-table sessions with /play QR support.',
+    id: `zine-${stamp}`,
+    title: 'Zine XX: New Tabletop Zine',
+    subtitle: '2.5-Hour Printable 4-Page US Letter Zine • Pre-Gen Crew + Director Log',
+    summary: 'A fast-play one-shot tabletop zine built for zero-prep kitchen-table sessions with /play QR support.',
     format: 'mini_zine',
     difficulty: 'Introductory • One-Shot Zine',
-    zineUrl: '/regulum/adventures/',
+    zineUrl: '/regulum/adventures/zines/',
     pdfUrl: '',
     qrAidUrl: '/play/',
     o2ClockNote: '20-tick Survival Clock; failed rolls or hazards drain 1–2 ticks.',

@@ -143,16 +143,16 @@
       "date": "2026-12-06",
       "version": "v1.47",
       "category": "Shipped",
-      "title": "Cassette-Zine Mini-Adventures, /play/ QR Deck & 1988 Canon PDF",
-      "summary": "Published two printable non-canon cassette-zine mini-adventures (Tape 01: Dead Signal at Sedna & Tape 02: The Andromedian Rose), standalone offline QR tabletop terminals (/play/ & /uplink/), and a rebuilt 278-page 1988 two-column Original Canon Rulebook PDF.",
+      "title": "Free Tabletop Zines (Issues 01–06), /play/ QR Deck & 1988 Canon PDF",
+      "summary": "Published six printable 4-page US Letter Free Zines (Issues 01–06: Dead Signal at Sedna through Siege at Berland Sea), standalone offline QR tabletop terminals (/play/ & /uplink/), and a rebuilt 278-page 1988 two-column Original Canon Rulebook PDF.",
       "highlights": [
-        "Download printable cassette zines and J-cards under Caudex Regulum → Adventures.",
+        "Download all six printable 4-page US Letter Free Zines under Caudex Regulum → Adventures → Free Zines.",
         "Rebuilt Genesis-RPG-Original-Rulebook.pdf with stepped black left-edge thumb-index tabs and full-page character sheets."
       ],
       "links": [
         {
-          "label": "Browse Adventures",
-          "url": "/regulum/adventures/"
+          "label": "Browse Free Zines (01–06)",
+          "url": "/regulum/adventures/zines/"
         },
         {
           "label": "Open /play/ QR Terminal",

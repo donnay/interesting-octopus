@@ -26,8 +26,8 @@ describe('AdminAdventureEditor', () => {
     render(<Harness />);
     expect(screen.getByText(/Schema Valid — Ready to Save or Export/i)).toBeInTheDocument();
 
-    // Switch to Mini-Adventure Zine
-    fireEvent.click(screen.getByRole('button', { name: /Mini-Adventure Zine/i }));
+    // Switch to Tabletop Zine
+    fireEvent.click(screen.getByRole('button', { name: /Tabletop Zine/i }));
     expect(screen.getByText(/Printable PDF URL/i)).toBeInTheDocument();
 
     // Switch to Solo / Co-op Digital Tape

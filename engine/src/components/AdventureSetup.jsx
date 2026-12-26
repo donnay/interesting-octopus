@@ -1005,13 +1005,13 @@ export default function AdventureSetup({ onSelectCharacter, onOpenAuth }) {
           <fieldset className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
               <legend className="text-sm font-semibold text-slate-200">
-                Choose a Genesis RPG Adventure Module, Mini-Zine, or Solo / Co-op Tape
+                Choose a Genesis RPG Adventure Module, Zine, or Solo / Co-op Tape
               </legend>
               <div className="flex flex-wrap gap-1.5" role="group" aria-label="Filter adventures by format">
                 {[
                   { id: 'all', label: 'All' },
                   { id: 'standard', label: 'Standard Modules' },
-                  { id: 'mini_zine', label: 'Mini-Adventures' },
+                  { id: 'mini_zine', label: 'Zines' },
                   { id: 'digital_tape', label: 'Solo / Co-op Tapes' }
                 ].map((tab) => (
                   <button
@@ -1047,7 +1047,7 @@ export default function AdventureSetup({ onSelectCharacter, onOpenAuth }) {
                   fmt === 'digital_tape'
                     ? { label: 'SOLO / CO-OP TAPE', cls: 'bg-amber-500/20 text-amber-300 border-amber-500/40' }
                     : fmt === 'mini_zine'
-                    ? { label: 'MINI-ZINE', cls: 'bg-fuchsia-500/20 text-fuchsia-300 border-fuchsia-500/40' }
+                    ? { label: 'ZINE', cls: 'bg-fuchsia-500/20 text-fuchsia-300 border-fuchsia-500/40' }
                     : { label: 'CANON MODULE', cls: 'bg-cyan-500/15 text-cyan-300 border-cyan-500/35' };
                 return (
                   <div

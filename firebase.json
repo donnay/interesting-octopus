@@ -147,6 +147,26 @@
       ],
       "redirects": [
         {
+          "source": "/regulum/adventures/sednarendezvous/tape-01-dead-signal",
+          "destination": "/regulum/adventures/zines/dead-signal-at-sedna/",
+          "type": 301
+        },
+        {
+          "source": "/regulum/adventures/sednarendezvous/tape-01-dead-signal/",
+          "destination": "/regulum/adventures/zines/dead-signal-at-sedna/",
+          "type": 301
+        },
+        {
+          "source": "/regulum/adventures/andromedianrose/tape-02-andromedian-rose",
+          "destination": "/regulum/adventures/zines/the-andromedian-rose/",
+          "type": 301
+        },
+        {
+          "source": "/regulum/adventures/andromedianrose/tape-02-andromedian-rose/",
+          "destination": "/regulum/adventures/zines/the-andromedian-rose/",
+          "type": 301
+        },
+        {
           "source": "/docs",
           "destination": "/regulum/",
           "type": 301
