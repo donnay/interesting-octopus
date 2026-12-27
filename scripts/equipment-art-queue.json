@@ -1,7 +1,7 @@
 {
   "version": 1,
   "styleEra": "Year 2239 Hard-Sci-Fi Technical Plate (512x512 WebP, #0b1120)",
-  "updatedAt": "2026-12-27T07:05:05.811Z",
+  "updatedAt": "2026-12-27T19:05:00.907Z",
   "totalPhysicalItems": 572,
   "items": [
     {
@@ -4300,10 +4300,10 @@
       "details": "Value: 0",
       "massDisplay": "1",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-1-5-casual-clothes.webp"
     },
     {
       "order": 254,
@@ -4317,10 +4317,10 @@
       "details": "Value: .4",
       "massDisplay": ".4",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-1-6-chamaeleon-suit.webp"
     },
     {
       "order": 255,
@@ -4334,10 +4334,10 @@
       "details": "Value: .1",
       "massDisplay": "1",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-1-7-cloak-cape.webp"
     },
     {
       "order": 256,
@@ -4351,10 +4351,10 @@
       "details": "Value: .4",
       "massDisplay": "3",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-1-8-coat.webp"
     },
     {
       "order": 257,
@@ -4368,10 +4368,10 @@
       "details": "Value: 1.1",
       "massDisplay": "5",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-1-9-cold-weather-clothes.webp"
     },
     {
       "order": 258,
@@ -4385,10 +4385,10 @@
       "details": "Damage Type: PPA • Value: 1.7",
       "massDisplay": "3 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-13-1-ablative-greaves.webp"
     },
     {
       "order": 259,
@@ -4402,10 +4402,10 @@
       "details": "Damage Type: All • Value: 2.3",
       "massDisplay": "20 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-13-10-living-armour.webp"
     },
     {
       "order": 260,
@@ -4419,10 +4419,10 @@
       "details": "Damage Type: All • Value: .8",
       "massDisplay": "5 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-13-11-pad-suit.webp"
     },
     {
       "order": 261,
@@ -4436,10 +4436,10 @@
       "details": "Damage Type: All • Value: 2.5",
       "massDisplay": "2 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-13-12-protective-helmet.webp"
     },
     {
       "order": 262,
@@ -4453,10 +4453,10 @@
       "details": "Damage Type: Normal Lasers • Value: 6",
       "massDisplay": "3 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-13-13-reflective-suit.webp"
     },
     {
       "order": 263,
@@ -4470,10 +4470,10 @@
       "details": "Damage Type: ½ All • Value: 50 DP",
       "massDisplay": "2 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-13-14-shield.webp"
     },
     {
       "order": 264,
@@ -4487,10 +4487,10 @@
       "details": "Damage Type: All • Value: +1",
       "massDisplay": "+10 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-13-15-vac-suit-armouring.webp"
     },
     {
       "order": 265,
@@ -4504,10 +4504,10 @@
       "details": "Damage Type: PPA • Value: 1.7",
       "massDisplay": "3 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-13-2-ablative-vest.webp"
     },
     {
       "order": 266,
@@ -4521,10 +4521,10 @@
       "details": "Damage Type: PPA",
       "massDisplay": "7 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-13-3-ablative-suit.webp"
     },
     {
       "order": 267,
@@ -4538,10 +4538,10 @@
       "details": "Damage Type: All • Value: 1.2",
       "massDisplay": "3 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-13-4-armoured-greaves.webp"
     },
     {
       "order": 268,
@@ -4555,10 +4555,10 @@
       "details": "Damage Type: All • Value: 1.2",
       "massDisplay": "3 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-13-5-armoured-vest.webp"
     },
     {
       "order": 269,
@@ -4572,10 +4572,10 @@
       "details": "Damage Type: All • Value: 2.5",
       "massDisplay": "10 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-13-6-light-combat-suit.webp"
     },
     {
       "order": 270,
@@ -4589,10 +4589,10 @@
       "details": "Damage Type: All • Value: 3",
       "massDisplay": "12 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-13-7-heavy-combat-suit.webp"
     },
     {
       "order": 271,
@@ -4606,10 +4606,10 @@
       "details": "Damage Type: All • Value: 3.4",
       "massDisplay": "15 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-13-8-powered-combat-suit.webp"
     },
     {
       "order": 272,
@@ -4623,10 +4623,10 @@
       "details": "Damage Type: SON • Value: 8",
       "massDisplay": "1 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-13-9-hush-screen.webp"
     },
     {
       "order": 273,
