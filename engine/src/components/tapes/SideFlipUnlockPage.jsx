@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useRef, useCallback, lazy, Suspense } from 'react';
 import { useParams, useSearchParams, useNavigate, useLocation } from 'react-router-dom';
 import { doc, onSnapshot } from 'firebase/firestore';
 import {
@@ -20,6 +20,16 @@ import { trackEvent } from '../../utils/analytics';
 import AuthForm from '../AuthForm';
 import { resolveTapeMeta } from './tapeMetadata';
 
+const EmbeddedCheckoutPanel = lazy(() => import('./EmbeddedCheckoutPanel'));
+
+const PLAN_LABELS = {
+  tape_01: 'Single Tape — $5.99 USD one-time',
+  uplink_monthly: 'Poly Solar Uplink — $11.99/mo USD',
+  uplink_annual: 'Poly Solar Uplink Annual — $99/yr USD'
+};
+
+const UNLOCK_POLL_DELAYS_MS = [0, 1500, 3500, 6000];
+
 export default function SideFlipUnlockPage({
   isPlansRoute = false,
   apiBaseUrl = '/api/tape',
@@ -35,17 +45,26 @@ export default function SideFlipUnlockPage({
   const sessionId = (searchParams.get('session') || location.state?.session?.sessionId || '').trim();
   const sourceParam = (searchParams.get('source') || (isPlansRoute ? 'plans' : 'direct')).trim();
   const isCheckoutCancelled = searchParams.get('checkout') === 'cancelled';
+  const checkoutSessionIdParam = (searchParams.get('checkout_session_id') || '').trim();
+  const isCheckoutSuccess = searchParams.get('checkout') === 'success' || Boolean(checkoutSessionIdParam);
 
   const [session, setSession] = useState(() => location.state?.session || null);
   const [isSwitchingAccount, setIsSwitchingAccount] = useState(false);
   const [checkingEntitlement, setCheckingEntitlement] = useState(false);
   const [autoUnlockedInfo, setAutoUnlockedInfo] = useState(null);
   const [unlockingPlan, setUnlockingPlan] = useState('');
+  const [activeCheckout, setActiveCheckout] = useState(null);
+  const [paymentConfirmed, setPaymentConfirmed] = useState(() => isCheckoutSuccess);
+  const [confirmedEntitlement, setConfirmedEntitlement] = useState(null);
+  const [confirmWaitExpired, setConfirmWaitExpired] = useState(false);
+  const [confirmRetryNonce, setConfirmRetryNonce] = useState(0);
   const [error, setError] = useState('');
 
   const viewTrackedRef = useRef(false);
   const cancelTrackedRef = useRef(false);
   const checkedEntitlementUidRef = useRef('');
+  const step2Ref = useRef(null);
+  const redirectingAfterPaymentRef = useRef(false);
 
   const tapeMeta = resolveTapeMeta(isPlansRoute ? 'tape-01' : tapeSlug, session);
   const resolvedTapeId = session?.tapeId || tapeMeta.tapeId || 'tape_01_sedna';
@@ -131,6 +150,7 @@ export default function SideFlipUnlockPage({
       !user?.uid ||
       !sessionId ||
       isCheckoutCancelled ||
+      paymentConfirmed ||
       isSwitchingAccount
     ) {
       return undefined;
@@ -196,6 +216,135 @@ export default function SideFlipUnlockPage({
     isRegistered,
     isSwitchingAccount,
     navigate,
+    paymentConfirmed,
+    resolvedTapeId,
+    session,
+    sessionId,
+    tapeMeta.slug,
+    user?.uid
+  ]);
+
+  // Listen for webhook fulfillment & fall back to POST /api/tape/unlock after Embedded Checkout completes
+  useEffect(() => {
+    if (!paymentConfirmed) return undefined;
+    let cancelled = false;
+    const timers = [];
+
+    const navigateToSideB = (nextSession) => {
+      if (cancelled || redirectingAfterPaymentRef.current || !sessionId || isPlansRoute) return;
+      redirectingAfterPaymentRef.current = true;
+      const targetUrl = `/tapes/${tapeMeta.slug}?session=${encodeURIComponent(sessionId)}&unlocked=1`;
+      navigate(targetUrl, {
+        state: { session: nextSession || session, returnedFromUnlock: true }
+      });
+    };
+
+    const unsubs = [];
+    if (db && sessionId && !isPlansRoute) {
+      unsubs.push(
+        onSnapshot(
+          doc(db, 'tapeSessions', sessionId),
+          (snap) => {
+            if (cancelled || !snap.exists()) return;
+            const data = snap.data();
+            setSession(data);
+            if (data?.isUnlockedSideB) {
+              navigateToSideB(data);
+            }
+          },
+          () => {}
+        )
+      );
+    }
+
+    if (db && user?.uid) {
+      unsubs.push(
+        onSnapshot(
+          doc(db, 'tapeEntitlements', user.uid),
+          (snap) => {
+            if (cancelled || !snap.exists()) return;
+            const data = snap.data();
+            if (data?.active) {
+              setConfirmedEntitlement(data);
+              if (sessionId && !isPlansRoute) {
+                if (data.allTapesUnlocked || data.unlockedTapes?.includes(resolvedTapeId)) {
+                  // Trigger unlock handoff to flip PAYWALL_SIDE_A session if webhook is still updating session doc
+                  getIdToken()
+                    .then((token) =>
+                      fetch(`${apiBaseUrl}/unlock`, {
+                        method: 'POST',
+                        headers: {
+                          'Content-Type': 'application/json',
+                          Authorization: `Bearer ${token}`
+                        },
+                        body: JSON.stringify({ sessionId })
+                      })
+                    )
+                    .then(async (res) => {
+                      if (!cancelled && res.ok) {
+                        const unlockData = await res.json().catch(() => ({}));
+                        if (unlockData?.unlocked) {
+                          navigateToSideB(unlockData.session || session);
+                        }
+                      }
+                    })
+                    .catch(() => {});
+                }
+              }
+            }
+          },
+          () => {}
+        )
+      );
+    }
+
+    if (sessionId && !isPlansRoute && isRegistered) {
+      const attemptUnlock = async (attemptIdx) => {
+        if (cancelled || redirectingAfterPaymentRef.current) return;
+        try {
+          const token = await getIdToken();
+          const res = await fetch(`${apiBaseUrl}/unlock`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: `Bearer ${token}`
+            },
+            body: JSON.stringify({ sessionId })
+          });
+          if (cancelled || redirectingAfterPaymentRef.current) return;
+          if (res.ok) {
+            const data = await res.json().catch(() => ({}));
+            if (data?.unlocked) {
+              navigateToSideB(data.session || session);
+              return;
+            }
+          }
+        } catch {
+          // Retry on next backoff delay while webhook completes
+        }
+        if (attemptIdx === UNLOCK_POLL_DELAYS_MS.length - 1 && !cancelled) {
+          setConfirmWaitExpired(true);
+        }
+      };
+
+      UNLOCK_POLL_DELAYS_MS.forEach((delay, idx) => {
+        timers.push(setTimeout(() => attemptUnlock(idx), delay));
+      });
+    }
+
+    return () => {
+      cancelled = true;
+      timers.forEach((t) => clearTimeout(t));
+      unsubs.forEach((u) => u());
+    };
+  }, [
+    apiBaseUrl,
+    confirmRetryNonce,
+    getIdToken,
+    isPlansRoute,
+    isRegistered,
+    navigate,
+    paymentConfirmed,
     resolvedTapeId,
     session,
     sessionId,
@@ -249,21 +398,46 @@ export default function SideFlipUnlockPage({
           ...(sessionId ? { sessionId } : {}),
           tapeId: resolvedTapeId,
           tapeSlug: tapeMeta.slug,
-          returnOrigin: window.location.origin
+          returnOrigin: window.location.origin,
+          ...(isPlansRoute ? { isPlansRoute: true } : {})
         })
       });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok || !data.url) {
-        throw new Error(data.error || 'Unable to start Stripe Checkout.');
+      if (res.ok && data.clientSecret && data.publishableKey) {
+        setActiveCheckout({
+          plan,
+          clientSecret: data.clientSecret,
+          publishableKey: data.publishableKey,
+          checkoutSessionId: data.checkoutSessionId || ''
+        });
+        setUnlockingPlan('');
+        step2Ref.current?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
+        return;
       }
-      window.location.assign(data.url);
+      if (res.ok && data.url) {
+        window.location.assign(data.url);
+        return;
+      }
+      throw new Error(data.error || 'Unable to start Stripe Checkout.');
     } catch (err) {
       setError(err?.message || 'Unable to launch Stripe Checkout.');
       setUnlockingPlan('');
     }
   };
 
-  const plansLocked = !isRegistered || isSwitchingAccount || Boolean(autoUnlockedInfo);
+  const handleCheckoutComplete = useCallback(() => {
+    setActiveCheckout(null);
+    setConfirmWaitExpired(false);
+    setError('');
+    setPaymentConfirmed(true);
+  }, []);
+
+  const handleChangePlan = useCallback(() => {
+    setActiveCheckout(null);
+    setError('');
+  }, []);
+
+  const plansLocked = !isRegistered || isSwitchingAccount || Boolean(autoUnlockedInfo) || paymentConfirmed;
   const isBusy = Boolean(unlockingPlan) || checkingEntitlement;
   const userSummary = user?.email || user?.displayName || 'Authenticated Account';
 
@@ -386,7 +560,10 @@ export default function SideFlipUnlockPage({
               </div>
               <button
                 type="button"
-                onClick={() => setIsSwitchingAccount(true)}
+                onClick={() => {
+                  setActiveCheckout(null);
+                  setIsSwitchingAccount(true);
+                }}
                 data-testid="switch-account-btn"
                 className="text-[11px] font-bold text-cyan-300 hover:text-cyan-200 underline decoration-dotted cursor-pointer shrink-0"
               >
@@ -437,6 +614,7 @@ export default function SideFlipUnlockPage({
                     type="button"
                     onClick={async () => {
                       await logout();
+                      setActiveCheckout(null);
                       setIsSwitchingAccount(false);
                       checkedEntitlementUidRef.current = '';
                     }}
@@ -488,8 +666,84 @@ export default function SideFlipUnlockPage({
           </div>
         )}
 
-        {/* STEP 2 — PAYMENT PLANS (DIMMED & LOCKED UNTIL REGISTERED) */}
-        <section aria-labelledby="unlock-step-2-heading" data-testid="unlock-step-2" className="space-y-3">
+        {/* Payment Confirmed / Webhook Finalization Banner */}
+        {paymentConfirmed && (
+          <div
+            role="status"
+            data-testid="payment-confirmed-banner"
+            className="rounded-2xl border-2 border-emerald-500/60 bg-emerald-950/30 p-5 space-y-3"
+          >
+            <div className="flex items-center gap-2 text-emerald-300 font-bold text-sm">
+              {isPlansRoute || !sessionId ? (
+                <CheckCircle2 className="w-5 h-5 shrink-0" aria-hidden="true" />
+              ) : (
+                <RefreshCw className="w-5 h-5 animate-spin shrink-0" aria-hidden="true" />
+              )}
+              <span>
+                {isPlansRoute || !sessionId
+                  ? 'Payment confirmed — your Digital Tape access is active!'
+                  : 'Payment confirmed — flipping cassette to Side B...'}
+              </span>
+            </div>
+            <p className="text-xs text-emerald-100/90 leading-relaxed">
+              {isPlansRoute || !sessionId ? (
+                confirmedEntitlement?.allTapesUnlocked ? (
+                  'Your Poly Solar Uplink Pass is live across every Digital Tape and Co-op room.'
+                ) : (
+                  'Your unlock is linked to your Genesis account. Launch any unlocked Digital Tape from the shelf below.'
+                )
+              ) : confirmWaitExpired ? (
+                'Stripe is still finalizing your receipt. Click below to re-check and enter Side B right away.'
+              ) : (
+                'Syncing your receipt with MOTHER OS and unlocking Side B with your crew and O₂ clock intact.'
+              )}
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {isPlansRoute || !sessionId ? (
+                <button
+                  type="button"
+                  onClick={() => navigate('/tapes')}
+                  data-testid="browse-tapes-after-payment-btn"
+                  className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs uppercase tracking-wider cursor-pointer"
+                >
+                  Open Digital Tapes
+                </button>
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => returnToTapeConsole({ unlocked: 1 })}
+                    data-testid="enter-side-b-btn"
+                    className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs uppercase tracking-wider cursor-pointer"
+                  >
+                    Enter Side B
+                  </button>
+                  {confirmWaitExpired && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setConfirmWaitExpired(false);
+                        setConfirmRetryNonce((n) => n + 1);
+                      }}
+                      data-testid="retry-unlock-sync-btn"
+                      className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-emerald-500/50 text-emerald-200 hover:bg-emerald-900/40 font-bold text-xs uppercase tracking-wider cursor-pointer"
+                    >
+                      Re-check unlock
+                    </button>
+                  )}
+                </>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* STEP 2 — PAYMENT PLANS / EMBEDDED STRIPE CHECKOUT */}
+        <section
+          ref={step2Ref}
+          aria-labelledby="unlock-step-2-heading"
+          data-testid="unlock-step-2"
+          className="space-y-3 scroll-mt-20"
+        >
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2
               id="unlock-step-2-heading"
@@ -497,9 +751,11 @@ export default function SideFlipUnlockPage({
                 plansLocked ? 'text-slate-400' : 'text-amber-300'
               }`}
             >
-              Step 2 • Choose Your Unlock Plan
+              {activeCheckout
+                ? 'Step 2 • Complete Payment'
+                : 'Step 2 • Choose Your Unlock Plan'}
             </h2>
-            {plansLocked && !autoUnlockedInfo && (
+            {plansLocked && !autoUnlockedInfo && !paymentConfirmed && (
               <span
                 data-testid="plans-locked-banner"
                 className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-slate-700 bg-slate-900/90 text-[10px] font-bold text-slate-300"
@@ -510,108 +766,131 @@ export default function SideFlipUnlockPage({
             )}
           </div>
 
-          <div
-            data-testid="plans-grid"
-            aria-disabled={plansLocked}
-            className={`grid grid-cols-1 sm:grid-cols-3 gap-3.5 transition-opacity ${
-              plansLocked ? 'opacity-50' : 'opacity-100'
-            }`}
-          >
-            {/* Plan 1: Single Tape */}
-            <div className={`rounded-xl border p-4 flex flex-col justify-between gap-4 ${
-              plansLocked ? 'border-slate-800 bg-slate-900/40' : 'border-slate-700 bg-slate-900/80'
-            }`}>
-              <div className="space-y-1.5">
-                <div className="text-[10px] font-bold text-cyan-300 uppercase tracking-wider">
-                  Single Tape
+          {activeCheckout && !paymentConfirmed && isRegistered && !isSwitchingAccount ? (
+            <Suspense
+              fallback={
+                <div
+                  role="status"
+                  data-testid="embedded-checkout-loading"
+                  className="rounded-2xl border border-amber-500/40 bg-[#0a0d14] px-4 py-10 text-center text-xs text-amber-200 flex items-center justify-center gap-2.5"
+                >
+                  <RefreshCw className="w-4 h-4 animate-spin text-amber-400 shrink-0" aria-hidden="true" />
+                  <span>Loading secure Stripe checkout...</span>
                 </div>
-                <div className="text-2xl font-bold text-white">
-                  $5.99 <span className="text-[10px] font-normal text-slate-400">USD one-time</span>
+              }
+            >
+              <EmbeddedCheckoutPanel
+                publishableKey={activeCheckout.publishableKey}
+                clientSecret={activeCheckout.clientSecret}
+                planLabel={PLAN_LABELS[activeCheckout.plan] || ''}
+                onComplete={handleCheckoutComplete}
+                onChangePlan={handleChangePlan}
+              />
+            </Suspense>
+          ) : (
+            <div
+              data-testid="plans-grid"
+              aria-disabled={plansLocked}
+              className={`grid grid-cols-1 sm:grid-cols-3 gap-3.5 transition-opacity ${
+                plansLocked ? 'opacity-50' : 'opacity-100'
+              }`}
+            >
+              {/* Plan 1: Single Tape */}
+              <div className={`rounded-xl border p-4 flex flex-col justify-between gap-4 ${
+                plansLocked ? 'border-slate-800 bg-slate-900/40' : 'border-slate-700 bg-slate-900/80'
+              }`}>
+                <div className="space-y-1.5">
+                  <div className="text-[10px] font-bold text-cyan-300 uppercase tracking-wider">
+                    Single Tape
+                  </div>
+                  <div className="text-2xl font-bold text-white">
+                    $5.99 <span className="text-[10px] font-normal text-slate-400">USD one-time</span>
+                  </div>
+                  <p className="text-[11px] text-slate-300 leading-snug">
+                    Permanent unlock for Tape 01 (Acts I–III) + unlimited replays &amp; Co-op hosting.
+                  </p>
                 </div>
-                <p className="text-[11px] text-slate-300 leading-snug">
-                  Permanent unlock for Tape 01 (Acts I–III) + unlimited replays &amp; Co-op hosting.
-                </p>
+                <button
+                  type="button"
+                  disabled={plansLocked || isBusy}
+                  onClick={() => handleStartCheckout('tape_01')}
+                  data-testid="checkout-tape-01-btn"
+                  className="w-full py-2.5 px-3 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-[11px] uppercase tracking-wider cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed inline-flex items-center justify-center gap-1.5"
+                >
+                  {plansLocked && !autoUnlockedInfo && !paymentConfirmed && <Lock className="w-3 h-3 shrink-0" aria-hidden="true" />}
+                  {unlockingPlan === 'tape_01' ? 'Loading checkout...' : 'Unlock Tape 01'}
+                </button>
               </div>
-              <button
-                type="button"
-                disabled={plansLocked || isBusy}
-                onClick={() => handleStartCheckout('tape_01')}
-                data-testid="checkout-tape-01-btn"
-                className="w-full py-2.5 px-3 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-[11px] uppercase tracking-wider cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed inline-flex items-center justify-center gap-1.5"
-              >
-                {plansLocked && !autoUnlockedInfo && <Lock className="w-3 h-3 shrink-0" aria-hidden="true" />}
-                {unlockingPlan === 'tape_01' ? 'Redirecting...' : 'Unlock Tape 01'}
-              </button>
-            </div>
 
-            {/* Plan 2: Poly Solar Uplink Monthly */}
-            <div className={`rounded-xl border-2 p-4 flex flex-col justify-between gap-4 ${
-              plansLocked ? 'border-slate-700 bg-slate-900/50' : 'border-amber-500/75 bg-amber-950/20'
-            }`}>
-              <div className="space-y-1.5">
-                <div className="flex items-center justify-between gap-1 text-[10px] font-bold text-amber-300 uppercase tracking-wider">
-                  <span className="flex items-center gap-1">
-                    <Sparkles className="w-3 h-3" aria-hidden="true" />
-                    Uplink Pass
-                  </span>
-                  <span className="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-200 text-[9px]">
-                    POPULAR
-                  </span>
+              {/* Plan 2: Poly Solar Uplink Monthly */}
+              <div className={`rounded-xl border-2 p-4 flex flex-col justify-between gap-4 ${
+                plansLocked ? 'border-slate-700 bg-slate-900/50' : 'border-amber-500/75 bg-amber-950/20'
+              }`}>
+                <div className="space-y-1.5">
+                  <div className="flex items-center justify-between gap-1 text-[10px] font-bold text-amber-300 uppercase tracking-wider">
+                    <span className="flex items-center gap-1">
+                      <Sparkles className="w-3 h-3" aria-hidden="true" />
+                      Uplink Pass
+                    </span>
+                    <span className="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-200 text-[9px]">
+                      POPULAR
+                    </span>
+                  </div>
+                  <div className="text-2xl font-bold text-white">
+                    $11.99 <span className="text-[10px] font-normal text-amber-200/80">/ mo USD</span>
+                  </div>
+                  <p className="text-[11px] text-slate-200 leading-snug">
+                    Unlocks all Digital Tapes (Tape 01 + Tape 02 &amp; future drops) + unlimited Co-op hosting. Cancel anytime.
+                  </p>
                 </div>
-                <div className="text-2xl font-bold text-white">
-                  $11.99 <span className="text-[10px] font-normal text-amber-200/80">/ mo USD</span>
-                </div>
-                <p className="text-[11px] text-slate-200 leading-snug">
-                  Unlocks all Digital Tapes (Tape 01 + Tape 02 &amp; future drops) + unlimited Co-op hosting. Cancel anytime.
-                </p>
+                <button
+                  type="button"
+                  disabled={plansLocked || isBusy}
+                  onClick={() => handleStartCheckout('uplink_monthly')}
+                  data-testid="checkout-uplink-monthly-btn"
+                  className="w-full py-2.5 px-3 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-[11px] uppercase tracking-wider cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed inline-flex items-center justify-center gap-1.5"
+                >
+                  {plansLocked && !autoUnlockedInfo && !paymentConfirmed && <Lock className="w-3 h-3 shrink-0" aria-hidden="true" />}
+                  {unlockingPlan === 'uplink_monthly' ? 'Loading checkout...' : 'Start Monthly Uplink'}
+                </button>
               </div>
-              <button
-                type="button"
-                disabled={plansLocked || isBusy}
-                onClick={() => handleStartCheckout('uplink_monthly')}
-                data-testid="checkout-uplink-monthly-btn"
-                className="w-full py-2.5 px-3 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-[11px] uppercase tracking-wider cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed inline-flex items-center justify-center gap-1.5"
-              >
-                {plansLocked && !autoUnlockedInfo && <Lock className="w-3 h-3 shrink-0" aria-hidden="true" />}
-                {unlockingPlan === 'uplink_monthly' ? 'Redirecting...' : 'Start Monthly Uplink'}
-              </button>
-            </div>
 
-            {/* Plan 3: Poly Solar Uplink Annual */}
-            <div className={`rounded-xl border p-4 flex flex-col justify-between gap-4 ${
-              plansLocked ? 'border-slate-800 bg-slate-900/40' : 'border-emerald-500/50 bg-emerald-950/20'
-            }`}>
-              <div className="space-y-1.5">
-                <div className="flex items-center justify-between gap-1 text-[10px] font-bold text-emerald-300 uppercase tracking-wider">
-                  <span>Uplink Annual</span>
-                  <span className="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-200 text-[9px]">
-                    SAVE 31%
-                  </span>
+              {/* Plan 3: Poly Solar Uplink Annual */}
+              <div className={`rounded-xl border p-4 flex flex-col justify-between gap-4 ${
+                plansLocked ? 'border-slate-800 bg-slate-900/40' : 'border-emerald-500/50 bg-emerald-950/20'
+              }`}>
+                <div className="space-y-1.5">
+                  <div className="flex items-center justify-between gap-1 text-[10px] font-bold text-emerald-300 uppercase tracking-wider">
+                    <span>Uplink Annual</span>
+                    <span className="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-200 text-[9px]">
+                      SAVE 31%
+                    </span>
+                  </div>
+                  <div className="text-2xl font-bold text-white">
+                    $99 <span className="text-[10px] font-normal text-emerald-200/80">/ yr USD</span>
+                  </div>
+                  <p className="text-[11px] text-slate-300 leading-snug">
+                    Full year of Poly Solar Uplink access to every Digital Tape and Veteran Crunch updates.
+                  </p>
                 </div>
-                <div className="text-2xl font-bold text-white">
-                  $99 <span className="text-[10px] font-normal text-emerald-200/80">/ yr USD</span>
-                </div>
-                <p className="text-[11px] text-slate-300 leading-snug">
-                  Full year of Poly Solar Uplink access to every Digital Tape and Veteran Crunch updates.
-                </p>
+                <button
+                  type="button"
+                  disabled={plansLocked || isBusy}
+                  onClick={() => handleStartCheckout('uplink_annual')}
+                  data-testid="checkout-uplink-annual-btn"
+                  className="w-full py-2.5 px-3 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-[11px] uppercase tracking-wider cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed inline-flex items-center justify-center gap-1.5"
+                >
+                  {plansLocked && !autoUnlockedInfo && !paymentConfirmed && <Lock className="w-3 h-3 shrink-0" aria-hidden="true" />}
+                  {unlockingPlan === 'uplink_annual' ? 'Loading checkout...' : 'Start Annual Uplink'}
+                </button>
               </div>
-              <button
-                type="button"
-                disabled={plansLocked || isBusy}
-                onClick={() => handleStartCheckout('uplink_annual')}
-                data-testid="checkout-uplink-annual-btn"
-                className="w-full py-2.5 px-3 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-[11px] uppercase tracking-wider cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed inline-flex items-center justify-center gap-1.5"
-              >
-                {plansLocked && !autoUnlockedInfo && <Lock className="w-3 h-3 shrink-0" aria-hidden="true" />}
-                {unlockingPlan === 'uplink_annual' ? 'Redirecting...' : 'Start Annual Uplink'}
-              </button>
             </div>
-          </div>
+          )}
 
           <div className="flex items-center gap-2 text-[11px] text-slate-400 bg-slate-900/60 border border-slate-800 rounded-lg px-3 py-2">
             <Tag className="w-3.5 h-3.5 text-cyan-400 shrink-0" aria-hidden="true" />
             <span>
-              Have a promo or founder code? Enter it directly on the Stripe Checkout screen. Secured by Stripe.
+              Have a promo or founder code? Enter it directly inside the secure Stripe checkout {activeCheckout ? 'above' : 'below'}.
             </span>
           </div>
 

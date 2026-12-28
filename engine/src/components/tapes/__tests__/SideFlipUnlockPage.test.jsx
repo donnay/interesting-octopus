@@ -4,6 +4,38 @@ import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { MemoryRouter, Routes, Route, useLocation } from 'react-router-dom';
 import SideFlipUnlockPage from '../SideFlipUnlockPage';
 
+let lastEmbeddedOptions = null;
+
+vi.mock('@stripe/stripe-js', () => ({
+  loadStripe: vi.fn(async (key) => ({ __mockStripe: true, key }))
+}));
+
+vi.mock('@stripe/react-stripe-js', () => ({
+  EmbeddedCheckoutProvider: ({ options, children }) => {
+    lastEmbeddedOptions = options;
+    return (
+      <div
+        data-testid="mock-embedded-checkout-provider"
+        data-client-secret={options?.clientSecret || ''}
+      >
+        {children}
+        <button
+          type="button"
+          data-testid="mock-complete-payment-btn"
+          onClick={() => options?.onComplete?.()}
+        >
+          Complete mock payment
+        </button>
+      </div>
+    );
+  },
+  EmbeddedCheckout: ({ className }) => (
+    <div data-testid="mock-embedded-checkout" className={className}>
+      Stripe Embedded Checkout
+    </div>
+  )
+}));
+
 const mockAuthState = {
   user: null,
   loading: false,
@@ -47,6 +79,7 @@ function renderUnlockRoute(initialEntry = '/tapes/tape-01/unlock?session=sess_12
 
 describe('SideFlipUnlockPage', () => {
   beforeEach(() => {
+    lastEmbeddedOptions = null;
     window.gtag = vi.fn();
     mockAuthState.user = {
       uid: 'anon-1',
@@ -106,26 +139,43 @@ describe('SideFlipUnlockPage', () => {
     );
   });
 
-  it('collapses Step 1 after sign-in, falls through on 402, and launches Stripe Checkout with tapeSlug', async () => {
+  it('collapses Step 1 after sign-in, mounts Embedded Checkout on plan selection, supports Change plan, and completes into Side B', async () => {
+    let unlockCalls = 0;
     const fetchMock = vi.fn(async (url) => {
       if (String(url).endsWith('/api/tape/unlock')) {
-        return { ok: false, status: 402, json: async () => ({ error: 'Payment required' }) };
+        unlockCalls += 1;
+        if (unlockCalls === 1) {
+          return { ok: false, status: 402, json: async () => ({ error: 'Payment required' }) };
+        }
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({
+            unlocked: true,
+            tier: 'tape_01',
+            session: { sessionId: 'sess_123', status: 'ACTIVE', isUnlockedSideB: true }
+          })
+        };
       }
       if (String(url).endsWith('/api/stripe/checkout')) {
         return {
           ok: true,
           status: 200,
-          json: async () => ({ url: 'https://checkout.stripe.com/c/pay/cs_test_1' })
+          json: async () => ({
+            mode: 'embedded_page',
+            clientSecret: 'cs_emb_test_1_secret',
+            publishableKey: 'pk_test_123',
+            checkoutSessionId: 'cs_emb_test_1'
+          })
         };
       }
       return { ok: false, status: 404, json: async () => ({}) };
     });
     vi.stubGlobal('fetch', fetchMock);
 
-    const assignSpy = vi.fn();
     Object.defineProperty(window, 'location', {
       configurable: true,
-      value: { ...window.location, origin: 'https://genesisrpg.com', assign: assignSpy }
+      value: { ...window.location, origin: 'https://genesisrpg.com', assign: vi.fn() }
     });
 
     mockAuthState.user = {
@@ -149,23 +199,47 @@ describe('SideFlipUnlockPage', () => {
     expect(screen.queryByTestId('plans-locked-banner')).toBeNull();
     expect(screen.getByTestId('plans-grid').className).toContain('opacity-100');
 
-    // Clicking Single Tape calls POST /api/stripe/checkout with tapeSlug
+    // Clicking Single Tape calls POST /api/stripe/checkout and renders Embedded Checkout inline
     fireEvent.click(screen.getByTestId('checkout-tape-01-btn'));
-    await waitFor(() => {
-      const checkoutCall = fetchMock.mock.calls.find(([u]) => String(u).endsWith('/api/stripe/checkout'));
-      expect(checkoutCall).toBeTruthy();
-      expect(JSON.parse(checkoutCall[1].body)).toEqual({
-        plan: 'tape_01',
-        sessionId: 'sess_123',
-        tapeId: 'tape_01_sedna',
-        tapeSlug: 'tape-01',
-        returnOrigin: 'https://genesisrpg.com'
-      });
-      expect(assignSpy).toHaveBeenCalledWith('https://checkout.stripe.com/c/pay/cs_test_1');
+    const embeddedPanel = await screen.findByTestId('embedded-checkout-panel');
+    expect(embeddedPanel).toBeTruthy();
+    expect(screen.getByTestId('embedded-plan-label').textContent).toContain('$5.99');
+    expect(screen.getByTestId('mock-embedded-checkout-provider').getAttribute('data-client-secret')).toBe(
+      'cs_emb_test_1_secret'
+    );
+    expect(lastEmbeddedOptions?.clientSecret).toBe('cs_emb_test_1_secret');
+    // Step 1 remains visible above the embedded checkout
+    expect(screen.getByTestId('step-1-collapsed')).toBeTruthy();
+    expect(window.location.assign).not.toHaveBeenCalled();
+
+    const checkoutCall = fetchMock.mock.calls.find(([u]) => String(u).endsWith('/api/stripe/checkout'));
+    expect(checkoutCall).toBeTruthy();
+    expect(JSON.parse(checkoutCall[1].body)).toEqual({
+      plan: 'tape_01',
+      sessionId: 'sess_123',
+      tapeId: 'tape_01_sedna',
+      tapeSlug: 'tape-01',
+      returnOrigin: 'https://genesisrpg.com'
     });
 
-    // Zero-PII check: email never sent to gtag
-    expect(JSON.stringify(window.gtag.mock.calls)).not.toContain('pilot@genesisrpg.com');
+    // Clicking Change plan returns to the 3 plan cards cleanly
+    fireEvent.click(screen.getByTestId('embedded-change-plan-btn'));
+    expect(screen.queryByTestId('embedded-checkout-panel')).toBeNull();
+    expect(screen.getByTestId('plans-grid')).toBeTruthy();
+
+    // Selecting Uplink Pass mounts embedded checkout again and onComplete transitions to Side B
+    fireEvent.click(screen.getByTestId('checkout-uplink-monthly-btn'));
+    const completeBtn = await screen.findByTestId('mock-complete-payment-btn');
+    fireEvent.click(completeBtn);
+
+    expect(await screen.findByTestId('location-spy')).toHaveTextContent(
+      '/tapes/tape-01?session=sess_123&unlocked=1'
+    );
+
+    // Zero-PII check: email and clientSecret never sent to gtag
+    const gtagDump = JSON.stringify(window.gtag.mock.calls);
+    expect(gtagDump).not.toContain('pilot@genesisrpg.com');
+    expect(gtagDump).not.toContain('cs_emb_test_1_secret');
     expect(window.gtag).toHaveBeenCalledWith(
       'event',
       'tape_checkout_start',
@@ -175,6 +249,48 @@ describe('SideFlipUnlockPage', () => {
         plan: 'tape_01'
       })
     );
+  });
+
+  it('falls back to hosted_page redirect when server returns a URL instead of clientSecret', async () => {
+    const fetchMock = vi.fn(async (url) => {
+      if (String(url).endsWith('/api/tape/unlock')) {
+        return { ok: false, status: 402, json: async () => ({ error: 'Payment required' }) };
+      }
+      if (String(url).endsWith('/api/stripe/checkout')) {
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({
+            mode: 'hosted_page',
+            url: 'https://checkout.stripe.com/c/pay/cs_hosted_fallback'
+          })
+        };
+      }
+      return { ok: false, status: 404, json: async () => ({}) };
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    const assignSpy = vi.fn();
+    Object.defineProperty(window, 'location', {
+      configurable: true,
+      value: { ...window.location, origin: 'https://genesisrpg.com', assign: assignSpy }
+    });
+
+    mockAuthState.user = {
+      uid: 'user-42',
+      isAnonymous: false,
+      email: 'pilot@genesisrpg.com',
+      getIdToken: async () => 'reg-token'
+    };
+
+    renderUnlockRoute('/tapes/tape-01/unlock?session=sess_123');
+    await waitFor(() => {
+      expect(screen.getByTestId('checkout-tape-01-btn').disabled).toBe(false);
+    });
+    fireEvent.click(screen.getByTestId('checkout-tape-01-btn'));
+    await waitFor(() => {
+      expect(assignSpy).toHaveBeenCalledWith('https://checkout.stripe.com/c/pay/cs_hosted_fallback');
+    });
   });
 
   it('auto-unlocks Side B for entitled or staff users without charging again', async () => {
@@ -281,5 +397,13 @@ describe('SideFlipUnlockPage', () => {
       'Unlock Every Digital Tape & Co-op Hosting'
     );
     expect(screen.getByTestId('unlock-back-link').textContent).toContain('All Tapes');
+  });
+
+  it('shows active-plan confirmation banner on /tapes/plans when returning with checkout=success', () => {
+    renderUnlockRoute('/tapes/plans?checkout=success&checkout_session_id=cs_emb_done');
+    expect(screen.getByTestId('payment-confirmed-banner').textContent).toContain(
+      'Payment confirmed'
+    );
+    expect(screen.getByTestId('browse-tapes-after-payment-btn')).toBeTruthy();
   });
 });
