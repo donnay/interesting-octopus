@@ -129,6 +129,8 @@ const stripeBillingHandlers = createStripeBillingHandlers({
 
 /**
  * Stripe Live Billing & Webhooks (`/api/stripe/checkout`, `/api/stripe/portal`, `/api/stripe/webhook`).
+ * Defaults to Embedded Checkout (`STRIPE_CHECKOUT_UI_MODE=embedded_page`) using non-secret
+ * `STRIPE_PUBLISHABLE_KEY` env var (falling back to branded `hosted_page` when unset).
  * Verifies Stripe webhook signatures on rawBody, unlocks `tapeEntitlements/{uid}` + `tapeSessions/{sessionId}`,
  * and updates near real-time revenue rollups in `adminMetrics/tapeRevenue_*`.
  */

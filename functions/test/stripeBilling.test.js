@@ -1,6 +1,11 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { createStripeBillingHandlers, resolveTapeSlug } = require("../src/stripeBilling");
+const {
+  createStripeBillingHandlers,
+  buildBrandingSettings,
+  resolveCheckoutUiMode,
+  resolveTapeSlug
+} = require("../src/stripeBilling");
 
 function createMockDb() {
   const store = new Map();
@@ -79,7 +84,7 @@ function runReq(handler, { method, path, token, body, rawBody, headers = {} }) {
   });
 }
 
-test("stripeBilling creates Checkout with automatic_tax + promo codes, verifies webhooks, unlocks Side B, deduplicates events, and tracks revenue", async () => {
+test("stripeBilling creates Embedded Checkout (default) with amber Genesis branding, supports hosted_page fallback, verifies webhooks, unlocks Side B, deduplicates events, and tracks revenue", async () => {
   const db = createMockDb();
   const admin = createMockAdmin(db);
 
@@ -102,6 +107,13 @@ test("stripeBilling creates Checkout with automatic_tax + promo codes, verifies 
       sessions: {
         async create(params) {
           capturedCheckoutParams = params;
+          if (params.ui_mode === "embedded_page") {
+            return {
+              id: "cs_emb_123",
+              client_secret: "cs_emb_123_secret_abc",
+              url: null
+            };
+          }
           return { id: "cs_live_123", url: "https://checkout.stripe.com/c/pay/cs_live_123" };
         }
       }
@@ -127,11 +139,27 @@ test("stripeBilling creates Checkout with automatic_tax + promo codes, verifies 
     stripeFactory: () => mockStripe,
     env: {
       STRIPE_SECRET_KEY: "sk_live_mock",
+      STRIPE_PUBLISHABLE_KEY: "pk_live_mock",
       STRIPE_WEBHOOK_SECRET: "whsec_mock",
       STRIPE_PRICE_TAPE_01: "price_tape01"
     },
     nowFn: () => new Date("2026-12-21T19:00:00.000Z")
   });
+
+  // 0. Branding helper matches approved amber Genesis palette
+  assert.deepEqual(buildBrandingSettings(), {
+    background_color: "#0a0d14",
+    button_color: "#f59e0b",
+    border_style: "rounded",
+    font_family: "chakra_petch",
+    display_name: "Genesis RPG — theEngine",
+    icon: {
+      type: "url",
+      url: "https://genesisrpg.com/images/favicon/android-chrome-512x512.png"
+    }
+  });
+  assert.equal(resolveCheckoutUiMode({}), "embedded_page");
+  assert.equal(resolveCheckoutUiMode({ STRIPE_CHECKOUT_UI_MODE: "hosted_page" }), "hosted_page");
 
   // 1. Anonymous user rejected from checkout
   const anonRes = await runReq(handleRequest, {
@@ -142,7 +170,7 @@ test("stripeBilling creates Checkout with automatic_tax + promo codes, verifies 
   });
   assert.equal(anonRes.status, 403);
 
-  // 2. Registered user creates Stripe Checkout session
+  // 2. Registered user creates Embedded Stripe Checkout session (default)
   const checkoutRes = await runReq(handleRequest, {
     method: "POST",
     path: "/api/stripe/checkout",
@@ -150,10 +178,80 @@ test("stripeBilling creates Checkout with automatic_tax + promo codes, verifies 
     body: { plan: "tape_01", sessionId: "sess-abc", returnOrigin: "https://genesisrpg.com" }
   });
   assert.equal(checkoutRes.status, 200);
-  assert.equal(checkoutRes.body.url, "https://checkout.stripe.com/c/pay/cs_live_123");
+  assert.equal(checkoutRes.body.mode, "embedded_page");
+  assert.equal(checkoutRes.body.clientSecret, "cs_emb_123_secret_abc");
+  assert.equal(checkoutRes.body.publishableKey, "pk_live_mock");
+  assert.equal(checkoutRes.body.checkoutSessionId, "cs_emb_123");
+  assert.equal(checkoutRes.body.url, undefined);
+  assert.equal(capturedCheckoutParams.ui_mode, "embedded_page");
+  assert.equal(capturedCheckoutParams.redirect_on_completion, "if_required");
   assert.equal(capturedCheckoutParams.automatic_tax.enabled, true);
   assert.equal(capturedCheckoutParams.allow_promotion_codes, true);
   assert.equal(capturedCheckoutParams.line_items[0].price, "price_tape01");
+  assert.equal(capturedCheckoutParams.branding_settings.background_color, "#0a0d14");
+  assert.equal(capturedCheckoutParams.branding_settings.button_color, "#f59e0b");
+  assert.equal(capturedCheckoutParams.branding_settings.font_family, "chakra_petch");
+  assert.equal(capturedCheckoutParams.success_url, undefined);
+  assert.equal(capturedCheckoutParams.cancel_url, undefined);
+  assert.equal(
+    capturedCheckoutParams.return_url,
+    "https://genesisrpg.com/tapes/tape-01?session=sess-abc&checkout=success&checkout_session_id={CHECKOUT_SESSION_ID}"
+  );
+
+  // 2b. Custom tapeSlug parameterizes return_url and blocks unsafe slugs; /tapes/plans uses plans return_url
+  const customCheckoutRes = await runReq(handleRequest, {
+    method: "POST",
+    path: "/api/stripe/checkout",
+    token: "user-token",
+    body: { plan: "tape_01", sessionId: "sess-rose", tapeSlug: "tape-02", returnOrigin: "https://genesisrpg.com" }
+  });
+  assert.equal(customCheckoutRes.status, 200);
+  assert.equal(
+    capturedCheckoutParams.return_url,
+    "https://genesisrpg.com/tapes/tape-02?session=sess-rose&checkout=success&checkout_session_id={CHECKOUT_SESSION_ID}"
+  );
+
+  const plansCheckoutRes = await runReq(handleRequest, {
+    method: "POST",
+    path: "/api/stripe/checkout",
+    token: "user-token",
+    body: { plan: "uplink_monthly", tapeSlug: "tape-01", isPlansRoute: true, returnOrigin: "https://genesisrpg.com" }
+  });
+  assert.equal(plansCheckoutRes.status, 200);
+  assert.equal(
+    capturedCheckoutParams.return_url,
+    "https://genesisrpg.com/tapes/plans?checkout=success&checkout_session_id={CHECKOUT_SESSION_ID}"
+  );
+
+  assert.equal(resolveTapeSlug("../evil", "tape_01_sedna"), "tape-01");
+  assert.equal(resolveTapeSlug("plans", "tape_01_sedna"), "tape-01");
+  assert.equal(resolveTapeSlug("unlock", "tape_02_rose"), "tape-02");
+  assert.equal(resolveTapeSlug("tape-custom-99", ""), "tape-custom-99");
+
+  // 2c. Explicit STRIPE_CHECKOUT_UI_MODE=hosted_page fallback still returns branded redirect URL
+  const hostedHandler = createStripeBillingHandlers({
+    admin,
+    stripeFactory: () => mockStripe,
+    env: {
+      STRIPE_SECRET_KEY: "sk_live_mock",
+      STRIPE_PUBLISHABLE_KEY: "pk_live_mock",
+      STRIPE_CHECKOUT_UI_MODE: "hosted_page",
+      STRIPE_WEBHOOK_SECRET: "whsec_mock",
+      STRIPE_PRICE_TAPE_01: "price_tape01"
+    },
+    nowFn: () => new Date("2026-12-21T19:00:00.000Z")
+  }).handleRequest;
+  const hostedRes = await runReq(hostedHandler, {
+    method: "POST",
+    path: "/api/stripe/checkout",
+    token: "user-token",
+    body: { plan: "tape_01", sessionId: "sess-abc", returnOrigin: "https://genesisrpg.com" }
+  });
+  assert.equal(hostedRes.status, 200);
+  assert.equal(hostedRes.body.mode, "hosted_page");
+  assert.equal(hostedRes.body.url, "https://checkout.stripe.com/c/pay/cs_live_123");
+  assert.equal(capturedCheckoutParams.ui_mode, "hosted_page");
+  assert.equal(capturedCheckoutParams.branding_settings.button_color, "#f59e0b");
   assert.equal(
     capturedCheckoutParams.success_url,
     "https://genesisrpg.com/tapes/tape-01?session=sess-abc&checkout=success"
@@ -163,26 +261,26 @@ test("stripeBilling creates Checkout with automatic_tax + promo codes, verifies 
     "https://genesisrpg.com/tapes/tape-01/unlock?session=sess-abc&checkout=cancelled"
   );
 
-  // 2b. Custom tapeSlug parameterizes success/cancel URLs and blocks unsafe slugs
-  const customCheckoutRes = await runReq(handleRequest, {
+  // 2d. Missing STRIPE_PUBLISHABLE_KEY safely falls back to branded hosted_page
+  const missingPkHandler = createStripeBillingHandlers({
+    admin,
+    stripeFactory: () => mockStripe,
+    env: {
+      STRIPE_SECRET_KEY: "sk_live_mock",
+      STRIPE_WEBHOOK_SECRET: "whsec_mock",
+      STRIPE_PRICE_TAPE_01: "price_tape01"
+    },
+    nowFn: () => new Date("2026-12-21T19:00:00.000Z")
+  }).handleRequest;
+  const missingPkRes = await runReq(missingPkHandler, {
     method: "POST",
     path: "/api/stripe/checkout",
     token: "user-token",
-    body: { plan: "tape_01", sessionId: "sess-rose", tapeSlug: "tape-02", returnOrigin: "https://genesisrpg.com" }
+    body: { plan: "tape_01", sessionId: "sess-abc", returnOrigin: "https://genesisrpg.com" }
   });
-  assert.equal(customCheckoutRes.status, 200);
-  assert.equal(
-    capturedCheckoutParams.success_url,
-    "https://genesisrpg.com/tapes/tape-02?session=sess-rose&checkout=success"
-  );
-  assert.equal(
-    capturedCheckoutParams.cancel_url,
-    "https://genesisrpg.com/tapes/tape-02/unlock?session=sess-rose&checkout=cancelled"
-  );
-  assert.equal(resolveTapeSlug("../evil", "tape_01_sedna"), "tape-01");
-  assert.equal(resolveTapeSlug("plans", "tape_01_sedna"), "tape-01");
-  assert.equal(resolveTapeSlug("unlock", "tape_02_rose"), "tape-02");
-  assert.equal(resolveTapeSlug("tape-custom-99", ""), "tape-custom-99");
+  assert.equal(missingPkRes.status, 200);
+  assert.equal(missingPkRes.body.mode, "hosted_page");
+  assert.equal(missingPkRes.body.url, "https://checkout.stripe.com/c/pay/cs_live_123");
 
   // 3. Invalid webhook signature rejected with 400
   const badWebhook = await runReq(handleRequest, {

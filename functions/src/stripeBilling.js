@@ -27,6 +27,33 @@ const TAPE_ID_TO_SLUG = {
 
 const CUSTOM_TAPE_SLUG_RX = /^tape-[a-z0-9][a-z0-9-]{0,50}$/;
 
+const GENESIS_BRANDING = {
+  background_color: "#0a0d14",
+  button_color: "#f59e0b",
+  border_style: "rounded",
+  font_family: "chakra_petch",
+  display_name: "Genesis RPG — theEngine",
+  icon: {
+    type: "url",
+    url: "https://genesisrpg.com/images/favicon/android-chrome-512x512.png"
+  }
+};
+
+function buildBrandingSettings() {
+  return {
+    ...GENESIS_BRANDING,
+    icon: { ...GENESIS_BRANDING.icon }
+  };
+}
+
+function resolveCheckoutUiMode(env = process.env) {
+  const raw = String(env.STRIPE_CHECKOUT_UI_MODE || "").trim().toLowerCase();
+  if (raw === "hosted_page" || raw === "hosted") {
+    return "hosted_page";
+  }
+  return "embedded_page";
+}
+
 function resolveTapeSlug(rawSlug, rawTapeId) {
   const candidate = String(rawSlug || "").trim().toLowerCase();
   if (candidate && candidate !== "plans" && candidate !== "unlock") {
@@ -353,7 +380,7 @@ function createStripeBillingHandlers({
     const body = req.body && typeof req.body === "object" ? req.body : {};
 
     try {
-      // 2. POST /api/stripe/checkout — Create hosted Stripe Checkout Session
+      // 2. POST /api/stripe/checkout — Create Embedded (default) or Hosted Stripe Checkout Session
       if (req.method === "POST" && rawPath.endsWith("/checkout")) {
         const planConfig = resolvePlanConfig(body.plan, env);
         if (!planConfig) {
@@ -367,6 +394,17 @@ function createStripeBillingHandlers({
         const sessionId = String(body.sessionId || "").trim();
         const tapeId = String(body.tapeId || "tape_01_sedna").trim();
         const tapeSlug = resolveTapeSlug(body.tapeSlug, tapeId);
+        const isPlansReturn =
+          body.isPlansRoute === true || String(body.returnPath || "").trim().toLowerCase() === "plans";
+
+        let uiMode = resolveCheckoutUiMode(env);
+        const publishableKey = String(env.STRIPE_PUBLISHABLE_KEY || "").trim();
+        if (uiMode === "embedded_page" && !publishableKey) {
+          console.warn(
+            "STRIPE_PUBLISHABLE_KEY is not configured; falling back to branded hosted_page Stripe Checkout."
+          );
+          uiMode = "hosted_page";
+        }
 
         const entSnap = await db.collection("tapeEntitlements").doc(uid).get();
         const existingCustomerId = entSnap.exists ? entSnap.data()?.stripeCustomerId : null;
@@ -388,13 +426,29 @@ function createStripeBillingHandlers({
             };
 
         const sessionQuery = sessionId ? `?session=${encodeURIComponent(sessionId)}&` : "?";
+        const returnUrl = isPlansReturn
+          ? `${returnOrigin}/tapes/plans?checkout=success&checkout_session_id={CHECKOUT_SESSION_ID}`
+          : `${returnOrigin}/tapes/${tapeSlug}${sessionQuery}checkout=success&checkout_session_id={CHECKOUT_SESSION_ID}`;
         const checkoutParams = {
           mode: planConfig.mode,
+          ui_mode: uiMode,
           line_items: [lineItem],
           automatic_tax: { enabled: true },
           allow_promotion_codes: true,
-          success_url: `${returnOrigin}/tapes/${tapeSlug}${sessionQuery}checkout=success`,
-          cancel_url: `${returnOrigin}/tapes/${tapeSlug}/unlock${sessionQuery}checkout=cancelled`,
+          branding_settings: buildBrandingSettings(),
+          ...(uiMode === "embedded_page"
+            ? {
+                redirect_on_completion: "if_required",
+                return_url: returnUrl
+              }
+            : {
+                success_url: isPlansReturn
+                  ? returnUrl
+                  : `${returnOrigin}/tapes/${tapeSlug}${sessionQuery}checkout=success`,
+                cancel_url: isPlansReturn
+                  ? `${returnOrigin}/tapes/plans?checkout=cancelled`
+                  : `${returnOrigin}/tapes/${tapeSlug}/unlock${sessionQuery}checkout=cancelled`
+              }),
           metadata: {
             uid,
             sessionId,
@@ -412,7 +466,20 @@ function createStripeBillingHandlers({
         };
 
         const checkoutSession = await stripe.checkout.sessions.create(checkoutParams);
-        res.status(200).json({ url: checkoutSession.url, checkoutSessionId: checkoutSession.id });
+        if (uiMode === "embedded_page") {
+          res.status(200).json({
+            clientSecret: checkoutSession.client_secret,
+            checkoutSessionId: checkoutSession.id,
+            mode: "embedded_page",
+            publishableKey
+          });
+        } else {
+          res.status(200).json({
+            url: checkoutSession.url,
+            checkoutSessionId: checkoutSession.id,
+            mode: "hosted_page"
+          });
+        }
         return;
       }
 
@@ -450,6 +517,8 @@ function createStripeBillingHandlers({
 
 module.exports = {
   createStripeBillingHandlers,
+  buildBrandingSettings,
+  resolveCheckoutUiMode,
   isAllowedReturnOrigin,
   resolvePlanConfig,
   resolveTapeSlug,
