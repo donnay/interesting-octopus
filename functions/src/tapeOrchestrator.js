@@ -5,8 +5,69 @@ const { DRAFT_TAPE_CARTRIDGES, findDraftTapeRecord } = require("./draftTapeCartr
 const BUILTIN_TAPE_ALIASES = {
   "tape-01": "tape_01_sedna",
   tape_01_sedna: "tape_01_sedna",
-  "tape-01-sedna": "tape_01_sedna"
+  "tape-01-sedna": "tape_01_sedna",
+  "tape-02": "tape_02_rose",
+  tape_02_rose: "tape_02_rose",
+  "tape-02-rose": "tape_02_rose"
 };
+
+const VALID_FEEDBACK_RATINGS = new Set(["loved", "okay", "rough"]);
+const VALID_FEEDBACK_PLACEMENTS = new Set(["act3_obituary", "side_a_console", "unlock_page"]);
+const VALID_FEEDBACK_REASONS = new Set([
+  "cliffhanger",
+  "too_hard",
+  "confusing",
+  "bug",
+  "price",
+  "want_more_tapes"
+]);
+const VALID_FUNNEL_SOURCES = new Set([
+  "command_deck",
+  "shelf_header",
+  "shelf_card",
+  "plans",
+  "direct"
+]);
+const FEEDBACK_RATE_LIMIT_PER_HOUR = 5;
+
+const PREFERRED_CREW_ORDER = ["krane", "eebek", "fenbin", "human"];
+
+function getCrewSlots(session) {
+  const keys = Object.keys(session?.crew || {});
+  const ordered = PREFERRED_CREW_ORDER.filter((s) => keys.includes(s));
+  for (const k of keys) {
+    if (!ordered.includes(k)) ordered.push(k);
+  }
+  return ordered;
+}
+
+function getFunnelDateKeys(now = new Date()) {
+  const yyyy = now.getUTCFullYear();
+  const mm = String(now.getUTCMonth() + 1).padStart(2, "0");
+  const dd = String(now.getUTCDate()).padStart(2, "0");
+  return {
+    monthKey: `tapeFunnel_${yyyy}-${mm}`,
+    dayKey: `tapeFunnel_${yyyy}-${mm}-${dd}`
+  };
+}
+
+function getFeedbackDateKeys(now = new Date()) {
+  const yyyy = now.getUTCFullYear();
+  const mm = String(now.getUTCMonth() + 1).padStart(2, "0");
+  const dd = String(now.getUTCDate()).padStart(2, "0");
+  return {
+    monthKey: `tapeFeedback_${yyyy}-${mm}`,
+    dayKey: `tapeFeedback_${yyyy}-${mm}-${dd}`
+  };
+}
+
+function hashShortKey(raw, salt = "") {
+  return crypto
+    .createHash("sha256")
+    .update(`${salt}:${String(raw || "anon")}`)
+    .digest("hex")
+    .slice(0, 16);
+}
 
 const ANONYMOUS_FREE_TURN_CAP_24H = 20;
 const ANONYMOUS_TTL_MS = 24 * 60 * 60 * 1000;
@@ -158,7 +219,7 @@ function renderObituarySvg(session, cartridge) {
       ? "SIGNAL LOST // CREW OBITUARY"
       : `IN PROGRESS // ACT ${session.currentAct}`;
 
-  const crewSlots = ["eebek", "fenbin", "krane", "human"];
+  const crewSlots = getCrewSlots(session);
   const crewRows = crewSlots
     .map((slot, idx) => {
       const c = session.crew?.[slot];
@@ -240,6 +301,38 @@ function createTapeOrchestratorHandlers({
       estimatedCostUsd: inc(isByok ? 0 : costUsd || 0)
     };
 
+    await Promise.all([
+      db.collection("adminMetrics").doc(monthKey).set({ bucket: monthKey, ...payload }, { merge: true }),
+      db.collection("adminMetrics").doc(dayKey).set({ bucket: dayKey, ...payload }, { merge: true })
+    ]);
+  }
+
+  async function recordFunnelMetric({ db, fieldDeltas }) {
+    const FieldValue = admin.firestore.FieldValue;
+    const now = nowFn();
+    const { monthKey, dayKey } = getFunnelDateKeys(now);
+    const payload = { updatedAt: now.toISOString() };
+    for (const [key, delta] of Object.entries(fieldDeltas || {})) {
+      if (Number(delta)) {
+        payload[key] = FieldValue.increment(Number(delta));
+      }
+    }
+    await Promise.all([
+      db.collection("adminMetrics").doc(monthKey).set({ bucket: monthKey, ...payload }, { merge: true }),
+      db.collection("adminMetrics").doc(dayKey).set({ bucket: dayKey, ...payload }, { merge: true })
+    ]);
+  }
+
+  async function recordFeedbackRollup({ db, rating, reasonTag }) {
+    const FieldValue = admin.firestore.FieldValue;
+    const now = nowFn();
+    const { monthKey, dayKey } = getFeedbackDateKeys(now);
+    const payload = {
+      updatedAt: now.toISOString(),
+      totalCount: FieldValue.increment(1),
+      [`${rating}Count`]: FieldValue.increment(1),
+      ...(reasonTag ? { [`reason_${reasonTag}`]: FieldValue.increment(1) } : {})
+    };
     await Promise.all([
       db.collection("adminMetrics").doc(monthKey).set({ bucket: monthKey, ...payload }, { merge: true }),
       db.collection("adminMetrics").doc(dayKey).set({ bucket: dayKey, ...payload }, { merge: true })
@@ -378,7 +471,8 @@ function createTapeOrchestratorHandlers({
           : "Play 1988 hard sci-fi Digital Tapes solo or 4-player Co-op at genesisrpg.com/tapes.";
         const svgCardUrl = `https://genesisrpg.com/share/tape-image/${encodeURIComponent(sessionId)}`;
         const ogRasterImgUrl = "https://genesisrpg.com/images/og-image.jpg";
-        const playUrl = "https://genesisrpg.com/tapes/tape-01";
+        const tapeSlug = cartridge.tapeId === "tape_02_rose" ? "tape-02" : "tape-01";
+        const playUrl = `https://genesisrpg.com/tapes/${tapeSlug}`;
 
         const historyRows = Array.isArray(session?.recentHistory)
           ? session.recentHistory
@@ -457,6 +551,7 @@ ${historyRows || '<p style="color:#94a3b8;font-size:13px;">No turn narration ent
         const optionalDecoded = await verifyBearerUser(req);
         const isStaff = isEngineStaffDecoded(optionalDecoded);
         const builtIn = getTapeCartridge("tape_01_sedna");
+        const builtInTwo = getTapeCartridge("tape_02_rose");
         const catalog = [
           {
             slug: "tape-01",
@@ -471,10 +566,24 @@ ${historyRows || '<p style="color:#94a3b8;font-size:13px;">No turn narration ent
             maxTurns: builtIn.maxTurns,
             isOfficialBuiltIn: true,
             visibility: "published"
+          },
+          {
+            slug: "tape-02",
+            tapeId: builtInTwo.tapeId,
+            code: builtInTwo.code,
+            title: builtInTwo.title,
+            subtitle: builtInTwo.subtitle,
+            summary:
+              "Infiltrate the spinning luxury star-liner M.V. Golden Borealis, swap the carnivorous Andromedian Rose in the Zero-G Arboretum Vault, and escape Berth #7 before rage-spores trigger quarantine.",
+            image: "/images/Uni-ARoseFlight-thumb.webp",
+            maxOxygenTicks: builtInTwo.maxOxygenTicks,
+            maxTurns: builtInTwo.maxTurns,
+            isOfficialBuiltIn: true,
+            visibility: "published"
           }
         ];
 
-        const seenSlugs = new Set(["tape-01"]);
+        const seenSlugs = new Set(["tape-01", "tape-02"]);
         try {
           const snap = await db.collection("tapes_catalog").limit(50).get();
           snap.forEach((doc) => {
@@ -529,6 +638,107 @@ ${historyRows || '<p style="color:#94a3b8;font-size:13px;">No turn narration ent
         }
 
         res.status(200).json({ tapes: catalog });
+        return;
+      }
+
+      // 2c. POST /api/tape/event — Lightweight server-side funnel beacon (works without login for ad-blocker resilience)
+      if (req.method === "POST" && rawPath.endsWith("/event")) {
+        const eventBody = req.body && typeof req.body === "object" ? req.body : {};
+        const eventName = String(eventBody.event || "").trim().toLowerCase();
+        if (eventName !== "paywall_view") {
+          res.status(400).json({ error: "Unsupported funnel event." });
+          return;
+        }
+        const rawSource = String(eventBody.source || "direct").trim().toLowerCase();
+        const source = VALID_FUNNEL_SOURCES.has(rawSource) ? rawSource : "direct";
+        await recordFunnelMetric({
+          db,
+          fieldDeltas: {
+            paywallViews: 1,
+            [`source_${source}`]: 1
+          }
+        });
+        res.status(200).json({ ok: true, source });
+        return;
+      }
+
+      // 2d. POST /api/tape/feedback — Zero-PII post-Tape / Side-A / unlock feedback (no login required)
+      if (req.method === "POST" && rawPath.endsWith("/feedback")) {
+        const fbBody = req.body && typeof req.body === "object" ? req.body : {};
+        const rating = String(fbBody.rating || "").trim().toLowerCase();
+        const placement = String(fbBody.placement || "").trim().toLowerCase();
+        const rawReason = fbBody.reasonTag ? String(fbBody.reasonTag).trim().toLowerCase() : "";
+
+        if (!VALID_FEEDBACK_RATINGS.has(rating)) {
+          res.status(400).json({ error: "Invalid rating. Choose loved, okay, or rough." });
+          return;
+        }
+        if (!VALID_FEEDBACK_PLACEMENTS.has(placement)) {
+          res.status(400).json({ error: "Invalid placement." });
+          return;
+        }
+        if (rawReason && !VALID_FEEDBACK_REASONS.has(rawReason)) {
+          res.status(400).json({ error: "Invalid reasonTag." });
+          return;
+        }
+
+        const tapeId = String(fbBody.tapeId || "tape_01_sedna")
+          .trim()
+          .replace(/[^a-zA-Z0-9_-]/g, "")
+          .slice(0, 64) || "tape_01_sedna";
+        const sessionId = fbBody.sessionId
+          ? String(fbBody.sessionId).trim().replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 80)
+          : "";
+        const comment = fbBody.comment
+          ? String(fbBody.comment).trim().slice(0, 500)
+          : "";
+
+        const optionalDecoded = await verifyBearerUser(req);
+        const rawActorKey =
+          optionalDecoded?.uid ||
+          sessionId ||
+          String(req.headers?.["x-forwarded-for"] || "anon").split(",")[0].trim();
+        const now = nowFn();
+        const hourBucket = now.toISOString().slice(0, 13); // YYYY-MM-DDTHH
+        const rateHash = hashShortKey(rawActorKey, hourBucket);
+        const limitRef = db.collection("tapeFeedbackLimits").doc(rateHash);
+        const limitSnap = await limitRef.get();
+        const currentCount = limitSnap.exists ? Number(limitSnap.data()?.count) || 0 : 0;
+
+        if (currentCount >= FEEDBACK_RATE_LIMIT_PER_HOUR) {
+          res.status(429).json({ error: "Feedback rate limit reached. Please try again later." });
+          return;
+        }
+
+        const feedbackId = `fb_${now.getTime()}_${crypto.randomBytes(4).toString("hex")}`;
+        const uidHash = optionalDecoded?.uid ? hashShortKey(optionalDecoded.uid, "tape_fb") : null;
+        const record = {
+          feedbackId,
+          tapeId,
+          sessionId: sessionId || null,
+          placement,
+          rating,
+          reasonTag: rawReason || null,
+          comment: comment || null,
+          isAnonymous: optionalDecoded ? optionalDecoded.firebase?.sign_in_provider === "anonymous" : null,
+          uidHash,
+          createdAtIso: now.toISOString()
+        };
+
+        await Promise.all([
+          db.collection("tapeFeedback").doc(feedbackId).set(record),
+          limitRef.set(
+            {
+              hourBucket,
+              count: currentCount + 1,
+              updatedAtIso: now.toISOString()
+            },
+            { merge: true }
+          ),
+          recordFeedbackRollup({ db, rating, reasonTag: rawReason || "" })
+        ]);
+
+        res.status(201).json({ ok: true, feedbackId });
         return;
       }
 
@@ -645,7 +855,7 @@ ${historyRows || '<p style="color:#94a3b8;font-size:13px;">No turn narration ent
           return;
         }
         const session = sessionSnap.data();
-        const slotOrder = ["krane", "eebek", "fenbin", "human"];
+        const slotOrder = getCrewSlots(session);
         const crewPreview = slotOrder
           .filter((s) => session.crew?.[s])
           .map((s) => {
@@ -699,7 +909,8 @@ ${historyRows || '<p style="color:#94a3b8;font-size:13px;">No turn narration ent
         }
 
         const session = sessionSnap.data();
-        const preferredSlot = ["eebek", "fenbin", "krane", "human"].includes(body.slotId) ? body.slotId : null;
+        const validSlots = Object.keys(session.crew || {});
+        const preferredSlot = validSlots.includes(body.slotId) ? body.slotId : null;
         const displayName = String(body.displayName || decoded.name || "CREW").trim().slice(0, 24) || "CREW";
 
         const existingSlot = Object.keys(session.crew).find((s) => session.crew[s].controlledByUid === uid) || null;
@@ -765,16 +976,27 @@ ${historyRows || '<p style="color:#94a3b8;font-size:13px;">No turn narration ent
         const sessionId = String(body.sessionId || "");
         const nowIso = nowFn().toISOString();
         const isStaff = isEngineStaffDecoded(decoded);
+        let sessRef = null;
+        let sess = null;
+        if (sessionId) {
+          sessRef = db.collection("tapeSessions").doc(sessionId);
+          const sessSnap = await sessRef.get();
+          if (sessSnap.exists) {
+            sess = sessSnap.data();
+          }
+        }
+        const targetTapeId = String(sess?.tapeId || body.tapeId || "tape_01_sedna").trim();
+        const targetCartridge = getTapeCartridge(targetTapeId);
         const entSnap = await db.collection("tapeEntitlements").doc(uid).get();
         const ent = entSnap.exists ? entSnap.data() : null;
         const hasPaidEntitlement =
           Boolean(ent && ent.active === true) &&
           (ent.allTapesUnlocked === true ||
-            (Array.isArray(ent.unlockedTapes) && ent.unlockedTapes.includes("tape_01_sedna")));
+            (Array.isArray(ent.unlockedTapes) && ent.unlockedTapes.includes(targetTapeId)));
 
         if (!isStaff && !hasPaidEntitlement) {
           res.status(402).json({
-            error: "Active Tape 01 unlock or Poly Solar Uplink Pass required. Complete Stripe Checkout to flip to Side B."
+            error: `Active ${targetCartridge.code} unlock or Poly Solar Uplink Pass required. Complete Stripe Checkout to flip to Side B.`
           });
           return;
         }
@@ -782,49 +1004,44 @@ ${historyRows || '<p style="color:#94a3b8;font-size:13px;">No turn narration ent
         const effectiveTier = isStaff ? "engine_staff" : ent?.tier || "tape_01";
 
         let updatedSession = null;
-        if (sessionId) {
-          const ref = db.collection("tapeSessions").doc(sessionId);
-          const snap = await ref.get();
-          if (snap.exists) {
-            const sess = snap.data();
-            const cartridge = getTapeCartridge(sess.tapeId);
-            const members = sess.memberUids.includes(uid) ? sess.memberUids : [...sess.memberUids, uid];
-            updatedSession = {
-              ...sess,
-              memberUids: members,
-              isUnlockedSideB: true,
-              isAnonymousHost: false,
-              expiresAtMs: nowFn().getTime() + REGISTERED_TTL_MS,
-              updatedAtIso: nowIso
-            };
+        if (sessRef && sess) {
+          const members = sess.memberUids.includes(uid) ? sess.memberUids : [...sess.memberUids, uid];
+          updatedSession = {
+            ...sess,
+            memberUids: members,
+            isUnlockedSideB: true,
+            isAnonymousHost: false,
+            expiresAtMs: nowFn().getTime() + REGISTERED_TTL_MS,
+            updatedAtIso: nowIso
+          };
 
-            if (sess.status === "PAYWALL_SIDE_A") {
-              const nextNode = cartridge.nodes[cartridge.sideACliffhangerNode];
-              updatedSession.status = "ACTIVE";
-              updatedSession.currentNodeId = nextNode.nodeId;
-              updatedSession.currentAct = nextNode.act;
-              updatedSession.activeEnemies = nextNode.enemies.map((e) => ({ ...e }));
-              updatedSession.suggestedActions = nextNode.defaultActions.map((a) => ({ ...a }));
-              updatedSession.recentHistory = [
-                ...(sess.recentHistory || []).slice(-14),
-                {
-                  turn: sess.turnNumber,
-                  actorSlot: sess.activeTurnSlot || "krane",
-                  actorLabel: "MOTHER OS v3.88",
-                  actionLabel: "CASSETTE FLIPPED -> SIDE B",
-                  telemetrySummary: `SIDE B ENGAGED // ${nextNode.locationLabel}`,
-                  outcome: "SYSTEM",
-                  motherNarration: `Cassette flipped to Side B. Airlock #1 cycles open into ${nextNode.locationLabel}. ${nextNode.objectiveBrief}`,
-                  timestampIso: nowIso
-                }
-              ];
-            }
-            await ref.set(updatedSession, { merge: true });
+          if (sess.status === "PAYWALL_SIDE_A") {
+            const nextNode = targetCartridge.nodes[targetCartridge.sideACliffhangerNode];
+            const firstSlot = sess.activeTurnSlot || Object.keys(sess.crew || {})[0] || "krane";
+            updatedSession.status = "ACTIVE";
+            updatedSession.currentNodeId = nextNode.nodeId;
+            updatedSession.currentAct = nextNode.act;
+            updatedSession.activeEnemies = nextNode.enemies.map((e) => ({ ...e }));
+            updatedSession.suggestedActions = nextNode.defaultActions.map((a) => ({ ...a }));
+            updatedSession.recentHistory = [
+              ...(sess.recentHistory || []).slice(-14),
+              {
+                turn: sess.turnNumber,
+                actorSlot: firstSlot,
+                actorLabel: "MOTHER OS v3.88",
+                actionLabel: "CASSETTE FLIPPED -> SIDE B",
+                telemetrySummary: `SIDE B ENGAGED // ${nextNode.locationLabel}`,
+                outcome: "SYSTEM",
+                motherNarration: `Cassette flipped to Side B. Airlock #1 cycles open into ${nextNode.locationLabel}. ${nextNode.objectiveBrief}`,
+                timestampIso: nowIso
+              }
+            ];
           }
+          await sessRef.set(updatedSession, { merge: true });
         }
 
         await recordTapeUsageMetrics({ db, isByok: false, usage: {}, costUsd: 0, isSideBUnlock: true });
-        await sendServerGa4Event(req, "tape_side_b_unlocked", { tier: effectiveTier }).catch(() => {});
+        await sendServerGa4Event(req, "tape_side_b_unlocked", { tier: effectiveTier, tape_id: targetTapeId }).catch(() => {});
         res.status(200).json({ unlocked: true, tier: effectiveTier, session: updatedSession });
         return;
       }
@@ -914,9 +1131,10 @@ ${historyRows || '<p style="color:#94a3b8;font-size:13px;">No turn narration ent
           resolvedIntent = input.intent;
         } else {
           const stuntText = String(input.text || "").trim().slice(0, 280);
-          const actorSlot = ["eebek", "fenbin", "krane", "human"].includes(input.actorSlot)
+          const validSlots = getCrewSlots(session);
+          const actorSlot = validSlots.includes(input.actorSlot)
             ? input.actorSlot
-            : session.activeTurnSlot || "krane";
+            : session.activeTurnSlot || validSlots[0] || "krane";
           const fallbackDefault = currentNode.defaultActions[0] || {
             id: "custom_stunt",
             label: stuntText || "Tactical maneuver",
@@ -1055,6 +1273,10 @@ Return JSON: { "label": string, "actorSlot": "${actorSlot}", "skillKey": string,
         }).catch(() => {});
 
         if (resolution.triggeredSideBPaywall) {
+          await recordFunnelMetric({
+            db,
+            fieldDeltas: { sideACliffhangers: 1 }
+          }).catch(() => {});
           await sendServerGa4Event(req, "tape_side_a_gate_hit", {
             tape_id: cartridge.tapeId,
             turn_number: updatedSession.turnNumber,
@@ -1090,5 +1312,8 @@ module.exports = {
   createTapeOrchestratorHandlers,
   callGeminiMother,
   renderObituarySvg,
-  getDateKeys
+  getDateKeys,
+  getFunnelDateKeys,
+  getFeedbackDateKeys,
+  getCrewSlots
 };

@@ -95,9 +95,21 @@ rules_version = '2';
 //              All client writes are denied and performed strictly server-side (unlockTapeSideB / Stripe webhook).
 //
 // Collection: adminMetrics/{metricId}
-// Document ID: metric bucket key (e.g., tapeUsage_YYYY-MM-DD, tapeUsage_YYYY-MM)
+// Document ID: metric bucket key (e.g., tapeUsage_YYYY-MM(-DD), tapeRevenue_YYYY-MM(-DD), tapeFunnel_YYYY-MM(-DD), tapeFeedback_YYYY-MM(-DD))
 // Description: Near real-time operational & AI cost rollup counters written strictly server-side
 //              by tapeOrchestrator. Readable exclusively by Engine Staff / Super Admins; all client writes denied.
+//
+// Collection: tapeFeedback/{feedbackId}
+// Document ID: server-generated feedback entry ID
+// Description: Zero-PII post-Tape player feedback entries (rating, placement, optional reasonTag,
+//              optional comment <= 500 chars, uidHash, tapeId, sessionId, createdAtIso) written strictly
+//              server-side via Firebase Admin SDK in tapeOrchestrator (POST /api/tape/feedback).
+//              Readable exclusively by Engine Staff / Super Admins; all client writes denied.
+//
+// Collection: tapeFeedbackLimits/{key}
+// Document ID: server-generated rate-limit bucket key
+// Description: Server-only feedback rate-limit tracking written via Firebase Admin SDK.
+//              Covered by the default-deny rule (no client reads or writes).
 //
 // Collection: stripeEvents/{eventId}
 // Document ID: Stripe webhook event ID (e.g., evt_...)
@@ -1004,6 +1016,17 @@ service cloud.firestore {
       allow read: if isEngineStaff();
 
       // Written strictly server-side by tapeOrchestrator for near real-time cost tracking
+      allow write: if false;
+    }
+
+    // ===============================================================
+    // Digital Tapes — Post-Tape Feedback (Server-Authoritative)
+    // ===============================================================
+    match /tapeFeedback/{feedbackId} {
+      // Readable exclusively by Engine Staff / Super Admins
+      allow read: if isEngineStaff();
+
+      // Written strictly server-side via Firebase Admin SDK in tapeOrchestrator (POST /api/tape/feedback); zero PII stored
       allow write: if false;
     }
 

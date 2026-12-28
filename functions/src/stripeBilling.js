@@ -81,6 +81,16 @@ function getRevenueDateKeys(now = new Date()) {
   };
 }
 
+function getFunnelDateKeys(now = new Date()) {
+  const yyyy = now.getUTCFullYear();
+  const mm = String(now.getUTCMonth() + 1).padStart(2, "0");
+  const dd = String(now.getUTCDate()).padStart(2, "0");
+  return {
+    monthKey: `tapeFunnel_${yyyy}-${mm}`,
+    dayKey: `tapeFunnel_${yyyy}-${mm}-${dd}`
+  };
+}
+
 function roundUsd(n) {
   return Math.round(Number(n || 0) * 100) / 100;
 }
@@ -91,9 +101,21 @@ function resolvePlanConfig(plan, env = process.env) {
       plan: "tape_01",
       mode: "payment",
       tier: "tape_01",
+      tapeId: "tape_01_sedna",
       priceId: String(env.STRIPE_PRICE_TAPE_01 || "").trim(),
       fallbackAmountCents: 599,
       productName: "Genesis RPG — Tape 01: Dead Signal at Sedna (Full Unlock)"
+    };
+  }
+  if (plan === "tape_02") {
+    return {
+      plan: "tape_02",
+      mode: "payment",
+      tier: "tape_02",
+      tapeId: "tape_02_rose",
+      priceId: String(env.STRIPE_PRICE_TAPE_02 || "").trim(),
+      fallbackAmountCents: 599,
+      productName: "Genesis RPG — Tape 02: The Andromedian Rose (Full Unlock)"
     };
   }
   if (plan === "uplink_monthly") {
@@ -178,6 +200,21 @@ function createStripeBillingHandlers({
     ]);
   }
 
+  async function recordFunnelMetrics({ db, checkoutStartsDelta = 0 }) {
+    if (!checkoutStartsDelta) return;
+    const FieldValue = admin.firestore.FieldValue;
+    const now = nowFn();
+    const { monthKey, dayKey } = getFunnelDateKeys(now);
+    const payload = {
+      updatedAt: now.toISOString(),
+      checkoutStarts: FieldValue.increment(checkoutStartsDelta)
+    };
+    await Promise.all([
+      db.collection("adminMetrics").doc(monthKey).set({ bucket: monthKey, ...payload }, { merge: true }),
+      db.collection("adminMetrics").doc(dayKey).set({ bucket: dayKey, ...payload }, { merge: true })
+    ]);
+  }
+
   async function unlockSessionForSideB({ db, sessionId, uid, nowIso }) {
     if (!sessionId) return;
     const ref = db.collection("tapeSessions").doc(sessionId);
@@ -212,7 +249,7 @@ function createStripeBillingHandlers({
         ...(sess.recentHistory || []).slice(-14),
         {
           turn: sess.turnNumber,
-          actorSlot: sess.activeTurnSlot || "krane",
+          actorSlot: sess.activeTurnSlot || Object.keys(sess.crew || {})[0] || "krane",
           actorLabel: "MOTHER OS v3.88",
           actionLabel: "CASSETTE FLIPPED -> SIDE B",
           telemetrySummary: `SIDE B UNLOCKED // ${nextNode.locationLabel}`,
@@ -287,7 +324,7 @@ function createStripeBillingHandlers({
             await entRef.set(
               {
                 uid,
-                tier: isSub ? "poly_solar_uplink" : "tape_01",
+                tier: isSub ? "poly_solar_uplink" : plan === "tape_02" ? "tape_02" : "tape_01",
                 plan,
                 active: true,
                 allTapesUnlocked: isSub,
@@ -384,7 +421,7 @@ function createStripeBillingHandlers({
       if (req.method === "POST" && rawPath.endsWith("/checkout")) {
         const planConfig = resolvePlanConfig(body.plan, env);
         if (!planConfig) {
-          res.status(400).json({ error: "Invalid plan. Choose tape_01, uplink_monthly, or uplink_annual." });
+          res.status(400).json({ error: "Invalid plan. Choose tape_01, tape_02, uplink_monthly, or uplink_annual." });
           return;
         }
 
@@ -392,7 +429,10 @@ function createStripeBillingHandlers({
           ? String(body.returnOrigin).trim().replace(/\/+$/, "")
           : "https://genesisrpg.com";
         const sessionId = String(body.sessionId || "").trim();
-        const tapeId = String(body.tapeId || "tape_01_sedna").trim();
+        const tapeId =
+          planConfig.tapeId && body.plan === "tape_02"
+            ? planConfig.tapeId
+            : String(body.tapeId || planConfig.tapeId || "tape_01_sedna").trim();
         const tapeSlug = resolveTapeSlug(body.tapeSlug, tapeId);
         const isPlansReturn =
           body.isPlansRoute === true || String(body.returnPath || "").trim().toLowerCase() === "plans";
@@ -466,6 +506,7 @@ function createStripeBillingHandlers({
         };
 
         const checkoutSession = await stripe.checkout.sessions.create(checkoutParams);
+        await recordFunnelMetrics({ db, checkoutStartsDelta: 1 }).catch(() => {});
         if (uiMode === "embedded_page") {
           res.status(200).json({
             clientSecret: checkoutSession.client_secret,
@@ -522,5 +563,6 @@ module.exports = {
   isAllowedReturnOrigin,
   resolvePlanConfig,
   resolveTapeSlug,
-  getRevenueDateKeys
+  getRevenueDateKeys,
+  getFunnelDateKeys
 };

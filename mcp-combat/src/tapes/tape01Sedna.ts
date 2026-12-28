@@ -1,4 +1,5 @@
 import type { TapeCartridge } from './types.js';
+import { TAPE_02_ROSE } from './tape02Rose.js';
 
 export const TAPE_01_SEDNA: TapeCartridge = {
   tapeId: 'tape_01_sedna',
@@ -445,7 +446,9 @@ HARD RULES YOU MUST NEVER BREAK:
 
 export const TAPE_CARTRIDGES: Record<string, TapeCartridge> = {
   [TAPE_01_SEDNA.tapeId]: TAPE_01_SEDNA,
-  'tape-01': TAPE_01_SEDNA
+  'tape-01': TAPE_01_SEDNA,
+  [TAPE_02_ROSE.tapeId]: TAPE_02_ROSE,
+  'tape-02': TAPE_02_ROSE
 };
 
 export function getTapeCartridge(tapeId: string): TapeCartridge {

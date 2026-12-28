@@ -2,7 +2,7 @@ import type { CombatMathAudit } from '../engine/mathAudit.js';
 
 export type RulesFidelityMode = 'cassette_lite' | 'full_1988';
 
-export type CrewSlotId = 'eebek' | 'fenbin' | 'krane' | 'human';
+export type CrewSlotId = string;
 
 export type LimbZone = 'head' | 'torso' | 'rArm' | 'lArm' | 'rLeg' | 'lLeg';
 

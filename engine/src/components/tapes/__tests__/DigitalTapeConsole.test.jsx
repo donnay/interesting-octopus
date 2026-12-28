@@ -264,6 +264,7 @@ describe('DigitalTapeConsole', () => {
     const flipBtn = screen.getByTestId('flip-cassette-unlock-btn');
     expect(flipBtn.textContent).toContain('FLIP CASSETTE TO SIDE B');
     expect(flipBtn.textContent).not.toContain('FREE');
+    expect(screen.getByTestId('tape-feedback-widget-side_a_console')).toBeTruthy();
 
     fireEvent.click(flipBtn);
     expect(await screen.findByTestId('unlock-route-target')).toHaveTextContent(

@@ -39,6 +39,11 @@ In **Admin &rarr; Data display &rarr; Custom definitions &rarr; Create custom di
 | **Is Anonymous** | `is_anonymous` | Distinguish Anonymous Guest vs. registered `character_save` conversions |
 | **Direction** | `direction` | Track `prev` vs. `next` turns on the 3-ring binder page navigation |
 | **Metric Name** | `metric_name` | Core Web Vitals (`LCP`, `INP`, `CLS`) |
+| **Tape ID** | `tape_id` | Digital Tape cartridge identifier (`tape_01_sedna`, `tape_02_rose`, custom slugs) |
+| **Funnel Source** | `source` | Paywall entry attribution (`command_deck`, `shelf_header`, `shelf_card`, `plans`, `direct`) |
+| **Unlock Plan** | `plan` | Checkout plan selected (`tape_01`, `tape_02`, `uplink_monthly`, `uplink_annual`) |
+| **Feedback Rating** | `rating` | Post-Tape 1-tap sentiment (`loved`, `okay`, `rough`) |
+| **Feedback Reason** | `reason_tag` | Optional enum tag (`cliffhanger`, `too_hard`, `confusing`, `bug`, `price`, `want_more_tapes`) |
 
 ### Step B2 — Register User-Scoped Custom Dimensions (`gtag('set', 'user_properties', ...)`)
 In **Admin &rarr; Data display &rarr; Custom definitions &rarr; Create custom dimension** with Scope set to **User**, register:
@@ -146,6 +151,23 @@ In **Admin &rarr; Data display &rarr; Key events**, mark these 5 high-value mile
 - `exception` (`description`, `fatal`, `surface: "machina"`) — Uncaught SPA errors/rejections (zero-PII sanitized, capped at 5/session).
 - `web_vitals` (`metric_name: "LCP"|"INP"|"CLS"`, `metric_value`, `metric_rating`, `surface: "machina"`)
 
+### Digital Tapes & Conversion Funnel (`/tapes/*`)
+- `tape_paywall_view` (`engine_module: "tapes_unlock"`, `tape_id`, `auth_state`, `has_session`, `source`) — Viewed `/tapes/:tapeSlug/unlock` or `/tapes/plans`.
+- `tape_paywall_auth_complete` (`engine_module: "tapes_unlock"`, `tape_id`, `method`, `is_new_user`) — Completed inline sign-in/sign-up on unlock page.
+- `tape_paywall_existing_unlock` (`engine_module: "tapes_unlock"`, `tape_id`, `tier`) — Auto-unlocked via existing entitlement or staff clearance.
+- `tape_paywall_back_to_deck` (`engine_module: "tapes_unlock"`, `tape_id`, `has_session`) — Returned to Side A log from unlock page.
+- `tape_checkout_start` (`engine_module: "tapes_unlock"`, `tape_id`, `plan`) — Clicked a Stripe Checkout unlock plan button.
+- `tape_checkout_cancel` (`engine_module: "tapes_unlock"`, `tape_id`, `has_session`) — Returned from Stripe with `checkout=cancelled`.
+- `tape_obituary_share` (`engine_module: "tapes"`, `tape_id`, `channel`, `outcome`) — Shared/downloaded Dot-Matrix mission log or readout export.
+- `tape_feedback_submit` (`engine_module: "tapes"|"tapes_unlock"`, `tape_id`, `placement`, `rating`, `reason_tag?`) — Submitted 1-tap feedback. **Zero PII: free-text comments are never sent to GA4.**
+
+**Recommended GA4 Funnel Exploration Steps (matches server-side `adminMetrics/tapeFunnel_*`):**
+1. `tape_session_created` (server-side)
+2. `tape_side_a_gate_hit` (server-side)
+3. `tape_paywall_view` (client-side + deduplicated server beacon `POST /api/tape/event`)
+4. `tape_checkout_start` (client-side + server-side `stripeBilling.js`)
+5. `purchase` (server-side Stripe webhook on `checkout.session.completed`)
+
 ### Server-Side Cloud Functions (`functions/` via GA4 Measurement Protocol)
 - `mcp_discovery` (`engine_module: "mcp_server"`, `mcp_method: "GET /mcp"|"tools/list"|"resources/list"|"prompts/list"`, `mcp_client`, `http_status`, `is_error`, `duration_ms`)
 - `mcp_session_init` (`engine_module: "mcp_server"`, `mcp_method: "initialize"`, `mcp_client`, `http_status`, `is_error`, `duration_ms`)
@@ -155,6 +177,11 @@ In **Admin &rarr; Data display &rarr; Key events**, mark these 5 high-value mile
 - `directory_feed_fetch` (`engine_module: "directory_api"`, `feed_type: "characters"|"character"|"teams"`, `http_status`, `mcp_client`)
 - `contact_form_submit` (`surface: "cloud_function"`)
 - `contact_form_error` (`surface: "cloud_function"`, `http_status`)
+- `tape_session_created` (`tape_id`, `is_anonymous`) — New Digital Tape session created.
+- `tape_turn_executed` (`tape_id`, `act`, `outcome`, `is_byok`, `triggered_paywall`) — Resolved a deterministic turn.
+- `tape_side_a_gate_hit` (`tape_id`, `turn_number`, `is_anonymous`) — Reached the Side A cliffhanger paywall gate.
+- `tape_side_b_unlocked` (`tier`, `tape_id`) — Unlocked Side B via entitlement or staff clearance.
+- `purchase` (`currency: "USD"`, `value`, `transaction_id`, `plan`) — Stripe `checkout.session.completed` revenue event.
 
 ### Automated Noise Filtering & CWV Reporting Alignment
 - **Server-side MCP probe filtering (`functions/ga4MeasurementProtocol.js`)**: Synthetic directory verification probes (`__mcp_index_*`, `__verifymcp_*`), known indexers/scrapers (`glama`, `verifymcp`, `smithery`, `Go-http-client`, `python-httpx`), `/.well-known/glama.json` checks, and unrecognized handshake-only polling (`GET /mcp`, `initialize`, `*/list` from `other`/`unknown`/`social_crawler`) are excluded before sending Measurement Protocol events, while genuine `tools/call` and `resources/read` events remain tracked.

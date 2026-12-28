@@ -348,4 +348,57 @@ test("stripeBilling creates Embedded Checkout (default) with amber Genesis brand
   assert.equal(portalRes.status, 200);
   assert.equal(portalRes.body.url, "https://billing.stripe.com/session/bps_123");
   assert.equal(capturedPortalParams.return_url, "https://genesisrpg.com/tapes/tape-02");
+
+  // 7. checkoutStarts funnel counter incremented for each checkout session created (3 calls above)
+  const funnelDay = db.store.get("adminMetrics/tapeFunnel_2026-12-21");
+  assert.ok(funnelDay.checkoutStarts >= 3);
+
+  // 8. Tape 02 single-tape checkout & webhook unlock writes tape_02_rose into unlockedTapes
+  db.store.set("tapeSessions/sess-rose-paywall", {
+    sessionId: "sess-rose-paywall",
+    tapeId: "tape_02_rose",
+    memberUids: ["user-1"],
+    isUnlockedSideB: false,
+    status: "PAYWALL_SIDE_A",
+    turnNumber: 2,
+    activeTurnSlot: "broker",
+    recentHistory: []
+  });
+
+  const t2CheckoutRes = await runReq(handleRequest, {
+    method: "POST",
+    path: "/api/stripe/checkout",
+    token: "user-token",
+    body: { plan: "tape_02", sessionId: "sess-rose-paywall", tapeSlug: "tape-02", returnOrigin: "https://genesisrpg.com" }
+  });
+  assert.equal(t2CheckoutRes.status, 200);
+  assert.equal(capturedCheckoutParams.metadata.plan, "tape_02");
+  assert.equal(capturedCheckoutParams.metadata.tapeId, "tape_02_rose");
+
+  const t2EventPayload = JSON.stringify({
+    id: "evt_live_t2_001",
+    type: "checkout.session.completed",
+    data: {
+      object: {
+        id: "cs_t2_123",
+        mode: "payment",
+        customer: "cus_live_99",
+        amount_total: 599,
+        total_details: { amount_tax: 0 },
+        metadata: { uid: "user-1", sessionId: "sess-rose-paywall", tapeId: "tape_02_rose", plan: "tape_02" }
+      }
+    }
+  });
+  const t2WhRes = await runReq(handleRequest, {
+    method: "POST",
+    path: "/api/stripe/webhook",
+    rawBody: t2EventPayload,
+    headers: { "stripe-signature": "valid-sig" }
+  });
+  assert.equal(t2WhRes.status, 200);
+  assert.ok(db.store.get("tapeEntitlements/user-1").unlockedTapes.includes("tape_02_rose"));
+  const roseSess = db.store.get("tapeSessions/sess-rose-paywall");
+  assert.equal(roseSess.isUnlockedSideB, true);
+  assert.equal(roseSess.status, "ACTIVE");
+  assert.equal(roseSess.currentNodeId, "act2_arboretum_vault");
 });

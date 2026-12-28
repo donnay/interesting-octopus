@@ -134,7 +134,11 @@ export function createInitialTapeSession(params: {
   nowIso?: string;
 }): LiveTapeSession {
   const nowIso = params.nowIso || new Date().toISOString();
-  const hostSlot: CrewSlotId = params.hostSlot || 'krane';
+  const availableSlots = Object.keys(params.cartridge.crewTemplates);
+  const hostSlot: CrewSlotId =
+    params.hostSlot && params.cartridge.crewTemplates[params.hostSlot]
+      ? params.hostSlot
+      : availableSlots[0] || 'krane';
   const initialNode = params.cartridge.nodes[params.cartridge.initialNodeId];
 
   const crew = {} as Record<CrewSlotId, CrewMemberState>;
@@ -308,7 +312,7 @@ export function resolveTapeTurn(params: {
   const rng = params.rng || createCryptoRng();
   const updated: LiveTapeSession = structuredClone(params.session);
   const currentNode = params.cartridge.nodes[updated.currentNodeId];
-  const actor = updated.crew[params.intent.actorSlot];
+  const actor = updated.crew[params.intent.actorSlot] || Object.values(updated.crew)[0];
 
   const baseSkillPct = actor.skills[params.intent.skillKey] ?? 50;
   const limbPenalty = computeLimbPenalty(actor, params.intent.requiredLimbs || []);
