@@ -1,7 +1,7 @@
 {
   "version": 1,
   "styleEra": "Year 2239 Hard-Sci-Fi Technical Plate (512x512 WebP, #0b1120)",
-  "updatedAt": "2026-12-27T19:05:00.907Z",
+  "updatedAt": "2026-12-28T07:04:45.842Z",
   "totalPhysicalItems": 572,
   "items": [
     {
@@ -4640,10 +4640,10 @@
       "details": "Damage Type: All • Value: 1.5",
       "massDisplay": "3 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-2-1-ablative-vest.webp"
     },
     {
       "order": 274,
@@ -4657,10 +4657,10 @@
       "details": "Damage Type: PPA, MAS • Value: 6",
       "massDisplay": "3 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-2-10-reflector-magshield-suit.webp"
     },
     {
       "order": 275,
@@ -4674,10 +4674,10 @@
       "details": "Damage Type: BLA, BLU, SON, INC, ½PRO • Value: 3.5",
       "massDisplay": "2 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-2-11-shield.webp"
     },
     {
       "order": 276,
@@ -4691,10 +4691,10 @@
       "details": "Damage Type: BLU, INC, EXP, SON, ½PRO • Value: 7",
       "massDisplay": "25 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-2-12-shock-suit.webp"
     },
     {
       "order": 277,
@@ -4708,10 +4708,10 @@
       "details": "Damage Type: ½STN, BLA, BLU, INC, MAS, ½PRO • Value: +1",
       "massDisplay": "+10 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-2-13-vac-suit-armouring.webp"
     },
     {
       "order": 278,
@@ -4725,10 +4725,10 @@
       "details": "Damage Type: All • Value: 2.7",
       "massDisplay": "3 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-2-2-armoured-vest.webp"
     },
     {
       "order": 279,
@@ -4742,10 +4742,10 @@
       "details": "Damage Type: ½EXP, BLA, BLU, PRO • Value: 5",
       "massDisplay": "10 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-2-3-light.webp"
     },
     {
       "order": 280,
@@ -4759,10 +4759,10 @@
       "details": "Damage Type: EXP, BLA, BLU, PRO • Value: 6.5",
       "massDisplay": "15 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-2-4-heavy.webp"
     },
     {
       "order": 281,
@@ -4776,10 +4776,10 @@
       "details": "Damage Type: All • Value: 2.5",
       "massDisplay": "2 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-2-5-helmet.webp"
     },
     {
       "order": 282,
@@ -4793,10 +4793,10 @@
       "details": "Damage Type: SON, STN • Value: 4",
       "massDisplay": "1 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-2-6-hush-screen.webp"
     },
     {
       "order": 283,
@@ -4810,10 +4810,10 @@
       "details": "Damage Type: PPA, ½STN, BLA, BLU, INC, EXP • Value: 4.5",
       "massDisplay": "20 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-2-7-living-armour-suit.webp"
     },
     {
       "order": 284,
@@ -4827,10 +4827,10 @@
       "details": "Damage Type: BLU, ½BLA, ½EXP, SON • Value: 2.3",
       "massDisplay": "5 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-2-8-pad-suit.webp"
     },
     {
       "order": 285,
@@ -4844,10 +4844,10 @@
       "details": "Damage Type: ½EXP, BLA, BLU, PRO • Value: 5.5",
       "massDisplay": "15 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-2-9-powered-combat-suit.webp"
     },
     {
       "order": 286,
@@ -4861,10 +4861,10 @@
       "details": "1 blank crystal. 2 qualities. • Memory Size: 4 / 32 Gb • Processor Complexity: 0",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-6-1-crystal-pin.webp"
     },
     {
       "order": 287,
@@ -4878,10 +4878,10 @@
       "details": "An armband display with various monitors, a personal teletranciever. • Memory Size: .9 Gb • Processor Complexity: 3",
       "massDisplay": ".1 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-6-10-the-meter.webp"
     },
     {
       "order": 288,
@@ -4895,10 +4895,10 @@
       "details": "Lightweight, totable computers. • Memory Size: 16 Gb • Processor Complexity: 4",
       "massDisplay": "4 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-6-11-portable-computer.webp"
     },
     {
       "order": 289,
@@ -4912,10 +4912,10 @@
       "details": "Provides analytical data. Biomed or Material. • Memory Size: 32 Gb • Processor Complexity: 6",
       "massDisplay": "2 kg",
       "loreHint": "Extremely sophisticated, analysers essentially gather, process and interpret volumes of data into forms users can understand and identify with. They are valued in research and are structured so that one will only be of constructive use if the user has at least",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-6-12-analyser.webp"
     },
     {
       "order": 290,
@@ -4929,10 +4929,10 @@
       "details": "A cryptographic device for decoding electronic locks (compick). • Memory Size: 4 Gb • Processor Complexity: 2",
       "massDisplay": "1 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-6-13-electronic-lockpick.webp"
     },
     {
       "order": 291,
@@ -4946,10 +4946,10 @@
       "details": "A persona altering holomation devise. • Memory Size: 26 Gb • Processor Complexity: 7",
       "massDisplay": "5 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-6-14-holoscreen.webp"
     },
     {
       "order": 292,
@@ -4963,10 +4963,10 @@
       "details": "A device which translates from the speaker to the listener. Will learn new languages. • Memory Size: 9 Gb • Processor Complexity: 5",
       "massDisplay": ".1 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-6-15-translator.webp"
     },
     {
       "order": 293,
