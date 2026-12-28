@@ -1,7 +1,7 @@
 {
   "version": 1,
   "styleEra": "Year 2239 Hard-Sci-Fi Technical Plate (512x512 WebP, #0b1120)",
-  "updatedAt": "2026-12-28T07:04:45.842Z",
+  "updatedAt": "2026-12-28T16:15:19.512Z",
   "totalPhysicalItems": 572,
   "items": [
     {
@@ -4980,10 +4980,10 @@
       "details": "Central 'brains' of a residence. • Memory Size: 640 Gb • Processor Complexity: 5",
       "massDisplay": "10 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-6-16-home-computer.webp"
     },
     {
       "order": 294,
@@ -4997,10 +4997,10 @@
       "details": "Typical business machines. • Memory Size: 25,600 Gb • Processor Complexity: 7",
       "massDisplay": "30 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-6-17-mainframe.webp"
     },
     {
       "order": 295,
@@ -5014,10 +5014,10 @@
       "details": "Powerful, near sentient processor grids. • Memory Size: 1,024,000 Gb • Processor Complexity: 9",
       "massDisplay": "110 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-6-18-brain.webp"
     },
     {
       "order": 296,
@@ -5031,10 +5031,10 @@
       "details": "Sentient thinking machine. • Memory Size: 40,960,000 Gb • Processor Complexity: 10",
       "massDisplay": "130 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-6-19-sentient-brain.webp"
     },
     {
       "order": 297,
@@ -5048,10 +5048,10 @@
       "details": "16 blank crystals. • Memory Size: 64 / 512 Gb • Processor Complexity: 0",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-6-2-crystal-needle.webp"
     },
     {
       "order": 298,
@@ -5065,10 +5065,10 @@
       "details": "By steller section. • Memory Size: 4,202 Gb • Processor Complexity: 0",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-6-20-astrogation-chart.webp"
     },
     {
       "order": 299,
@@ -5082,10 +5082,10 @@
       "details": "Used for referencing almost every conceivable subject in the Foundation. • Memory Size: 186 Gb • Processor Complexity: 0",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-6-21-encyclopedia-galactica.webp"
     },
     {
       "order": 300,
@@ -5099,10 +5099,10 @@
       "details": "500 books, 25 holomovies, 5 sense vids. • Memory Size: 8 Gb • Processor Complexity: 0",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-6-22-entertainment-library.webp"
     },
     {
       "order": 301,
@@ -5116,10 +5116,10 @@
       "details": "Image of a rock, tree or something. • Memory Size: 2 Gb • Processor Complexity: 0",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-6-23-holobelt-persona-inanimate.webp"
     },
     {
       "order": 302,
@@ -5133,10 +5133,10 @@
       "details": "A randomly generated being. • Memory Size: 10 Gb • Processor Complexity: 0",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-6-24-holobelt-persona-generic.webp"
     },
     {
       "order": 303,
