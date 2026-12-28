@@ -129,6 +129,30 @@ export default function AdminDashboard({ onSelectCharacter, onOpenAuth }) {
     VALID_ADMIN_TABS.has(requestedTab) ? requestedTab : 'users'
   );
 
+  // Ensure search engines never index /machina/admin during client-side navigation
+  useEffect(() => {
+    if (typeof document === 'undefined' || !document.head) return undefined;
+    const existing = document.querySelector('meta[name="robots"]');
+    if (existing) {
+      const previousContent = existing.getAttribute('content');
+      existing.setAttribute('content', 'noindex, nofollow');
+      return () => {
+        if (previousContent === null) {
+          existing.removeAttribute('content');
+        } else {
+          existing.setAttribute('content', previousContent);
+        }
+      };
+    }
+    const meta = document.createElement('meta');
+    meta.setAttribute('name', 'robots');
+    meta.setAttribute('content', 'noindex, nofollow');
+    document.head.appendChild(meta);
+    return () => {
+      meta.remove();
+    };
+  }, []);
+
   // Sync URL ?tab= param with activeView
   useEffect(() => {
     if (requestedTab && VALID_ADMIN_TABS.has(requestedTab) && requestedTab !== activeView) {

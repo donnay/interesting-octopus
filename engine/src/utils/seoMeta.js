@@ -23,7 +23,7 @@ function setOrUpdateMetaTag(selector, attrName, attrValue, content) {
 export const FLIGHT_CALCULATOR_META = {
   title: 'Star Travel & Delta-Warp Flight Calculator — Genesis RPG Engine',
   description: 'Calculate interstellar travel times, 3D Euclidean distances, DWarp core mass-to-power DeltaRatio, and inertial dampening G-limits for space travel in Genesis RPG.',
-  url: 'https://genesisrpg.com/machina/flight',
+  url: 'https://genesisrpg.com/machina/flight/',
   image: 'https://genesisrpg.com/images/space-travel-Einstein-Rosen-Bridge-JGabas-Esteban.webp',
   imageAlt: 'Einstein-Rosen Bridge wormhole illustration by J.Gabás Esteban',
   type: 'website'

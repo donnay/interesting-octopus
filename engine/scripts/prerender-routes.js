@@ -27,7 +27,7 @@ const ROUTES = [
     description: 'Play 1988 hard sci-fi survival episodes free (no login required to start). Narrated live by MOTHER with zero-fudge 1:100sd & 1:10sd limb trauma by theEngine. Solo or 4-player Co-op.',
     image: 'https://genesisrpg.com/images/ESIcarus.webp',
     imageAlt: 'Eclipse-class cruiser E.S. Icarus — Genesis RPG Digital Tapes',
-    url: 'https://genesisrpg.com/tapes'
+    url: 'https://genesisrpg.com/tapes/'
   },
   {
     path: 'tapes/tape-01',
@@ -35,7 +35,7 @@ const ROUTES = [
     description: 'Zero-prep 1988 hard sci-fi survival night aboard E.S. Icarus. Play Act I free with no login, zero-fudge 1:100sd dice by theEngine, and 4-letter Drop-In Co-op.',
     image: 'https://genesisrpg.com/images/ESIcarus.webp',
     imageAlt: 'Tape 01: Dead Signal at Sedna — E.S. Icarus',
-    url: 'https://genesisrpg.com/tapes/tape-01'
+    url: 'https://genesisrpg.com/tapes/tape-01/'
   },
   {
     path: 'tapes/tape-01/unlock',
@@ -43,7 +43,7 @@ const ROUTES = [
     description: 'Sign in and choose a plan to unlock Side B of Tape 01 or subscribe to the Poly Solar Uplink Pass. 1 paid host unlocks Co-op for all 3 friends.',
     image: 'https://genesisrpg.com/images/ESIcarus.webp',
     imageAlt: 'Unlock Side B — Tape 01: Dead Signal at Sedna',
-    url: 'https://genesisrpg.com/tapes/tape-01/unlock',
+    url: 'https://genesisrpg.com/tapes/tape-01/unlock/',
     noindex: true
   },
   {
@@ -52,7 +52,7 @@ const ROUTES = [
     description: 'Compare Single Tape and Poly Solar Uplink plans for Genesis RPG Digital Tapes.',
     image: 'https://genesisrpg.com/images/ESIcarus.webp',
     imageAlt: 'Genesis RPG Digital Tape Plans',
-    url: 'https://genesisrpg.com/tapes/plans',
+    url: 'https://genesisrpg.com/tapes/plans/',
     noindex: true
   },
   {
@@ -61,7 +61,7 @@ const ROUTES = [
     description: 'Create canonical Genesis RPG operatives across 11 alien species using Tables #1.1-#1.14, roll d100 attributes, complete I.G.A.L. courses, and allocate occupational skills.',
     image: 'https://genesisrpg.com/machina/images/og-image.jpg',
     imageAlt: 'Genesis Engine Character Generator & Player Tools',
-    url: 'https://genesisrpg.com/machina/generator'
+    url: 'https://genesisrpg.com/machina/generator/'
   },
   {
     path: 'manual',
@@ -69,7 +69,7 @@ const ROUTES = [
     description: 'Manually enter and customize a Genesis RPG operative sheet with direct attribute, trauma segment, skill, equipment, and portrait controls plus optional derived-stat calculation.',
     image: 'https://genesisrpg.com/machina/images/og-image.jpg',
     imageAlt: 'Genesis Engine Manual Character Creator',
-    url: 'https://genesisrpg.com/machina/manual'
+    url: 'https://genesisrpg.com/machina/manual/'
   },
   {
     path: 'flight',
@@ -77,7 +77,7 @@ const ROUTES = [
     description: 'Calculate interstellar travel times, 3D Euclidean distances, DWarp core mass-to-power DeltaRatio, and inertial dampening G-limits for space travel in Genesis RPG.',
     image: 'https://genesisrpg.com/images/space-travel-Einstein-Rosen-Bridge-JGabas-Esteban.webp',
     imageAlt: 'Einstein-Rosen Bridge wormhole illustration by J.Gabás Esteban',
-    url: 'https://genesisrpg.com/machina/flight'
+    url: 'https://genesisrpg.com/machina/flight/'
   },
   {
     path: 'combat',
@@ -85,7 +85,7 @@ const ROUTES = [
     description: 'Interactive 5-step Genesis RPG tactical combat conductor supporting Procedures 1-3, Table #3.1/#3.2/#3.3 calculations, hit location trauma resolution, and GM coaching.',
     image: 'https://genesisrpg.com/machina/images/og-image.jpg',
     imageAlt: 'Genesis Engine Combat Wizard',
-    url: 'https://genesisrpg.com/machina/combat'
+    url: 'https://genesisrpg.com/machina/combat/'
   },
   {
     path: 'shop',
@@ -93,7 +93,7 @@ const ROUTES = [
     description: 'Acquire canonical Genesis RPG equipment, weapons, armour, pharmaceuticals, vehicles, and starport transit using Alliance Financial Trust Dit-Disk balances.',
     image: 'https://genesisrpg.com/images/Genesis-dit-disc.webp',
     imageAlt: 'Genesis RPG Alliance Financial Trust Dit-Disk',
-    url: 'https://genesisrpg.com/machina/shop'
+    url: 'https://genesisrpg.com/machina/shop/'
   },
   {
     path: 'outfitter',
@@ -101,8 +101,8 @@ const ROUTES = [
     description: 'Acquire canonical Genesis RPG equipment, weapons, armour, pharmaceuticals, vehicles, and starport transit using Alliance Financial Trust Dit-Disk balances.',
     image: 'https://genesisrpg.com/images/Genesis-dit-disc.webp',
     imageAlt: 'Genesis RPG Alliance Financial Trust Dit-Disk',
-    url: 'https://genesisrpg.com/machina/outfitter',
-    canonical: 'https://genesisrpg.com/machina/shop'
+    url: 'https://genesisrpg.com/machina/outfitter/',
+    canonical: 'https://genesisrpg.com/machina/shop/'
   },
   {
     path: 'adventure',
@@ -110,7 +110,7 @@ const ROUTES = [
     description: 'Select an operative team, choose a canonical Genesis RPG adventure, and launch tactical scenes directly into the Caudex Machina Combat Wizard.',
     image: 'https://genesisrpg.com/images/Adventures.webp',
     imageAlt: 'Alien landscape from Genesis RPG Adventures',
-    url: 'https://genesisrpg.com/machina/adventure'
+    url: 'https://genesisrpg.com/machina/adventure/'
   },
   {
     path: 'life',
@@ -118,7 +118,7 @@ const ROUTES = [
     description: 'Resolve canonical Genesis RPG Character Life events—encumbered marches, heat and cold exposure, gravity shifts, wounds, and skill trials—for your team and active scene.',
     image: 'https://genesisrpg.com/images/Adventures2.webp',
     imageAlt: 'Genesis RPG Character Life & Frontier Survival',
-    url: 'https://genesisrpg.com/machina/life'
+    url: 'https://genesisrpg.com/machina/life/'
   },
   {
     path: 'navigation',
@@ -126,8 +126,8 @@ const ROUTES = [
     description: 'Calculate interstellar travel times, 3D Euclidean distances, DWarp core mass-to-power DeltaRatio, and inertial dampening G-limits for space travel in Genesis RPG.',
     image: 'https://genesisrpg.com/images/space-travel-Einstein-Rosen-Bridge-JGabas-Esteban.webp',
     imageAlt: 'Einstein-Rosen Bridge wormhole illustration by J.Gabás Esteban',
-    url: 'https://genesisrpg.com/machina/navigation',
-    canonical: 'https://genesisrpg.com/machina/flight'
+    url: 'https://genesisrpg.com/machina/navigation/',
+    canonical: 'https://genesisrpg.com/machina/flight/'
   },
   {
     path: 'dice',
@@ -135,7 +135,7 @@ const ROUTES = [
     description: 'Interactive dice rolling tray for Genesis RPG: roll D100 percentiles, skill check pools, and trauma injury tables with realistic audio and roll logs.',
     image: 'https://genesisrpg.com/machina/images/og-image.jpg',
     imageAlt: 'Genesis Engine Character Generator & Player Tools',
-    url: 'https://genesisrpg.com/machina/dice'
+    url: 'https://genesisrpg.com/machina/dice/'
   },
   {
     path: 'vault',
@@ -143,7 +143,7 @@ const ROUTES = [
     description: 'Cloud archive of your saved Genesis RPG operative character sheets. Manage, level up, export PDF sheets, and share public links.',
     image: 'https://genesisrpg.com/machina/images/og-image.jpg',
     imageAlt: 'Genesis Engine Character Generator & Player Tools',
-    url: 'https://genesisrpg.com/machina/vault',
+    url: 'https://genesisrpg.com/machina/vault/',
     noindex: true
   },
   {
@@ -152,7 +152,7 @@ const ROUTES = [
     description: 'Assemble and manage player operative teams, view squad member summaries, and generate shareable tactical group cards.',
     image: 'https://genesisrpg.com/machina/images/og-image.jpg',
     imageAlt: 'Genesis Engine Character Generator & Player Tools',
-    url: 'https://genesisrpg.com/machina/teams'
+    url: 'https://genesisrpg.com/machina/teams/'
   },
   {
     path: 'universe',
@@ -160,7 +160,7 @@ const ROUTES = [
     description: 'Browse public operatives created across Foundation and Pleiades space by the Genesis RPG community.',
     image: 'https://genesisrpg.com/machina/images/og-image.jpg',
     imageAlt: 'Genesis Engine Character Generator & Player Tools',
-    url: 'https://genesisrpg.com/machina/universe'
+    url: 'https://genesisrpg.com/machina/universe/'
   },
   {
     path: 'admin',
@@ -168,7 +168,7 @@ const ROUTES = [
     description: 'Foundation Database Administration Console for Genesis RPG.',
     image: 'https://genesisrpg.com/machina/images/og-image.jpg',
     imageAlt: 'Genesis Engine Administration Console',
-    url: 'https://genesisrpg.com/machina/admin',
+    url: 'https://genesisrpg.com/machina/admin/',
     noindex: true
   },
   {
@@ -177,7 +177,7 @@ const ROUTES = [
     description: 'Configure your Google Gemini API key for AI character portraits and squad photography in Genesis RPG.',
     image: 'https://genesisrpg.com/machina/images/og-image.jpg',
     imageAlt: 'Genesis Engine AI Key Configuration',
-    url: 'https://genesisrpg.com/machina/ai-key',
+    url: 'https://genesisrpg.com/machina/ai-key/',
     noindex: true
   },
   {
@@ -186,7 +186,7 @@ const ROUTES = [
     description: 'Connect Google Antigravity, Google Gemini CLI, Claude Desktop, Claude Code/Web, Cursor, or any Streamable HTTP MCP client directly to https://genesisrpg.com/mcp for zero-LLM-math Genesis RPG tactical play.',
     image: 'https://genesisrpg.com/machina/images/og-image.jpg',
     imageAlt: 'theEngine Public MCP & Agent API Connection Guide',
-    url: 'https://genesisrpg.com/machina/mcp'
+    url: 'https://genesisrpg.com/machina/mcp/'
   },
   {
     path: 'character',
@@ -194,7 +194,7 @@ const ROUTES = [
     description: 'Inspect official Genesis RPG character sheets, d100 attributes, anatomical trauma records, skills, and canonical backstories.',
     image: 'https://genesisrpg.com/machina/images/og-image.jpg',
     imageAlt: 'Genesis Engine Character Sheet Viewer',
-    url: 'https://genesisrpg.com/machina/character'
+    url: 'https://genesisrpg.com/machina/character/'
   },
   ...CANONICAL_UNIVERSE_PERSONALITIES.map((char) => {
     const imgPath = char.imageUrl || '/machina/images/og-image.jpg';
@@ -210,7 +210,7 @@ const ROUTES = [
       description: `Canonical Genesis RPG Universe Character Dossier for ${char.name} (${char.raceName} • ${occ}). Explore full attributes, skills, gear, and Caudex story appearances.`,
       image: fullImg,
       imageAlt: `Portrait of ${char.name}`,
-      url: `https://genesisrpg.com/machina/character/${char.id}`
+      url: `https://genesisrpg.com/machina/character/${char.id}/`
     };
   })
 ];
