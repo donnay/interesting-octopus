@@ -1,7 +1,7 @@
 {
   "version": 1,
   "styleEra": "Year 2239 Hard-Sci-Fi Technical Plate (512x512 WebP, #0b1120)",
-  "updatedAt": "2026-12-28T21:03:41.568Z",
+  "updatedAt": "2026-12-28T21:52:29.076Z",
   "totalPhysicalItems": 572,
   "items": [
     {
@@ -5830,10 +5830,10 @@
       "details": "",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-8-13-medpac-medical-pouch.webp"
     },
     {
       "order": 344,
@@ -5847,10 +5847,10 @@
       "details": "",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-8-14-hypo.webp"
     },
     {
       "order": 345,
@@ -5864,10 +5864,10 @@
       "details": "",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-8-15-splitter.webp"
     },
     {
       "order": 346,
@@ -5881,10 +5881,10 @@
       "details": "",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-8-16-syntheblood.webp"
     },
     {
       "order": 347,
@@ -5898,10 +5898,10 @@
       "details": "",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-8-17-transplant-limb.webp"
     },
     {
       "order": 348,
@@ -5915,10 +5915,10 @@
       "details": "",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-8-18-transplant-tissue.webp"
     },
     {
       "order": 349,
@@ -5932,10 +5932,10 @@
       "details": "",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-8-19-transplant-organ.webp"
     },
     {
       "order": 350,
@@ -5949,10 +5949,10 @@
       "details": "",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-8-2-cloning-limb.webp"
     },
     {
       "order": 351,
@@ -5966,10 +5966,10 @@
       "details": "",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-8-20-transplant-sensory-organ.webp"
     },
     {
       "order": 352,
@@ -5983,10 +5983,10 @@
       "details": "",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-8-21-transplant-vital-organ.webp"
     },
     {
       "order": 353,
