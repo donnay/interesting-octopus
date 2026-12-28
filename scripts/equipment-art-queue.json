@@ -1,7 +1,7 @@
 {
   "version": 1,
   "styleEra": "Year 2239 Hard-Sci-Fi Technical Plate (512x512 WebP, #0b1120)",
-  "updatedAt": "2026-12-28T20:40:40.718Z",
+  "updatedAt": "2026-12-28T21:03:41.568Z",
   "totalPhysicalItems": 572,
   "items": [
     {
@@ -5660,10 +5660,10 @@
       "details": "A small microprocessor wedded to the brain so as to expand memory and thought. • Memory Size: 8 Gb • Processor Complexity: 8",
       "massDisplay": "—",
       "loreHint": "Never be without a personal computer again - have one implanted! Through a simple and inexpensive surgical procedure a whole computer can be placed between the left and right hemispheres of your brain. This allows lightning quick access to data and increased p",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-6-9-cerebral-implant.webp"
     },
     {
       "order": 334,
@@ -5677,10 +5677,10 @@
       "details": "Menial labor devices with little intellect. • Memory Size: 2 Gb • Processor Complexity: 2",
       "massDisplay": "150 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-7-1-droid-alpha.webp"
     },
     {
       "order": 335,
@@ -5694,10 +5694,10 @@
       "details": "Servant robots for complex tasks. • Memory Size: 12 Gb • Processor Complexity: 3",
       "massDisplay": "50 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-7-2-droid-beta.webp"
     },
     {
       "order": 336,
@@ -5711,10 +5711,10 @@
       "details": "Android companions. • Memory Size: 12,800 Gb • Processor Complexity: 7",
       "massDisplay": "75 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-7-3-droid-epsilon.webp"
     },
     {
       "order": 337,
@@ -5728,10 +5728,10 @@
       "details": "Lethal combat droids (warbots, combots). • Memory Size: 320 Gb • Processor Complexity: 4",
       "massDisplay": "155 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-7-4-droid-gamma.webp"
     },
     {
       "order": 338,
@@ -5745,10 +5745,10 @@
       "details": "Fully intelligent thinking robot. • Memory Size: 768,000 Gb • Processor Complexity: 10",
       "massDisplay": "125 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-7-5-droid-kappa.webp"
     },
     {
       "order": 339,
@@ -5762,10 +5762,10 @@
       "details": "",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-8-1-automed.webp"
     },
     {
       "order": 340,
@@ -5779,10 +5779,10 @@
       "details": "",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-8-10-diagnostic-table.webp"
     },
     {
       "order": 341,
@@ -5796,10 +5796,10 @@
       "details": "",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-8-11-forceps-probes-etc.webp"
     },
     {
       "order": 342,
@@ -5813,10 +5813,10 @@
       "details": "First aid supplies.",
       "massDisplay": "6 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-8-12-medkit.webp"
     },
     {
       "order": 343,
