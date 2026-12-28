@@ -1,7 +1,7 @@
 import React from 'react';
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, Routes, Route, useLocation } from 'react-router-dom';
 import DigitalTapeConsole from '../DigitalTapeConsole';
 
 vi.mock('../../../context/AuthContext', () => ({
@@ -228,5 +228,35 @@ describe('DigitalTapeConsole', () => {
     });
 
     vi.unstubAllGlobals();
+  });
+
+  it('navigates to /tapes/tape-01/unlock with updated copy on PAYWALL_SIDE_A without FREE text', async () => {
+    function RouteReadout() {
+      const loc = useLocation();
+      return <div data-testid="unlock-route-target">{`${loc.pathname}${loc.search}`}</div>;
+    }
+
+    const paywallSession = {
+      ...MOCK_SESSION,
+      status: 'PAYWALL_SIDE_A'
+    };
+
+    render(
+      <MemoryRouter initialEntries={['/tapes/tape-01']}>
+        <Routes>
+          <Route path="/tapes/:tapeSlug" element={<DigitalTapeConsole initialSessionOverride={paywallSession} />} />
+          <Route path="/tapes/:tapeSlug/unlock" element={<RouteReadout />} />
+        </Routes>
+      </MemoryRouter>
+    );
+
+    const flipBtn = screen.getByTestId('flip-cassette-unlock-btn');
+    expect(flipBtn.textContent).toContain('FLIP CASSETTE TO SIDE B');
+    expect(flipBtn.textContent).not.toContain('FREE');
+
+    fireEvent.click(flipBtn);
+    expect(await screen.findByTestId('unlock-route-target')).toHaveTextContent(
+      '/tapes/tape-01/unlock?session=tape_mock_01&source=command_deck'
+    );
   });
 });

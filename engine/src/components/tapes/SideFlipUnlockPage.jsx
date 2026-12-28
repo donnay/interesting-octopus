@@ -1,0 +1,643 @@
+import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { useParams, useSearchParams, useNavigate, useLocation } from 'react-router-dom';
+import { doc, onSnapshot } from 'firebase/firestore';
+import {
+  Disc,
+  Sparkles,
+  ArrowLeft,
+  CreditCard,
+  Tag,
+  Lock,
+  CheckCircle2,
+  UserCheck,
+  AlertTriangle,
+  LogOut,
+  RefreshCw
+} from 'lucide-react';
+import { auth, db } from '../../firebase';
+import { useAuth } from '../../context/AuthContext';
+import { trackEvent } from '../../utils/analytics';
+import AuthForm from '../AuthForm';
+import { resolveTapeMeta } from './tapeMetadata';
+
+export default function SideFlipUnlockPage({
+  isPlansRoute = false,
+  apiBaseUrl = '/api/tape',
+  stripeApiBaseUrl = '/api/stripe'
+}) {
+  const { tapeSlug } = useParams();
+  const [searchParams] = useSearchParams();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const { user, loading: authLoading, logout } = useAuth();
+
+  const isRegistered = Boolean(user && !user.isAnonymous);
+  const sessionId = (searchParams.get('session') || location.state?.session?.sessionId || '').trim();
+  const sourceParam = (searchParams.get('source') || (isPlansRoute ? 'plans' : 'direct')).trim();
+  const isCheckoutCancelled = searchParams.get('checkout') === 'cancelled';
+
+  const [session, setSession] = useState(() => location.state?.session || null);
+  const [isSwitchingAccount, setIsSwitchingAccount] = useState(false);
+  const [checkingEntitlement, setCheckingEntitlement] = useState(false);
+  const [autoUnlockedInfo, setAutoUnlockedInfo] = useState(null);
+  const [unlockingPlan, setUnlockingPlan] = useState('');
+  const [error, setError] = useState('');
+
+  const viewTrackedRef = useRef(false);
+  const cancelTrackedRef = useRef(false);
+  const checkedEntitlementUidRef = useRef('');
+
+  const tapeMeta = resolveTapeMeta(isPlansRoute ? 'tape-01' : tapeSlug, session);
+  const resolvedTapeId = session?.tapeId || tapeMeta.tapeId || 'tape_01_sedna';
+
+  const getIdToken = useCallback(async () => {
+    if (typeof window !== 'undefined' && window.__GENESIS_TAPE_E2E__?.token) {
+      return window.__GENESIS_TAPE_E2E__.token;
+    }
+    const currentUser = auth?.currentUser || user;
+    if (!currentUser || typeof currentUser.getIdToken !== 'function') {
+      throw new Error('Please sign in with Google or Email before continuing.');
+    }
+    return currentUser.getIdToken();
+  }, [user]);
+
+  // Hydrate saved session context when navigated directly via ?session=<id>
+  useEffect(() => {
+    if (!sessionId || session?.sessionId === sessionId || !db) return undefined;
+    let cancelled = false;
+    const unsub = onSnapshot(
+      doc(db, 'tapeSessions', sessionId),
+      (snap) => {
+        if (!cancelled && snap.exists()) {
+          setSession(snap.data());
+        }
+      },
+      () => {
+        // Ignore transient permission errors before anonymous->registered session handoff
+      }
+    );
+    return () => {
+      cancelled = true;
+      unsub();
+    };
+  }, [sessionId, session?.sessionId]);
+
+  // Fire zero-PII paywall view event once auth state settles
+  useEffect(() => {
+    if (authLoading || viewTrackedRef.current) return;
+    viewTrackedRef.current = true;
+    const authState = !user ? 'guest' : user.isAnonymous ? 'anonymous' : 'signed_in';
+    trackEvent('tape_paywall_view', {
+      engine_module: 'tapes_unlock',
+      tape_id: resolvedTapeId,
+      auth_state: authState,
+      has_session: Boolean(sessionId),
+      source: sourceParam
+    });
+  }, [authLoading, user, resolvedTapeId, sessionId, sourceParam]);
+
+  // Fire zero-PII cancel return event once if Stripe returned checkout=cancelled
+  useEffect(() => {
+    if (!isCheckoutCancelled || cancelTrackedRef.current) return;
+    cancelTrackedRef.current = true;
+    trackEvent('tape_checkout_cancel', {
+      engine_module: 'tapes_unlock',
+      tape_id: resolvedTapeId,
+      has_session: Boolean(sessionId)
+    });
+  }, [isCheckoutCancelled, resolvedTapeId, sessionId]);
+
+  // Return helper for Side A / Tape Console
+  const returnToTapeConsole = useCallback(
+    (extraParams = {}) => {
+      const params = new URLSearchParams();
+      if (sessionId) params.set('session', sessionId);
+      for (const [k, v] of Object.entries(extraParams)) {
+        if (v !== undefined && v !== null && v !== '') params.set(k, String(v));
+      }
+      const query = params.toString();
+      navigate(`/tapes/${tapeMeta.slug}${query ? `?${query}` : ''}`, {
+        state: { session, returnedFromUnlock: true }
+      });
+    },
+    [navigate, session, sessionId, tapeMeta.slug]
+  );
+
+  // Automatic entitlement / staff bypass check once registered user is signed in with a session
+  useEffect(() => {
+    if (
+      isPlansRoute ||
+      !isRegistered ||
+      !user?.uid ||
+      !sessionId ||
+      isCheckoutCancelled ||
+      isSwitchingAccount
+    ) {
+      return undefined;
+    }
+    if (checkedEntitlementUidRef.current === `${user.uid}:${sessionId}`) {
+      return undefined;
+    }
+    checkedEntitlementUidRef.current = `${user.uid}:${sessionId}`;
+
+    let cancelled = false;
+    let redirectTimer = null;
+
+    async function checkExistingAccess() {
+      setCheckingEntitlement(true);
+      setError('');
+      try {
+        const token = await getIdToken();
+        const res = await fetch(`${apiBaseUrl}/unlock`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`
+          },
+          body: JSON.stringify({ sessionId })
+        });
+        if (cancelled) return;
+        if (res.ok) {
+          const data = await res.json().catch(() => ({}));
+          if (data?.unlocked) {
+            setAutoUnlockedInfo({ tier: data.tier || 'entitled', session: data.session || session });
+            trackEvent('tape_paywall_existing_unlock', {
+              engine_module: 'tapes_unlock',
+              tape_id: resolvedTapeId,
+              tier: data.tier || 'entitled'
+            });
+            redirectTimer = setTimeout(() => {
+              if (!cancelled) {
+                navigate(`/tapes/${tapeMeta.slug}?session=${encodeURIComponent(sessionId)}&unlocked=1`, {
+                  state: { session: data.session || session, returnedFromUnlock: true }
+                });
+              }
+            }, 1200);
+          }
+        }
+        // 402 simply means no entitlement yet — fall through silently to Step 2 plans
+      } catch {
+        // Non-fatal: fall through to Step 2 plans so player can proceed to Checkout
+      } finally {
+        if (!cancelled) setCheckingEntitlement(false);
+      }
+    }
+
+    checkExistingAccess();
+    return () => {
+      cancelled = true;
+      if (redirectTimer) clearTimeout(redirectTimer);
+    };
+  }, [
+    apiBaseUrl,
+    getIdToken,
+    isCheckoutCancelled,
+    isPlansRoute,
+    isRegistered,
+    isSwitchingAccount,
+    navigate,
+    resolvedTapeId,
+    session,
+    sessionId,
+    tapeMeta.slug,
+    user?.uid
+  ]);
+
+  const handleAuthSuccess = ({ method, isNewUser }) => {
+    setIsSwitchingAccount(false);
+    setError('');
+    trackEvent('tape_paywall_auth_complete', {
+      engine_module: 'tapes_unlock',
+      tape_id: resolvedTapeId,
+      method,
+      is_new_user: Boolean(isNewUser)
+    });
+  };
+
+  const handleBackClick = () => {
+    trackEvent('tape_paywall_back_to_deck', {
+      engine_module: 'tapes_unlock',
+      tape_id: resolvedTapeId,
+      has_session: Boolean(sessionId)
+    });
+    if (isPlansRoute && !sessionId) {
+      navigate('/tapes');
+    } else {
+      returnToTapeConsole();
+    }
+  };
+
+  const handleStartCheckout = async (plan) => {
+    if (!isRegistered || isSwitchingAccount || unlockingPlan) return;
+    setUnlockingPlan(plan);
+    setError('');
+    trackEvent('tape_checkout_start', {
+      engine_module: 'tapes_unlock',
+      tape_id: resolvedTapeId,
+      plan
+    });
+    try {
+      const token = await getIdToken();
+      const res = await fetch(`${stripeApiBaseUrl}/checkout`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`
+        },
+        body: JSON.stringify({
+          plan,
+          ...(sessionId ? { sessionId } : {}),
+          tapeId: resolvedTapeId,
+          tapeSlug: tapeMeta.slug,
+          returnOrigin: window.location.origin
+        })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.url) {
+        throw new Error(data.error || 'Unable to start Stripe Checkout.');
+      }
+      window.location.assign(data.url);
+    } catch (err) {
+      setError(err?.message || 'Unable to launch Stripe Checkout.');
+      setUnlockingPlan('');
+    }
+  };
+
+  const plansLocked = !isRegistered || isSwitchingAccount || Boolean(autoUnlockedInfo);
+  const isBusy = Boolean(unlockingPlan) || checkingEntitlement;
+  const userSummary = user?.email || user?.displayName || 'Authenticated Account';
+
+  const heroTitle = isPlansRoute
+    ? 'Unlock Every Digital Tape & Co-op Hosting'
+    : tapeMeta.slug === 'tape-01'
+      ? 'Airlock #1 Cycles Open — Enter E.S. Racine'
+      : `Flip Cassette to Side B — ${tapeMeta.title}`;
+
+  return (
+    <div
+      className="min-h-screen bg-[#070b14] text-amber-100 font-mono flex flex-col"
+      data-testid="side-flip-unlock-page"
+    >
+      {/* Top Conversion Header */}
+      <header className="sticky top-0 z-20 border-b border-amber-500/30 bg-slate-950/95 backdrop-blur px-4 py-3 flex items-center justify-between gap-3">
+        <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+          <button
+            type="button"
+            onClick={handleBackClick}
+            data-testid="unlock-back-link"
+            className="inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-1.5 rounded border border-slate-700 text-slate-300 hover:text-amber-200 hover:border-amber-500/40 shrink-0 cursor-pointer"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>{isPlansRoute && !sessionId ? 'All Tapes' : 'Back to Side A log'}</span>
+          </button>
+          <div className="flex items-center gap-2 text-amber-300 font-bold text-[11px] sm:text-xs tracking-widest uppercase truncate">
+            <Disc className="w-4 h-4 text-amber-400 shrink-0" aria-hidden="true" />
+            <span className="truncate">
+              {isPlansRoute
+                ? 'POLY SOLAR FOUNDATION // DIGITAL TAPE PLANS'
+                : 'END OF SIDE A // FLIP CASSETTE TO SIDE B'}
+            </span>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => navigate('/tapes')}
+          className="hidden sm:inline-flex text-[11px] text-cyan-400 hover:text-cyan-300 underline decoration-dotted shrink-0 cursor-pointer"
+        >
+          All Tapes
+        </button>
+      </header>
+
+      <main className="flex-1 max-w-3xl w-full mx-auto px-4 py-6 sm:py-10 space-y-6">
+        {/* Cancelled Checkout Banner */}
+        {isCheckoutCancelled && (
+          <div
+            role="status"
+            data-testid="checkout-cancelled-banner"
+            className="rounded-xl border border-amber-500/50 bg-amber-950/30 px-4 py-3 text-xs text-amber-200 flex items-center gap-2.5"
+          >
+            <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0" aria-hidden="true" />
+            <span>
+              Checkout cancelled — {sessionId ? 'your Act I progress is still saved.' : 'no charge was made.'} Choose a plan below whenever you&apos;re ready.
+            </span>
+          </div>
+        )}
+
+        {/* Hero / Narrative Framing */}
+        <section className="space-y-2">
+          <div className="text-[10px] font-bold uppercase tracking-widest text-cyan-300">
+            {isPlansRoute ? 'Zero-Fudge 1:100sd & 1:10sd by theEngine' : `${tapeMeta.code} // ${tapeMeta.title}`}
+          </div>
+          <h1 id="side-flip-title" className="text-xl sm:text-2xl font-black text-amber-200 leading-tight">
+            {heroTitle}
+          </h1>
+          <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+            {isPlansRoute ? (
+              <>
+                Play Act I of <strong>Tape 01</strong> free with no login. Sign in below to unlock Tape 01
+                permanently or subscribe to <strong>Poly Solar Uplink</strong> for every Digital Tape drop.{' '}
+                <strong className="text-emerald-300">1 paid host unlocks Side B for all 3 Co-op friends.</strong>
+              </>
+            ) : tapeMeta.slug === 'tape-01' ? (
+              <>
+                You survived Act I aboard <span className="text-amber-300">E.S. Icarus</span>. Flip to{' '}
+                <span className="text-cyan-300 font-bold">SIDE B</span> to breach the Zero-G Cargo Bay,
+                fight the Aracnian Pirate Scavengers, splice the Black Box, and attempt the canonical 1988
+                Wreckage Meteor Gambit at Moon Sedna-IVb.{' '}
+                <strong className="text-emerald-300">1 paid host unlocks Side B for all 3 Co-op friends.</strong>
+              </>
+            ) : (
+              <>
+                {tapeMeta.headerLine}{' '}
+                Continue into <span className="text-cyan-300 font-bold">SIDE B</span> with your saved crew and
+                O<sub>2</sub> clock intact.{' '}
+                <strong className="text-emerald-300">1 paid host unlocks Side B for all 3 Co-op friends.</strong>
+              </>
+            )}
+          </p>
+        </section>
+
+        {/* STEP 1 — SIGN IN / CREATE ACCOUNT (COLLAPSES ONCE REGISTERED) */}
+        <section
+          aria-labelledby="unlock-step-1-heading"
+          data-testid="unlock-step-1"
+          className={`rounded-2xl border overflow-hidden transition-colors ${
+            isRegistered && !isSwitchingAccount
+              ? 'border-emerald-500/45 bg-emerald-950/20'
+              : 'border-amber-500/60 bg-slate-950 shadow-xl'
+          }`}
+        >
+          {isRegistered && !isSwitchingAccount ? (
+            <div
+              data-testid="step-1-collapsed"
+              className="px-4 py-3 flex flex-wrap items-center justify-between gap-2"
+            >
+              <div className="flex items-center gap-2.5 min-w-0">
+                <UserCheck className="w-4 h-4 text-emerald-400 shrink-0" aria-hidden="true" />
+                <div className="text-xs min-w-0" data-clarity-mask="true">
+                  <span id="unlock-step-1-heading" className="font-bold text-emerald-300 uppercase tracking-wider mr-2">
+                    Step 1 Complete
+                  </span>
+                  <span className="text-slate-200 truncate">
+                    Signed in as <strong>{userSummary}</strong>
+                  </span>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsSwitchingAccount(true)}
+                data-testid="switch-account-btn"
+                className="text-[11px] font-bold text-cyan-300 hover:text-cyan-200 underline decoration-dotted cursor-pointer shrink-0"
+              >
+                Switch account
+              </button>
+            </div>
+          ) : (
+            <div className="p-5 space-y-4">
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <div
+                    id="unlock-step-1-heading"
+                    className="text-[11px] font-bold uppercase tracking-widest text-amber-300"
+                  >
+                    Step 1 • Sign In or Create Account
+                  </div>
+                  <p className="text-xs text-slate-300 mt-1 leading-relaxed">
+                    Link your unlock to a Genesis account so you can replay anytime across devices.{' '}
+                    {sessionId && (
+                      <span className="text-emerald-300">
+                        Your Act I progress stays attached automatically.
+                      </span>
+                    )}{' '}
+                    Co-op guest? Only 1 host needs to sign in and unlock Side B.
+                  </p>
+                </div>
+                {isRegistered && isSwitchingAccount && (
+                  <button
+                    type="button"
+                    onClick={() => setIsSwitchingAccount(false)}
+                    className="text-[11px] text-slate-400 hover:text-amber-200 shrink-0 cursor-pointer"
+                  >
+                    Cancel
+                  </button>
+                )}
+              </div>
+
+              <AuthForm
+                variant="inline"
+                defaultMode="signin"
+                onSuccess={handleAuthSuccess}
+                showGuestNote={false}
+              />
+
+              {isRegistered && isSwitchingAccount && (
+                <div className="pt-2 border-t border-slate-800 flex justify-end">
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      await logout();
+                      setIsSwitchingAccount(false);
+                      checkedEntitlementUidRef.current = '';
+                    }}
+                    className="inline-flex items-center gap-1.5 text-[11px] font-bold text-red-300 hover:text-red-200 cursor-pointer"
+                  >
+                    <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
+                    Sign out current account
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
+        </section>
+
+        {/* Entitlement Checking / Auto-Unlock Confirmation */}
+        {checkingEntitlement && (
+          <div
+            role="status"
+            data-testid="checking-entitlement-banner"
+            className="rounded-xl border border-cyan-500/40 bg-cyan-950/30 px-4 py-3 text-xs text-cyan-200 flex items-center gap-2.5"
+          >
+            <RefreshCw className="w-4 h-4 animate-spin text-cyan-400 shrink-0" aria-hidden="true" />
+            <span>Checking existing Tape unlocks &amp; Engine Staff clearance...</span>
+          </div>
+        )}
+
+        {autoUnlockedInfo && (
+          <div
+            role="status"
+            data-testid="existing-access-unlocked-banner"
+            className="rounded-2xl border-2 border-emerald-500/60 bg-emerald-950/30 p-5 space-y-3"
+          >
+            <div className="flex items-center gap-2 text-emerald-300 font-bold text-sm">
+              <CheckCircle2 className="w-5 h-5 shrink-0" aria-hidden="true" />
+              <span>Access confirmed — unlocking Side B!</span>
+            </div>
+            <p className="text-xs text-emerald-100/90 leading-relaxed">
+              Your account already includes Side B access ({autoUnlockedInfo.tier}). Returning you directly
+              into your crew without charging again.
+            </p>
+            <button
+              type="button"
+              onClick={() => returnToTapeConsole({ unlocked: 1 })}
+              data-testid="resume-side-b-btn"
+              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs uppercase tracking-wider cursor-pointer"
+            >
+              Resume Side B Now
+            </button>
+          </div>
+        )}
+
+        {/* STEP 2 — PAYMENT PLANS (DIMMED & LOCKED UNTIL REGISTERED) */}
+        <section aria-labelledby="unlock-step-2-heading" data-testid="unlock-step-2" className="space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2
+              id="unlock-step-2-heading"
+              className={`text-[11px] font-bold uppercase tracking-widest ${
+                plansLocked ? 'text-slate-400' : 'text-amber-300'
+              }`}
+            >
+              Step 2 • Choose Your Unlock Plan
+            </h2>
+            {plansLocked && !autoUnlockedInfo && (
+              <span
+                data-testid="plans-locked-banner"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-slate-700 bg-slate-900/90 text-[10px] font-bold text-slate-300"
+              >
+                <Lock className="w-3 h-3 text-amber-400 shrink-0" aria-hidden="true" />
+                Sign in or create an account above to unlock payment options
+              </span>
+            )}
+          </div>
+
+          <div
+            data-testid="plans-grid"
+            aria-disabled={plansLocked}
+            className={`grid grid-cols-1 sm:grid-cols-3 gap-3.5 transition-opacity ${
+              plansLocked ? 'opacity-50' : 'opacity-100'
+            }`}
+          >
+            {/* Plan 1: Single Tape */}
+            <div className={`rounded-xl border p-4 flex flex-col justify-between gap-4 ${
+              plansLocked ? 'border-slate-800 bg-slate-900/40' : 'border-slate-700 bg-slate-900/80'
+            }`}>
+              <div className="space-y-1.5">
+                <div className="text-[10px] font-bold text-cyan-300 uppercase tracking-wider">
+                  Single Tape
+                </div>
+                <div className="text-2xl font-bold text-white">
+                  $5.99 <span className="text-[10px] font-normal text-slate-400">USD one-time</span>
+                </div>
+                <p className="text-[11px] text-slate-300 leading-snug">
+                  Permanent unlock for Tape 01 (Acts I–III) + unlimited replays &amp; Co-op hosting.
+                </p>
+              </div>
+              <button
+                type="button"
+                disabled={plansLocked || isBusy}
+                onClick={() => handleStartCheckout('tape_01')}
+                data-testid="checkout-tape-01-btn"
+                className="w-full py-2.5 px-3 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-[11px] uppercase tracking-wider cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed inline-flex items-center justify-center gap-1.5"
+              >
+                {plansLocked && !autoUnlockedInfo && <Lock className="w-3 h-3 shrink-0" aria-hidden="true" />}
+                {unlockingPlan === 'tape_01' ? 'Redirecting...' : 'Unlock Tape 01'}
+              </button>
+            </div>
+
+            {/* Plan 2: Poly Solar Uplink Monthly */}
+            <div className={`rounded-xl border-2 p-4 flex flex-col justify-between gap-4 ${
+              plansLocked ? 'border-slate-700 bg-slate-900/50' : 'border-amber-500/75 bg-amber-950/20'
+            }`}>
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between gap-1 text-[10px] font-bold text-amber-300 uppercase tracking-wider">
+                  <span className="flex items-center gap-1">
+                    <Sparkles className="w-3 h-3" aria-hidden="true" />
+                    Uplink Pass
+                  </span>
+                  <span className="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-200 text-[9px]">
+                    POPULAR
+                  </span>
+                </div>
+                <div className="text-2xl font-bold text-white">
+                  $11.99 <span className="text-[10px] font-normal text-amber-200/80">/ mo USD</span>
+                </div>
+                <p className="text-[11px] text-slate-200 leading-snug">
+                  Unlocks all Digital Tapes (Tape 01 + Tape 02 &amp; future drops) + unlimited Co-op hosting. Cancel anytime.
+                </p>
+              </div>
+              <button
+                type="button"
+                disabled={plansLocked || isBusy}
+                onClick={() => handleStartCheckout('uplink_monthly')}
+                data-testid="checkout-uplink-monthly-btn"
+                className="w-full py-2.5 px-3 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-[11px] uppercase tracking-wider cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed inline-flex items-center justify-center gap-1.5"
+              >
+                {plansLocked && !autoUnlockedInfo && <Lock className="w-3 h-3 shrink-0" aria-hidden="true" />}
+                {unlockingPlan === 'uplink_monthly' ? 'Redirecting...' : 'Start Monthly Uplink'}
+              </button>
+            </div>
+
+            {/* Plan 3: Poly Solar Uplink Annual */}
+            <div className={`rounded-xl border p-4 flex flex-col justify-between gap-4 ${
+              plansLocked ? 'border-slate-800 bg-slate-900/40' : 'border-emerald-500/50 bg-emerald-950/20'
+            }`}>
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between gap-1 text-[10px] font-bold text-emerald-300 uppercase tracking-wider">
+                  <span>Uplink Annual</span>
+                  <span className="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-200 text-[9px]">
+                    SAVE 31%
+                  </span>
+                </div>
+                <div className="text-2xl font-bold text-white">
+                  $99 <span className="text-[10px] font-normal text-emerald-200/80">/ yr USD</span>
+                </div>
+                <p className="text-[11px] text-slate-300 leading-snug">
+                  Full year of Poly Solar Uplink access to every Digital Tape and Veteran Crunch updates.
+                </p>
+              </div>
+              <button
+                type="button"
+                disabled={plansLocked || isBusy}
+                onClick={() => handleStartCheckout('uplink_annual')}
+                data-testid="checkout-uplink-annual-btn"
+                className="w-full py-2.5 px-3 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-[11px] uppercase tracking-wider cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed inline-flex items-center justify-center gap-1.5"
+              >
+                {plansLocked && !autoUnlockedInfo && <Lock className="w-3 h-3 shrink-0" aria-hidden="true" />}
+                {unlockingPlan === 'uplink_annual' ? 'Redirecting...' : 'Start Annual Uplink'}
+              </button>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2 text-[11px] text-slate-400 bg-slate-900/60 border border-slate-800 rounded-lg px-3 py-2">
+            <Tag className="w-3.5 h-3.5 text-cyan-400 shrink-0" aria-hidden="true" />
+            <span>
+              Have a promo or founder code? Enter it directly on the Stripe Checkout screen. Secured by Stripe.
+            </span>
+          </div>
+
+          {error && (
+            <div
+              role="alert"
+              data-testid="unlock-error-banner"
+              className="p-3 rounded-lg border border-red-500/50 bg-red-950/40 text-xs text-red-200"
+            >
+              {error}
+            </div>
+          )}
+
+          <div className="flex flex-wrap items-center justify-between gap-2 text-[10px] text-slate-400 pt-1">
+            <span className="inline-flex items-center gap-1">
+              <CreditCard className="w-3 h-3" aria-hidden="true" />
+              Automatic tax calculated at checkout
+            </span>
+            <span>
+              {isPlansRoute
+                ? '1 paid host unlocks Co-op for up to 3 friends'
+                : 'Returns you directly into Side B with your crew intact'}
+            </span>
+          </div>
+        </section>
+      </main>
+    </div>
+  );
+}

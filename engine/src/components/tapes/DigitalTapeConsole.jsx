@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { useSearchParams, useParams } from 'react-router-dom';
+import { useSearchParams, useParams, useNavigate, useLocation } from 'react-router-dom';
 import { signInAnonymously } from 'firebase/auth';
 import { doc, onSnapshot } from 'firebase/firestore';
 import {
@@ -34,99 +34,10 @@ import { useAuth } from '../../context/AuthContext';
 import { trackEvent } from '../../utils/analytics';
 import MathAuditPanel, { MathAuditTriggerPill } from '../MathAuditPanel';
 import CrewHudPanel from './CrewHudPanel';
-import SideFlipPaywallModal from './SideFlipPaywallModal';
 import DotMatrixObituaryModal from './DotMatrixObituaryModal';
 import CrewPickerModal from './CrewPickerModal';
 import { useTapeAudio } from './useTapeAudio';
-
-const TAPE_METADATA_MAP = {
-  'tape-01': {
-    slug: 'tape-01',
-    code: 'TAPE 01',
-    shortLabel: 'Tape 01',
-    title: 'Dead Signal at Sedna',
-    directorName: 'MOTHER',
-    headerLine: 'YEAR 2436 // FOUR LIGHT-WEEKS PAST BETA AQUILA:',
-    headerLink: '/centia/star-systems/',
-    briefingKey: 'tape-01'
-  },
-  'tape-02': {
-    slug: 'tape-02',
-    code: 'TAPE 02',
-    shortLabel: 'Tape 02',
-    title: 'The Andromedian Rose',
-    directorName: 'CONCIERGE',
-    headerLine: 'ORBITAL HEIST // M.V. GOLDEN BOREALIS (SPIN-RING DECK A):',
-    headerLink: '/regulum/adventures/andromedianrose/',
-    briefingKey: 'tape-02'
-  },
-  'tape-03': {
-    slug: 'tape-03',
-    code: 'TAPE 03',
-    shortLabel: 'Tape 03',
-    title: 'Cold Signal at Danderon 5',
-    directorName: 'OVERSEER',
-    headerLine: 'SUB-ZERO EXTRACTION // KOSSENAJAR CREVASSE (-40°C):',
-    headerLink: '/regulum/adventures/zines/cold-signal-at-danderon-5/',
-    briefingKey: 'tape-03'
-  },
-  'tape-04': {
-    slug: 'tape-04',
-    code: 'TAPE 04',
-    shortLabel: 'Tape 04',
-    title: 'Claim Jump at Milmoth',
-    directorName: 'DISPATCH',
-    headerLine: 'ZERO-G BELT RUSH // MILMOTH ACCRETION DISK (ASTEROID "9-MIL"):',
-    headerLink: '/regulum/adventures/zines/claim-jump-at-milmoth/',
-    briefingKey: 'tape-04'
-  },
-  'tape-05': {
-    slug: 'tape-05',
-    code: 'TAPE 05',
-    shortLabel: 'Tape 05',
-    title: 'Red Moons of Carakuss',
-    directorName: 'HANDLER',
-    headerLine: 'PRE-DAWN NOIR STING // CARAKUSS (C25-1 • 8°C RAIN):',
-    headerLink: '/regulum/adventures/zines/red-moons-of-carakuss/',
-    briefingKey: 'tape-05'
-  },
-  'tape-07': {
-    slug: 'tape-07',
-    code: 'TAPE 07',
-    shortLabel: 'Tape 07',
-    title: 'Siege at Berland Sea',
-    directorName: 'WATCH-COM',
-    headerLine: 'COASTAL OUTPOST SIEGE // TALEMEED (HOUR 672):',
-    headerLink: '/regulum/adventures/zines/siege-at-berland-sea/',
-    briefingKey: 'tape-07'
-  }
-};
-
-const TAPE_ID_TO_SLUG = {
-  tape_01_sedna: 'tape-01',
-  tape_02_rose: 'tape-02',
-  tape_03_danderon5: 'tape-03',
-  tape_04_milmoth: 'tape-04',
-  tape_05_carakuss: 'tape-05',
-  tape_07_talemeed: 'tape-07'
-};
-
-function resolveTapeMeta(tapeSlug, session) {
-  const rawKey = (session?.tapeId && TAPE_ID_TO_SLUG[session.tapeId]) || TAPE_ID_TO_SLUG[tapeSlug] || tapeSlug || 'tape-01';
-  if (TAPE_METADATA_MAP[rawKey]) return TAPE_METADATA_MAP[rawKey];
-  const cleanSlug = String(rawKey).replace(/[^a-z0-9-_]/gi, '') || 'tape-01';
-  const code = cleanSlug.toUpperCase().replace(/[-_]+/g, ' ');
-  return {
-    slug: cleanSlug,
-    code,
-    shortLabel: code,
-    title: session?.tapeTitle || code,
-    directorName: 'MOTHER',
-    headerLine: `${(session?.currentLocationLabel || 'POLY SOLAR FOUNDATION // ACTIVE DISPATCH').toUpperCase()}:`,
-    headerLink: '/regulum/adventures/',
-    briefingKey: 'custom'
-  };
-}
+import { resolveTapeMeta } from './tapeMetadata';
 
 function computeLocalEffectivePct(crew, intent) {
   const actor = crew?.[intent?.actorSlot];
@@ -155,13 +66,14 @@ function computeLocalEffectivePct(crew, intent) {
 }
 
 export default function DigitalTapeConsole({
-  onOpenAuth,
   onOpenGeminiKey,
   initialSessionOverride = null,
   apiBaseUrl = '/api/tape'
 }) {
   const { tapeSlug } = useParams();
   const [searchParams, setSearchParams] = useSearchParams();
+  const navigate = useNavigate();
+  const location = useLocation();
   const { user, loading: authLoading } = useAuth();
   const [session, setSession] = useState(initialSessionOverride);
   const audio = useTapeAudio(session?.currentAct || 1);
@@ -180,7 +92,6 @@ export default function DigitalTapeConsole({
   const [showBriefing, setShowBriefing] = useState(true);
   const [showQuickHelp, setShowQuickHelp] = useState(false);
   const [openMathAudits, setOpenMathAudits] = useState({});
-  const [showSideFlip, setShowSideFlip] = useState(false);
   const [showObituary, setShowObituary] = useState(false);
   const [joinPreview, setJoinPreview] = useState(null);
   const [joinPreviewMethod, setJoinPreviewMethod] = useState('manual_code');
@@ -188,12 +99,11 @@ export default function DigitalTapeConsole({
   const [joiningCrew, setJoiningCrew] = useState(false);
   const [mobileTab, setMobileTab] = useState('deck'); // 'deck' | 'crew' | 'coop' | 'log' | 'settings'
   const [showDeckMenu, setShowDeckMenu] = useState(false);
-  const [unlocking, setUnlocking] = useState(false);
-  const [unlockError, setUnlockError] = useState('');
   const [checkoutBanner, setCheckoutBanner] = useState(() => {
     const status = searchParams.get('checkout');
     if (status === 'success') return 'Payment confirmed — flipping cassette to Side B!';
     if (status === 'cancelled') return 'Checkout cancelled — your Act I progress is still saved.';
+    if (searchParams.get('unlocked') === '1') return 'Side B unlocked — resuming your mission!';
     return '';
   });
   const [byokKey, setByokKey] = useState(() => {
@@ -278,7 +188,7 @@ export default function DigitalTapeConsole({
         const resumeSessionId = (searchParams.get('session') || '').trim();
         const joinParam = (searchParams.get('join') || '').trim().toUpperCase();
         if (resumeSessionId && db) {
-          // Returning from Stripe Checkout: attach directly to the saved tapeSession
+          // Returning from Stripe Checkout or /unlock page: attach directly to the saved tapeSession
           const snap = await new Promise((resolve) => {
             const unsub = onSnapshot(
               doc(db, 'tapeSessions', resumeSessionId),
@@ -294,6 +204,17 @@ export default function DigitalTapeConsole({
           });
           if (!cancelled && snap?.exists()) {
             setSession(snap.data());
+            setInitializing(false);
+            return;
+          }
+        }
+        if (
+          resumeSessionId &&
+          location.state?.session &&
+          location.state.session.sessionId === resumeSessionId
+        ) {
+          if (!cancelled) {
+            setSession(location.state.session);
             setInitializing(false);
             return;
           }
@@ -382,14 +303,9 @@ export default function DigitalTapeConsole({
   // Real-time Co-op sync (Firestore onSnapshot in production; SSE stream in isolated Playwright E2E)
   useEffect(() => {
     if (!session?.sessionId || initialSessionOverride) return undefined;
-    const isCheckoutSuccessReturn = searchParams.get('checkout') === 'success';
     const applyLiveSession = (live) => {
       setSession(live);
-      if (live.isUnlockedSideB || live.status === 'ACTIVE') {
-        setShowSideFlip(false);
-      } else if (live.status === 'PAYWALL_SIDE_A' && !isCheckoutSuccessReturn) {
-        setShowSideFlip(true);
-      } else if (['VICTORY', 'SURVIVED', 'LOST'].includes(live.status)) {
+      if (['VICTORY', 'SURVIVED', 'LOST'].includes(live.status)) {
         setShowObituary(true);
       }
     };
@@ -479,7 +395,6 @@ export default function DigitalTapeConsole({
       const latestTurn = data.session?.recentHistory?.[data.session.recentHistory.length - 1];
       if (data.status === 'TRIGGER_CASSETTE_FLIP_PAYWALL') {
         audio.playCue('FLIP');
-        setShowSideFlip(true);
       } else if (data.status === 'LOST' || (data.session?.oxygenRemaining ?? 24) <= 6) {
         audio.playCue('KLAXON');
         if (['VICTORY', 'SURVIVED', 'LOST'].includes(data.status)) setShowObituary(true);
@@ -517,7 +432,6 @@ export default function DigitalTapeConsole({
       const latestTurn = data.session?.recentHistory?.[data.session.recentHistory.length - 1];
       if (data.status === 'TRIGGER_CASSETTE_FLIP_PAYWALL') {
         audio.playCue('FLIP');
-        setShowSideFlip(true);
       } else if (data.status === 'LOST' || (data.session?.oxygenRemaining ?? 24) <= 6) {
         audio.playCue('KLAXON');
         if (['VICTORY', 'SURVIVED', 'LOST'].includes(data.status)) setShowObituary(true);
@@ -657,40 +571,18 @@ export default function DigitalTapeConsole({
     }
   };
 
-  const handleStartCheckout = async (plan) => {
-    if (!session) return;
-    setUnlocking(true);
-    setUnlockError('');
-    trackEvent('tape_checkout_start', {
-      engine_module: 'tapes',
-      tape_id: session.tapeId || activeTapeId,
-      plan
-    });
-    try {
-      const token = await getBearerToken();
-      const res = await fetch('/api/stripe/checkout', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`
-        },
-        body: JSON.stringify({
-          plan,
-          sessionId: session.sessionId,
-          tapeId: session.tapeId,
-          returnOrigin: window.location.origin
-        })
+  const navigateToUnlock = useCallback(
+    (source = 'command_deck') => {
+      const params = new URLSearchParams();
+      if (session?.sessionId) params.set('session', session.sessionId);
+      if (source) params.set('source', source);
+      const query = params.toString();
+      navigate(`/tapes/${tapeMeta.slug}/unlock${query ? `?${query}` : ''}`, {
+        state: { session }
       });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok || !data.url) {
-        throw new Error(data.error || 'Unable to start Stripe Checkout.');
-      }
-      window.location.assign(data.url);
-    } catch (err) {
-      setUnlockError(err?.message || 'Unable to launch Stripe Checkout.');
-      setUnlocking(false);
-    }
-  };
+    },
+    [navigate, session, tapeMeta.slug]
+  );
 
   const handleOpenBillingPortal = async () => {
     setError('');
@@ -702,7 +594,10 @@ export default function DigitalTapeConsole({
           'Content-Type': 'application/json',
           Authorization: `Bearer ${token}`
         },
-        body: JSON.stringify({ returnOrigin: window.location.origin })
+        body: JSON.stringify({
+          returnOrigin: window.location.origin,
+          tapeSlug: tapeMeta.slug
+        })
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok || !data.url) {
@@ -711,12 +606,6 @@ export default function DigitalTapeConsole({
       window.location.assign(data.url);
     } catch (err) {
       setError(err?.message || 'Unable to open Stripe Billing Portal.');
-    }
-  };
-
-  const handleSignInAndUnlock = () => {
-    if (onOpenAuth) {
-      onOpenAuth();
     }
   };
 
@@ -1447,10 +1336,11 @@ export default function DigitalTapeConsole({
                 {session?.status === 'PAYWALL_SIDE_A' ? (
                   <button
                     type="button"
-                    onClick={() => setShowSideFlip(true)}
+                    onClick={() => navigateToUnlock('command_deck')}
+                    data-testid="flip-cassette-unlock-btn"
                     className="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs uppercase tracking-widest cursor-pointer"
                   >
-                    ▶ FLIP CASSETTE TO SIDE B (UNLOCK ACT II &amp; III FREE)
+                    ▶ FLIP CASSETTE TO SIDE B — VIEW PLANS &amp; UNLOCK
                   </button>
                 ) : ['VICTORY', 'SURVIVED', 'LOST'].includes(session?.status) ? (
                   <button
@@ -1840,16 +1730,6 @@ export default function DigitalTapeConsole({
           </button>
         </div>
       </nav>
-
-      <SideFlipPaywallModal
-        open={showSideFlip}
-        isAnonymous={isAnonymous}
-        unlocking={unlocking}
-        error={unlockError}
-        onSignInAndUnlock={handleSignInAndUnlock}
-        onStartCheckout={handleStartCheckout}
-        onClose={() => setShowSideFlip(false)}
-      />
 
       <DotMatrixObituaryModal
         open={showObituary}

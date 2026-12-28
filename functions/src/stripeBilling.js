@@ -7,6 +7,38 @@ const ALLOWED_RETURN_ORIGINS = [
   /^http:\/\/localhost:\d{2,5}$/
 ];
 
+const ALLOWED_TAPE_SLUGS = new Set([
+  "tape-01",
+  "tape-02",
+  "tape-03",
+  "tape-04",
+  "tape-05",
+  "tape-07"
+]);
+
+const TAPE_ID_TO_SLUG = {
+  tape_01_sedna: "tape-01",
+  tape_02_rose: "tape-02",
+  tape_03_danderon5: "tape-03",
+  tape_04_milmoth: "tape-04",
+  tape_05_carakuss: "tape-05",
+  tape_07_talemeed: "tape-07"
+};
+
+const CUSTOM_TAPE_SLUG_RX = /^tape-[a-z0-9][a-z0-9-]{0,50}$/;
+
+function resolveTapeSlug(rawSlug, rawTapeId) {
+  const candidate = String(rawSlug || "").trim().toLowerCase();
+  if (candidate && candidate !== "plans" && candidate !== "unlock") {
+    if (ALLOWED_TAPE_SLUGS.has(candidate) || CUSTOM_TAPE_SLUG_RX.test(candidate)) {
+      return candidate;
+    }
+  }
+  const mapped = TAPE_ID_TO_SLUG[String(rawTapeId || "").trim()];
+  if (mapped) return mapped;
+  return "tape-01";
+}
+
 function isAllowedReturnOrigin(origin) {
   const clean = String(origin || "").trim().replace(/\/+$/, "");
   return ALLOWED_RETURN_ORIGINS.some((rx) => rx.test(clean));
@@ -334,6 +366,7 @@ function createStripeBillingHandlers({
           : "https://genesisrpg.com";
         const sessionId = String(body.sessionId || "").trim();
         const tapeId = String(body.tapeId || "tape_01_sedna").trim();
+        const tapeSlug = resolveTapeSlug(body.tapeSlug, tapeId);
 
         const entSnap = await db.collection("tapeEntitlements").doc(uid).get();
         const existingCustomerId = entSnap.exists ? entSnap.data()?.stripeCustomerId : null;
@@ -360,8 +393,8 @@ function createStripeBillingHandlers({
           line_items: [lineItem],
           automatic_tax: { enabled: true },
           allow_promotion_codes: true,
-          success_url: `${returnOrigin}/tapes/tape-01${sessionQuery}checkout=success`,
-          cancel_url: `${returnOrigin}/tapes/tape-01${sessionQuery}checkout=cancelled`,
+          success_url: `${returnOrigin}/tapes/${tapeSlug}${sessionQuery}checkout=success`,
+          cancel_url: `${returnOrigin}/tapes/${tapeSlug}/unlock${sessionQuery}checkout=cancelled`,
           metadata: {
             uid,
             sessionId,
@@ -394,11 +427,12 @@ function createStripeBillingHandlers({
         const returnOrigin = isAllowedReturnOrigin(body.returnOrigin)
           ? String(body.returnOrigin).trim().replace(/\/+$/, "")
           : "https://genesisrpg.com";
+        const tapeSlug = resolveTapeSlug(body.tapeSlug, body.tapeId);
 
         const stripe = getStripeClient();
         const portalSession = await stripe.billingPortal.sessions.create({
           customer: customerId,
-          return_url: `${returnOrigin}/tapes/tape-01`
+          return_url: `${returnOrigin}/tapes/${tapeSlug}`
         });
         res.status(200).json({ url: portalSession.url });
         return;
@@ -418,5 +452,6 @@ module.exports = {
   createStripeBillingHandlers,
   isAllowedReturnOrigin,
   resolvePlanConfig,
+  resolveTapeSlug,
   getRevenueDateKeys
 };

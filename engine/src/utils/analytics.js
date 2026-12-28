@@ -158,7 +158,24 @@ export function resolveEngineRouteMeta(rawPathname = '/') {
   const stripped = String(rawPathname || '/')
     .replace(/^\/machina\/?/i, '')
     .replace(/^\/+|\/+$/g, '');
-  const seg = (stripped.split('/')[0] || 'generator').toLowerCase();
+  const parts = stripped.split('/').filter(Boolean);
+  const seg = (parts[0] || 'generator').toLowerCase();
+  if (seg === 'tapes') {
+    const sub1 = (parts[1] || '').toLowerCase();
+    const sub2 = (parts[2] || '').toLowerCase();
+    if (sub1 === 'plans') {
+      return {
+        module: 'tapes_unlock',
+        title: 'Digital Tape Plans — theEngine | Genesis RPG'
+      };
+    }
+    if (sub2 === 'unlock') {
+      return {
+        module: 'tapes_unlock',
+        title: 'Unlock Side B — Digital Tapes | Genesis RPG'
+      };
+    }
+  }
   return (
     MODULE_TITLES[seg] || {
       module: seg || 'generator',

@@ -82,12 +82,22 @@ export default function TapeShelfView({ onOpenAuth, onOpenGeminiKey }) {
             <span>POLY SOLAR FOUNDATION // DIGITAL TAPE DECK</span>
           </div>
         </div>
-        <a
-          href="/machina/"
-          className="text-[11px] text-cyan-400 hover:text-cyan-300 underline decoration-dotted"
-        >
-          Full theEngine Suite &rarr;
-        </a>
+        <div className="flex items-center gap-3 shrink-0">
+          <button
+            type="button"
+            onClick={() => navigate('/tapes/plans')}
+            data-testid="shelf-view-plans-link"
+            className="text-[11px] font-bold text-amber-300 hover:text-amber-200 underline decoration-dotted cursor-pointer"
+          >
+            View Plans
+          </button>
+          <a
+            href="/machina/"
+            className="text-[11px] text-cyan-400 hover:text-cyan-300 underline decoration-dotted"
+          >
+            Full theEngine Suite &rarr;
+          </a>
+        </div>
       </header>
 
       <main className="flex-1 max-w-5xl w-full mx-auto px-4 py-8 sm:py-12 space-y-8">
@@ -187,7 +197,14 @@ export default function TapeShelfView({ onOpenAuth, onOpenGeminiKey }) {
                   INSERT TAPE 01 — PLAY ACT I FREE
                 </button>
                 <div className="text-[10px] text-center text-slate-400">
-                  Flip to Side B for $5.99 one-time or unlock all tapes with Poly Solar Uplink ($11.99/mo • $99/yr)
+                  Flip to Side B for $5.99 one-time or unlock all tapes with Poly Solar Uplink ($11.99/mo • $99/yr){' '}
+                  <button
+                    type="button"
+                    onClick={() => navigate('/tapes/plans')}
+                    className="text-amber-300 hover:text-amber-200 underline decoration-dotted cursor-pointer"
+                  >
+                    View Plans
+                  </button>
                 </div>
               </div>
             </div>

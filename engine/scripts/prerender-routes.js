@@ -38,6 +38,24 @@ const ROUTES = [
     url: 'https://genesisrpg.com/tapes/tape-01'
   },
   {
+    path: 'tapes/tape-01/unlock',
+    title: 'Unlock Side B — TAPE 01: Dead Signal at Sedna | Genesis RPG',
+    description: 'Sign in and choose a plan to unlock Side B of Tape 01 or subscribe to the Poly Solar Uplink Pass. 1 paid host unlocks Co-op for all 3 friends.',
+    image: 'https://genesisrpg.com/images/ESIcarus.webp',
+    imageAlt: 'Unlock Side B — Tape 01: Dead Signal at Sedna',
+    url: 'https://genesisrpg.com/tapes/tape-01/unlock',
+    noindex: true
+  },
+  {
+    path: 'tapes/plans',
+    title: 'Digital Tape Plans — Poly Solar Uplink | Genesis RPG',
+    description: 'Compare Single Tape and Poly Solar Uplink plans for Genesis RPG Digital Tapes.',
+    image: 'https://genesisrpg.com/images/ESIcarus.webp',
+    imageAlt: 'Genesis RPG Digital Tape Plans',
+    url: 'https://genesisrpg.com/tapes/plans',
+    noindex: true
+  },
+  {
     path: 'generator',
     title: 'Character Generator — Genesis RPG Engine',
     description: 'Create canonical Genesis RPG operatives across 11 alien species using Tables #1.1-#1.14, roll d100 attributes, complete I.G.A.L. courses, and allocate occupational skills.',

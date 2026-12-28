@@ -191,9 +191,17 @@ test.describe('Digital Tapes CRT Console — Solo & 4-Player Anonymous Co-op E2E
       expect(metrics.uniqueAnonymousAuthCount).toBe(1);
       // Confirm no background polling spam (<= 14 total API calls for entire Act I + unlock check)
       expect(metrics.totalApiCalls).toBeLessThanOrEqual(15);
-      // If Act I rolls succeeded enough to reach airlock breach, paywall modal is confirmed visible
+      // If Act I rolls reached airlock breach, verify the button routes to the dedicated /unlock page
       if (hitPaywall) {
-        await expect(page.getByText(/FLIP CASSETTE TO SIDE B|UNLOCK SIDE B/i).first()).toBeVisible();
+        const unlockBtn = page.getByTestId('flip-cassette-unlock-btn');
+        await expect(unlockBtn).toBeVisible();
+        await expect(unlockBtn).not.toContainText(/FREE/i);
+        await unlockBtn.click();
+        await expect(page).toHaveURL(/\/tapes\/tape-01\/unlock/);
+        await expect(page.getByTestId('side-flip-unlock-page')).toBeVisible();
+        await expect(page.getByTestId('unlock-step-1')).toBeVisible();
+        await expect(page.getByTestId('plans-locked-banner')).toBeVisible();
+        await expect(page.getByTestId('checkout-tape-01-btn')).toBeDisabled();
       }
     } finally {
       await context.close();
