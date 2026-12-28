@@ -553,8 +553,8 @@ export default function SiteHeader({
 
                 {/* Caudex Centia */}
                 <li className={`menu-item has-children ${activeSubmenus['centia'] ? 'active' : ''}`}>
-                  <a href="/centia/" title="Caudex Centia (World)">
-                    Caudex Centia <span className="nav-caudex-hint">(World)</span>
+                  <a href="/centia/" title="Caudex Centia (Knowledge)">
+                    Caudex Centia <span className="nav-caudex-hint">(Knowledge)</span>
                   </a>
                   <button
                     className="submenu-toggle"
@@ -636,10 +636,10 @@ export default function SiteHeader({
                 <li className={`menu-item has-children current ${activeSubmenus['machina'] ? 'active' : ''}`}>
                   <a
                     href="/machina/"
-                    title="Caudex Machina (Tools)"
+                    title="Caudex Machina (theEngine)"
                     onClick={(e) => { e.preventDefault(); handleEngineTabClick('generator'); }}
                   >
-                    Caudex Machina <span className="nav-caudex-hint">(Tools)</span>
+                    Caudex Machina <span className="nav-caudex-hint">(theEngine)</span>
                   </a>
                   <button
                     className="submenu-toggle"

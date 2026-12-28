@@ -287,12 +287,12 @@ test.describe('Universe Personalities & Story Cross-Links (#168–#171)', () => 
   test('hides web chrome & unclips tables in print mode (#191) and shows Caudex hints on mobile (#190)', async ({ page }) => {
     await page.goto('/centia/technology/equipment-tables/index.html');
 
-    // #190: verify Caudex parenthetical hints exist in nav markup
+    // #190 / #211: verify Caudex parenthetical hints exist in nav markup
     const nav = page.locator('#main-navigation');
     await expect(nav).toContainText('Caudex Regulum (Rules)');
-    await expect(nav).toContainText('Caudex Centia (World)');
+    await expect(nav).toContainText('Caudex Centia (Knowledge)');
     await expect(nav).toContainText('Caudex Universum (Stories)');
-    await expect(nav).toContainText('Caudex Machina (Tools)');
+    await expect(nav).toContainText('Caudex Machina (theEngine)');
 
     // Verify uniform height across all visible utility-bar controls & 2-letter user initials
     await page.evaluate(() => {
