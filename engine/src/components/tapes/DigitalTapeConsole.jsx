@@ -837,9 +837,9 @@ export default function DigitalTapeConsole({
       >
         <div className="flex items-center gap-2 min-w-0 flex-1">
           <a
-            href="/machina/"
-            aria-label="Back to Genesis"
-            data-testid="back-to-genesis-link"
+            href="/tapes"
+            aria-label="Back to Digital Tapes"
+            data-testid="back-to-tapes-link"
             className={`inline-flex items-center gap-1.5 text-[11px] font-bold px-2 py-1 rounded border shrink-0 ${
               zineMode
                 ? 'border-stone-400 text-stone-800 hover:bg-stone-200'
@@ -847,15 +847,7 @@ export default function DigitalTapeConsole({
             }`}
           >
             <ArrowLeft className="w-3 h-3 shrink-0" aria-hidden="true" />
-            <img
-              src="/images/favicon/favicon-48x48.png"
-              alt=""
-              width="16"
-              height="16"
-              className="w-4 h-4 rounded-sm shrink-0"
-              aria-hidden="true"
-            />
-            <span>GENESIS</span>
+            <span>TAPES</span>
           </a>
 
           <div className="flex items-center gap-1.5 min-w-0">
