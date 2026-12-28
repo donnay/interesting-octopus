@@ -1,7 +1,7 @@
 {
   "version": 1,
   "styleEra": "Year 2239 Hard-Sci-Fi Technical Plate (512x512 WebP, #0b1120)",
-  "updatedAt": "2026-12-28T19:05:08.948Z",
+  "updatedAt": "2026-12-28T20:40:40.718Z",
   "totalPhysicalItems": 572,
   "items": [
     {
@@ -5490,10 +5490,10 @@
       "details": "Generally business Security Classes. • Processor Complexity: 4",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-6-43-cipher-sc4-to-sc6.webp"
     },
     {
       "order": 324,
@@ -5507,10 +5507,10 @@
       "details": "Generally residential Security Classes. • Processor Complexity: 2",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-6-44-cipher-sc7-to-sc10.webp"
     },
     {
       "order": 325,
@@ -5524,10 +5524,10 @@
       "details": "Instructions that allow a computer device to perform a particular skill. Must be used in conjunction with the appropriate database. • Processor Complexity: 3",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-6-45-skill-com.webp"
     },
     {
       "order": 326,
@@ -5541,10 +5541,10 @@
       "details": "Instructions that allow a computer device to perform a particular skill (e.g. Swimming). Must be used in conjunction with the appropriate database. • Processor Complexity: 3",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-6-46-skill-non-technica.webp"
     },
     {
       "order": 327,
@@ -5558,10 +5558,10 @@
       "details": "Instructions that allow a computer device to perform a particular skill. Must be used in conjunction with the appropriate database. • Processor Complexity: 4",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-6-47-skill-socio.webp"
     },
     {
       "order": 328,
@@ -5575,10 +5575,10 @@
       "details": "Instructions that allow a computer device to perform a particular skill. Must be used in conjunction with the appropriate database. • Processor Complexity: 2",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-6-48-skill-technica.webp"
     },
     {
       "order": 329,
@@ -5592,10 +5592,10 @@
       "details": "Holds databases for easy recall. Little processing power otherwise. • Memory Size: 320 Gb • Processor Complexity: 1",
       "massDisplay": ".1 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-6-5-dataslate.webp"
     },
     {
       "order": 330,
@@ -5609,10 +5609,10 @@
       "details": "Presents a 3D view of various mapped areas. • Memory Size: 4 Gb • Processor Complexity: 1",
       "massDisplay": ".1 kg",
       "loreHint": "This rigid slate, 4 cm thick and 30cm square, produces a free-air 3-dimensional hologram (up to 30 cm tall) of the geographical data it has stored. The board can hold and access up to 4 cushions at any time. Included as standard configuration the board comes w",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-6-6-holomap-board.webp"
     },
     {
       "order": 331,
@@ -5626,10 +5626,10 @@
       "details": "Will allow a user to access a computer, whether through entry panels, voice recognition, or mind-links. • Processor Complexity: 0",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-6-7-interface.webp"
     },
     {
       "order": 332,
@@ -5643,10 +5643,10 @@
       "details": "Computers that can be easily carried on-person. • Memory Size: .4 Gb • Processor Complexity: 3",
       "massDisplay": ".1 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-6-8-personal-computer-bodycomp.webp"
     },
     {
       "order": 333,
