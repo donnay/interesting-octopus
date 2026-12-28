@@ -107,12 +107,15 @@ function scheduleSynthFallback(ctx, cue) {
 
 export function useTapeAudio(currentAct = 1) {
   const [enabled, setEnabled] = useState(false);
+  const [briefingState, setBriefingState] = useState('idle'); // 'idle' | 'playing'
   const enabledRef = useRef(false);
   const actRef = useRef(currentAct);
   const ctxRef = useRef(null);
   const droneRef = useRef(null); // { source, gain, actKey }
   const bufferCacheRef = useRef(new Map());
   const pendingLoadsRef = useRef(new Map());
+  const briefingAudioRef = useRef(null);
+  const briefingStateRef = useRef('idle');
 
   actRef.current = currentAct;
 
@@ -339,6 +342,133 @@ export function useTapeAudio(currentAct = 1) {
     [ensureContext, playSampleOrSynth]
   );
 
+  const duckDrone = useCallback((ducked) => {
+    try {
+      if (droneRef.current && ctxRef.current && !droneRef.current.isSynth) {
+        const asset = AUDIO_ASSETS[droneRef.current.actKey] || AUDIO_ASSETS.AMBIENT_ACT1;
+        const targetGain = ducked ? Math.min(0.08, asset.gain * 0.35) : asset.gain;
+        droneRef.current.gain.gain.setTargetAtTime(targetGain, ctxRef.current.currentTime, 0.12);
+      }
+    } catch {
+      // Ignore gain automation errors
+    }
+  }, []);
+
+  const stopBriefing = useCallback(() => {
+    if (briefingAudioRef.current) {
+      try {
+        briefingAudioRef.current.pause();
+        briefingAudioRef.current.currentTime = 0;
+      } catch {
+        // Ignore audio stop errors
+      }
+      briefingAudioRef.current = null;
+    }
+    try {
+      if (typeof window !== 'undefined' && window.speechSynthesis) {
+        window.speechSynthesis.cancel();
+      }
+    } catch {
+      // Ignore speechSynthesis cancel errors
+    }
+    briefingStateRef.current = 'idle';
+    setBriefingState('idle');
+    duckDrone(false);
+  }, [duckDrone]);
+
+  const speakBriefingFallback = useCallback(
+    (fallbackText) => {
+      if (
+        !fallbackText ||
+        typeof window === 'undefined' ||
+        !window.speechSynthesis ||
+        typeof SpeechSynthesisUtterance === 'undefined'
+      ) {
+        briefingStateRef.current = 'idle';
+        setBriefingState('idle');
+        duckDrone(false);
+        return;
+      }
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(fallbackText);
+        utter.rate = 0.96;
+        utter.pitch = 0.95;
+        utter.onend = () => {
+          briefingStateRef.current = 'idle';
+          setBriefingState('idle');
+          duckDrone(false);
+        };
+        utter.onerror = () => {
+          briefingStateRef.current = 'idle';
+          setBriefingState('idle');
+          duckDrone(false);
+        };
+        briefingStateRef.current = 'playing';
+        setBriefingState('playing');
+        duckDrone(true);
+        window.speechSynthesis.speak(utter);
+      } catch {
+        briefingStateRef.current = 'idle';
+        setBriefingState('idle');
+        duckDrone(false);
+      }
+    },
+    [duckDrone]
+  );
+
+  const playBriefing = useCallback(
+    (audioUrl, fallbackText = '') => {
+      if (briefingStateRef.current === 'playing') {
+        stopBriefing();
+        return;
+      }
+      stopBriefing();
+      configurePlaybackSession();
+
+      if (!audioUrl || typeof Audio === 'undefined') {
+        speakBriefingFallback(fallbackText);
+        return;
+      }
+
+      try {
+        const audioEl = new Audio(audioUrl);
+        audioEl.preload = 'auto';
+        briefingAudioRef.current = audioEl;
+        briefingStateRef.current = 'playing';
+        setBriefingState('playing');
+        duckDrone(true);
+
+        const handleDone = () => {
+          if (briefingAudioRef.current !== audioEl) return;
+          briefingAudioRef.current = null;
+          briefingStateRef.current = 'idle';
+          setBriefingState('idle');
+          duckDrone(false);
+        };
+
+        const handleFail = () => {
+          if (briefingAudioRef.current !== audioEl) return;
+          briefingAudioRef.current = null;
+          speakBriefingFallback(fallbackText);
+        };
+
+        audioEl.addEventListener('ended', handleDone, { once: true });
+        audioEl.addEventListener('error', handleFail, { once: true });
+
+        const playPromise = audioEl.play();
+        if (playPromise && typeof playPromise.catch === 'function') {
+          playPromise.catch(() => {
+            handleFail();
+          });
+        }
+      } catch {
+        speakBriefingFallback(fallbackText);
+      }
+    },
+    [duckDrone, speakBriefingFallback, stopBriefing]
+  );
+
   // Smoothly switch ambient hull drone when progressing between Side A (Act 1) and Side B (Act 2+)
   useEffect(() => {
     if (enabledRef.current && ctxRef.current) {
@@ -346,7 +476,13 @@ export function useTapeAudio(currentAct = 1) {
     }
   }, [currentAct, startAmbientDrone]);
 
-  useEffect(() => () => stopDrone(), [stopDrone]);
+  useEffect(
+    () => () => {
+      stopDrone();
+      stopBriefing();
+    },
+    [stopDrone, stopBriefing]
+  );
 
-  return { enabled, toggleAudio, playCue };
+  return { enabled, toggleAudio, playCue, briefingState, playBriefing, stopBriefing };
 }

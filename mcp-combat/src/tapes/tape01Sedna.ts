@@ -7,6 +7,7 @@ export const TAPE_01_SEDNA: TapeCartridge = {
   title: 'DEAD SIGNAL AT SEDNA',
   subtitle: 'Poly Solar Foundation // Archive Tape 01 (Est. Calgary 1988)',
   sideACliffhangerNode: 'act2_racine_cargo_bay',
+  isFreeFullTape: true,
   maxOxygenTicks: 24,
   maxTurns: 75,
   initialNodeId: 'act1_bridge_sos',
@@ -219,8 +220,7 @@ HARD RULES YOU MUST NEVER BREAK:
       exitTriggers: [
         {
           conditionFlag: 'AIRLOCK_BREACHED',
-          nextNodeId: 'act2_racine_cargo_bay',
-          isSideBPaywall: true
+          nextNodeId: 'act2_racine_cargo_bay'
         }
       ]
     },

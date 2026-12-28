@@ -24,34 +24,42 @@ const ROUTES = [
   {
     path: 'tapes',
     title: 'Digital Tapes — 1988 Hard Sci-Fi Solo & Co-op Survival | Genesis RPG',
-    description: 'Play 1988 hard sci-fi survival episodes free (no login required to start). Narrated live by MOTHER with zero-fudge 1:100sd & 1:10sd limb trauma by theEngine. Solo or 4-player Co-op.',
-    image: 'https://genesisrpg.com/images/ESIcarus.webp',
-    imageAlt: 'Eclipse-class cruiser E.S. Icarus — Genesis RPG Digital Tapes',
+    description: 'Play all 3 Acts of Tape 01 free (no login required). Narrated by MOTHER with zero-fudge 1:100sd & 1:10sd limb trauma by theEngine. Solo or 4-player Co-op.',
+    image: 'https://genesisrpg.com/images/tapes/tape-01-act1-bridge-sos.webp',
+    imageAlt: 'E.S. Icarus bridge overlooking the wreckage of L.C.M.S. Condor — Genesis RPG Digital Tapes',
     url: 'https://genesisrpg.com/tapes/'
   },
   {
     path: 'tapes/tape-01',
     title: 'TAPE 01: Dead Signal at Sedna — Play Free (Solo or Co-op) | Genesis RPG',
-    description: 'Zero-prep 1988 hard sci-fi survival night aboard E.S. Icarus. Play Act I free with no login, zero-fudge 1:100sd dice by theEngine, and 4-letter Drop-In Co-op.',
-    image: 'https://genesisrpg.com/images/ESIcarus.webp',
-    imageAlt: 'Tape 01: Dead Signal at Sedna — E.S. Icarus',
+    description: 'Zero-prep 1988 hard sci-fi survival night aboard E.S. Icarus. Play all 3 Acts completely free with no login, zero-fudge 1:100sd dice by theEngine, and 4-letter Drop-In Co-op.',
+    image: 'https://genesisrpg.com/images/tapes/tape-01-act1-bridge-sos.webp',
+    imageAlt: 'Tape 01: Dead Signal at Sedna — E.S. Icarus Deck 01 Bridge',
     url: 'https://genesisrpg.com/tapes/tape-01/'
   },
   {
     path: 'tapes/tape-01/unlock',
-    title: 'Unlock Side B — TAPE 01: Dead Signal at Sedna | Genesis RPG',
-    description: 'Sign in and choose a plan to unlock Side B of Tape 01 or subscribe to the Poly Solar Uplink Pass. 1 paid host unlocks Co-op for all 3 friends.',
-    image: 'https://genesisrpg.com/images/ESIcarus.webp',
-    imageAlt: 'Unlock Side B — Tape 01: Dead Signal at Sedna',
+    title: 'Digital Tape Plans — TAPE 01: Dead Signal at Sedna | Genesis RPG',
+    description: 'Tape 01 is free to play in full. Unlock Tape 02 or subscribe to the Poly Solar Uplink Pass — 1 paid host unlocks Co-op for all 3 friends.',
+    image: 'https://genesisrpg.com/images/tapes/tape-01-act2-racine-cargo-bay.webp',
+    imageAlt: 'Tape 01: E.S. Racine Zero-G Cargo Bay Ambush',
     url: 'https://genesisrpg.com/tapes/tape-01/unlock/',
     noindex: true
+  },
+  {
+    path: 'tapes/tape-02',
+    title: 'TAPE 02: The Andromedian Rose — Play Act I Free (Solo or Co-op) | Genesis RPG',
+    description: 'Orbital luxury liner heist & bio-spore containment thriller aboard M.V. Golden Borealis. Play Act I free with no login; 1 host unlocks Co-op for 3 friends.',
+    image: 'https://genesisrpg.com/images/tapes/tape-02-act1-promenade-gala.webp',
+    imageAlt: 'Tape 02: The Andromedian Rose — M.V. Golden Borealis Deck A Promenade',
+    url: 'https://genesisrpg.com/tapes/tape-02/'
   },
   {
     path: 'tapes/plans',
     title: 'Digital Tape Plans — Poly Solar Uplink | Genesis RPG',
     description: 'Compare Single Tape and Poly Solar Uplink plans for Genesis RPG Digital Tapes.',
-    image: 'https://genesisrpg.com/images/ESIcarus.webp',
-    imageAlt: 'Genesis RPG Digital Tape Plans',
+    image: 'https://genesisrpg.com/images/tapes/tape-02-act2-arboretum-vault.webp',
+    imageAlt: 'Genesis RPG Digital Tape Plans — Zero-G Arboretum Vault',
     url: 'https://genesisrpg.com/tapes/plans/',
     noindex: true
   },

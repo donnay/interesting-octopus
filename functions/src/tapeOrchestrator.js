@@ -73,6 +73,7 @@ const ANONYMOUS_FREE_TURN_CAP_24H = 20;
 const ANONYMOUS_TTL_MS = 24 * 60 * 60 * 1000;
 const REGISTERED_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 const MOTHER_MODEL = "gemini-3-flash-preview";
+const STUNT_PARSER_MODEL = "gemini-3.5-flash-lite";
 
 function isEngineStaffDecoded(decoded) {
   if (!decoded || decoded.email_verified !== true || typeof decoded.email !== "string") return false;
@@ -115,6 +116,7 @@ async function callGeminiMother({
   systemInstruction,
   userPrompt,
   byokApiKey = "",
+  model = MOTHER_MODEL,
   projectId = process.env.GCLOUD_PROJECT || process.env.GCP_PROJECT || "genesisrpg-site",
   fetchFn = fetch,
   getAccessToken = fetchGcpAccessToken
@@ -142,15 +144,16 @@ async function callGeminiMother({
   let url;
   const headers = { "Content-Type": "application/json" };
 
+  const targetModel = String(model || MOTHER_MODEL).trim() || MOTHER_MODEL;
   if (byokApiKey && byokApiKey.trim().length > 10) {
-    url = `https://generativelanguage.googleapis.com/v1beta/models/${MOTHER_MODEL}:generateContent?key=${encodeURIComponent(
+    url = `https://generativelanguage.googleapis.com/v1beta/models/${targetModel}:generateContent?key=${encodeURIComponent(
       byokApiKey.trim()
     )}`;
   } else {
     const token = await getAccessToken(fetchFn);
     url = `https://aiplatform.googleapis.com/v1/projects/${encodeURIComponent(
       projectId
-    )}/locations/global/publishers/google/models/${MOTHER_MODEL}:generateContent`;
+    )}/locations/global/publishers/google/models/${targetModel}:generateContent`;
     headers.Authorization = `Bearer ${token}`;
   }
 
@@ -561,10 +564,11 @@ ${historyRows || '<p style="color:#94a3b8;font-size:13px;">No turn narration ent
             subtitle: builtIn.subtitle,
             summary:
               "Drop out of Delta-Warp aboard E.S. Icarus, investigate L.C.M.S. Condor, board E.S. Racine under a 24-tick O₂ clock, and extract the black box.",
-            image: "/images/ESIcarus.webp",
+            image: "/images/tapes/tape-01-act1-bridge-sos.webp",
             maxOxygenTicks: builtIn.maxOxygenTicks,
             maxTurns: builtIn.maxTurns,
             isOfficialBuiltIn: true,
+            isFreeFullTape: Boolean(builtIn.isFreeFullTape),
             visibility: "published"
           },
           {
@@ -575,10 +579,11 @@ ${historyRows || '<p style="color:#94a3b8;font-size:13px;">No turn narration ent
             subtitle: builtInTwo.subtitle,
             summary:
               "Infiltrate the spinning luxury star-liner M.V. Golden Borealis, swap the carnivorous Andromedian Rose in the Zero-G Arboretum Vault, and escape Berth #7 before rage-spores trigger quarantine.",
-            image: "/images/Uni-ARoseFlight-thumb.webp",
+            image: "/images/tapes/tape-02-act1-promenade-gala.webp",
             maxOxygenTicks: builtInTwo.maxOxygenTicks,
             maxTurns: builtInTwo.maxTurns,
             isOfficialBuiltIn: true,
+            isFreeFullTape: Boolean(builtInTwo.isFreeFullTape),
             visibility: "published"
           }
         ];
@@ -790,8 +795,8 @@ ${historyRows || '<p style="color:#94a3b8;font-size:13px;">No turn narration ent
           nowIso: now.toISOString()
         });
 
-        // Custom tapes (already gated by BYOK/Uplink/Staff) unlock all acts automatically
-        if (isCustom || isStaff) {
+        // Custom tapes (already gated by BYOK/Uplink/Staff) and free full tapes (Tape 01) unlock all acts automatically
+        if (isCustom || isStaff || cartridge.isFreeFullTape) {
           session.isUnlockedSideB = true;
         } else if (!isAnonymous) {
           const entSnap = await db.collection("tapeEntitlements").doc(uid).get();
@@ -1123,6 +1128,8 @@ ${historyRows || '<p style="color:#94a3b8;font-size:13px;">No turn narration ent
         }
 
         const currentNode = cartridge.nodes[session.currentNodeId];
+        let parseUsage = { promptTokenCount: 0, cachedContentTokenCount: 0, candidatesTokenCount: 0 };
+        let narrationUsage = { promptTokenCount: 0, cachedContentTokenCount: 0, candidatesTokenCount: 0 };
         let totalUsage = { promptTokenCount: 0, cachedContentTokenCount: 0, candidatesTokenCount: 0 };
 
         // Resolve Intent: Fast-Path BUTTON (0 LLM parse tokens) vs FREEFORM stunt parse
@@ -1157,8 +1164,12 @@ Return JSON: { "label": string, "actorSlot": "${actorSlot}", "skillKey": string,
             const parsedRes = await callMotherFn({
               systemInstruction: "You are a strict Genesis RPG intent parser. Output valid JSON only.",
               userPrompt: parsePrompt,
-              byokApiKey
+              byokApiKey,
+              model: STUNT_PARSER_MODEL
             });
+            parseUsage.promptTokenCount += parsedRes.usage.promptTokenCount;
+            parseUsage.cachedContentTokenCount += parsedRes.usage.cachedContentTokenCount;
+            parseUsage.candidatesTokenCount += parsedRes.usage.candidatesTokenCount;
             totalUsage.promptTokenCount += parsedRes.usage.promptTokenCount;
             totalUsage.cachedContentTokenCount += parsedRes.usage.cachedContentTokenCount;
             totalUsage.candidatesTokenCount += parsedRes.usage.candidatesTokenCount;
@@ -1208,8 +1219,12 @@ Return JSON: { "label": string, "actorSlot": "${actorSlot}", "skillKey": string,
           const motherRes = await callMotherFn({
             systemInstruction: cartridge.cachedSystemLore,
             userPrompt: narrationPrompt,
-            byokApiKey
+            byokApiKey,
+            model: MOTHER_MODEL
           });
+          narrationUsage.promptTokenCount += motherRes.usage.promptTokenCount;
+          narrationUsage.cachedContentTokenCount += motherRes.usage.cachedContentTokenCount;
+          narrationUsage.candidatesTokenCount += motherRes.usage.candidatesTokenCount;
           totalUsage.promptTokenCount += motherRes.usage.promptTokenCount;
           totalUsage.cachedContentTokenCount += motherRes.usage.cachedContentTokenCount;
           totalUsage.candidatesTokenCount += motherRes.usage.candidatesTokenCount;
@@ -1252,7 +1267,12 @@ Return JSON: { "label": string, "actorSlot": "${actorSlot}", "skillKey": string,
           updatedSession.status === "ACTIVE" ? motherOutput.suggestedActions : [];
         updatedSession.updatedAtIso = nowIso;
 
-        const turnCostUsd = computeGeminiCostUsd(totalUsage);
+        const turnCostUsd =
+          Math.round(
+            (computeGeminiCostUsd(parseUsage, STUNT_PARSER_MODEL) +
+              computeGeminiCostUsd(narrationUsage, MOTHER_MODEL)) *
+              1_000_000
+          ) / 1_000_000;
 
         await Promise.all([
           sessionRef.set(updatedSession, { merge: true }),

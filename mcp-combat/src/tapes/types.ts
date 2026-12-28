@@ -93,6 +93,7 @@ export interface TapeCartridge {
   title: string;
   subtitle: string;
   sideACliffhangerNode: string;
+  isFreeFullTape?: boolean;
   maxOxygenTicks: number;
   maxTurns: number;
   openingNarration: string;

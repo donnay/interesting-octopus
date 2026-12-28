@@ -27,7 +27,9 @@ import {
   Terminal,
   HeartPulse,
   HelpCircle,
-  X
+  X,
+  Play,
+  Square
 } from 'lucide-react';
 import { auth, db } from '../../firebase';
 import { useAuth } from '../../context/AuthContext';
@@ -38,7 +40,7 @@ import DotMatrixObituaryModal from './DotMatrixObituaryModal';
 import TapeFeedbackWidget from './TapeFeedbackWidget';
 import CrewPickerModal from './CrewPickerModal';
 import { useTapeAudio } from './useTapeAudio';
-import { resolveTapeMeta } from './tapeMetadata';
+import { resolveTapeMeta, resolveSceneImage } from './tapeMetadata';
 
 function computeLocalEffectivePct(crew, intent) {
   const actor = crew?.[intent?.actorSlot];
@@ -127,6 +129,7 @@ export default function DigitalTapeConsole({
   const deckMenuPanelRef = useRef(null);
   const activeTapeId = tapeSlug || 'tape_01_sedna';
   const tapeMeta = resolveTapeMeta(tapeSlug, session);
+  const activeSceneImage = resolveSceneImage(tapeMeta, session?.currentNodeId);
 
   const getBearerToken = useCallback(async () => {
     if (typeof window !== 'undefined' && window.__GENESIS_TAPE_E2E__?.token) {
@@ -385,6 +388,7 @@ export default function DigitalTapeConsole({
       hasAutoCollapsedRef.current = false;
       setShowBriefing(true);
       setBriefingAutoPulse(false);
+      audio.stopBriefing?.();
       if (briefingPulseTimerRef.current) {
         clearTimeout(briefingPulseTimerRef.current);
         briefingPulseTimerRef.current = null;
@@ -1298,6 +1302,71 @@ export default function DigitalTapeConsole({
                         'repeating-linear-gradient(0deg, transparent 0px, transparent 2px, rgba(251, 191, 36, 0.85) 3px)'
                     }}
                   />
+                )}
+
+                {/* Active Scene Artwork + Opt-In Briefing Narration Bar */}
+                {activeSceneImage && (
+                  <div
+                    data-testid="scene-art-banner"
+                    className={`relative w-full h-36 sm:h-48 lg:h-52 overflow-hidden border-b shrink-0 ${
+                      zineMode ? 'border-stone-400 bg-stone-200' : 'border-amber-400/30 bg-slate-950'
+                    }`}
+                  >
+                    <img
+                      key={activeSceneImage.url}
+                      src={activeSceneImage.url}
+                      alt={activeSceneImage.alt}
+                      className={`w-full h-full object-cover transition-opacity duration-500 ${
+                        zineMode ? 'grayscale contrast-125 opacity-90' : 'opacity-90'
+                      }`}
+                    />
+                    <div
+                      aria-hidden="true"
+                      className={`pointer-events-none absolute inset-0 ${
+                        zineMode
+                          ? 'bg-gradient-to-t from-stone-900/80 via-stone-900/20 to-transparent'
+                          : 'bg-gradient-to-t from-[#03060c] via-[#03060c]/25 to-transparent'
+                      }`}
+                    />
+                    <div className="absolute bottom-2 left-3 right-3 flex items-center justify-between gap-2">
+                      <span
+                        data-testid="scene-art-caption"
+                        className="text-[10px] font-bold uppercase tracking-widest text-amber-200 drop-shadow truncate"
+                      >
+                        {activeSceneImage.caption}
+                      </span>
+                      {(tapeMeta.briefingAudioUrl || tapeMeta.openingNarrationText) && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            audio.playBriefing(
+                              tapeMeta.briefingAudioUrl,
+                              tapeMeta.openingNarrationText
+                            )
+                          }
+                          aria-pressed={audio.briefingState === 'playing'}
+                          data-testid="play-briefing-btn"
+                          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border text-[10px] font-bold uppercase tracking-wider shrink-0 cursor-pointer transition-colors ${
+                            audio.briefingState === 'playing'
+                              ? 'bg-amber-400 text-slate-950 border-amber-300'
+                              : 'bg-slate-950/85 hover:bg-amber-500/25 text-amber-200 border-amber-400/50 backdrop-blur'
+                          }`}
+                        >
+                          {audio.briefingState === 'playing' ? (
+                            <>
+                              <Square className="w-2.5 h-2.5 fill-current" aria-hidden="true" />
+                              <span>Stop Briefing</span>
+                            </>
+                          ) : (
+                            <>
+                              <Play className="w-2.5 h-2.5 fill-current" aria-hidden="true" />
+                              <span>Play Briefing</span>
+                            </>
+                          )}
+                        </button>
+                      )}
+                    </div>
+                  </div>
                 )}
 
                 <div

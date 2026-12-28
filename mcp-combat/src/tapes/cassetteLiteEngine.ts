@@ -576,27 +576,45 @@ export function buildCompactSnapshot(session: LiveTapeSession, cartridge: TapeCa
   };
 }
 
-// Gemini 2.5 Flash Vertex AI published pricing (USD per 1M tokens)
-export const GEMINI_25_FLASH_PRICING = {
+// Published Vertex AI / Google AI pricing (USD per 1M tokens)
+export const GEMINI_3_FLASH_PREVIEW_PRICING = {
+  inputPerMillionUsd: 0.5,
+  cachedInputPerMillionUsd: 0.05,
+  outputPerMillionUsd: 3.0
+};
+
+export const GEMINI_35_FLASH_LITE_PRICING = {
   inputPerMillionUsd: 0.3,
   cachedInputPerMillionUsd: 0.03,
   outputPerMillionUsd: 2.5
 };
 
-export function computeGeminiCostUsd(usage: {
-  promptTokenCount?: number;
-  cachedContentTokenCount?: number;
-  candidatesTokenCount?: number;
-}): number {
+export const GEMINI_MODEL_PRICING: Record<
+  string,
+  { inputPerMillionUsd: number; cachedInputPerMillionUsd: number; outputPerMillionUsd: number }
+> = {
+  'gemini-3-flash-preview': GEMINI_3_FLASH_PREVIEW_PRICING,
+  'gemini-3.5-flash-lite': GEMINI_35_FLASH_LITE_PRICING
+};
+
+export function computeGeminiCostUsd(
+  usage: {
+    promptTokenCount?: number;
+    cachedContentTokenCount?: number;
+    candidatesTokenCount?: number;
+  },
+  model: string = 'gemini-3-flash-preview'
+): number {
+  const pricing = GEMINI_MODEL_PRICING[model] || GEMINI_3_FLASH_PREVIEW_PRICING;
   const totalPrompt = Math.max(0, Number(usage?.promptTokenCount) || 0);
   const cached = Math.min(totalPrompt, Math.max(0, Number(usage?.cachedContentTokenCount) || 0));
   const uncachedPrompt = Math.max(0, totalPrompt - cached);
   const output = Math.max(0, Number(usage?.candidatesTokenCount) || 0);
 
   const cost =
-    (uncachedPrompt / 1_000_000) * GEMINI_25_FLASH_PRICING.inputPerMillionUsd +
-    (cached / 1_000_000) * GEMINI_25_FLASH_PRICING.cachedInputPerMillionUsd +
-    (output / 1_000_000) * GEMINI_25_FLASH_PRICING.outputPerMillionUsd;
+    (uncachedPrompt / 1_000_000) * pricing.inputPerMillionUsd +
+    (cached / 1_000_000) * pricing.cachedInputPerMillionUsd +
+    (output / 1_000_000) * pricing.outputPerMillionUsd;
 
   return Math.round(cost * 1_000_000) / 1_000_000;
 }

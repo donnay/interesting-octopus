@@ -111,9 +111,9 @@ export default function TapeShelfView({ onOpenAuth, onOpenGeminiKey }) {
             1988 Hard Sci-Fi Survival Tapes
           </h1>
           <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-            No rulebook reading. No login required to start. Play Act I free solo with <strong>aiPC</strong> crew
-            or drop in with up to 3 friends via a 4-letter ship code — narrated live by <strong>MOTHER</strong>{' '}
-            and resolved with zero-fudge 1988 Genesis percentile math.
+            Play all 3 Acts of <strong>Tape 01</strong> completely free with no login — solo with{' '}
+            <strong>aiPC</strong> crew or drop in with up to 3 friends via a 4-letter ship code — narrated by{' '}
+            <strong>MOTHER</strong> and resolved with zero-fudge 1988 Genesis percentile math.
           </p>
         </section>
 
@@ -156,12 +156,12 @@ export default function TapeShelfView({ onOpenAuth, onOpenGeminiKey }) {
           <article className="rounded-2xl border-2 border-amber-500/70 bg-slate-950 overflow-hidden shadow-2xl flex flex-col">
             <div className="relative h-44 bg-slate-900 overflow-hidden border-b border-amber-500/30">
               <img
-                src="/images/ESIcarus.webp"
-                alt="Eclipse-class cruiser E.S. Icarus"
-                className="w-full h-full object-cover opacity-85"
+                src="/images/tapes/tape-01-act1-bridge-sos.webp"
+                alt="Bridge of Eclipse-class cruiser E.S. Icarus overlooking the wrecked L.C.M.S. Condor"
+                className="w-full h-full object-cover opacity-90"
               />
               <div className="absolute top-3 left-3 px-2.5 py-1 rounded bg-emerald-500 text-slate-950 font-black text-[10px] uppercase tracking-wider">
-                PLAY ACT I FREE • NO LOGIN
+                PLAY FULL TAPE FREE • NO LOGIN
               </div>
               <div className="absolute bottom-3 left-3 right-3 bg-slate-950/85 backdrop-blur px-3 py-1.5 rounded border border-amber-500/40">
                 <div className="text-[10px] text-cyan-300 font-bold">ARCHIVE TAPE 01 // 3 ACTS • 20–45 MIN</div>
@@ -194,10 +194,10 @@ export default function TapeShelfView({ onOpenAuth, onOpenGeminiKey }) {
                   className="w-full py-3 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs uppercase tracking-widest inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
                 >
                   <Play className="w-4 h-4 fill-current" aria-hidden="true" />
-                  INSERT TAPE 01 — PLAY ACT I FREE
+                  INSERT TAPE 01 — PLAY FREE
                 </button>
                 <div className="text-[10px] text-center text-slate-400">
-                  Flip to Side B for $5.99 one-time or unlock all tapes with Poly Solar Uplink ($11.99/mo • $99/yr){' '}
+                  All 3 Acts free — continue to Tape 02 ($5.99 • $1.50/player Co-op) or Poly Solar Uplink ($11.99/mo • $99/yr){' '}
                   <button
                     type="button"
                     onClick={() => navigate('/tapes/plans?source=shelf_card')}
@@ -214,9 +214,9 @@ export default function TapeShelfView({ onOpenAuth, onOpenGeminiKey }) {
           <article className="rounded-2xl border-2 border-cyan-500/70 bg-slate-950 overflow-hidden shadow-2xl flex flex-col">
             <div className="relative h-44 bg-slate-900 overflow-hidden border-b border-cyan-500/30">
               <img
-                src="/images/Uni-ARoseFlight-thumb.webp"
-                alt="Orbital luxury liner M.V. Golden Borealis"
-                className="w-full h-full object-cover opacity-85"
+                src="/images/tapes/tape-02-act1-promenade-gala.webp"
+                alt="Deck A promenade aboard luxury liner M.V. Golden Borealis above a violet ringed gas giant"
+                className="w-full h-full object-cover opacity-90"
               />
               <div className="absolute top-3 left-3 px-2.5 py-1 rounded bg-emerald-500 text-slate-950 font-black text-[10px] uppercase tracking-wider">
                 PLAY ACT I FREE • NO LOGIN
@@ -255,7 +255,7 @@ export default function TapeShelfView({ onOpenAuth, onOpenGeminiKey }) {
                   INSERT TAPE 02 — PLAY ACT I FREE
                 </button>
                 <div className="text-[10px] text-center text-slate-400">
-                  Act I Free • Side B requires Uplink Pass ($11.99/mo • $99/yr) or Single Tape ($5.99){' '}
+                  Act I Free • Side B: $5.99 ($1.50/player for 4 friends) or Uplink Pass ($11.99/mo • $99/yr){' '}
                   <button
                     type="button"
                     onClick={() => navigate('/tapes/plans?source=shelf_card')}
@@ -334,7 +334,7 @@ export default function TapeShelfView({ onOpenAuth, onOpenGeminiKey }) {
             <div>
               <span className="font-bold text-amber-200">Poly Solar Uplink Pass:</span>{' '}
               <span className="text-slate-300">
-                Unlock <strong>both Tape 01 &amp; Tape 02</strong> plus every upcoming drop — 1 host unlocks Co-op for 3 friends ($11.99/mo or $99/yr).
+                Tape 01 is free in full. Uplink unlocks <strong>Tape 02 &amp; every upcoming drop</strong> — 1 host unlocks Co-op for 3 friends ($11.99/mo or $99/yr).
               </span>
             </div>
           </div>

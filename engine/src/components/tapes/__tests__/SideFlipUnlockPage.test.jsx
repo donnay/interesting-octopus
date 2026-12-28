@@ -120,6 +120,10 @@ describe('SideFlipUnlockPage', () => {
     expect(screen.getByTestId('auth-submit-btn').textContent).toBe('CREATE ACCOUNT');
 
     // Step 2 plan grid is visibly dimmed with disabled buttons + lock banner
+    expect(screen.getByTestId('side-b-teaser-art')).toBeTruthy();
+    expect(screen.getByTestId('side-b-teaser-art').querySelector('img').getAttribute('src')).toBe(
+      '/images/tapes/tape-01-act2-racine-cargo-bay.webp'
+    );
     expect(screen.getByTestId('plans-locked-banner')).toBeTruthy();
     expect(screen.getByTestId('plans-grid').className).toContain('opacity-50');
     expect(screen.getByTestId('checkout-tape-01-btn').disabled).toBe(true);
@@ -396,6 +400,9 @@ describe('SideFlipUnlockPage', () => {
     renderUnlockRoute('/tapes/plans');
     expect(screen.getByRole('heading', { level: 1 }).textContent).toContain(
       'Unlock Every Digital Tape & Co-op Hosting'
+    );
+    expect(screen.getByTestId('side-b-teaser-art').querySelector('img').getAttribute('src')).toBe(
+      '/images/tapes/tape-02-act2-arboretum-vault.webp'
     );
     expect(screen.getByTestId('unlock-back-link').textContent).toContain('All Tapes');
   });

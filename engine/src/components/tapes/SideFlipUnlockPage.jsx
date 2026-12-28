@@ -19,7 +19,7 @@ import { useAuth } from '../../context/AuthContext';
 import { trackEvent } from '../../utils/analytics';
 import AuthForm from '../AuthForm';
 import TapeFeedbackWidget from './TapeFeedbackWidget';
-import { resolveTapeMeta } from './tapeMetadata';
+import { resolveTapeMeta, TAPE_METADATA_MAP } from './tapeMetadata';
 
 const EmbeddedCheckoutPanel = lazy(() => import('./EmbeddedCheckoutPanel'));
 
@@ -77,6 +77,7 @@ export default function SideFlipUnlockPage({
   const redirectingAfterPaymentRef = useRef(false);
 
   const tapeMeta = resolveTapeMeta(isPlansRoute ? 'tape-01' : tapeSlug, session);
+  const teaserMeta = isPlansRoute ? TAPE_METADATA_MAP['tape-02'] : tapeMeta;
   const resolvedTapeId = session?.tapeId || tapeMeta.tapeId || 'tape_01_sedna';
   const isTape02Route = !isPlansRoute && tapeMeta.slug === 'tape-02';
   const singleTapePlan = isTape02Route ? 'tape_02' : 'tape_01';
@@ -546,28 +547,53 @@ export default function SideFlipUnlockPage({
           <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
             {isPlansRoute ? (
               <>
-                Play Act I of <strong>Tape 01</strong> free with no login. Sign in below to unlock Tape 01
-                permanently or subscribe to <strong>Poly Solar Uplink</strong> for every Digital Tape drop.{' '}
-                <strong className="text-emerald-300">1 paid host unlocks Side B for all 3 Co-op friends.</strong>
+                Play all of <strong>Tape 01 (Acts I–III)</strong> free with no login — plus Act I of{' '}
+                <strong>Tape 02</strong> free! Sign in below to unlock Tape 02 permanently or subscribe to{' '}
+                <strong>Poly Solar Uplink</strong> for every Digital Tape drop.{' '}
+                <strong className="text-emerald-300">1 paid host unlocks Side B for all 3 Co-op friends ($1.50/player on single tapes).</strong>
               </>
             ) : tapeMeta.slug === 'tape-01' ? (
               <>
-                You survived Act I aboard <span className="text-amber-300">E.S. Icarus</span>. Flip to{' '}
-                <span className="text-cyan-300 font-bold">SIDE B</span> to breach the Zero-G Cargo Bay,
-                fight the Aracnian Pirate Scavengers, splice the Black Box, and attempt the canonical 1988
-                Wreckage Meteor Gambit at Moon Sedna-IVb.{' '}
-                <strong className="text-emerald-300">1 paid host unlocks Side B for all 3 Co-op friends.</strong>
+                Good news: <strong>Tape 01 (Acts I–III) is now free to play in full.</strong> If you want to
+                continue onto <em>Tape 02: The Andromedian Rose</em> and future drops, choose a plan below.{' '}
+                <strong className="text-emerald-300">1 paid host unlocks Side B for all 3 Co-op friends ($1.50/player on single tapes).</strong>
               </>
             ) : (
               <>
                 {tapeMeta.headerLine}{' '}
                 Continue into <span className="text-cyan-300 font-bold">SIDE B</span> with your saved crew and
                 O<sub>2</sub> clock intact.{' '}
-                <strong className="text-emerald-300">1 paid host unlocks Side B for all 3 Co-op friends.</strong>
+                <strong className="text-emerald-300">1 paid host unlocks Side B for all 3 Co-op friends ($1.50/player on single tapes).</strong>
               </>
             )}
           </p>
         </section>
+
+        {/* Side B Visual Teaser Banner */}
+        {teaserMeta?.sideBTeaserImage && (
+          <figure
+            data-testid="side-b-teaser-art"
+            className="relative rounded-2xl border border-amber-500/40 bg-slate-950 overflow-hidden shadow-xl"
+          >
+            <img
+              src={teaserMeta.sideBTeaserImage}
+              alt={teaserMeta.sideBTeaserCaption || `${teaserMeta.title} Side B preview`}
+              className="w-full h-40 sm:h-48 object-cover opacity-90"
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#070b14] via-[#070b14]/25 to-transparent"
+            />
+            <figcaption className="absolute bottom-3 left-4 right-4 flex flex-wrap items-center justify-between gap-2">
+              <span className="text-[11px] font-bold uppercase tracking-widest text-amber-200 drop-shadow">
+                {teaserMeta.sideBTeaserCaption || 'SIDE B PREVIEW'}
+              </span>
+              <span className="px-2 py-0.5 rounded bg-slate-950/85 border border-cyan-500/40 text-[10px] font-bold text-cyan-300">
+                $1.50 / player across 4 Co-op friends
+              </span>
+            </figcaption>
+          </figure>
+        )}
 
         {/* STEP 1 — SIGN IN / CREATE ACCOUNT (COLLAPSES ONCE REGISTERED) */}
         <section

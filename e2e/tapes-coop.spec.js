@@ -161,13 +161,13 @@ test.describe('Digital Tapes CRT Console — Solo & 4-Player Anonymous Co-op E2E
     }
   });
 
-  test('7. Side B Gate protects paid content & Function-call hygiene check', async ({ browser, request }) => {
+  test('7. Tape 02 Side B Gate protects paid content & Function-call hygiene check', async ({ browser, request }) => {
     const { context, page } = await createIsolatedPlayerContext(browser, 'sideb_gate_p1');
     try {
-      await page.goto('/tapes/tape-01');
+      await page.goto('/tapes/tape-02');
       await expect(page.getByTestId('digital-tape-console')).toBeVisible({ timeout: 15000 });
 
-      // Play Act I turns until Side A cliffhanger triggers Side B Paywall (deterministic within <= 8 rolls)
+      // Play Tape 02 Act I turns until Side A cliffhanger triggers Side B Paywall (Tape 01 is free in full)
       let hitPaywall = false;
       for (let i = 0; i < 10; i++) {
         const paywallVisible = await page.getByText(/FLIP CASSETTE TO SIDE B|UNLOCK SIDE B/i).first().isVisible().catch(() => false);
@@ -192,19 +192,20 @@ test.describe('Digital Tapes CRT Console — Solo & 4-Player Anonymous Co-op E2E
       const metrics = await getE2eMetrics(request);
       expect(metrics.activeSessionsCount).toBe(1);
       expect(metrics.uniqueAnonymousAuthCount).toBe(1);
-      // Confirm no background polling spam (<= 14 total API calls for entire Act I + unlock check)
+      // Confirm no background polling spam (<= 15 total API calls for entire Act I + unlock check)
       expect(metrics.totalApiCalls).toBeLessThanOrEqual(15);
-      // If Act I rolls reached airlock breach, verify the button routes to the dedicated /unlock page
+      // If Act I rolls reached keycard theft, verify the button routes to the dedicated /unlock page
       if (hitPaywall) {
         const unlockBtn = page.getByTestId('flip-cassette-unlock-btn');
         await expect(unlockBtn).toBeVisible();
         await expect(unlockBtn).not.toContainText(/FREE/i);
         await unlockBtn.click();
-        await expect(page).toHaveURL(/\/tapes\/tape-01\/unlock/);
+        await expect(page).toHaveURL(/\/tapes\/tape-02\/unlock/);
         await expect(page.getByTestId('side-flip-unlock-page')).toBeVisible();
+        await expect(page.getByTestId('side-b-teaser-art')).toBeVisible();
         await expect(page.getByTestId('unlock-step-1')).toBeVisible();
         await expect(page.getByTestId('plans-locked-banner')).toBeVisible();
-        await expect(page.getByTestId('checkout-tape-01-btn')).toBeDisabled();
+        await expect(page.getByTestId('checkout-tape-02-btn')).toBeDisabled();
       }
     } finally {
       await context.close();

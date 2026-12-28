@@ -86,9 +86,13 @@ describe('DigitalTapeConsole', () => {
     expect(btn.textContent).toContain('55%');
     expect(btn.textContent).toContain('-20%');
 
-    // Primary MOTHER OS readout screen is visually distinct with header
+    // Primary MOTHER OS readout screen is visually distinct with header & active scene artwork
     const readout = screen.getByTestId('mother-readout-screen');
     expect(readout.textContent).toContain('MOTHER OS v3.88 // LIVE READOUT');
+    const sceneBanner = screen.getByTestId('scene-art-banner');
+    expect(sceneBanner.querySelector('img').getAttribute('src')).toBe('/images/tapes/tape-01-act1-bridge-sos.webp');
+    expect(screen.getByTestId('scene-art-caption').textContent).toContain('E.S. ICARUS');
+    expect(screen.getByTestId('play-briefing-btn').textContent).toContain('Play Briefing');
 
     // Mission Briefing starts open even on mid-game sessions (1C); Quick Help starts collapsed inside it
     const briefingToggle = screen.getByTestId('mission-briefing-toggle');
@@ -487,5 +491,56 @@ describe('DigitalTapeConsole', () => {
     await vi.waitFor(() => {
       expect(screen.getByTestId('mission-briefing-card').getAttribute('data-collapsed')).toBe('false');
     });
+  });
+
+  it('swaps scene artwork by currentNodeId and toggles opt-in briefing narration audio', () => {
+    const playSpy = vi.fn(() => Promise.resolve());
+    const pauseSpy = vi.fn();
+    const listeners = {};
+    class MockAudio {
+      constructor(url) {
+        this.url = url;
+        this.currentTime = 0;
+      }
+      addEventListener(evt, fn) {
+        listeners[evt] = fn;
+      }
+      play() {
+        return playSpy(this.url);
+      }
+      pause() {
+        pauseSpy();
+      }
+    }
+    vi.stubGlobal('Audio', MockAudio);
+
+    const cargoSession = {
+      ...MOCK_SESSION,
+      currentNodeId: 'act2_racine_cargo_bay',
+      currentAct: 2
+    };
+    render(
+      <MemoryRouter>
+        <DigitalTapeConsole initialSessionOverride={cargoSession} />
+      </MemoryRouter>
+    );
+
+    const img = screen.getByTestId('scene-art-banner').querySelector('img');
+    expect(img.getAttribute('src')).toBe('/images/tapes/tape-01-act2-racine-cargo-bay.webp');
+    expect(screen.getByTestId('scene-art-caption').textContent).toContain('ZERO-G CARGO BAY');
+
+    // Never auto-plays on mount
+    expect(playSpy).not.toHaveBeenCalled();
+
+    const briefingBtn = screen.getByTestId('play-briefing-btn');
+    fireEvent.click(briefingBtn);
+    expect(playSpy).toHaveBeenCalledWith('/audio/tapes/briefing-tape-01.mp3');
+    expect(briefingBtn.getAttribute('aria-pressed')).toBe('true');
+    expect(briefingBtn.textContent).toContain('Stop Briefing');
+
+    fireEvent.click(briefingBtn);
+    expect(pauseSpy).toHaveBeenCalledTimes(1);
+    expect(briefingBtn.getAttribute('aria-pressed')).toBe('false');
+    expect(briefingBtn.textContent).toContain('Play Briefing');
   });
 });

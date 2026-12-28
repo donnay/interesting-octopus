@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   TAPE_01_SEDNA,
+  TAPE_02_ROSE,
   createInitialTapeSession,
   createSeededRng,
   computeLimbPenalty,
@@ -71,25 +72,44 @@ describe('Cassette-Lite Deterministic Tape Engine (Tape 01)', () => {
     expect(updatedSession.crew.human.edgeUsedThisAct).toBe(true);
   });
 
-  it('triggers Side A -> Side B paywall at AIRLOCK_BREACHED when isUnlockedSideB is false', () => {
-    const session = createInitialTapeSession({
-      sessionId: 'sess-4',
+  it('allows Tape 01 (full free funnel) to flow from Act I to Act II without a paywall while Tape 02 keeps Side B gated', () => {
+    const t1Session = createInitialTapeSession({
+      sessionId: 'sess-t1-free',
       cartridge: TAPE_01_SEDNA,
       hostUid: 'uid-1'
     });
-    session.currentNodeId = 'act1_airlock_approach';
+    t1Session.currentNodeId = 'act1_airlock_approach';
 
     const breachIntent = TAPE_01_SEDNA.nodes.act1_airlock_approach.defaultActions[2];
-    const { updatedSession, resolution } = resolveTapeTurn({
-      session,
+    const t1Result = resolveTapeTurn({
+      session: t1Session,
       cartridge: TAPE_01_SEDNA,
       intent: breachIntent,
       rng: createSeededRng([25])
     });
 
-    expect(resolution.triggeredSideBPaywall).toBe(true);
-    expect(updatedSession.status).toBe('PAYWALL_SIDE_A');
-    expect(updatedSession.currentNodeId).toBe('act1_airlock_approach');
+    expect(TAPE_01_SEDNA.isFreeFullTape).toBe(true);
+    expect(t1Result.resolution.triggeredSideBPaywall).toBe(false);
+    expect(t1Result.updatedSession.status).toBe('ACTIVE');
+    expect(t1Result.updatedSession.currentNodeId).toBe('act2_racine_cargo_bay');
+    expect(t1Result.updatedSession.currentAct).toBe(2);
+
+    const t2Session = createInitialTapeSession({
+      sessionId: 'sess-t2-gated',
+      cartridge: TAPE_02_ROSE,
+      hostUid: 'uid-1'
+    });
+    const liftIntent = TAPE_02_ROSE.nodes.act1_promenade_gala.defaultActions[0];
+    const t2Result = resolveTapeTurn({
+      session: t2Session,
+      cartridge: TAPE_02_ROSE,
+      intent: liftIntent,
+      rng: createSeededRng([20])
+    });
+
+    expect(t2Result.resolution.triggeredSideBPaywall).toBe(true);
+    expect(t2Result.updatedSession.status).toBe('PAYWALL_SIDE_A');
+    expect(t2Result.updatedSession.currentNodeId).toBe('act1_promenade_gala');
   });
 
   it('applies Krane Boarding Shield Intercept on first hit, then 1:10sd limb trauma + Eebek 4-arm immunity', () => {
@@ -138,13 +158,16 @@ describe('Cassette-Lite Deterministic Tape Engine (Tape 01)', () => {
     expect(computeLimbPenalty(third.updatedSession.crew.eebek, ['rArm'])).toBe(-40);
   });
 
-  it('calculates Gemini 2.5 Flash token cost accurately', () => {
-    const cost = computeGeminiCostUsd({
+  it('calculates Gemini 3 Flash Preview and Gemini 3.5 Flash-Lite token costs accurately', () => {
+    const usage = {
       promptTokenCount: 100_000,
       cachedContentTokenCount: 80_000,
       candidatesTokenCount: 10_000
-    });
-    // uncached 20k @ $0.30/1M = $0.006, cached 80k @ $0.03/1M = $0.0024, output 10k @ $2.50/1M = $0.025 -> $0.0334
-    expect(cost).toBeCloseTo(0.0334, 6);
+    };
+    // gemini-3-flash-preview: uncached 20k @ $0.50/1M = $0.01, cached 80k @ $0.05/1M = $0.004, output 10k @ $3.00/1M = $0.03 -> $0.044
+    expect(computeGeminiCostUsd(usage)).toBeCloseTo(0.044, 6);
+    expect(computeGeminiCostUsd(usage, 'gemini-3-flash-preview')).toBeCloseTo(0.044, 6);
+    // gemini-3.5-flash-lite: uncached 20k @ $0.30/1M = $0.006, cached 80k @ $0.03/1M = $0.0024, output 10k @ $2.50/1M = $0.025 -> $0.0334
+    expect(computeGeminiCostUsd(usage, 'gemini-3.5-flash-lite')).toBeCloseTo(0.0334, 6);
   });
 });

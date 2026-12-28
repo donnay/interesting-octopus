@@ -22,7 +22,7 @@ const DRAFT_TAPE_CARTRIDGES = {
     subtitle: "Interactive 1988 CRT Sub-Zero Extraction • Director: OVERSEER",
     summary:
       "Drop into a -40°C sulfur-snow gale at Outpost Danderon 5 along the Kossenajar Crevasse to recover the Gulrus Crater seismic telemetry core before Faborian claim-jumpers and superheated steam seal the cavern.",
-    image: "/images/Adventures.webp",
+    image: "/images/tapes/tape-03-act1-whiteout-drop.webp",
     visibility: "draft",
     isCanon: false,
     ownerEmail: "kevin@theengine.com",
@@ -147,7 +147,7 @@ const DRAFT_TAPE_CARTRIDGES = {
     subtitle: "Interactive 1988 CRT Zero-G Asteroid Thriller • Director: DISPATCH",
     summary:
       'Race a 90-minute claim-line clock on rogue asteroid "9-Mil" in the Milmoth accretion disk aboard M.V. Kirkwood, fend off rival claim-jumpers, and stop a 5-minute drive-core implosion.',
-    image: "/images/Adventures.webp",
+    image: "/images/tapes/tape-04-act1-kirkwood-drop.webp",
     visibility: "draft",
     isCanon: false,
     ownerEmail: "kevin@theengine.com",
@@ -272,7 +272,7 @@ const DRAFT_TAPE_CARTRIDGES = {
     subtitle: "Interactive 1988 CRT Sci-Fi Noir Sting • Director: HANDLER",
     summary:
       'Under three red moons and an 8°C pre-dawn chill on Carakuss, lead four CCOP/CSEPS covert operatives to bust a Chock Pirate "Slash" ring and disarm an orbital gravitic-mine courier on Pad 9.',
-    image: "/images/Adventures.webp",
+    image: "/images/tapes/tape-05-act1-kdit-market.webp",
     visibility: "draft",
     isCanon: false,
     ownerEmail: "kevin@theengine.com",
@@ -400,7 +400,7 @@ const DRAFT_TAPE_CARTRIDGES = {
     subtitle: "Interactive 1988 CRT Coastal Outpost Siege • Director: WATCH-COM",
     summary:
       "Defend the emptied coastal outpost on Talemeed against 4.5-meter Throw predators using CO3 combots, Sphere Guns, and a Dolphin submersible—and rescue 14 civilians aboard the disabled ferry Berland Queen.",
-    image: "/images/universum/welcome-to-talemeed-outpost.webp",
+    image: "/images/tapes/tape-07-act1-hour672-pad2.webp",
     visibility: "draft",
     isCanon: false,
     ownerEmail: "kevin@theengine.com",

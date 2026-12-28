@@ -90,24 +90,44 @@ function runReq(handler, { method, path, token, body, headers = {} }) {
 test("tapeOrchestrator creates session, joins Co-op by 4-letter code, executes turn, tracks real-time AI cost, and renders share SVG", async () => {
   const db = createMockFirestore();
   const admin = createMockAdmin(db);
+  const modelCalls = [];
   const { handleRequest } = createTapeOrchestratorHandlers({
     admin,
     nowFn: () => new Date("2026-12-21T18:00:00.000Z"),
-    callMotherFn: async () => ({
-      parsed: {
-        narration: "Cold relays snap shut across the bridge as the SOS carrier wave stabilizes.",
-        ambientCue: "DRONE",
-        suggestedActions: []
-      },
-      usage: {
-        promptTokenCount: 2500,
-        cachedContentTokenCount: 1500,
-        candidatesTokenCount: 200
+    callMotherFn: async ({ model, userPrompt }) => {
+      modelCalls.push({ model, isParse: String(userPrompt || "").includes("Parse this player's") });
+      if (String(userPrompt || "").includes("Parse this player's")) {
+        return {
+          parsed: {
+            label: "Vent coolant conduit",
+            actorSlot: "krane",
+            skillKey: "nerve",
+            situationalMod: 0,
+            requiredLimbs: ["rArm"]
+          },
+          usage: {
+            promptTokenCount: 1000,
+            cachedContentTokenCount: 0,
+            candidatesTokenCount: 100
+          }
+        };
       }
-    })
+      return {
+        parsed: {
+          narration: "Cold relays snap shut across the bridge as the SOS carrier wave stabilizes.",
+          ambientCue: "DRONE",
+          suggestedActions: []
+        },
+        usage: {
+          promptTokenCount: 2500,
+          cachedContentTokenCount: 1500,
+          candidatesTokenCount: 200
+        }
+      };
+    }
   });
 
-  // 1. Create session as anonymous user
+  // 1. Create session as anonymous user — Tape 01 is full free funnel (isUnlockedSideB: true)
   const created = await runReq(handleRequest, {
     method: "POST",
     path: "/api/tape/session",
@@ -118,6 +138,7 @@ test("tapeOrchestrator creates session, joins Co-op by 4-letter code, executes t
   const session = created.body.session;
   assert.equal(session.shipJoinCode.length, 4);
   assert.equal(session.crew.krane.species, "Krane");
+  assert.equal(session.isUnlockedSideB, true);
 
   // 2. Join as second player (registered user) via 4-letter ship code
   const joined = await runReq(handleRequest, {
@@ -145,12 +166,35 @@ test("tapeOrchestrator creates session, joins Co-op by 4-letter code, executes t
   });
   assert.equal(turnRes.status, 200);
   assert.equal(turnRes.body.resolution.mathAudit.engine, "theEngine");
-  assert.ok(turnRes.body.estimatedTurnCostUsd > 0);
+  // Narration uses gemini-3-flash-preview: uncached 1000 @ $0.50/1M ($0.0005) + cached 1500 @ $0.05/1M ($0.000075) + output 200 @ $3.00/1M ($0.0006) = $0.001175
+  assert.equal(turnRes.body.estimatedTurnCostUsd, 0.001175);
+  assert.deepEqual(modelCalls[0], { model: "gemini-3-flash-preview", isParse: false });
+
+  // 3b. Execute FREEFORM stunt turn and verify parser routes to gemini-3.5-flash-lite
+  const freeformRes = await runReq(handleRequest, {
+    method: "POST",
+    path: "/api/tape/turn",
+    token: "valid-anon",
+    body: {
+      sessionId: session.sessionId,
+      input: {
+        type: "FREEFORM",
+        text: "Vent coolant conduit across the bulkhead",
+        actorSlot: "krane"
+      }
+    }
+  });
+  assert.equal(freeformRes.status, 200);
+  assert.deepEqual(modelCalls[1], { model: "gemini-3.5-flash-lite", isParse: true });
+  assert.deepEqual(modelCalls[2], { model: "gemini-3-flash-preview", isParse: false });
+  // Parse cost (gemini-3.5-flash-lite): 1000 @ $0.30/1M ($0.0003) + 100 @ $2.50/1M ($0.00025) = $0.00055
+  // Total = $0.00055 + $0.001175 = $0.001725
+  assert.equal(freeformRes.body.estimatedTurnCostUsd, 0.001725);
 
   // Verify near real-time cost rollup was written to adminMetrics
   const dayMetric = db.store.get("adminMetrics/tapeUsage_2026-12-21");
-  assert.equal(dayMetric.hostedTurns, 1);
-  assert.equal(dayMetric.promptTokens, 2500);
+  assert.equal(dayMetric.hostedTurns, 2);
+  assert.equal(dayMetric.promptTokens, 6000);
   assert.ok(dayMetric.estimatedCostUsd > 0);
 
   // 4. Unlock Side B fails for anonymous (403) and unentitled user (402), succeeds once entitled
@@ -211,12 +255,17 @@ test("tapeOrchestrator handles zero-PII feedback, rate limiting, funnel beacons,
     })
   });
 
-  // 1. Official catalog exposes both tape-01 and tape-02 as built-in published tapes
+  // 1. Official catalog exposes both tape-01 (free full tape) and tape-02 (Side B gated) with bespoke WebP hero art
   const catRes = await runReq(handleRequest, { method: "GET", path: "/api/tape/catalog" });
   assert.equal(catRes.status, 200);
+  const tape01Entry = catRes.body.tapes.find((t) => t.slug === "tape-01");
+  assert.equal(tape01Entry.isFreeFullTape, true);
+  assert.equal(tape01Entry.image, "/images/tapes/tape-01-act1-bridge-sos.webp");
   const tape02Entry = catRes.body.tapes.find((t) => t.slug === "tape-02");
   assert.ok(tape02Entry);
   assert.equal(tape02Entry.isOfficialBuiltIn, true);
+  assert.equal(tape02Entry.isFreeFullTape, false);
+  assert.equal(tape02Entry.image, "/images/tapes/tape-02-act1-promenade-gala.webp");
   assert.equal(tape02Entry.visibility, "published");
 
   // 2. Tape 02 session boots with dynamic heist crew slots and enforces Side B paywall (NOT custom bypass)
