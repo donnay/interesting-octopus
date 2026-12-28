@@ -1,6 +1,6 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { createStripeBillingHandlers } = require("../src/stripeBilling");
+const { createStripeBillingHandlers, resolveTapeSlug } = require("../src/stripeBilling");
 
 function createMockDb() {
   const store = new Map();
@@ -96,6 +96,7 @@ test("stripeBilling creates Checkout with automatic_tax + promo codes, verifies 
   });
 
   let capturedCheckoutParams = null;
+  let capturedPortalParams = null;
   const mockStripe = {
     checkout: {
       sessions: {
@@ -107,7 +108,8 @@ test("stripeBilling creates Checkout with automatic_tax + promo codes, verifies 
     },
     billingPortal: {
       sessions: {
-        async create() {
+        async create(params) {
+          capturedPortalParams = params;
           return { url: "https://billing.stripe.com/session/bps_123" };
         }
       }
@@ -152,6 +154,35 @@ test("stripeBilling creates Checkout with automatic_tax + promo codes, verifies 
   assert.equal(capturedCheckoutParams.automatic_tax.enabled, true);
   assert.equal(capturedCheckoutParams.allow_promotion_codes, true);
   assert.equal(capturedCheckoutParams.line_items[0].price, "price_tape01");
+  assert.equal(
+    capturedCheckoutParams.success_url,
+    "https://genesisrpg.com/tapes/tape-01?session=sess-abc&checkout=success"
+  );
+  assert.equal(
+    capturedCheckoutParams.cancel_url,
+    "https://genesisrpg.com/tapes/tape-01/unlock?session=sess-abc&checkout=cancelled"
+  );
+
+  // 2b. Custom tapeSlug parameterizes success/cancel URLs and blocks unsafe slugs
+  const customCheckoutRes = await runReq(handleRequest, {
+    method: "POST",
+    path: "/api/stripe/checkout",
+    token: "user-token",
+    body: { plan: "tape_01", sessionId: "sess-rose", tapeSlug: "tape-02", returnOrigin: "https://genesisrpg.com" }
+  });
+  assert.equal(customCheckoutRes.status, 200);
+  assert.equal(
+    capturedCheckoutParams.success_url,
+    "https://genesisrpg.com/tapes/tape-02?session=sess-rose&checkout=success"
+  );
+  assert.equal(
+    capturedCheckoutParams.cancel_url,
+    "https://genesisrpg.com/tapes/tape-02/unlock?session=sess-rose&checkout=cancelled"
+  );
+  assert.equal(resolveTapeSlug("../evil", "tape_01_sedna"), "tape-01");
+  assert.equal(resolveTapeSlug("plans", "tape_01_sedna"), "tape-01");
+  assert.equal(resolveTapeSlug("unlock", "tape_02_rose"), "tape-02");
+  assert.equal(resolveTapeSlug("tape-custom-99", ""), "tape-custom-99");
 
   // 3. Invalid webhook signature rejected with 400
   const badWebhook = await runReq(handleRequest, {
@@ -214,8 +245,9 @@ test("stripeBilling creates Checkout with automatic_tax + promo codes, verifies 
     method: "POST",
     path: "/api/stripe/portal",
     token: "user-token",
-    body: { returnOrigin: "https://genesisrpg.com" }
+    body: { returnOrigin: "https://genesisrpg.com", tapeSlug: "tape-02" }
   });
   assert.equal(portalRes.status, 200);
   assert.equal(portalRes.body.url, "https://billing.stripe.com/session/bps_123");
+  assert.equal(capturedPortalParams.return_url, "https://genesisrpg.com/tapes/tape-02");
 });

@@ -35,6 +35,7 @@ const AdminDashboard = lazy(() => import('./components/AdminDashboard'));
 const McpConnectionPage = lazy(() => import('./components/McpConnectionPage'));
 const DigitalTapeConsole = lazy(() => import('./components/tapes/DigitalTapeConsole'));
 const TapeShelfView = lazy(() => import('./components/tapes/TapeShelfView'));
+const SideFlipUnlockPage = lazy(() => import('./components/tapes/SideFlipUnlockPage'));
 
 function RouteLoadingFallback() {
   return (
@@ -688,10 +689,17 @@ function AppContent() {
               }
             />
             <Route
+              path="/tapes/plans"
+              element={<SideFlipUnlockPage isPlansRoute={true} />}
+            />
+            <Route
+              path="/tapes/:tapeSlug/unlock"
+              element={<SideFlipUnlockPage />}
+            />
+            <Route
               path="/tapes/:tapeSlug"
               element={
                 <DigitalTapeConsole
-                  onOpenAuth={() => setIsAuthOpen(true)}
                   onOpenGeminiKey={() => setIsGeminiKeyOpen(true)}
                 />
               }

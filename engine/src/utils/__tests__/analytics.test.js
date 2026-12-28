@@ -45,7 +45,21 @@ describe('GA4 Analytics Client Helper (engine/src/utils/analytics.js)', () => {
       module: 'tapes',
       title: 'Digital Tapes CRT Console — theEngine | Genesis RPG'
     });
+    expect(resolveEngineRouteMeta('/tapes/tape-01/unlock')).toEqual({
+      module: 'tapes_unlock',
+      title: 'Unlock Side B — Digital Tapes | Genesis RPG'
+    });
+    expect(resolveEngineRouteMeta('/machina/tapes/tape-02/unlock')).toEqual({
+      module: 'tapes_unlock',
+      title: 'Unlock Side B — Digital Tapes | Genesis RPG'
+    });
+    expect(resolveEngineRouteMeta('/tapes/plans')).toEqual({
+      module: 'tapes_unlock',
+      title: 'Digital Tape Plans — theEngine | Genesis RPG'
+    });
     expect(normalizeEnginePagePath('/tapes/tape-01/')).toBe('/tapes/tape-01');
+    expect(normalizeEnginePagePath('/machina/tapes/tape-01/unlock/')).toBe('/tapes/tape-01/unlock');
+    expect(normalizeEnginePagePath('/machina/tapes/plans/')).toBe('/tapes/plans');
     expect(normalizeEnginePagePath('/machina/tapes')).toBe('/tapes');
   });
 
