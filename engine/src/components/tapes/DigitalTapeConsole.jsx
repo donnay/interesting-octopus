@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useRef, useCallback, useId } from 'react';
 import { useSearchParams, useParams, useNavigate, useLocation } from 'react-router-dom';
 import { signInAnonymously } from 'firebase/auth';
 import { doc, onSnapshot } from 'firebase/firestore';
@@ -90,6 +90,7 @@ export default function DigitalTapeConsole({
   const [copiedCode, setCopiedCode] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
   const [showBriefing, setShowBriefing] = useState(true);
+  const [briefingAutoPulse, setBriefingAutoPulse] = useState(false);
   const [showQuickHelp, setShowQuickHelp] = useState(false);
   const [openMathAudits, setOpenMathAudits] = useState({});
   const [showObituary, setShowObituary] = useState(false);
@@ -114,7 +115,13 @@ export default function DigitalTapeConsole({
     }
   });
 
-  const feedEndRef = useRef(null);
+  const feedScrollRef = useRef(null);
+  const hasAutoCollapsedRef = useRef(false);
+  const lastSessionIdRef = useRef(initialSessionOverride?.sessionId || null);
+  const briefingContentRef = useRef(null);
+  const briefingPulseTimerRef = useRef(null);
+  const briefingHeaderId = useId();
+  const briefingPanelId = useId();
   const deckMenuRef = useRef(null);
   const deckMenuPanelRef = useRef(null);
   const activeTapeId = tapeSlug || 'tape_01_sedna';
@@ -370,18 +377,89 @@ export default function DigitalTapeConsole({
     return () => clearInterval(id);
   }, [busy]);
 
-  // Auto-collapse mission briefing once player takes Turn 1; auto-scroll story feed
+  // Reset one-shot auto-collapse when switching to a different ship/session
   useEffect(() => {
-    if ((session?.turnNumber || 0) >= 1) {
-      setShowBriefing(false);
+    const nextSessionId = session?.sessionId || null;
+    if (lastSessionIdRef.current && nextSessionId && lastSessionIdRef.current !== nextSessionId) {
+      hasAutoCollapsedRef.current = false;
+      setShowBriefing(true);
+      setBriefingAutoPulse(false);
+      if (briefingPulseTimerRef.current) {
+        clearTimeout(briefingPulseTimerRef.current);
+        briefingPulseTimerRef.current = null;
+      }
     }
-    if (feedEndRef.current?.scrollIntoView) {
-      feedEndRef.current.scrollIntoView({ behavior: 'smooth', block: 'end' });
+    if (nextSessionId) {
+      lastSessionIdRef.current = nextSessionId;
+    }
+  }, [session?.sessionId]);
+
+  // Synchronize inert attribute on collapsed briefing so hidden links/buttons cannot trap focus
+  useEffect(() => {
+    const el = briefingContentRef.current;
+    if (!el) return;
+    if (showBriefing) {
+      el.removeAttribute('inert');
+    } else {
+      el.setAttribute('inert', '');
+    }
+  }, [showBriefing, initializing]);
+
+  // Clear pending header pulse timer on unmount
+  useEffect(() => {
+    return () => {
+      if (briefingPulseTimerRef.current) {
+        clearTimeout(briefingPulseTimerRef.current);
+      }
+    };
+  }, []);
+
+  // Scroll only the inner MOTHER OS readout container so mobile viewport stays stable during briefing collapse
+  useEffect(() => {
+    const container = feedScrollRef.current;
+    if (!container || (!busy && (session?.recentHistory?.length || 0) === 0)) return;
+    const prefersReducedMotion =
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (typeof container.scrollTo === 'function') {
+      container.scrollTo({
+        top: container.scrollHeight,
+        behavior: prefersReducedMotion ? 'auto' : 'smooth'
+      });
+    } else {
+      container.scrollTop = container.scrollHeight;
     }
   }, [session?.recentHistory?.length, session?.turnNumber, busy]);
 
+  const collapseBriefingOnFirstAction = () => {
+    if (hasAutoCollapsedRef.current) return;
+    hasAutoCollapsedRef.current = true;
+    if (showBriefing) {
+      setShowBriefing(false);
+      setBriefingAutoPulse(true);
+      if (briefingPulseTimerRef.current) {
+        clearTimeout(briefingPulseTimerRef.current);
+      }
+      briefingPulseTimerRef.current = setTimeout(() => {
+        setBriefingAutoPulse(false);
+        briefingPulseTimerRef.current = null;
+      }, 900);
+    }
+  };
+
+  const handleToggleBriefing = () => {
+    if (briefingPulseTimerRef.current) {
+      clearTimeout(briefingPulseTimerRef.current);
+      briefingPulseTimerRef.current = null;
+    }
+    setBriefingAutoPulse(false);
+    setShowBriefing((prev) => !prev);
+  };
+
   const handleActionButton = async (intent) => {
     if (!session || busy) return;
+    collapseBriefingOnFirstAction();
     setBusy(true);
     setRollingActionLabel(intent?.label || 'Executing tactical action...');
     setError('');
@@ -418,6 +496,7 @@ export default function DigitalTapeConsole({
     e.preventDefault();
     const trimmed = stuntText.trim();
     if (!session || !trimmed || busy) return;
+    collapseBriefingOnFirstAction();
     setBusy(true);
     setRollingActionLabel(trimmed);
     setError('');
@@ -874,34 +953,72 @@ export default function DigitalTapeConsole({
             <>
               {/* Collapsible Mission Briefing & How-to-Play Context Card */}
               <div
-                className={`rounded-xl border overflow-hidden ${
+                className={`rounded-xl border overflow-hidden transition-colors duration-300 motion-reduce:transition-none ${
                   zineMode
                     ? 'bg-amber-50 border-stone-400 text-stone-900'
                     : 'bg-slate-950/90 border-cyan-500/35 text-slate-200'
-                }`}
+                } ${briefingAutoPulse ? 'briefing-collapse-pulse' : ''}`}
                 data-testid="mission-briefing-card"
+                data-collapsed={showBriefing ? 'false' : 'true'}
+                data-auto-pulse={briefingAutoPulse ? 'true' : 'false'}
               >
                 <button
+                  id={briefingHeaderId}
                   type="button"
-                  onClick={() => setShowBriefing((prev) => !prev)}
+                  onClick={handleToggleBriefing}
                   aria-expanded={showBriefing}
-                  className={`w-full px-3.5 py-2 flex items-center justify-between gap-2 text-left text-[11px] font-bold tracking-wide cursor-pointer ${
-                    zineMode ? 'bg-stone-200/80 text-stone-900' : 'bg-cyan-950/35 text-cyan-300'
+                  aria-controls={briefingPanelId}
+                  data-testid="mission-briefing-toggle"
+                  className={`w-full px-3.5 py-2 flex items-center justify-between gap-2 text-left text-[11px] font-bold tracking-wide cursor-pointer transition-colors duration-300 motion-reduce:transition-none ${
+                    briefingAutoPulse
+                      ? zineMode
+                        ? 'bg-amber-200/80 text-stone-950'
+                        : 'bg-amber-500/20 text-amber-200'
+                      : zineMode
+                        ? 'bg-stone-200/80 text-stone-900'
+                        : 'bg-cyan-950/35 text-cyan-300'
                   }`}
                 >
-                  <span className="flex items-center gap-1.5">
+                  <span className="flex items-center gap-1.5 min-w-0">
                     <BookOpen className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                    Mission Briefing: {tapeMeta.title}
+                    <span className="truncate">Mission Briefing: {tapeMeta.title}</span>
                   </span>
-                  {showBriefing ? (
-                    <ChevronUp className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                  ) : (
-                    <ChevronDown className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                  )}
+                  <span className="flex items-center gap-1.5 shrink-0">
+                    {!showBriefing && (
+                      <span
+                        data-testid="briefing-collapsed-hint"
+                        className={`text-[10px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded border ${
+                          briefingAutoPulse
+                            ? zineMode
+                              ? 'border-amber-600 bg-amber-100 text-stone-900'
+                              : 'border-amber-400/70 bg-amber-500/20 text-amber-200'
+                            : zineMode
+                              ? 'border-stone-400 bg-white/70 text-stone-700'
+                              : 'border-cyan-500/35 bg-cyan-950/60 text-cyan-200'
+                        }`}
+                      >
+                        Show
+                      </span>
+                    )}
+                    <ChevronDown
+                      className={`w-3.5 h-3.5 shrink-0 transition-transform duration-300 motion-reduce:transition-none ${
+                        showBriefing ? 'rotate-180' : 'rotate-0'
+                      }`}
+                      aria-hidden="true"
+                    />
+                  </span>
                 </button>
 
-                {showBriefing && (
-                  <div className="p-3.5 space-y-2.5 text-xs leading-relaxed">
+                <div
+                  id={briefingPanelId}
+                  ref={briefingContentRef}
+                  aria-hidden={!showBriefing}
+                  data-testid="mission-briefing-body"
+                  data-collapsed={showBriefing ? 'false' : 'true'}
+                  className="briefing-collapse-body"
+                >
+                  <div className="briefing-collapse-inner">
+                    <div className="p-3.5 space-y-2.5 text-xs leading-relaxed">
                     {tapeMeta.briefingKey === 'tape-01' ? (
                       <p>
                         <strong className={zineMode ? 'text-stone-950' : 'text-amber-300'}>
@@ -1127,8 +1244,9 @@ export default function DigitalTapeConsole({
                         </div>
                       )}
                     </div>
+                    </div>
                   </div>
-                )}
+                </div>
               </div>
 
               {/* Story & Deterministic Roll Feed — Primary CRT Readout Monitor */}
@@ -1182,7 +1300,11 @@ export default function DigitalTapeConsole({
                   />
                 )}
 
-                <div className="relative flex-1 p-3.5 sm:p-4 overflow-y-auto space-y-3.5 max-h-[60vh]">
+                <div
+                  ref={feedScrollRef}
+                  data-testid="mother-readout-scroll"
+                  className="relative flex-1 p-3.5 sm:p-4 overflow-y-auto space-y-3.5 max-h-[60vh]"
+                >
                   {(session?.recentHistory || []).map((entry, idx, arr) => {
                     const isLatest = idx === arr.length - 1;
                     const entryKey = `${entry.turn}-${idx}`;
@@ -1295,7 +1417,6 @@ export default function DigitalTapeConsole({
                     )}
                   </div>
                 )}
-                <div ref={feedEndRef} />
                 </div>
               </div>
 
