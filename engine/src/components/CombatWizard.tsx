@@ -4,6 +4,8 @@ import { trackEvent } from '../utils/analytics';
 import { formatCombatLogRedditMarkdown } from '../utils/redditMarkdown';
 import { recordDiceRoll } from '../services/rollLogService';
 import MathAuditPanel from './MathAuditPanel';
+import EquipmentArtLightbox from './shop/EquipmentArtLightbox';
+import { resolveEquipmentArtForRecord, PROVENANCE } from '../utils/equipmentArt';
 import {
   Shield,
   Crosshair,
@@ -184,6 +186,7 @@ export default function CombatWizard() {
   const [diceMode, setDiceMode] = useState<'engine' | 'tabletop'>('engine');
   const [showBailoutMenu, setShowBailoutMenu] = useState(false);
   const [showAddModal, setShowAddModal] = useState(false);
+  const [previewGearArt, setPreviewGearArt] = useState<{ item: any; art: any } | null>(null);
   const [showMathDrawer, setShowMathDrawer] = useState(true);
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
@@ -2501,28 +2504,58 @@ export default function CombatWizard() {
                     <label className={`block text-[11px] font-mono uppercase ${ui.subtle}`}>
                       Equipped Weapon
                     </label>
-                    <select
-                      value={attacker.weaponId}
-                      onChange={(e) => {
-                        const newWepId = e.target.value as WeaponId;
-                        const newWep = WEAPONS[newWepId];
-                        setEncounter((p) => ({
-                          ...p,
-                          combatants: p.combatants.map((c) =>
-                            c.id === attacker.id
-                              ? { ...c, weaponId: newWepId, ammo: newWep.maxAmmo }
-                              : c
-                          )
-                        }));
-                      }}
-                      className={`w-full px-2.5 py-1.5 rounded-lg border text-xs font-medium ${ui.input}`}
-                    >
-                      {Object.values(WEAPONS).map((w) => (
-                        <option key={w.id} value={w.id}>
-                          {w.name} (DIF {w.wepDif}, Mod {w.wepMod})
-                        </option>
-                      ))}
-                    </select>
+                    <div className="flex items-center gap-2">
+                      {(() => {
+                        const activeWep = WEAPONS[attacker.weaponId];
+                        const wepArt = activeWep ? resolveEquipmentArtForRecord({ name: activeWep.name }) : null;
+                        if (!wepArt) return null;
+                        const isCanon = wepArt.primary.provenance === PROVENANCE.CANON;
+                        return (
+                          <button
+                            type="button"
+                            onClick={() => setPreviewGearArt({ item: activeWep, art: wepArt })}
+                            aria-label={`Inspect ${activeWep.name} illustration (${wepArt.primary.label})`}
+                            title={`${wepArt.primary.label}${wepArt.hasBoth ? ' — click to compare Year 2239 Plate' : ''}`}
+                            className={`print:hidden shrink-0 w-9 h-9 rounded-lg overflow-hidden border bg-slate-950 cursor-pointer transition-colors ${
+                              isCanon
+                                ? 'border-amber-400/70 hover:border-amber-300'
+                                : 'border-cyan-500/40 hover:border-cyan-300'
+                            }`}
+                          >
+                            <img
+                              src={wepArt.primary.src}
+                              alt={wepArt.primary.alt}
+                              width={36}
+                              height={36}
+                              loading="lazy"
+                              className="w-full h-full object-cover"
+                            />
+                          </button>
+                        );
+                      })()}
+                      <select
+                        value={attacker.weaponId}
+                        onChange={(e) => {
+                          const newWepId = e.target.value as WeaponId;
+                          const newWep = WEAPONS[newWepId];
+                          setEncounter((p) => ({
+                            ...p,
+                            combatants: p.combatants.map((c) =>
+                              c.id === attacker.id
+                                ? { ...c, weaponId: newWepId, ammo: newWep.maxAmmo }
+                                : c
+                            )
+                          }));
+                        }}
+                        className={`w-full px-2.5 py-1.5 rounded-lg border text-xs font-medium ${ui.input}`}
+                      >
+                        {Object.values(WEAPONS).map((w) => (
+                          <option key={w.id} value={w.id}>
+                            {w.name} (DIF {w.wepDif}, Mod {w.wepMod})
+                          </option>
+                        ))}
+                      </select>
+                    </div>
                   </div>
 
                   <div className={`p-3 rounded-xl border space-y-1.5 ${ui.card}`}>
@@ -3353,6 +3386,13 @@ export default function CombatWizard() {
             </form>
           </div>
         </div>
+      )}
+      {previewGearArt && (
+        <EquipmentArtLightbox
+          item={previewGearArt.item}
+          art={previewGearArt.art}
+          onClose={() => setPreviewGearArt(null)}
+        />
       )}
     </div>
   );

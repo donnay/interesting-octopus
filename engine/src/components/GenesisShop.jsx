@@ -7,7 +7,8 @@ import { AIPC_DOCTRINE_MAP } from '../data/aipcDoctrines';
 import { trackEvent } from '../utils/analytics';
 import { useMergedCatalog, registerCanonicalShoppingItems } from '../services/catalogOverlayService';
 import ShopMarketModal from './shop/ShopMarketModal';
-import equipmentImages from '../data/equipmentImages.json';
+import EquipmentArtLightbox from './shop/EquipmentArtLightbox';
+import { resolveEquipmentArt, PROVENANCE } from '../utils/equipmentArt';
 import {
   ACTIVE_ADVENTURE_CONTEXT_KEY,
   STARTER_TEAMS,
@@ -197,7 +198,7 @@ export default function GenesisShop({ onSelectCharacter, onOpenAuth }) {
   const [loadingVault, setLoadingVault] = useState(false);
 
   // Storefront Filter & Sort State
-  const [query, setQuery] = useState('');
+  const [query, setQuery] = useState(() => searchParams.get('search') || '');
   const [categoryGroup, setCategoryGroup] = useState('all');
   const [tableFilter, setTableFilter] = useState('all');
   const [marketTier, setMarketTier] = useState('ALL');
@@ -205,10 +206,11 @@ export default function GenesisShop({ onSelectCharacter, onOpenAuth }) {
   const [includeBlackMarket, setIncludeBlackMarket] = useState(false);
   const [affordableOnly, setAffordableOnly] = useState(false);
   const [showUnlisted, setShowUnlisted] = useState(true);
+  const [canonArtOnly, setCanonArtOnly] = useState(false);
   const [displayCurrency, setDisplayCurrency] = useState('DIT');
   const [sortConfig, setSortConfig] = useState({ col: 'name', dir: 'ascending' });
   const [visibleLimit, setVisibleLimit] = useState(75);
-  const [previewPlate, setPreviewPlate] = useState(null);
+  const [previewArt, setPreviewArt] = useState(null);
 
   // Trade / Economics Modal State
   const [tradeMode, setTradeMode] = useState('equilibrium');
@@ -368,6 +370,7 @@ export default function GenesisShop({ onSelectCharacter, onOpenAuth }) {
       const { unitCost } = getItemUnitCost(item);
       if (!showUnlisted && unitCost == null) return false;
       if (affordableOnly && (unitCost == null || unitCost > activeBalanceDits)) return false;
+      if (canonArtOnly && !resolveEquipmentArt(item.id)?.hasCanon) return false;
       if (q) {
         const hay = `${item.name} ${item.subcategory} ${item.details} ${item.tableTitle} ${item.availability}`.toLowerCase();
         if (!hay.includes(q)) return false;
@@ -405,6 +408,7 @@ export default function GenesisShop({ onSelectCharacter, onOpenAuth }) {
     includeBlackMarket,
     affordableOnly,
     showUnlisted,
+    canonArtOnly,
     activeBalanceDits,
     sortConfig,
     priceMultiplier,
@@ -1329,6 +1333,19 @@ export default function GenesisShop({ onSelectCharacter, onOpenAuth }) {
                 Show GM-Quote / Unlisted (—)
               </label>
             </div>
+
+            <div className="flex items-center gap-2">
+              <input
+                id="filter-canon-art"
+                type="checkbox"
+                checked={canonArtOnly}
+                onChange={(e) => setCanonArtOnly(e.target.checked)}
+                className="w-4 h-4 accent-amber-400"
+              />
+              <label htmlFor="filter-canon-art" className="text-xs text-amber-200 cursor-pointer">
+                Has 1988 Canon Art
+              </label>
+            </div>
           </fieldset>
         </form>
       </search>
@@ -1421,27 +1438,41 @@ export default function GenesisShop({ onSelectCharacter, onOpenAuth }) {
                     const { mode, unitCost } = getItemUnitCost(item);
                     const hasBothBuyAndRent = item.buyCostDits != null && item.rentCostDits != null;
                     const isUnlisted = item.buyCostDits == null && item.rentCostDits == null;
-                    const plate = equipmentImages[item.id] || null;
+                    const art = resolveEquipmentArt(item.id);
+                    const isCanonPrimary = art?.primary?.provenance === PROVENANCE.CANON;
 
                     return (
                       <tr key={item.id} className="hover:bg-slate-900/60 transition-colors">
                         <th scope="row" className="px-3 py-3 font-normal align-top">
                           <div className="flex items-start gap-2.5">
-                            {plate && (
+                            {art && (
                               <button
                                 type="button"
-                                onClick={() => setPreviewPlate({ item, plate })}
-                                aria-label={`Inspect ${item.name} illustration`}
-                                className="shrink-0 w-11 h-11 rounded-lg overflow-hidden border border-cyan-500/30 bg-[#0b1120] hover:border-cyan-400 transition-colors cursor-pointer"
+                                onClick={() => setPreviewArt({ item, art })}
+                                aria-label={`Inspect ${item.name} illustration (${art.primary.label})`}
+                                title={`${art.primary.label}${art.hasBoth ? ' — click to compare Year 2239 Plate' : ''}`}
+                                className={`relative shrink-0 w-11 h-11 rounded-lg overflow-hidden border bg-[#0b1120] transition-colors cursor-pointer ${
+                                  isCanonPrimary
+                                    ? 'border-amber-400/70 hover:border-amber-300'
+                                    : 'border-cyan-500/30 hover:border-cyan-400'
+                                }`}
                               >
                                 <img
-                                  src={plate.path}
-                                  alt={plate.alt}
+                                  src={art.primary.src}
+                                  alt={art.primary.alt}
                                   width={44}
                                   height={44}
                                   loading="lazy"
                                   className="w-full h-full object-cover"
                                 />
+                                {isCanonPrimary && (
+                                  <span
+                                    aria-hidden="true"
+                                    className="absolute bottom-0 right-0 px-1 text-[8px] font-mono font-black leading-tight bg-amber-400 text-slate-950 rounded-tl"
+                                  >
+                                    88
+                                  </span>
+                                )}
                               </button>
                             )}
                             <div className="min-w-0">
@@ -1865,51 +1896,12 @@ export default function GenesisShop({ onSelectCharacter, onOpenAuth }) {
         addTransitTicketToCart={addTransitTicketToCart}
       />
 
-      {previewPlate && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label={`${previewPlate.item.name} Technical Plate`}
-          onClick={() => setPreviewPlate(null)}
-          className="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4"
-        >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md rounded-2xl bg-[#0b1120] border border-cyan-500/40 shadow-2xl overflow-hidden"
-          >
-            <div className="flex items-center justify-between px-4 py-3 border-b border-slate-800">
-              <div className="min-w-0">
-                <div className="text-[10px] font-mono uppercase tracking-wider text-cyan-400">
-                  {previewPlate.plate.tableTitle || `Table #${previewPlate.item.tableId}`}
-                </div>
-                <h3 className="text-sm font-bold text-white truncate">
-                  {previewPlate.plate.displayName || previewPlate.item.name}
-                </h3>
-              </div>
-              <button
-                type="button"
-                onClick={() => setPreviewPlate(null)}
-                className="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-mono cursor-pointer"
-              >
-                Close
-              </button>
-            </div>
-            <div className="p-4 bg-[#0b1120] flex justify-center">
-              <img
-                src={previewPlate.plate.path}
-                alt={previewPlate.plate.alt}
-                width={512}
-                height={512}
-                className="w-full max-w-[384px] aspect-square object-contain rounded-xl border border-slate-800"
-              />
-            </div>
-            {previewPlate.item.details && (
-              <div className="px-4 py-3 border-t border-slate-800 text-xs font-mono text-slate-300">
-                {previewPlate.item.details}
-              </div>
-            )}
-          </div>
-        </div>
+      {previewArt && (
+        <EquipmentArtLightbox
+          item={previewArt.item}
+          art={previewArt.art}
+          onClose={() => setPreviewArt(null)}
+        />
       )}
     </div>
   );

@@ -183,7 +183,7 @@ describe('GenesisShop UI Component (/machina/shop)', () => {
     expect(screen.getAllByText(/820 Đ/).length).toBeGreaterThan(0);
   });
 
-  it('renders equipment illustration thumbnail from equipmentImages.json and opens preview dialog', () => {
+  it('renders Canon-first equipment illustration thumbnail and toggles between 1988 Canon and Year 2239 Plate', () => {
     render(
       <MemoryRouter initialEntries={['/shop']}>
         <Routes>
@@ -199,10 +199,15 @@ describe('GenesisShop UI Component (/machina/shop)', () => {
     expect(thumbBtn).toBeInTheDocument();
 
     fireEvent.click(thumbBtn);
-    const dialog = screen.getByRole('dialog', { name: /Fusion \/ Plaser Technical Plate/i });
+    const dialog = screen.getByRole('dialog', { name: /Fusion \/ Plaser illustration/i });
     expect(dialog).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole('button', { name: /^Close$/i }));
-    expect(screen.queryByRole('dialog', { name: /Fusion \/ Plaser Technical Plate/i })).not.toBeInTheDocument();
+    // Defaults to 1988 Canon, toggles to Year 2239 Plate
+    const plateTab = screen.getByRole('tab', { name: /Year 2239 Plate/i });
+    fireEvent.click(plateTab);
+    expect(plateTab).toHaveAttribute('aria-selected', 'true');
+
+    fireEvent.click(screen.getByRole('button', { name: /Close illustration preview/i }));
+    expect(screen.queryByRole('dialog', { name: /Fusion \/ Plaser illustration/i })).not.toBeInTheDocument();
   });
 });

@@ -1,0 +1,352 @@
+{
+  "10-1-38-thermal-suit": {
+    "views": [
+      {
+        "src": "/images/Tech-ThermalSuit.webp",
+        "alt": "1988 Canon illustration: Thermal Suit",
+        "viewLabel": "1988 Canon"
+      }
+    ],
+    "centiaPage": "clothing"
+  },
+  "10-5-2-altitude-rocket": {
+    "views": [
+      {
+        "src": "/images/Genesis-v2-Scan-296.webp",
+        "alt": "1988 Canon illustration: Altitude Rocket",
+        "viewLabel": "1988 Canon"
+      }
+    ],
+    "centiaPage": "equipment"
+  },
+  "10-5-20-commpac-standard": {
+    "views": [
+      {
+        "src": "/images/Communicator.webp",
+        "alt": "1988 Canon illustration: Communicator (Commpac)",
+        "viewLabel": "1988 Canon"
+      }
+    ],
+    "centiaPage": "communications"
+  },
+  "10-5-21-commpac-long": {
+    "views": [
+      {
+        "src": "/images/Communicator.webp",
+        "alt": "1988 Canon illustration: Communicator (Commpac)",
+        "viewLabel": "1988 Canon"
+      }
+    ],
+    "centiaPage": "communications"
+  },
+  "10-5-74-sensor-hand": {
+    "views": [
+      {
+        "src": "/images/Sensor.webp",
+        "alt": "1988 Canon illustration: Hand Matter Sensor",
+        "viewLabel": "1988 Canon"
+      }
+    ],
+    "centiaPage": "sensors"
+  },
+  "10-5-75-sensor-box": {
+    "views": [
+      {
+        "src": "/images/Sensor.webp",
+        "alt": "1988 Canon illustration: Box Matter Sensor",
+        "viewLabel": "1988 Canon"
+      }
+    ],
+    "centiaPage": "sensors"
+  },
+  "10-8-13-medpac-medical-pouch": {
+    "views": [
+      {
+        "src": "/images/PocketSurgeon.webp",
+        "alt": "1988 Canon illustration: Pocket Surgeon / Medical Pouch",
+        "viewLabel": "1988 Canon"
+      }
+    ],
+    "centiaPage": "medical"
+  },
+  "10-10-3-fighting-blades": {
+    "views": [
+      {
+        "src": "/images/ARACBLAD.webp",
+        "alt": "1988 Canon illustration: Aracnian Fighting Blades",
+        "viewLabel": "1988 Canon"
+      }
+    ],
+    "centiaPage": "weapons"
+  },
+  "10-10-47-incendiary": {
+    "views": [
+      {
+        "src": "/images/STK_INC_.webp",
+        "alt": "1988 Canon illustration: Stick Incendiary Grenade",
+        "viewLabel": "1988 Canon"
+      }
+    ],
+    "centiaPage": "weapons"
+  },
+  "10-10-56-gatling-laser": {
+    "views": [
+      {
+        "src": "/images/Gatling.webp",
+        "alt": "1988 Canon illustration: Gatling Laser",
+        "viewLabel": "1988 Canon"
+      }
+    ],
+    "centiaPage": "weapons"
+  },
+  "10-10-57-laser": {
+    "views": [
+      {
+        "src": "/images/LASPIS.webp",
+        "alt": "1988 Canon illustration: Laser Pistol",
+        "viewLabel": "1988 Canon"
+      }
+    ],
+    "centiaPage": "weapons"
+  },
+  "10-10-58-maser": {
+    "views": [
+      {
+        "src": "/images/MAZPIS.webp",
+        "alt": "1988 Canon illustration: Maser Pistol",
+        "viewLabel": "1988 Canon"
+      }
+    ],
+    "centiaPage": "weapons"
+  },
+  "10-10-61-fusion-plaser": {
+    "views": [
+      {
+        "src": "/images/KRNLASFU.webp",
+        "alt": "1988 Canon illustration: Krane Fusion / Plaser Rifle",
+        "viewLabel": "1988 Canon"
+      }
+    ],
+    "centiaPage": "weapons"
+  },
+  "10-10-62-gid": {
+    "views": [
+      {
+        "src": "/images/HAMMER.webp",
+        "alt": "1988 Canon illustration: Gid Heavy Rifle",
+        "viewLabel": "1988 Canon"
+      }
+    ],
+    "centiaPage": "weapons"
+  },
+  "10-10-64-laser": {
+    "views": [
+      {
+        "src": "/images/LASER.webp",
+        "alt": "1988 Canon illustration: Laser Rifle",
+        "viewLabel": "1988 Canon"
+      }
+    ],
+    "centiaPage": "weapons"
+  },
+  "10-10-65-maser": {
+    "views": [
+      {
+        "src": "/images/MAZER.webp",
+        "alt": "1988 Canon illustration: Maser Rifle",
+        "viewLabel": "1988 Canon"
+      }
+    ],
+    "centiaPage": "weapons"
+  },
+  "10-10-73-l-15": {
+    "views": [
+      {
+        "src": "/images/L-15.webp",
+        "alt": "1988 Canon illustration: L-15",
+        "viewLabel": "1988 Canon"
+      }
+    ],
+    "centiaPage": "weapons"
+  },
+  "10-10-74-mark-v": {
+    "views": [
+      {
+        "src": "/images/MARKV.webp",
+        "alt": "1988 Canon illustration: Mark V",
+        "viewLabel": "1988 Canon"
+      }
+    ],
+    "centiaPage": "weapons"
+  },
+  "10-10-75-micro-missile": {
+    "views": [
+      {
+        "src": "/images/MICRO.webp",
+        "alt": "1988 Canon illustration: Micro-Missile Gun",
+        "viewLabel": "1988 Canon"
+      }
+    ],
+    "centiaPage": "weapons"
+  },
+  "10-10-77-multi-shot": {
+    "views": [
+      {
+        "src": "/images/MULTI.webp",
+        "alt": "1988 Canon illustration: Multi Shot",
+        "viewLabel": "1988 Canon"
+      }
+    ],
+    "centiaPage": "weapons"
+  },
+  "10-10-78-sting-ray": {
+    "views": [
+      {
+        "src": "/images/STING.webp",
+        "alt": "1988 Canon illustration: Sting Ray",
+        "viewLabel": "1988 Canon"
+      }
+    ],
+    "centiaPage": "weapons"
+  },
+  "10-10-79-mark-vii": {
+    "views": [
+      {
+        "src": "/images/MARK7.webp",
+        "alt": "1988 Canon illustration: Mark VII",
+        "viewLabel": "1988 Canon"
+      }
+    ],
+    "centiaPage": "weapons"
+  },
+  "10-10-87-cx-j1": {
+    "views": [
+      {
+        "src": "/images/SOOAWEP1.webp",
+        "alt": "1988 Canon illustration: CX-J1 Sooaacoli Assault Rifle",
+        "viewLabel": "1988 Canon"
+      }
+    ],
+    "centiaPage": "weapons"
+  },
+  "10-10-88-nam": {
+    "views": [
+      {
+        "src": "/images/SEASACH.webp",
+        "alt": "1988 Canon illustration: Nam / Seasach Assault Rifle",
+        "viewLabel": "1988 Canon"
+      }
+    ],
+    "centiaPage": "weapons"
+  },
+  "10-13-7-heavy-combat-suit": {
+    "views": [
+      {
+        "src": "/images/KraneBattleArmour.webp",
+        "alt": "1988 Canon illustration: Krane Battle Armour (Heavy Combat Suit)",
+        "viewLabel": "1988 Canon"
+      }
+    ],
+    "centiaPage": "defense"
+  },
+  "10-13-8-powered-combat-suit": {
+    "views": [
+      {
+        "src": "/images/KraneBattleArmour.webp",
+        "alt": "1988 Canon illustration: Krane Battle Armour (Powered Combat Suit)",
+        "viewLabel": "1988 Canon"
+      }
+    ],
+    "centiaPage": "defense"
+  },
+  "10-16-4-centaur-class-light-tank": {
+    "views": [
+      {
+        "src": "/images/KBTFRONT.webp",
+        "alt": "1988 Canon illustration: Krane Battle Tank — Front View",
+        "viewLabel": "Front"
+      },
+      {
+        "src": "/images/KBTSIDE.webp",
+        "alt": "1988 Canon illustration: Krane Battle Tank — Side View",
+        "viewLabel": "Side"
+      },
+      {
+        "src": "/images/KBTTOP.webp",
+        "alt": "1988 Canon illustration: Krane Battle Tank — Top View",
+        "viewLabel": "Top"
+      }
+    ],
+    "centiaPage": "transportation"
+  },
+  "10-16-10-indira-m3-class-hovertank": {
+    "views": [
+      {
+        "src": "/images/KBTFRONT.webp",
+        "alt": "1988 Canon illustration: Battle Tank — Front View",
+        "viewLabel": "Front"
+      },
+      {
+        "src": "/images/KBTSIDE.webp",
+        "alt": "1988 Canon illustration: Battle Tank — Side View",
+        "viewLabel": "Side"
+      },
+      {
+        "src": "/images/KBTTOP.webp",
+        "alt": "1988 Canon illustration: Battle Tank — Top View",
+        "viewLabel": "Top"
+      }
+    ],
+    "centiaPage": "transportation"
+  },
+  "10-16-5-climber": {
+    "views": [
+      {
+        "src": "/images/Genesis-v2-Scan-292.webp",
+        "alt": "1988 Canon illustration: Climber surface vehicle",
+        "viewLabel": "1988 Canon"
+      }
+    ],
+    "centiaPage": "transportation"
+  },
+  "10-16-6-hover-car": {
+    "views": [
+      {
+        "src": "/images/HOVRCAR.webp",
+        "alt": "1988 Canon illustration: Hover Car",
+        "viewLabel": "1988 Canon"
+      }
+    ],
+    "centiaPage": "transportation"
+  },
+  "10-16-8-hoverbike": {
+    "views": [
+      {
+        "src": "/images/HOVRBIK.webp",
+        "alt": "1988 Canon illustration: Hoverbike",
+        "viewLabel": "1988 Canon"
+      }
+    ],
+    "centiaPage": "transportation"
+  },
+  "10-16-15-stan-truck-pick-up": {
+    "views": [
+      {
+        "src": "/images/LARESIDE.webp",
+        "alt": "1988 Canon illustration: Surface transport side profile",
+        "viewLabel": "1988 Canon"
+      }
+    ],
+    "centiaPage": "transportation"
+  },
+  "10-20-1-cargo-ring": {
+    "views": [
+      {
+        "src": "/images/RING.webp",
+        "alt": "1988 Canon illustration: Cargo Ring",
+        "viewLabel": "1988 Canon"
+      }
+    ],
+    "centiaPage": "starships"
+  }
+}

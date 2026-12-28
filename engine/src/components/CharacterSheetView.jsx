@@ -16,6 +16,8 @@ import { recordDiceRoll } from '../services/rollLogService';
 import { MarkdownRenderer } from './MarkdownRenderer';
 import GeminiKeyModal from './GeminiKeyModal';
 import CharacterSheetModals from './character-sheet/CharacterSheetModals';
+import EquipmentArtLightbox from './shop/EquipmentArtLightbox';
+import { resolveEquipmentArtForRecord, PROVENANCE } from '../utils/equipmentArt';
 import { getTeamsForCharacter, getUserTeams, addCharacterToTeam, removeCharacterFromTeam } from '../services/teamService';
 import {
   X,
@@ -122,6 +124,7 @@ export default function CharacterSheetView({ character: initialChar, onClose, on
 
   // Active notes tab
   const [activeNotesTab, setActiveNotesTab] = useState('equipment');
+  const [previewEquipmentArt, setPreviewEquipmentArt] = useState(null);
   const [isSavingNotes, setIsSavingNotes] = useState(false);
   const [notesSaveStatus, setNotesSaveStatus] = useState('');
 
@@ -2377,14 +2380,40 @@ export default function CharacterSheetView({ character: initialChar, onClose, on
               </span>
             </div>
             <div className="flex flex-wrap gap-1.5">
-              {character.vitals.inventory.map((it) => (
-                <span
-                  key={`${it.id}-${it.mode || 'buy'}`}
-                  className="px-2 py-0.5 rounded bg-[#0a0d14] border border-slate-700 font-mono text-[11px] text-slate-200"
-                >
-                  {it.name} ×{it.quantity || 1}
-                </span>
-              ))}
+              {character.vitals.inventory.map((it) => {
+                const art = resolveEquipmentArtForRecord(it);
+                const isCanon = art?.primary?.provenance === PROVENANCE.CANON;
+                return (
+                  <span
+                    key={`${it.id}-${it.mode || 'buy'}`}
+                    className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-[#0a0d14] border border-slate-700 font-mono text-[11px] text-slate-200"
+                  >
+                    {art && (
+                      <button
+                        type="button"
+                        onClick={() => setPreviewEquipmentArt({ item: it, art })}
+                        aria-label={`Inspect ${it.name} illustration (${art.primary.label})`}
+                        title={`${art.primary.label}${art.hasBoth ? ' — click to compare Year 2239 Plate' : ''}`}
+                        className={`print:hidden shrink-0 w-7 h-7 -ml-1 rounded overflow-hidden border bg-slate-950 cursor-pointer transition-colors ${
+                          isCanon
+                            ? 'border-amber-400/70 hover:border-amber-300'
+                            : 'border-cyan-500/40 hover:border-cyan-300'
+                        }`}
+                      >
+                        <img
+                          src={art.primary.src}
+                          alt={art.primary.alt}
+                          width={28}
+                          height={28}
+                          loading="lazy"
+                          className="w-full h-full object-cover"
+                        />
+                      </button>
+                    )}
+                    <span>{it.name} ×{it.quantity || 1}</span>
+                  </span>
+                );
+              })}
             </div>
           </div>
         )}
@@ -2706,6 +2735,15 @@ export default function CharacterSheetView({ character: initialChar, onClose, on
         handleRollDice={handleRollDice}
         handleStatClickToRoll={handleStatClickToRoll}
       />
+
+      {/* Equipment Art Lightbox (Canon-first with Year 2239 Plate toggle) */}
+      {previewEquipmentArt && (
+        <EquipmentArtLightbox
+          item={previewEquipmentArt.item}
+          art={previewEquipmentArt.art}
+          onClose={() => setPreviewEquipmentArt(null)}
+        />
+      )}
 
       {/* Google Gemini API Key Modal for Nano Banana Portrait Synthesis */}
       <GeminiKeyModal

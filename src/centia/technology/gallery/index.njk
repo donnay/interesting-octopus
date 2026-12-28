@@ -1,0 +1,67 @@
+---
+layout: layouts/centia.njk
+title: "Illustrated Equipment Compendium"
+description: "Browse all Genesis RPG equipment illustrations — original 1988 Canon archival scans alongside Year 2239 technical plates across every Table #10.1–#10.22 category."
+permalink: "/centia/technology/gallery/"
+eleventyNavigation:
+  key: "Equipment Compendium"
+  parent: "Technology"
+  order: 12
+---
+
+<link rel="stylesheet" href="/css/equipment-art.css">
+
+<p>
+  Explore the complete visual archive of <strong>Genesis: The Role Playing Game</strong> gear across <em>Caudex Centia</em> and <em>Caudex Machina</em> (<code>theEngine</code>).
+  Original <strong>1988 Canon</strong> archival illustrations always appear first where available; click any card to inspect full-size or toggle between <strong>1988 Canon</strong> and its <strong>Year 2239 Plate</strong>.
+</p>
+
+<section data-equip-compendium="true" aria-label="Illustrated Equipment Compendium">
+  <div class="equip-gallery-controls">
+    <input
+      type="search"
+      class="equip-gallery-search"
+      data-equip-search
+      placeholder="Search by item name, table #, or category..."
+      aria-label="Search equipment illustrations"
+    >
+    <select class="equip-gallery-select" data-equip-category aria-label="Filter by technology section">
+      <option value="all">All Categories</option>
+      <option value="weapons">Weapons &amp; Ammo</option>
+      <option value="transportation">Transportation &amp; Vehicles</option>
+      <option value="starships">Starships &amp; Aerospace</option>
+      <option value="clothing">Clothing</option>
+      <option value="defense">Defense &amp; Armor</option>
+      <option value="medical">Medical &amp; Biotech</option>
+      <option value="computer">Computers &amp; Software</option>
+      <option value="communications">Communications</option>
+      <option value="sensors">Sensors</option>
+      <option value="equipment">General Equipment &amp; Tools</option>
+    </select>
+    <select class="equip-gallery-select" data-equip-table aria-label="Filter by table number">
+      <option value="all">All Tables</option>
+    </select>
+    <div class="equip-filter-pills" role="group" aria-label="Filter by provenance">
+      <button type="button" class="equip-filter-pill" data-equip-prov="all" aria-pressed="true">All</button>
+      <button type="button" class="equip-filter-pill" data-equip-prov="canon" aria-pressed="false">1988 Canon Only</button>
+      <button type="button" class="equip-filter-pill" data-equip-prov="plate" aria-pressed="false">Year 2239 Plates</button>
+    </div>
+  </div>
+
+  <div class="equip-gallery-footer" style="margin-top: 0; margin-bottom: 0.9rem;">
+    <span data-equip-count style="font-size: 0.84rem; opacity: 0.82;"></span>
+    <span style="font-size: 0.82rem; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;">
+      <a href="/centia/technology/equipment-tables/">Equipment Tables</a> &bull;
+      <a href="/machina/shop">Open Outfitter Shop</a>
+    </span>
+  </div>
+
+  <div class="equip-gallery-grid" data-equip-grid></div>
+
+  <div class="equip-gallery-footer">
+    <button type="button" class="equip-show-more-btn" data-equip-more hidden>Load more</button>
+  </div>
+</section>
+
+<script id="genesis-equipment-art-manifest" type="application/json">{"plates":{{ equipmentImages | dump | safe }},"canon":{{ canonEquipmentArt | dump | safe }}}</script>
+<script src="/js/equipment-art-viewer.js" defer></script>

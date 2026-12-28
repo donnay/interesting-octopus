@@ -4,6 +4,8 @@ import { getCharacters, deleteCharacter, publishCharacterToPublic, unpublishChar
 import { RACE_VISUAL_PROFILES } from '../data/raceVisuals';
 import { updateCharacterShareMeta } from '../utils/seoMeta';
 import { trackEvent } from '../utils/analytics';
+import EquipmentArtLightbox from './shop/EquipmentArtLightbox';
+import { resolveEquipmentArtForRecord, PROVENANCE } from '../utils/equipmentArt';
 import { Trash2, User, Eye, Shield, Calendar, Award, BookOpen, X, Sparkles, Wand2, FileText, ExternalLink, Share2, Check, Globe, Lock, Edit3 } from 'lucide-react';
 
 export default function CharacterVault({ onSelectCharacter, onOpenAuth, onOpenManual, onEditCharacter }) {
@@ -13,6 +15,7 @@ export default function CharacterVault({ onSelectCharacter, onOpenAuth, onOpenMa
   const [error, setError] = useState('');
   const [copyStatus, setCopyStatus] = useState({});
   const [publishingId, setPublishingId] = useState(null);
+  const [previewGearArt, setPreviewGearArt] = useState(null);
 
   const openSheetInNewTab = (char, e) => {
     if (e) e.stopPropagation();
@@ -307,6 +310,51 @@ export default function CharacterVault({ onSelectCharacter, onOpenAuth, onOpenMa
                 </div>
               </div>
 
+              {Array.isArray(char.vitals?.inventory) && char.vitals.inventory.length > 0 && (() => {
+                const illustrated = char.vitals.inventory
+                  .map((it) => ({ item: it, art: resolveEquipmentArtForRecord(it) }))
+                  .filter((entry) => entry.art);
+                if (illustrated.length === 0) return null;
+                return (
+                  <div className="print:hidden mt-3 pt-2.5 border-t border-slate-800/70 flex items-center gap-1.5">
+                    {illustrated.slice(0, 4).map(({ item, art }) => {
+                      const isCanon = art.primary.provenance === PROVENANCE.CANON;
+                      return (
+                        <button
+                          key={`${item.id}-${item.name}`}
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setPreviewGearArt({ item, art });
+                          }}
+                          aria-label={`Inspect ${item.name} illustration (${art.primary.label})`}
+                          title={`${item.name} (${art.primary.label})`}
+                          className={`w-7 h-7 rounded overflow-hidden border bg-slate-950 cursor-pointer shrink-0 ${
+                            isCanon
+                              ? 'border-amber-400/70 hover:border-amber-300'
+                              : 'border-cyan-500/40 hover:border-cyan-300'
+                          }`}
+                        >
+                          <img
+                            src={art.primary.src}
+                            alt={art.primary.alt}
+                            width={28}
+                            height={28}
+                            loading="lazy"
+                            className="w-full h-full object-cover"
+                          />
+                        </button>
+                      );
+                    })}
+                    {illustrated.length > 4 && (
+                      <span className="text-[10px] font-mono text-slate-400 ml-0.5">
+                        +{illustrated.length - 4} gear
+                      </span>
+                    )}
+                  </div>
+                );
+              })()}
+
               <div className="mt-4 flex items-center justify-between text-[11px] font-mono text-slate-500">
                 <button
                   type="button"
@@ -352,6 +400,13 @@ export default function CharacterVault({ onSelectCharacter, onOpenAuth, onOpenMa
             </div>
           ))}
         </div>
+      )}
+      {previewGearArt && (
+        <EquipmentArtLightbox
+          item={previewGearArt.item}
+          art={previewGearArt.art}
+          onClose={() => setPreviewGearArt(null)}
+        />
       )}
     </div>
   );

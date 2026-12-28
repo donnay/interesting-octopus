@@ -1,4 +1,4 @@
-{% if page.url and '/centia/technology/' in page.url and equipmentImages %}
+{% if page.url and '/centia/technology/' in page.url and (equipmentImages or canonEquipmentArt) %}
   {% set urlParts = page.url.split('/') %}
   {% set techSlug = '' %}
   {% for part in urlParts %}
@@ -6,38 +6,51 @@
       {% set techSlug = part %}
     {% endif %}
   {% endfor %}
-  {% if techSlug %}
-    {% set matchingPlates = [] %}
+
+  {% if techSlug == 'equipment-tables' %}
+    <link rel="stylesheet" href="/css/equipment-art.css">
+    <div data-equip-tables-hover="true" hidden></div>
+    <script id="genesis-equipment-art-manifest" type="application/json">{"plates":{{ equipmentImages | dump | safe }},"canon":{{ canonEquipmentArt | dump | safe }}}</script>
+    <script src="/js/equipment-art-viewer.js" defer></script>
+  {% elif techSlug and techSlug != 'gallery' %}
+    {% set hasMatching = false %}
+    {% set canonCount = 0 %}
+    {% set plateCount = 0 %}
     {% for key, plate in equipmentImages %}
       {% if plate.centiaPage == techSlug %}
-        {% set _ = matchingPlates.push(plate) %}
+        {% set hasMatching = true %}
+        {% set plateCount = plateCount + 1 %}
+        {% if canonEquipmentArt[key] %}
+          {% set canonCount = canonCount + 1 %}
+        {% endif %}
       {% endif %}
     {% endfor %}
-    {% if matchingPlates.length > 0 %}
-      <section class="centia-equipment-gallery" aria-labelledby="centia-equipment-gallery-heading" style="margin-top: 2.25rem; padding-top: 1.5rem; border-top: 1px solid rgba(148, 163, 184, 0.25);">
+    {% if hasMatching %}
+      <link rel="stylesheet" href="/css/equipment-art.css">
+      <section class="equip-gallery-section" data-equip-appendix="{{ techSlug }}" aria-labelledby="centia-equipment-gallery-heading">
         <h2 id="centia-equipment-gallery-heading">Illustrated Technical Plates (Year 2239)</h2>
-        <p style="font-size: 0.9rem; opacity: 0.85; margin-bottom: 1rem;">
-          Visual reference plates synced with the <a href="/machina/shop">Caudex Machina Outfitter Shop</a> ({{ matchingPlates.length }} illustrated).
+        <p style="font-size: 0.9rem; opacity: 0.85; margin-bottom: 0.5rem;">
+          1988 Canon illustrations appear first where available; click any card to inspect or toggle between <strong>1988 Canon</strong> and <strong>Year 2239 Plate</strong>.
+          Synced with the <a href="/machina/shop">Caudex Machina Outfitter Shop</a> &bull; <a href="/centia/technology/gallery/">Full 572-Item Compendium</a>.
         </p>
-        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 1rem;">
-          {% for plate in matchingPlates %}
-            <figure style="margin: 0; padding: 0.75rem; border-radius: 10px; border: 1px solid rgba(56, 189, 248, 0.22); background: rgba(11, 17, 32, 0.72);">
-              <img
-                src="{{ plate.path }}"
-                alt="{{ plate.alt }}"
-                width="512"
-                height="512"
-                loading="lazy"
-                style="width: 100%; height: auto; aspect-ratio: 1 / 1; object-fit: cover; border-radius: 6px; display: block;"
-              >
-              <figcaption style="margin-top: 0.5rem; font-size: 0.82rem; line-height: 1.35;">
-                <strong>{{ plate.displayName or plate.name }}</strong>
-                <div style="opacity: 0.72; font-size: 0.75rem;">Table #{{ plate.tableId }}</div>
-              </figcaption>
-            </figure>
-          {% endfor %}
+        <div class="equip-gallery-controls">
+          <input type="search" class="equip-gallery-search" data-equip-search placeholder="Filter plates on this page..." aria-label="Filter equipment plates">
+          <div class="equip-filter-pills" role="group" aria-label="Filter by provenance">
+            <button type="button" class="equip-filter-pill" data-equip-prov="all" aria-pressed="true">All ({{ plateCount }})</button>
+            {% if canonCount > 0 %}
+            <button type="button" class="equip-filter-pill" data-equip-prov="canon" aria-pressed="false">1988 Canon ({{ canonCount }})</button>
+            {% endif %}
+            <button type="button" class="equip-filter-pill" data-equip-prov="plate" aria-pressed="false">Year 2239 Plates</button>
+          </div>
+        </div>
+        <div class="equip-gallery-grid" data-equip-grid></div>
+        <div class="equip-gallery-footer">
+          <span data-equip-count style="font-size: 0.8rem; opacity: 0.78;"></span>
+          <button type="button" class="equip-show-more-btn" data-equip-more hidden>Show all plates</button>
         </div>
       </section>
+      <script id="genesis-equipment-art-manifest" type="application/json">{"plates":{{ equipmentImages | dump | safe }},"canon":{{ canonEquipmentArt | dump | safe }}}</script>
+      <script src="/js/equipment-art-viewer.js" defer></script>
     {% endif %}
   {% endif %}
 {% endif %}
