@@ -99,10 +99,12 @@ describe('DigitalTapeConsole', () => {
     expect(o2Meter.textContent).toContain('22/24');
     expect(o2Meter.className).not.toContain('hidden');
 
-    // Top back link displays G icon and GENESIS label on all viewports
-    const backLink = screen.getByTestId('back-to-genesis-link');
-    expect(backLink.textContent).toContain('GENESIS');
-    expect(backLink.querySelector('img')?.getAttribute('src')).toBe('/images/favicon/favicon-48x48.png');
+    // Top back link returns to /tapes with compact TAPES label and no G favicon
+    const backLink = screen.getByTestId('back-to-tapes-link');
+    expect(backLink.getAttribute('href')).toBe('/tapes');
+    expect(backLink.getAttribute('aria-label')).toBe('Back to Digital Tapes');
+    expect(backLink.textContent).toBe('TAPES');
+    expect(backLink.querySelector('img')).toBeNull();
 
     // Mobile bottom action bar renders all 5 quick actions
     const mobileNav = screen.getByTestId('tape-mobile-nav');
