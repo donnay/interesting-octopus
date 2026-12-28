@@ -132,6 +132,7 @@ const mockUsersData = {
 describe('AdminDashboard Component', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    document.querySelectorAll('meta[name="robots"]').forEach((el) => el.remove());
   });
 
   it('prompts unauthenticated visitors to sign in', () => {
@@ -327,5 +328,49 @@ describe('AdminDashboard Component', () => {
 
     expect(screen.getByText(/ACCESS RESTRICTED/i)).toBeInTheDocument();
     expect(screen.getByText(/spoof@theengine.com/i)).toBeInTheDocument();
+  });
+
+  it('injects robots noindex, nofollow meta tag on mount and removes it on unmount', () => {
+    vi.spyOn(AuthContextModule, 'useAuth').mockReturnValue({
+      user: null,
+      loading: false
+    });
+
+    const { unmount } = render(
+      <MemoryRouter>
+        <AdminDashboard onOpenAuth={vi.fn()} />
+      </MemoryRouter>
+    );
+
+    const robotsMeta = document.querySelector('meta[name="robots"]');
+    expect(robotsMeta).not.toBeNull();
+    expect(robotsMeta.getAttribute('content')).toBe('noindex, nofollow');
+
+    unmount();
+    expect(document.querySelector('meta[name="robots"]')).toBeNull();
+  });
+
+  it('preserves and restores a pre-existing robots meta tag on unmount', () => {
+    const existing = document.createElement('meta');
+    existing.setAttribute('name', 'robots');
+    existing.setAttribute('content', 'index, follow');
+    document.head.appendChild(existing);
+
+    vi.spyOn(AuthContextModule, 'useAuth').mockReturnValue({
+      user: null,
+      loading: false
+    });
+
+    const { unmount } = render(
+      <MemoryRouter>
+        <AdminDashboard onOpenAuth={vi.fn()} />
+      </MemoryRouter>
+    );
+
+    expect(existing.getAttribute('content')).toBe('noindex, nofollow');
+
+    unmount();
+    expect(document.querySelector('meta[name="robots"]')).toBe(existing);
+    expect(existing.getAttribute('content')).toBe('index, follow');
   });
 });

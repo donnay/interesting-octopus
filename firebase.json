@@ -11,6 +11,7 @@
         "**/node_modules/**"
       ],
       "cleanUrls": true,
+      "trailingSlash": true,
       "headers": [
         {
           "source": "**",
@@ -143,6 +144,15 @@
               "value": "noindex, nofollow"
             }
           ]
+        },
+        {
+          "source": "@(/machina/admin|/machina/admin/**|/machina/vault|/machina/vault/**|/machina/ai-key|/machina/ai-key/**)",
+          "headers": [
+            {
+              "key": "X-Robots-Tag",
+              "value": "noindex, nofollow"
+            }
+          ]
         }
       ],
       "redirects": [
@@ -167,13 +177,123 @@
           "type": 301
         },
         {
-          "source": "/docs",
+          "source": "/regulum/adventures/danderon5/tape-03-cold-signal",
+          "destination": "/regulum/adventures/zines/cold-signal-at-danderon-5/",
+          "type": 301
+        },
+        {
+          "source": "/regulum/adventures/danderon5/tape-03-cold-signal/",
+          "destination": "/regulum/adventures/zines/cold-signal-at-danderon-5/",
+          "type": 301
+        },
+        {
+          "source": "/regulum/adventures/milmoth/tape-04-claim-jump",
+          "destination": "/regulum/adventures/zines/claim-jump-at-milmoth/",
+          "type": 301
+        },
+        {
+          "source": "/regulum/adventures/milmoth/tape-04-claim-jump/",
+          "destination": "/regulum/adventures/zines/claim-jump-at-milmoth/",
+          "type": 301
+        },
+        {
+          "source": "/regulum/adventures/carakuss/tape-05-red-moons",
+          "destination": "/regulum/adventures/zines/red-moons-of-carakuss/",
+          "type": 301
+        },
+        {
+          "source": "/regulum/adventures/carakuss/tape-05-red-moons/",
+          "destination": "/regulum/adventures/zines/red-moons-of-carakuss/",
+          "type": 301
+        },
+        {
+          "source": "/regulum/adventures/talemeed/tape-07-berland-sea",
+          "destination": "/regulum/adventures/zines/siege-at-berland-sea/",
+          "type": 301
+        },
+        {
+          "source": "/regulum/adventures/talemeed/tape-07-berland-sea/",
+          "destination": "/regulum/adventures/zines/siege-at-berland-sea/",
+          "type": 301
+        },
+        {
+          "source": "/_downloads",
+          "destination": "/regulum/adventures/zines/",
+          "type": 301
+        },
+        {
+          "source": "/_downloads/",
+          "destination": "/regulum/adventures/zines/",
+          "type": 301
+        },
+        {
+          "source": "/_downloads.html",
+          "destination": "/regulum/adventures/zines/",
+          "type": 301
+        },
+        {
+          "source": "/tapes",
+          "destination": "/tapes/",
+          "type": 301
+        },
+        {
+          "source": "/tapes/tape-01",
+          "destination": "/tapes/tape-01/",
+          "type": 301
+        },
+        {
+          "regex": "^/docs(?:/index\\.html|/)?$",
           "destination": "/regulum/",
           "type": 301
         },
         {
-          "source": "/docs/index.html",
-          "destination": "/regulum/",
+          "regex": "^/docs/(about|characters|character-life|combat|adventures)/(.+)/index\\.html/?$",
+          "destination": "/regulum/:1/:2/",
+          "type": 301
+        },
+        {
+          "regex": "^/docs/(about|characters|character-life|combat|adventures)/([^.]+?)/?$",
+          "destination": "/regulum/:1/:2/",
+          "type": 301
+        },
+        {
+          "regex": "^/docs/(about|characters|character-life|combat|adventures)(?:/index\\.html|/)?$",
+          "destination": "/regulum/:1/",
+          "type": 301
+        },
+        {
+          "regex": "^/docs/star-systems/firstshpere(?:/.*)?$",
+          "destination": "/centia/star-systems/first-sphere/",
+          "type": 301
+        },
+        {
+          "regex": "^/docs/(economics|history|politics|races|star-systems|technology)/(.+)/index\\.html/?$",
+          "destination": "/centia/:1/:2/",
+          "type": 301
+        },
+        {
+          "regex": "^/docs/(economics|history|politics|races|star-systems|technology)/([^.]+?)/?$",
+          "destination": "/centia/:1/:2/",
+          "type": 301
+        },
+        {
+          "regex": "^/docs/(economics|history|politics|races|star-systems|technology)(?:/index\\.html|/)?$",
+          "destination": "/centia/:1/",
+          "type": 301
+        },
+        {
+          "regex": "^/docs/(aracnian|eebek|faborian|fenbin|human|krane|lowkaa|mahendoshi|sooacoli|tanaian|vjespere)/(.+)/index\\.html/?$",
+          "destination": "/centia/races/:1/:2/",
+          "type": 301
+        },
+        {
+          "regex": "^/docs/(aracnian|eebek|faborian|fenbin|human|krane|lowkaa|mahendoshi|sooacoli|tanaian|vjespere)/([^.]+?)/?$",
+          "destination": "/centia/races/:1/:2/",
+          "type": 301
+        },
+        {
+          "regex": "^/docs/(aracnian|eebek|faborian|fenbin|human|krane|lowkaa|mahendoshi|sooacoli|tanaian|vjespere)(?:/index\\.html|/)?$",
+          "destination": "/centia/races/:1/",
           "type": 301
         },
         {
@@ -302,12 +422,22 @@
           "type": 301
         },
         {
-          "source": "/races",
-          "destination": "/centia/player-races/",
+          "source": "/docs/**",
+          "destination": "/regulum/",
           "type": 301
         },
         {
-          "source": "/races/index.html",
+          "regex": "^/races/(.+)/index\\.html/?$",
+          "destination": "/centia/player-races/:1/",
+          "type": 301
+        },
+        {
+          "regex": "^/races/([^.]+?)/?$",
+          "destination": "/centia/player-races/:1/",
+          "type": 301
+        },
+        {
+          "regex": "^/races(?:/index\\.html|/)?$",
           "destination": "/centia/player-races/",
           "type": 301
         },
@@ -317,27 +447,22 @@
           "type": 301
         },
         {
-          "source": "/npraces",
+          "regex": "^/npraces(?:/.*)?$",
           "destination": "/centia/non-player-races/",
           "type": 301
         },
         {
-          "source": "/npraces/index.html",
-          "destination": "/centia/non-player-races/",
+          "regex": "^/blog/(.+)/index\\.html/?$",
+          "destination": "/universum/:1/",
           "type": 301
         },
         {
-          "source": "/npraces/:splat*",
-          "destination": "/centia/non-player-races/:splat*",
+          "regex": "^/blog/([^.]+?)/?$",
+          "destination": "/universum/:1/",
           "type": 301
         },
         {
-          "source": "/blog",
-          "destination": "/universum/",
-          "type": 301
-        },
-        {
-          "source": "/blog/index.html",
+          "regex": "^/blog(?:/index\\.html|/)?$",
           "destination": "/universum/",
           "type": 301
         },
@@ -509,7 +634,15 @@
           "destination": "/machina/tapes/index.html"
         },
         {
+          "source": "/tapes/",
+          "destination": "/machina/tapes/index.html"
+        },
+        {
           "source": "/tapes/tape-01",
+          "destination": "/machina/tapes/tape-01/index.html"
+        },
+        {
+          "source": "/tapes/tape-01/",
           "destination": "/machina/tapes/tape-01/index.html"
         },
         {
