@@ -1,7 +1,7 @@
 {
   "version": 1,
   "styleEra": "Year 2239 Hard-Sci-Fi Technical Plate (512x512 WebP, #0b1120)",
-  "updatedAt": "2026-12-28T16:15:19.512Z",
+  "updatedAt": "2026-12-28T19:05:08.948Z",
   "totalPhysicalItems": 572,
   "items": [
     {
@@ -5150,10 +5150,10 @@
       "details": "A specific person. • Memory Size: 14 Gb • Processor Complexity: 0",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-6-25-holobelt-persona-individual.webp"
     },
     {
       "order": 304,
@@ -5167,10 +5167,10 @@
       "details": "Resolution to 10 km, 100m where inhabited. • Memory Size: .2 Gb • Processor Complexity: 0",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-6-26-holomap-poor.webp"
     },
     {
       "order": 305,
@@ -5184,10 +5184,10 @@
       "details": "1 km / 10 m. By world. • Memory Size: 2 Gb • Processor Complexity: 0",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-6-27-holomap-standard.webp"
     },
     {
       "order": 306,
@@ -5201,10 +5201,10 @@
       "details": "100 m / 1 m. • Memory Size: 164 Gb • Processor Complexity: 0",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-6-28-holomap-good.webp"
     },
     {
       "order": 307,
@@ -5218,10 +5218,10 @@
       "details": "10 m / .1 m. • Memory Size: 16,390 Gb • Processor Complexity: 0",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-6-29-holomap-exceptional.webp"
     },
     {
       "order": 308,
@@ -5235,10 +5235,10 @@
       "details": "256 blank crystals. • Memory Size: 1,024 / 8,192 Gb • Processor Complexity: 0",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-6-3-crystal-cushion.webp"
     },
     {
       "order": 309,
@@ -5252,10 +5252,10 @@
       "details": "Lists name, 16 digit number, address, vitals, etc. • Memory Size: 62,371 Gb • Processor Complexity: 0",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-6-30-holophone-directory-galactic.webp"
     },
     {
       "order": 310,
@@ -5269,10 +5269,10 @@
       "details": "3.1 Gb per million people. • Memory Size: varies • Processor Complexity: 0",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-6-31-holophone-directory-planetary.webp"
     },
     {
       "order": 311,
@@ -5286,10 +5286,10 @@
       "details": "One language up to 50 Aptitude. • Memory Size: 50 / Simplicity * 1 Gb • Processor Complexity: 0",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-6-32-language.webp"
     },
     {
       "order": 312,
@@ -5303,10 +5303,10 @@
       "details": "System to system. • Memory Size: .5 Gb • Processor Complexity: 0",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-6-33-precalc-course-common.webp"
     },
     {
       "order": 313,
@@ -5320,10 +5320,10 @@
       "details": "System to system. • Memory Size: .5 Gb • Processor Complexity: 0",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-6-34-precalc-course-frontier.webp"
     },
     {
       "order": 314,
@@ -5337,10 +5337,10 @@
       "details": "System to system. • Memory Size: 5 Gb • Processor Complexity: 0",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-6-35-precalc-course-new.webp"
     },
     {
       "order": 315,
@@ -5354,10 +5354,10 @@
       "details": "Detailed info on 100 major world's physical and cultural systems. • Memory Size: 6 Gb • Processor Complexity: 0",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-6-36-sage-atlas.webp"
     },
     {
       "order": 316,
@@ -5371,10 +5371,10 @@
       "details": "Gives typical information relating to a particular skill (e.g. Com). • Memory Size: 1 Gb • Processor Complexity: 0",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-6-37-skill-com.webp"
     },
     {
       "order": 317,
@@ -5388,10 +5388,10 @@
       "details": "Eg. Anatomy, Mahendoshi will provide text and graphics on Mahendoshi physiology. • Memory Size: 4 Gb • Processor Complexity: 0",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-6-38-skill-sci.webp"
     },
     {
       "order": 318,
@@ -5405,10 +5405,10 @@
       "details": "Eg. Transport, Land gives the basic mechanics of various surface vehicles. • Memory Size: 3 Gb • Processor Complexity: 0",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-6-39-skill-socio.webp"
     },
     {
       "order": 319,
@@ -5422,10 +5422,10 @@
       "details": "Randomizes transmitted data. Impossible to decode without a 'key'. • Processor Complexity: 0",
       "massDisplay": ".1 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-6-4-datashield.webp"
     },
     {
       "order": 320,
@@ -5439,10 +5439,10 @@
       "details": "Gives technical details for maintenance and operation. • Memory Size: 2 Gb • Processor Complexity: 0",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-6-40-skill-technica.webp"
     },
     {
       "order": 321,
@@ -5456,10 +5456,10 @@
       "details": "Generally military Security Classes. • Processor Complexity: 8",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-6-41-cipher-sc1.webp"
     },
     {
       "order": 322,
@@ -5473,10 +5473,10 @@
       "details": "Generally government Security Classes. • Processor Complexity: 6",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-6-42-cipher-sc2-to-sc3.webp"
     },
     {
       "order": 323,
