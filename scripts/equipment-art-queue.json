@@ -1,7 +1,7 @@
 {
   "version": 1,
   "styleEra": "Year 2239 Hard-Sci-Fi Technical Plate (512x512 WebP, #0b1120)",
-  "updatedAt": "2026-12-28T21:52:29.076Z",
+  "updatedAt": "2026-12-28T22:27:17.735Z",
   "totalPhysicalItems": 572,
   "items": [
     {
@@ -6000,10 +6000,10 @@
       "details": "",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-8-22-transplant-brain.webp"
     },
     {
       "order": 354,
@@ -6017,10 +6017,10 @@
       "details": "",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-8-3-cloning-tissue.webp"
     },
     {
       "order": 355,
@@ -6034,10 +6034,10 @@
       "details": "",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-8-4-cloning-organ.webp"
     },
     {
       "order": 356,
@@ -6051,10 +6051,10 @@
       "details": "",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-8-5-cloning-sensory-organ.webp"
     },
     {
       "order": 357,
@@ -6068,10 +6068,10 @@
       "details": "",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-8-6-cloning-vital-organ.webp"
     },
     {
       "order": 358,
@@ -6085,10 +6085,10 @@
       "details": "",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-8-7-cloning-whole-body-brainless.webp"
     },
     {
       "order": 359,
@@ -6102,10 +6102,10 @@
       "details": "",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-8-8-cloning-brained.webp"
     },
     {
       "order": 360,
@@ -6119,10 +6119,10 @@
       "details": "A protective body glove used for treatment of shock and infection.",
       "massDisplay": "10 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-8-9-deathbed.webp"
     },
     {
       "order": 361,
@@ -6136,10 +6136,10 @@
       "details": "Sleep drug. • Form: pill • Doses: 35",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-9-1-anasleep.webp"
     },
     {
       "order": 362,
@@ -6153,10 +6153,10 @@
       "details": "Adrenaline. Enhances Strength (+20). • Form: inject • Doses: 5",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-9-10-d-zine.webp"
     },
     {
       "order": 363,
