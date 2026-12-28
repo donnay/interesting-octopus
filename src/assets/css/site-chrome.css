@@ -4098,6 +4098,7 @@ html.dark .responsive-table {
     font-weight: 400;
     opacity: 0.78;
     letter-spacing: 0.01em;
+    white-space: nowrap;
   }
 }
 
