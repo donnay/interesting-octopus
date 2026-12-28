@@ -79,6 +79,28 @@ function pctOfQuota(used, quota) {
   return Math.round((used / quota) * 1000) / 10;
 }
 
+function computeFunnelRates({
+  sessionsCreated = 0,
+  sideACliffhangers = 0,
+  paywallViews = 0,
+  checkoutStarts = 0,
+  ordersCount = 0
+} = {}) {
+  const pct = (num, den) => {
+    const n = Number(num) || 0;
+    const d = Number(den) || 0;
+    if (d <= 0) return 0;
+    return Math.round((n / d) * 1000) / 10;
+  };
+  return {
+    sessionToSideAPct: pct(sideACliffhangers, sessionsCreated),
+    sideAToPaywallPct: pct(paywallViews, sideACliffhangers),
+    paywallToCheckoutPct: pct(checkoutStarts, paywallViews),
+    checkoutToPaidPct: pct(ordersCount, checkoutStarts),
+    overallSessionToPaidPct: pct(ordersCount, sessionsCreated)
+  };
+}
+
 function estimateBlazeCosts({
   daysInWindow,
   agentRequests,
@@ -215,12 +237,46 @@ function createAdminUsageHandlers({
       const mm = String(nowDate.getUTCMonth() + 1).padStart(2, "0");
       const dd = String(nowDate.getUTCDate()).padStart(2, "0");
       const db = admin.firestore();
-      const [daySnap, monthSnap, revDaySnap, revMonthSnap] = await Promise.all([
+      const [
+        daySnap,
+        monthSnap,
+        revDaySnap,
+        revMonthSnap,
+        funnelDaySnap,
+        funnelMonthSnap,
+        fbDaySnap,
+        fbMonthSnap
+      ] = await Promise.all([
         db.collection("adminMetrics").doc(`tapeUsage_${yyyy}-${mm}-${dd}`).get(),
         db.collection("adminMetrics").doc(`tapeUsage_${yyyy}-${mm}`).get(),
         db.collection("adminMetrics").doc(`tapeRevenue_${yyyy}-${mm}-${dd}`).get(),
-        db.collection("adminMetrics").doc(`tapeRevenue_${yyyy}-${mm}`).get()
+        db.collection("adminMetrics").doc(`tapeRevenue_${yyyy}-${mm}`).get(),
+        db.collection("adminMetrics").doc(`tapeFunnel_${yyyy}-${mm}-${dd}`).get(),
+        db.collection("adminMetrics").doc(`tapeFunnel_${yyyy}-${mm}`).get(),
+        db.collection("adminMetrics").doc(`tapeFeedback_${yyyy}-${mm}-${dd}`).get(),
+        db.collection("adminMetrics").doc(`tapeFeedback_${yyyy}-${mm}`).get()
       ]);
+      let recentFeedback = [];
+      try {
+        const fbCol = db.collection("tapeFeedback");
+        if (fbCol && typeof fbCol.orderBy === "function") {
+          const fbSnap = await fbCol.orderBy("createdAtIso", "desc").limit(10).get();
+          fbSnap.forEach((docSnap) => {
+            const d = docSnap.data() || {};
+            recentFeedback.push({
+              id: docSnap.id,
+              tapeId: d.tapeId || "tape_01_sedna",
+              placement: d.placement || "act3_obituary",
+              rating: d.rating || "okay",
+              reasonTag: d.reasonTag || null,
+              comment: d.comment || null,
+              createdAtIso: d.createdAtIso || null
+            });
+          });
+        }
+      } catch {
+        recentFeedback = [];
+      }
       const mapDoc = (snap) => {
         if (!snap?.exists) return emptyBucket;
         const d = snap.data() || {};
@@ -250,11 +306,49 @@ function createAdminUsageHandlers({
           subscribersDelta: Number(d.subscribersDelta) || 0
         };
       };
+      const emptyFunnel = {
+        sideACliffhangers: 0,
+        paywallViews: 0,
+        checkoutStarts: 0,
+        sources: { command_deck: 0, shelf_header: 0, shelf_card: 0, plans: 0, direct: 0 }
+      };
+      const mapFunnel = (snap) => {
+        if (!snap?.exists) return emptyFunnel;
+        const d = snap.data() || {};
+        return {
+          sideACliffhangers: Number(d.sideACliffhangers) || 0,
+          paywallViews: Number(d.paywallViews) || 0,
+          checkoutStarts: Number(d.checkoutStarts) || 0,
+          sources: {
+            command_deck: Number(d.source_command_deck) || 0,
+            shelf_header: Number(d.source_shelf_header) || 0,
+            shelf_card: Number(d.source_shelf_card) || 0,
+            plans: Number(d.source_plans) || 0,
+            direct: Number(d.source_direct) || 0
+          }
+        };
+      };
+      const emptyFb = { totalCount: 0, lovedCount: 0, okayCount: 0, roughCount: 0 };
+      const mapFb = (snap) => {
+        if (!snap?.exists) return emptyFb;
+        const d = snap.data() || {};
+        return {
+          totalCount: Number(d.totalCount) || 0,
+          lovedCount: Number(d.lovedCount) || 0,
+          okayCount: Number(d.okayCount) || 0,
+          roughCount: Number(d.roughCount) || 0
+        };
+      };
       return {
         today: mapDoc(daySnap),
         mtd: mapDoc(monthSnap),
         revenueToday: mapRev(revDaySnap),
-        revenueMtd: mapRev(revMonthSnap)
+        revenueMtd: mapRev(revMonthSnap),
+        funnelToday: mapFunnel(funnelDaySnap),
+        funnelMtd: mapFunnel(funnelMonthSnap),
+        feedbackToday: mapFb(fbDaySnap),
+        feedbackMtd: mapFb(fbMonthSnap),
+        recentFeedback
       };
     } catch (err) {
       console.warn("Unable to read digitalTapesAi metrics:", err?.message || err);
@@ -551,5 +645,6 @@ function createAdminUsageHandlers({
 module.exports = {
   createAdminUsageHandlers,
   resolveWindowBounds,
-  estimateBlazeCosts
+  estimateBlazeCosts,
+  computeFunnelRates
 };

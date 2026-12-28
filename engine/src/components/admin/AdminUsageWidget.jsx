@@ -11,7 +11,9 @@ import {
   DollarSign,
   ExternalLink,
   HardDrive,
+  MessageSquare,
   RefreshCw,
+  TrendingUp,
   AlertTriangle
 } from 'lucide-react';
 import { db } from '../../firebase';
@@ -45,6 +47,28 @@ export function formatUsd(amount) {
   return `$${n.toFixed(2)}`;
 }
 
+export function computeFunnelRates({
+  sessionsCreated = 0,
+  sideACliffhangers = 0,
+  paywallViews = 0,
+  checkoutStarts = 0,
+  ordersCount = 0
+} = {}) {
+  const pct = (num, den) => {
+    const n = Number(num) || 0;
+    const d = Number(den) || 0;
+    if (d <= 0) return 0;
+    return Math.round((n / d) * 1000) / 10;
+  };
+  return {
+    sessionToSideAPct: pct(sideACliffhangers, sessionsCreated),
+    sideAToPaywallPct: pct(paywallViews, sideACliffhangers),
+    paywallToCheckoutPct: pct(checkoutStarts, paywallViews),
+    checkoutToPaidPct: pct(ordersCount, checkoutStarts),
+    overallSessionToPaidPct: pct(ordersCount, sessionsCreated)
+  };
+}
+
 function QuotaBar({ pct }) {
   const clamped = Math.min(100, Math.max(0, Number(pct) || 0));
   const tone =
@@ -67,7 +91,16 @@ function QuotaBar({ pct }) {
 export default function AdminUsageWidget() {
   const [windowKey, setWindowKey] = useState('mtd');
   const [data, setData] = useState(null);
-  const [liveTapeAi, setLiveTapeAi] = useState({ today: null, mtd: null, revToday: null, revMtd: null });
+  const [liveTapeAi, setLiveTapeAi] = useState({
+    today: null,
+    mtd: null,
+    revToday: null,
+    revMtd: null,
+    funnelToday: null,
+    funnelMtd: null,
+    fbToday: null,
+    fbMtd: null
+  });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [expanded, setExpanded] = useState(false);
@@ -104,6 +137,10 @@ export default function AdminUsageWidget() {
     let unsubMonth = () => {};
     let unsubRevDay = () => {};
     let unsubRevMonth = () => {};
+    let unsubFunnelDay = () => {};
+    let unsubFunnelMonth = () => {};
+    let unsubFbDay = () => {};
+    let unsubFbMonth = () => {};
     try {
       unsubDay = onSnapshot(
         doc(db, 'adminMetrics', `tapeUsage_${yyyy}-${mm}-${dd}`),
@@ -141,6 +178,42 @@ export default function AdminUsageWidget() {
         },
         () => {}
       );
+      unsubFunnelDay = onSnapshot(
+        doc(db, 'adminMetrics', `tapeFunnel_${yyyy}-${mm}-${dd}`),
+        (snap) => {
+          if (snap.exists()) {
+            setLiveTapeAi((prev) => ({ ...prev, funnelToday: snap.data() }));
+          }
+        },
+        () => {}
+      );
+      unsubFunnelMonth = onSnapshot(
+        doc(db, 'adminMetrics', `tapeFunnel_${yyyy}-${mm}`),
+        (snap) => {
+          if (snap.exists()) {
+            setLiveTapeAi((prev) => ({ ...prev, funnelMtd: snap.data() }));
+          }
+        },
+        () => {}
+      );
+      unsubFbDay = onSnapshot(
+        doc(db, 'adminMetrics', `tapeFeedback_${yyyy}-${mm}-${dd}`),
+        (snap) => {
+          if (snap.exists()) {
+            setLiveTapeAi((prev) => ({ ...prev, fbToday: snap.data() }));
+          }
+        },
+        () => {}
+      );
+      unsubFbMonth = onSnapshot(
+        doc(db, 'adminMetrics', `tapeFeedback_${yyyy}-${mm}`),
+        (snap) => {
+          if (snap.exists()) {
+            setLiveTapeAi((prev) => ({ ...prev, fbMtd: snap.data() }));
+          }
+        },
+        () => {}
+      );
     } catch {
       // Ignore in unit tests where db is stubbed
     }
@@ -149,6 +222,10 @@ export default function AdminUsageWidget() {
       unsubMonth();
       unsubRevDay();
       unsubRevMonth();
+      unsubFunnelDay();
+      unsubFunnelMonth();
+      unsubFbDay();
+      unsubFbMonth();
     };
   }, []);
 
@@ -373,51 +450,194 @@ export default function AdminUsageWidget() {
             (Number(activeBucket.promptTokens) || 0) + (Number(activeBucket.outputTokens) || 0);
           const mtdNetMargin =
             (Number(revMtd.netUsd) || 0) - (Number(mtdBucket.estimatedCostUsd) || 0);
+          const activeFunnelRaw =
+            windowKey === '24h'
+              ? liveTapeAi.funnelToday || data.digitalTapesAi?.funnelToday || {}
+              : liveTapeAi.funnelMtd || data.digitalTapesAi?.funnelMtd || {};
+          const activeFunnelSources = {
+            command_deck: Number(activeFunnelRaw.source_command_deck ?? activeFunnelRaw.sources?.command_deck) || 0,
+            shelf_header: Number(activeFunnelRaw.source_shelf_header ?? activeFunnelRaw.sources?.shelf_header) || 0,
+            shelf_card: Number(activeFunnelRaw.source_shelf_card ?? activeFunnelRaw.sources?.shelf_card) || 0,
+            plans: Number(activeFunnelRaw.source_plans ?? activeFunnelRaw.sources?.plans) || 0,
+            direct: Number(activeFunnelRaw.source_direct ?? activeFunnelRaw.sources?.direct) || 0
+          };
+          const funnelRates = computeFunnelRates({
+            sessionsCreated: activeBucket.sessionsCreated,
+            sideACliffhangers: activeFunnelRaw.sideACliffhangers,
+            paywallViews: activeFunnelRaw.paywallViews,
+            checkoutStarts: activeFunnelRaw.checkoutStarts,
+            ordersCount: activeRev.ordersCount
+          });
+          const activeFb =
+            windowKey === '24h'
+              ? liveTapeAi.fbToday || data.digitalTapesAi?.feedbackToday || {}
+              : liveTapeAi.fbMtd || data.digitalTapesAi?.feedbackMtd || {};
+          const recentFeedback = Array.isArray(data.digitalTapesAi?.recentFeedback)
+            ? data.digitalTapesAi.recentFeedback
+            : [];
+          const sourceTags = Object.entries(activeFunnelSources).filter(([, count]) => count > 0);
           return (
-            <div
-              className="mt-3 bg-[#111726] border border-amber-500/30 rounded-lg p-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5"
-              data-testid="digital-tapes-ai-cost-strip"
-            >
-              <div className="flex items-center gap-2.5">
-                <Disc className="w-4 h-4 text-amber-400 shrink-0" aria-hidden="true" />
-                <div>
-                  <div className="text-[11px] font-mono font-bold text-amber-300 uppercase tracking-wider flex items-center gap-1.5">
-                    <span>Digital Tapes AI (Gemini 3 Flash) &amp; Stripe Revenue</span>
-                    <span className="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 text-[9px] border border-emerald-500/30">
-                      LIVE
-                    </span>
+            <div className="mt-3 space-y-3">
+              <div
+                className="bg-[#111726] border border-amber-500/30 rounded-lg p-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5"
+                data-testid="digital-tapes-ai-cost-strip"
+              >
+                <div className="flex items-center gap-2.5">
+                  <Disc className="w-4 h-4 text-amber-400 shrink-0" aria-hidden="true" />
+                  <div>
+                    <div className="text-[11px] font-mono font-bold text-amber-300 uppercase tracking-wider flex items-center gap-1.5">
+                      <span>Digital Tapes AI (Gemini 3 Flash) &amp; Stripe Revenue</span>
+                      <span className="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 text-[9px] border border-emerald-500/30">
+                        LIVE
+                      </span>
+                    </div>
+                    <div className="text-[10px] font-mono text-slate-400 mt-0.5">
+                      {formatCompactNumber(activeBucket.hostedTurns)} hosted •{' '}
+                      {formatCompactNumber(activeBucket.byokTurns)} BYOK turns •{' '}
+                      {formatCompactNumber(totalTokens)} tokens •{' '}
+                      {formatCompactNumber(activeRev.ordersCount)} paid orders •{' '}
+                      {formatCompactNumber(activeBucket.sessionsCreated)} sessions
+                    </div>
                   </div>
-                  <div className="text-[10px] font-mono text-slate-400 mt-0.5">
-                    {formatCompactNumber(activeBucket.hostedTurns)} hosted •{' '}
-                    {formatCompactNumber(activeBucket.byokTurns)} BYOK turns •{' '}
-                    {formatCompactNumber(totalTokens)} tokens •{' '}
-                    {formatCompactNumber(activeRev.ordersCount)} paid orders •{' '}
-                    {formatCompactNumber(activeBucket.sessionsCreated)} sessions
+                </div>
+                <div className="flex items-center gap-4 font-mono text-right flex-wrap">
+                  <div>
+                    <div className="text-[9px] text-slate-400 uppercase">AI Spend (Today / MTD)</div>
+                    <div className="text-xs font-bold text-amber-300">
+                      {formatUsd(todayBucket.estimatedCostUsd)} / {formatUsd(mtdBucket.estimatedCostUsd)}
+                    </div>
+                  </div>
+                  <div>
+                    <div className="text-[9px] text-slate-400 uppercase">Stripe Gross (MTD)</div>
+                    <div className="text-xs font-bold text-cyan-300">
+                      {formatUsd(revMtd.grossUsd)}
+                    </div>
+                  </div>
+                  <div>
+                    <div className="text-[9px] text-slate-400 uppercase">Net Margin (MTD)</div>
+                    <div
+                      className={`text-sm font-bold ${
+                        mtdNetMargin >= 0 ? 'text-emerald-300' : 'text-rose-400'
+                      }`}
+                    >
+                      {mtdNetMargin < 0 ? `-${formatUsd(Math.abs(mtdNetMargin))}` : formatUsd(mtdNetMargin)}
+                    </div>
                   </div>
                 </div>
               </div>
-              <div className="flex items-center gap-4 font-mono text-right flex-wrap">
-                <div>
-                  <div className="text-[9px] text-slate-400 uppercase">AI Spend (Today / MTD)</div>
-                  <div className="text-xs font-bold text-amber-300">
-                    {formatUsd(todayBucket.estimatedCostUsd)} / {formatUsd(mtdBucket.estimatedCostUsd)}
+
+              {/* Digital Tapes Conversion Funnel & Player Feedback */}
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+                <div
+                  className="bg-[#111726] border border-cyan-500/25 rounded-lg p-3 space-y-2 font-mono"
+                  data-testid="digital-tapes-funnel-strip"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="text-[11px] font-bold text-cyan-300 uppercase tracking-wider flex items-center gap-1.5">
+                      <TrendingUp className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                      <span>Conversion Funnel ({windowKey === '24h' ? 'Today' : 'MTD'})</span>
+                    </div>
+                    <span className="text-[10px] text-emerald-300 font-bold">
+                      {funnelRates.overallSessionToPaidPct}% Session → Paid
+                    </span>
                   </div>
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[10px]">
+                    <div className="rounded bg-slate-950/70 border border-slate-800 px-2 py-1.5">
+                      <div className="text-slate-400">Session → Side A</div>
+                      <div className="text-xs font-bold text-white">{funnelRates.sessionToSideAPct}%</div>
+                      <div className="text-[9px] text-slate-500">
+                        {formatCompactNumber(activeFunnelRaw.sideACliffhangers)} / {formatCompactNumber(activeBucket.sessionsCreated)}
+                      </div>
+                    </div>
+                    <div className="rounded bg-slate-950/70 border border-slate-800 px-2 py-1.5">
+                      <div className="text-slate-400">Side A → Paywall</div>
+                      <div className="text-xs font-bold text-white">{funnelRates.sideAToPaywallPct}%</div>
+                      <div className="text-[9px] text-slate-500">
+                        {formatCompactNumber(activeFunnelRaw.paywallViews)} views
+                      </div>
+                    </div>
+                    <div className="rounded bg-slate-950/70 border border-slate-800 px-2 py-1.5">
+                      <div className="text-slate-400">Paywall → Checkout</div>
+                      <div className="text-xs font-bold text-white">{funnelRates.paywallToCheckoutPct}%</div>
+                      <div className="text-[9px] text-slate-500">
+                        {formatCompactNumber(activeFunnelRaw.checkoutStarts)} starts
+                      </div>
+                    </div>
+                    <div className="rounded bg-slate-950/70 border border-slate-800 px-2 py-1.5">
+                      <div className="text-slate-400">Checkout → Paid</div>
+                      <div className="text-xs font-bold text-emerald-300">{funnelRates.checkoutToPaidPct}%</div>
+                      <div className="text-[9px] text-slate-500">
+                        {formatCompactNumber(activeRev.ordersCount)} orders
+                      </div>
+                    </div>
+                  </div>
+                  {sourceTags.length > 0 && (
+                    <div className="flex flex-wrap items-center gap-1.5 text-[9px] text-slate-400">
+                      <span>Sources:</span>
+                      {sourceTags.map(([src, count]) => (
+                        <span
+                          key={src}
+                          className="px-1.5 py-0.5 rounded bg-slate-900 border border-slate-800 text-cyan-200"
+                        >
+                          {src}: {count}
+                        </span>
+                      ))}
+                    </div>
+                  )}
                 </div>
-                <div>
-                  <div className="text-[9px] text-slate-400 uppercase">Stripe Gross (MTD)</div>
-                  <div className="text-xs font-bold text-cyan-300">
-                    {formatUsd(revMtd.grossUsd)}
+
+                <div
+                  className="bg-[#111726] border border-slate-800 rounded-lg p-3 space-y-2 font-mono"
+                  data-testid="digital-tapes-feedback-panel"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="text-[11px] font-bold text-amber-200 uppercase tracking-wider flex items-center gap-1.5">
+                      <MessageSquare className="w-3.5 h-3.5 text-amber-400 shrink-0" aria-hidden="true" />
+                      <span>Player Feedback ({windowKey === '24h' ? 'Today' : 'MTD'})</span>
+                    </div>
+                    <div className="flex items-center gap-2 text-[10px] font-bold">
+                      <span className="text-emerald-300">Loved {Number(activeFb.lovedCount) || 0}</span>
+                      <span className="text-amber-300">Okay {Number(activeFb.okayCount) || 0}</span>
+                      <span className="text-rose-300">Rough {Number(activeFb.roughCount) || 0}</span>
+                    </div>
                   </div>
-                </div>
-                <div>
-                  <div className="text-[9px] text-slate-400 uppercase">Net Margin (MTD)</div>
-                  <div
-                    className={`text-sm font-bold ${
-                      mtdNetMargin >= 0 ? 'text-emerald-300' : 'text-rose-400'
-                    }`}
-                  >
-                    {mtdNetMargin < 0 ? `-${formatUsd(Math.abs(mtdNetMargin))}` : formatUsd(mtdNetMargin)}
-                  </div>
+                  {recentFeedback.length === 0 ? (
+                    <div className="text-[10px] text-slate-500 py-1">
+                      No feedback submissions logged yet.
+                    </div>
+                  ) : (
+                    <div className="space-y-1.5 max-h-28 overflow-y-auto pr-1">
+                      {recentFeedback.slice(0, 5).map((item) => (
+                        <div
+                          key={item.id}
+                          className="text-[10px] rounded bg-slate-950/70 border border-slate-800 px-2 py-1 flex flex-col gap-0.5"
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <span
+                              className={`font-bold uppercase ${
+                                item.rating === 'loved'
+                                  ? 'text-emerald-300'
+                                  : item.rating === 'rough'
+                                    ? 'text-rose-300'
+                                    : 'text-amber-300'
+                              }`}
+                            >
+                              {item.rating}
+                              {item.reasonTag ? ` • ${item.reasonTag}` : ''}
+                            </span>
+                            <span className="text-[9px] text-slate-500">
+                              {item.tapeId} / {item.placement}
+                            </span>
+                          </div>
+                          {item.comment && (
+                            <div className="text-slate-300 truncate" title={item.comment}>
+                              {item.comment}
+                            </div>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
               </div>
             </div>

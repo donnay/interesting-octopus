@@ -18,15 +18,25 @@ import { auth, db } from '../../firebase';
 import { useAuth } from '../../context/AuthContext';
 import { trackEvent } from '../../utils/analytics';
 import AuthForm from '../AuthForm';
+import TapeFeedbackWidget from './TapeFeedbackWidget';
 import { resolveTapeMeta } from './tapeMetadata';
 
 const EmbeddedCheckoutPanel = lazy(() => import('./EmbeddedCheckoutPanel'));
 
 const PLAN_LABELS = {
   tape_01: 'Single Tape — $5.99 USD one-time',
+  tape_02: 'Single Tape 02 — $5.99 USD one-time',
   uplink_monthly: 'Poly Solar Uplink — $11.99/mo USD',
   uplink_annual: 'Poly Solar Uplink Annual — $99/yr USD'
 };
+
+const VALID_FUNNEL_SOURCES = new Set([
+  'command_deck',
+  'shelf_header',
+  'shelf_card',
+  'plans',
+  'direct'
+]);
 
 const UNLOCK_POLL_DELAYS_MS = [0, 1500, 3500, 6000];
 
@@ -68,6 +78,13 @@ export default function SideFlipUnlockPage({
 
   const tapeMeta = resolveTapeMeta(isPlansRoute ? 'tape-01' : tapeSlug, session);
   const resolvedTapeId = session?.tapeId || tapeMeta.tapeId || 'tape_01_sedna';
+  const isTape02Route = !isPlansRoute && tapeMeta.slug === 'tape-02';
+  const singleTapePlan = isTape02Route ? 'tape_02' : 'tape_01';
+  const singleTapeLabel = isTape02Route ? 'Tape 02' : 'Tape 01';
+  const singleTapeTestId = isTape02Route ? 'checkout-tape-02-btn' : 'checkout-tape-01-btn';
+  const normalizedSource = VALID_FUNNEL_SOURCES.has(sourceParam.toLowerCase())
+    ? sourceParam.toLowerCase()
+    : 'direct';
 
   const getIdToken = useCallback(async () => {
     if (typeof window !== 'undefined' && window.__GENESIS_TAPE_E2E__?.token) {
@@ -101,7 +118,7 @@ export default function SideFlipUnlockPage({
     };
   }, [sessionId, session?.sessionId]);
 
-  // Fire zero-PII paywall view event once auth state settles
+  // Fire zero-PII paywall view event + deduplicated server-side funnel beacon once auth state settles
   useEffect(() => {
     if (authLoading || viewTrackedRef.current) return;
     viewTrackedRef.current = true;
@@ -113,7 +130,27 @@ export default function SideFlipUnlockPage({
       has_session: Boolean(sessionId),
       source: sourceParam
     });
-  }, [authLoading, user, resolvedTapeId, sessionId, sourceParam]);
+
+    const dedupeKey = `genesis_paywall_view_${resolvedTapeId}_${normalizedSource}`;
+    let alreadyCounted = false;
+    try {
+      alreadyCounted = window.sessionStorage.getItem(dedupeKey) === '1';
+      if (!alreadyCounted) window.sessionStorage.setItem(dedupeKey, '1');
+    } catch {
+      // Ignore storage errors
+    }
+    if (!alreadyCounted && !isCheckoutSuccess && !isCheckoutCancelled) {
+      fetch(`${apiBaseUrl}/event`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          event: 'paywall_view',
+          tapeId: resolvedTapeId,
+          source: normalizedSource
+        })
+      }).catch(() => {});
+    }
+  }, [authLoading, user, resolvedTapeId, sessionId, sourceParam, normalizedSource, apiBaseUrl, isCheckoutSuccess, isCheckoutCancelled]);
 
   // Fire zero-PII cancel return event once if Stripe returned checkout=cancelled
   useEffect(() => {
@@ -807,18 +844,18 @@ export default function SideFlipUnlockPage({
                     $5.99 <span className="text-[10px] font-normal text-slate-400">USD one-time</span>
                   </div>
                   <p className="text-[11px] text-slate-300 leading-snug">
-                    Permanent unlock for Tape 01 (Acts I–III) + unlimited replays &amp; Co-op hosting.
+                    Permanent unlock for {singleTapeLabel} (Acts I–III) + unlimited replays &amp; Co-op hosting ($1.50/player across 4 friends).
                   </p>
                 </div>
                 <button
                   type="button"
                   disabled={plansLocked || isBusy}
-                  onClick={() => handleStartCheckout('tape_01')}
-                  data-testid="checkout-tape-01-btn"
+                  onClick={() => handleStartCheckout(singleTapePlan)}
+                  data-testid={singleTapeTestId}
                   className="w-full py-2.5 px-3 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-[11px] uppercase tracking-wider cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed inline-flex items-center justify-center gap-1.5"
                 >
                   {plansLocked && !autoUnlockedInfo && !paymentConfirmed && <Lock className="w-3 h-3 shrink-0" aria-hidden="true" />}
-                  {unlockingPlan === 'tape_01' ? 'Loading checkout...' : 'Unlock Tape 01'}
+                  {unlockingPlan === singleTapePlan ? 'Loading checkout...' : `Unlock ${singleTapeLabel}`}
                 </button>
               </div>
 
@@ -916,6 +953,18 @@ export default function SideFlipUnlockPage({
             </span>
           </div>
         </section>
+
+        {/* Quiet 1-Tap Exit Feedback Prompt */}
+        {!paymentConfirmed && !autoUnlockedInfo && (
+          <TapeFeedbackWidget
+            tapeId={resolvedTapeId}
+            sessionId={sessionId}
+            placement="unlock_page"
+            compact
+            showZineLink
+            apiBaseUrl={apiBaseUrl}
+          />
+        )}
       </main>
     </div>
   );

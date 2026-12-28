@@ -35,6 +35,7 @@ import { trackEvent } from '../../utils/analytics';
 import MathAuditPanel, { MathAuditTriggerPill } from '../MathAuditPanel';
 import CrewHudPanel from './CrewHudPanel';
 import DotMatrixObituaryModal from './DotMatrixObituaryModal';
+import TapeFeedbackWidget from './TapeFeedbackWidget';
 import CrewPickerModal from './CrewPickerModal';
 import { useTapeAudio } from './useTapeAudio';
 import { resolveTapeMeta } from './tapeMetadata';
@@ -257,7 +258,7 @@ export default function DigitalTapeConsole({
                 const data = await callTapeApi('/session', { tapeId: activeTapeId, hostSlot: 'krane' });
                 if (!cancelled && data.session) {
                   setSession(data.session);
-                  setSelectedSlot('krane');
+                  setSelectedSlot(data.session.activeTurnSlot || Object.keys(data.session.crew || {})[0] || 'krane');
                 }
               }
             }
@@ -268,14 +269,14 @@ export default function DigitalTapeConsole({
             const data = await callTapeApi('/session', { tapeId: activeTapeId, hostSlot: 'krane' });
             if (!cancelled && data.session) {
               setSession(data.session);
-              setSelectedSlot('krane');
+              setSelectedSlot(data.session.activeTurnSlot || Object.keys(data.session.crew || {})[0] || 'krane');
             }
           }
         } else {
           const data = await callTapeApi('/session', { tapeId: activeTapeId, hostSlot: 'krane' });
           if (!cancelled && data.session) {
             setSession(data.session);
-            setSelectedSlot('krane');
+            setSelectedSlot(data.session.activeTurnSlot || Object.keys(data.session.crew || {})[0] || 'krane');
           }
         }
       } catch (err) {
@@ -1085,8 +1086,7 @@ export default function DigitalTapeConsole({
                         Xeno-Botanist,{' '}
                         <a href="/centia/races/lowkaa/" target="_blank" rel="noopener noreferrer" className="font-bold underline decoration-dotted text-cyan-400 hover:text-cyan-300">Low Kaa</a>{' '}
                         Trade Broker,{' '}
-                        <a href="/centia/races/eebek/" target="_blank" rel="noopener noreferrer" className="font-bold underline decoration-dotted text-cyan-400 hover:text-cyan-300">Eebek</a>{' '}
-                        Deep-Suit Rigger, and{' '}
+                        <a href="/centia/races/vjespere/" target="_blank" rel="noopener noreferrer" className="font-bold underline decoration-dotted text-cyan-400 hover:text-cyan-300">Vjesperé</a>{' '} and{' '}
                         <a href="/centia/races/faborian/" target="_blank" rel="noopener noreferrer" className="font-bold underline decoration-dotted text-cyan-400 hover:text-cyan-300">Faborian</a>{' '}
                         Bodyguard) holds a 40,000-Dit Milmoth Syndicate contract. Swap Lot #01—the carnivorous{' '}
                         <em>Andromedian Rose</em>—in the Zero-G Arboretum Vault before the midnight gavel without cracking its glass seal.
@@ -1447,14 +1447,25 @@ export default function DigitalTapeConsole({
                 }`}
               >
                 {session?.status === 'PAYWALL_SIDE_A' ? (
-                  <button
-                    type="button"
-                    onClick={() => navigateToUnlock('command_deck')}
-                    data-testid="flip-cassette-unlock-btn"
-                    className="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs uppercase tracking-widest cursor-pointer"
-                  >
-                    ▶ FLIP CASSETTE TO SIDE B — VIEW PLANS &amp; UNLOCK
-                  </button>
+                  <div className="space-y-3">
+                    <button
+                      type="button"
+                      onClick={() => navigateToUnlock('command_deck')}
+                      data-testid="flip-cassette-unlock-btn"
+                      className="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs uppercase tracking-widest cursor-pointer"
+                    >
+                      ▶ FLIP CASSETTE TO SIDE B — VIEW PLANS &amp; UNLOCK
+                    </button>
+                    <TapeFeedbackWidget
+                      tapeId={session.tapeId || tapeMeta.tapeId}
+                      sessionId={session.sessionId || ''}
+                      placement="side_a_console"
+                      zineMode={zineMode}
+                      compact
+                      showZineLink
+                      apiBaseUrl={apiBaseUrl}
+                    />
+                  </div>
                 ) : ['VICTORY', 'SURVIVED', 'LOST'].includes(session?.status) ? (
                   <button
                     type="button"
@@ -1872,7 +1883,7 @@ export default function DigitalTapeConsole({
                   const data = await callTapeApi('/session', { tapeId: activeTapeId, hostSlot: 'krane' });
                   if (data.session) {
                     setSession(data.session);
-                    setSelectedSlot('krane');
+                    setSelectedSlot(data.session.activeTurnSlot || Object.keys(data.session.crew || {})[0] || 'krane');
                   }
                 } catch (err) {
                   setError(err?.message || 'Unable to boot MOTHER OS tape deck.');

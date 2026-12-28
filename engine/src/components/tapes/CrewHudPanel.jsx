@@ -5,8 +5,18 @@ const CANON_RACE_MAP = {
   eebek: { portrait: '/images/Eebek_grey.webp', loreUrl: '/centia/races/eebek/' },
   fenbin: { portrait: '/images/Fenbin_grey.webp', loreUrl: '/centia/races/fenbin/' },
   krane: { portrait: '/images/Krane_grey.webp', loreUrl: '/centia/races/krane/' },
-  human: { portrait: '/images/Human_grey.webp', loreUrl: '/centia/races/human/' }
+  human: { portrait: '/images/Human_grey.webp', loreUrl: '/centia/races/human/' },
+  'low kaa': { portrait: '/images/LowKaa_grey.webp', loreUrl: '/centia/races/lowkaa/' },
+  lowkaa: { portrait: '/images/LowKaa_grey.webp', loreUrl: '/centia/races/lowkaa/' },
+  vjesperé: { portrait: '/images/vjespere_grey.webp', loreUrl: '/centia/races/vjespere/' },
+  vjespere: { portrait: '/images/vjespere_grey.webp', loreUrl: '/centia/races/vjespere/' },
+  faborian: { portrait: '/images/Faborian_grey.webp', loreUrl: '/centia/races/faborian/' },
+  aracnian: { portrait: '/images/Aracnian_grey.webp', loreUrl: '/centia/races/aracnian/' },
+  mahendoshi: { portrait: '/images/Mahendoshi_grey.webp', loreUrl: '/centia/races/mahendoshi/' },
+  tanaian: { portrait: '/images/Tanaian-grey.webp', loreUrl: '/centia/races/tanaian/' }
 };
+
+const PREFERRED_CREW_ORDER = ['krane', 'eebek', 'fenbin', 'human'];
 
 const LIMB_META = [
   { key: 'head', label: 'HEAD / VISOR (1-2)', penalty: '-20%' },
@@ -37,7 +47,11 @@ export default function CrewHudPanel({
   zineMode = false
 }) {
   if (!crew) return null;
-  const slots = ['krane', 'eebek', 'fenbin', 'human'].filter((s) => crew[s]);
+  const crewKeys = Object.keys(crew);
+  const slots = [
+    ...PREFERRED_CREW_ORDER.filter((s) => crewKeys.includes(s)),
+    ...crewKeys.filter((s) => !PREFERRED_CREW_ORDER.includes(s))
+  ];
   const active = crew[selectedSlot] || crew[slots[0]];
   if (!active) return null;
 
@@ -94,12 +108,13 @@ export default function CrewHudPanel({
 
       {/* Active Specialist Header (links to Canonical Race Lore in new tab) */}
       {(() => {
-        const canonRace = CANON_RACE_MAP[active.slotId] || {};
+        const speciesKey = String(active.species || '').trim().toLowerCase();
+        const canonRace = CANON_RACE_MAP[active.slotId] || CANON_RACE_MAP[speciesKey] || {};
         const portraitSrc =
           active.portraitUrl && !active.portraitUrl.startsWith('/images/races/')
             ? active.portraitUrl
             : canonRace.portrait || active.portraitUrl;
-        const loreUrl = canonRace.loreUrl || `/centia/races/${active.slotId}/`;
+        const loreUrl = canonRace.loreUrl || `/centia/races/${speciesKey || active.slotId}/`;
         return (
           <div className="flex items-start gap-3.5 pt-1">
             <a

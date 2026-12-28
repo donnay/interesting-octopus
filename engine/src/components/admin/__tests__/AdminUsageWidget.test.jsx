@@ -57,6 +57,32 @@ const MOCK_METRICS = {
       firestoreDeletes: { used: 18, freeTier: 160000, pct: 0 },
       storageBytes: { used: 15 * 1024 * 1024, freeTier: 5 * 1024 * 1024 * 1024, pct: 0.3 }
     }
+  },
+  digitalTapesAi: {
+    today: { sessionsCreated: 5, hostedTurns: 12, byokTurns: 2, promptTokens: 4000, outputTokens: 800, estimatedCostUsd: 0.05 },
+    mtd: { sessionsCreated: 20, hostedTurns: 90, byokTurns: 10, promptTokens: 32000, outputTokens: 5000, estimatedCostUsd: 0.42 },
+    revenueToday: { grossUsd: 5.99, netUsd: 5.5, ordersCount: 1 },
+    revenueMtd: { grossUsd: 23.96, netUsd: 21.5, ordersCount: 4 },
+    funnelToday: { sideACliffhangers: 2, paywallViews: 2, checkoutStarts: 1, sources: { command_deck: 2 } },
+    funnelMtd: {
+      sideACliffhangers: 10,
+      paywallViews: 8,
+      checkoutStarts: 5,
+      sources: { command_deck: 5, shelf_header: 2, shelf_card: 1, plans: 0, direct: 0 }
+    },
+    feedbackToday: { totalCount: 1, lovedCount: 1, okayCount: 0, roughCount: 0 },
+    feedbackMtd: { totalCount: 3, lovedCount: 2, okayCount: 1, roughCount: 0 },
+    recentFeedback: [
+      {
+        id: 'fb_1',
+        tapeId: 'tape_01_sedna',
+        placement: 'act3_obituary',
+        rating: 'loved',
+        reasonTag: 'want_more_tapes',
+        comment: 'Loved the zero-G trauma rolls!',
+        createdAtIso: '2026-12-08T16:30:00.000Z'
+      }
+    ]
   }
 };
 
@@ -76,6 +102,19 @@ describe('AdminUsageWidget', () => {
     expect(adminService.getAdminUsageMetrics).toHaveBeenCalledWith('mtd', { forceRefresh: false });
     expect(screen.getByText(/EST\. \$0\.00 \(MTD\)/i)).toBeInTheDocument();
     expect(screen.getByText(/15\.00 MiB/i)).toBeInTheDocument();
+
+    // Conversion funnel rates & player feedback summary
+    const funnelStrip = screen.getByTestId('digital-tapes-funnel-strip');
+    expect(funnelStrip).toHaveTextContent('50%'); // 10/20 Session -> Side A
+    expect(funnelStrip).toHaveTextContent('80%'); // 8/10 Side A -> Paywall & 4/5 Checkout -> Paid
+    expect(funnelStrip).toHaveTextContent('62.5%'); // 5/8 Paywall -> Checkout
+    expect(funnelStrip).toHaveTextContent('20% Session → Paid'); // 4/20 overall
+    expect(funnelStrip).toHaveTextContent('shelf_header: 2');
+
+    const fbPanel = screen.getByTestId('digital-tapes-feedback-panel');
+    expect(fbPanel).toHaveTextContent('Loved 2');
+    expect(fbPanel).toHaveTextContent('Okay 1');
+    expect(fbPanel).toHaveTextContent('Loved the zero-G trauma rolls!');
 
     // Switch time window to 24H
     fireEvent.click(screen.getByRole('button', { name: '24H' }));

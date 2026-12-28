@@ -80,6 +80,7 @@ function renderUnlockRoute(initialEntry = '/tapes/tape-01/unlock?session=sess_12
 describe('SideFlipUnlockPage', () => {
   beforeEach(() => {
     lastEmbeddedOptions = null;
+    window.sessionStorage.clear();
     window.gtag = vi.fn();
     mockAuthState.user = {
       uid: 'anon-1',
@@ -405,5 +406,76 @@ describe('SideFlipUnlockPage', () => {
       'Payment confirmed'
     );
     expect(screen.getByTestId('browse-tapes-after-payment-btn')).toBeTruthy();
+    expect(screen.queryByTestId('tape-feedback-widget-unlock_page')).toBeNull();
+  });
+
+  it('fires deduplicated server-side paywall_view beacon and submits tape_02 single-tape checkout plan', async () => {
+    const fetchMock = vi.fn(async (url) => {
+      if (String(url).endsWith('/api/tape/event')) {
+        return { ok: true, status: 200, json: async () => ({ ok: true }) };
+      }
+      if (String(url).endsWith('/api/tape/unlock')) {
+        return { ok: false, status: 402, json: async () => ({ error: 'Payment required' }) };
+      }
+      if (String(url).endsWith('/api/stripe/checkout')) {
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({
+            mode: 'embedded_page',
+            clientSecret: 'cs_emb_rose_secret',
+            publishableKey: 'pk_test_123',
+            checkoutSessionId: 'cs_emb_rose'
+          })
+        };
+      }
+      return { ok: false, status: 404, json: async () => ({}) };
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    mockAuthState.user = {
+      uid: 'user-99',
+      isAnonymous: false,
+      email: 'heist@genesisrpg.com',
+      getIdToken: async () => 'reg-token'
+    };
+
+    const { unmount } = renderUnlockRoute('/tapes/tape-02/unlock?session=sess_rose&source=shelf_card');
+    expect(screen.getByTestId('tape-feedback-widget-unlock_page')).toBeTruthy();
+
+    await waitFor(() => {
+      expect(screen.getByTestId('checkout-tape-02-btn').disabled).toBe(false);
+    });
+    fireEvent.click(screen.getByTestId('checkout-tape-02-btn'));
+
+    await waitFor(() => {
+      const checkoutCall = fetchMock.mock.calls.find(([u]) => String(u).endsWith('/api/stripe/checkout'));
+      expect(checkoutCall).toBeTruthy();
+      expect(JSON.parse(checkoutCall[1].body)).toEqual(
+        expect.objectContaining({
+          plan: 'tape_02',
+          tapeId: 'tape_02_rose',
+          tapeSlug: 'tape-02',
+          sessionId: 'sess_rose'
+        })
+      );
+    });
+
+    const eventCalls = fetchMock.mock.calls.filter(([u]) => String(u).endsWith('/api/tape/event'));
+    expect(eventCalls).toHaveLength(1);
+    expect(JSON.parse(eventCalls[0][1].body)).toEqual({
+      event: 'paywall_view',
+      tapeId: 'tape_02_rose',
+      source: 'shelf_card'
+    });
+    unmount();
+
+    // Re-visiting in same browser session does NOT double-count paywall_view
+    renderUnlockRoute('/tapes/tape-02/unlock?session=sess_rose&source=shelf_card');
+    await waitFor(() => {
+      expect(screen.getByTestId('checkout-tape-02-btn').disabled).toBe(false);
+    });
+    const totalEventCalls = fetchMock.mock.calls.filter(([u]) => String(u).endsWith('/api/tape/event'));
+    expect(totalEventCalls).toHaveLength(1);
   });
 });

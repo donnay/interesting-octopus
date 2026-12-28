@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { Disc, Play, Lock, Users, ArrowLeft, Sparkles, ShieldCheck } from 'lucide-react';
+import { Disc, Play, Users, ArrowLeft, Sparkles, ShieldCheck } from 'lucide-react';
 import DigitalTapeConsole from './DigitalTapeConsole';
 import { useAuth } from '../../context/AuthContext';
 
@@ -85,7 +85,7 @@ export default function TapeShelfView({ onOpenAuth, onOpenGeminiKey }) {
         <div className="flex items-center gap-3 shrink-0">
           <button
             type="button"
-            onClick={() => navigate('/tapes/plans')}
+            onClick={() => navigate('/tapes/plans?source=shelf_header')}
             data-testid="shelf-view-plans-link"
             className="text-[11px] font-bold text-amber-300 hover:text-amber-200 underline decoration-dotted cursor-pointer"
           >
@@ -200,7 +200,7 @@ export default function TapeShelfView({ onOpenAuth, onOpenGeminiKey }) {
                   Flip to Side B for $5.99 one-time or unlock all tapes with Poly Solar Uplink ($11.99/mo • $99/yr){' '}
                   <button
                     type="button"
-                    onClick={() => navigate('/tapes/plans')}
+                    onClick={() => navigate('/tapes/plans?source=shelf_card')}
                     className="text-amber-300 hover:text-amber-200 underline decoration-dotted cursor-pointer"
                   >
                     View Plans
@@ -210,32 +210,36 @@ export default function TapeShelfView({ onOpenAuth, onOpenGeminiKey }) {
             </div>
           </article>
 
-          {/* TAPE 02 — COMING SOON (JUSTIFIES UPLINK PASS) */}
-          <article className="rounded-2xl border border-slate-700/80 bg-slate-950/75 overflow-hidden flex flex-col">
-            <div className="relative h-44 bg-gradient-to-br from-slate-900 via-cyan-950/40 to-slate-950 border-b border-slate-800 flex items-center justify-center p-6">
-              <div className="text-center space-y-1.5">
-                <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-amber-500/15 border border-amber-500/40 text-amber-300 text-[10px] font-bold uppercase tracking-wider">
-                  <Sparkles className="w-3 h-3" aria-hidden="true" />
-                  INCLUDED IN POLY SOLAR UPLINK PASS
-                </div>
-                <div className="text-[11px] text-cyan-400 font-bold pt-1">ARCHIVE TAPE 02 // COMING SOON</div>
-                <div className="text-xl font-black text-slate-200">THE ANDROMEDIAN ROSE</div>
+          {/* TAPE 02 — LIVE (ACT I FREE • SIDE B PAYWALL) */}
+          <article className="rounded-2xl border-2 border-cyan-500/70 bg-slate-950 overflow-hidden shadow-2xl flex flex-col">
+            <div className="relative h-44 bg-slate-900 overflow-hidden border-b border-cyan-500/30">
+              <img
+                src="/images/Uni-ARoseFlight-thumb.webp"
+                alt="Orbital luxury liner M.V. Golden Borealis"
+                className="w-full h-full object-cover opacity-85"
+              />
+              <div className="absolute top-3 left-3 px-2.5 py-1 rounded bg-emerald-500 text-slate-950 font-black text-[10px] uppercase tracking-wider">
+                PLAY ACT I FREE • NO LOGIN
+              </div>
+              <div className="absolute bottom-3 left-3 right-3 bg-slate-950/85 backdrop-blur px-3 py-1.5 rounded border border-cyan-500/40">
+                <div className="text-[10px] text-cyan-300 font-bold">ARCHIVE TAPE 02 // 3 ACTS • 20–45 MIN</div>
+                <div className="text-base font-black text-amber-200">THE ANDROMEDIAN ROSE</div>
               </div>
             </div>
 
             <div className="p-5 flex-1 flex flex-col justify-between gap-4">
-              <div className="space-y-2.5 text-xs text-slate-400 leading-relaxed">
+              <div className="space-y-2.5 text-xs text-slate-300 leading-relaxed">
                 <p>
                   An orbital luxury liner heist &amp; bio-spore containment thriller. Four new 1988 alien
-                  specialists—Botanical Xeno-Chemist, Diplomatic Broker, Deep-Suit Rigger, and Clawed Stalker—race
-                  to recover a living alien bloom before quarantine seals the deck.
+                  specialists—Xeno-Botanist, Trade Broker, Deep-Suit Rigger, and Faborian Bodyguard—race
+                  to swap a carnivorous alien bloom before quarantine seals the deck.
                 </p>
                 <div className="flex flex-wrap gap-1.5 text-[10px]">
-                  <span className="px-2 py-0.5 rounded bg-slate-900 border border-slate-800 text-slate-300">
-                    New 4-Specialist Crew
+                  <span className="px-2 py-0.5 rounded bg-slate-900 border border-slate-700 text-cyan-300">
+                    Fenbin • Low Kaa • Vjesperé • Faborian
                   </span>
-                  <span className="px-2 py-0.5 rounded bg-slate-900 border border-slate-800 text-slate-300">
-                    Optional Full 1988 Crunch Mode
+                  <span className="px-2 py-0.5 rounded bg-slate-900 border border-slate-700 text-amber-300">
+                    1–4 Players (1 Host Unlocks Co-op)
                   </span>
                 </div>
               </div>
@@ -243,12 +247,23 @@ export default function TapeShelfView({ onOpenAuth, onOpenGeminiKey }) {
               <div className="space-y-2">
                 <button
                   type="button"
-                  disabled
-                  className="w-full py-3 px-4 rounded-xl bg-slate-800 text-slate-400 font-bold text-xs uppercase tracking-widest inline-flex items-center justify-center gap-2 cursor-not-allowed"
+                  onClick={() => navigate('/tapes/tape-02')}
+                  data-testid="shelf-play-tape02-btn"
+                  className="w-full py-3 px-4 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-black text-xs uppercase tracking-widest inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
                 >
-                  <Lock className="w-3.5 h-3.5" aria-hidden="true" />
-                  IN PRODUCTION — FREE FOR UPLINK SUBSCRIBERS
+                  <Play className="w-4 h-4 fill-current" aria-hidden="true" />
+                  INSERT TAPE 02 — PLAY ACT I FREE
                 </button>
+                <div className="text-[10px] text-center text-slate-400">
+                  Act I Free • Side B requires Uplink Pass ($11.99/mo • $99/yr) or Single Tape ($5.99){' '}
+                  <button
+                    type="button"
+                    onClick={() => navigate('/tapes/plans?source=shelf_card')}
+                    className="text-amber-300 hover:text-amber-200 underline decoration-dotted cursor-pointer"
+                  >
+                    View Plans
+                  </button>
+                </div>
                 <div className="text-[10px] text-center text-slate-500">
                   Prefer physical paper zines?{' '}
                   <a
@@ -307,6 +322,30 @@ export default function TapeShelfView({ onOpenAuth, onOpenGeminiKey }) {
               </div>
             </article>
           ))}
+        </section>
+
+        {/* Subtle Uplink Pass Multi-Tape Callout */}
+        <section
+          data-testid="shelf-uplink-callout"
+          className="rounded-xl border border-amber-500/35 bg-amber-950/15 px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3"
+        >
+          <div className="flex items-start sm:items-center gap-2.5 text-xs">
+            <Sparkles className="w-4 h-4 text-amber-400 shrink-0 mt-0.5 sm:mt-0" aria-hidden="true" />
+            <div>
+              <span className="font-bold text-amber-200">Poly Solar Uplink Pass:</span>{' '}
+              <span className="text-slate-300">
+                Unlock <strong>both Tape 01 &amp; Tape 02</strong> plus every upcoming drop — 1 host unlocks Co-op for 3 friends ($11.99/mo or $99/yr).
+              </span>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => navigate('/tapes/plans?source=shelf_card')}
+            data-testid="shelf-uplink-callout-btn"
+            className="px-3.5 py-2 rounded-lg border border-amber-500/60 bg-amber-500/15 hover:bg-amber-500/25 text-amber-200 font-bold text-[11px] uppercase tracking-wider shrink-0 cursor-pointer"
+          >
+            Compare Plans &rarr;
+          </button>
         </section>
       </main>
     </div>

@@ -1,8 +1,22 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Download, Share2, Copy, Check, X, RotateCcw, ArrowRight, FileCode2, FileText } from 'lucide-react';
 import { trackEvent } from '../../utils/analytics';
+import TapeFeedbackWidget from './TapeFeedbackWidget';
+import { resolveTapeMeta } from './tapeMetadata';
+
+const PREFERRED_CREW_ORDER = ['krane', 'eebek', 'fenbin', 'human'];
+
+function getOrderedCrewSlots(crew) {
+  const keys = Object.keys(crew || {});
+  const ordered = PREFERRED_CREW_ORDER.filter((s) => keys.includes(s));
+  for (const k of keys) {
+    if (!ordered.includes(k)) ordered.push(k);
+  }
+  return ordered;
+}
 
 function formatSessionAsMarkdown(session, shareUrl) {
+  const tapeMeta = resolveTapeMeta(null, session);
   const outcomeTitle =
     session.status === 'VICTORY'
       ? 'MISSION COMPLETE — HOSTAGES RESCUED'
@@ -13,7 +27,7 @@ function formatSessionAsMarkdown(session, shareUrl) {
           : `ACT ${session.currentAct || 1} FIELD REPORT`;
 
   const lines = [
-    `# Genesis RPG — Tape 01: Dead Signal at Sedna`,
+    `# Genesis RPG — ${tapeMeta.shortLabel}: ${tapeMeta.title}`,
     '',
     `- **Ship Code:** \`${session.shipJoinCode || 'ICRS'}\``,
     `- **Outcome:** ${outcomeTitle}`,
@@ -27,7 +41,7 @@ function formatSessionAsMarkdown(session, shareUrl) {
     '| --- | --- | --- | --- |'
   ];
 
-  const slots = ['krane', 'eebek', 'fenbin', 'human'];
+  const slots = getOrderedCrewSlots(session.crew);
   slots.forEach((slotId) => {
     const member = session.crew?.[slotId];
     if (!member) return;
@@ -133,10 +147,11 @@ function drawDotMatrixObituary(canvas, session) {
   ctx.font = 'bold 20px monospace';
   ctx.fillText(outcomeTitle, 74, 108);
 
+  const tapeMeta = resolveTapeMeta(null, session);
   ctx.fillStyle = '#334155';
   ctx.font = '16px monospace';
   ctx.fillText(
-    `TAPE 01: DEAD SIGNAL AT SEDNA   |   SHIP CODE: ${session.shipJoinCode || 'ICRS'}   |   TURNS: ${session.turnNumber || 0}   |   O₂: ${session.oxygenRemaining || 0}/${session.maxOxygenTicks || 24}`,
+    `${tapeMeta.code}: ${tapeMeta.title.toUpperCase()}   |   SHIP CODE: ${session.shipJoinCode || 'ICRS'}   |   TURNS: ${session.turnNumber || 0}   |   O₂: ${session.oxygenRemaining || 0}/${session.maxOxygenTicks || 24}`,
     74,
     140
   );
@@ -154,7 +169,7 @@ function drawDotMatrixObituary(canvas, session) {
   ctx.font = 'bold 17px monospace';
   ctx.fillText('CREW MANIFEST & 1:10sd LIMB TELEMETRY:', 74, 192);
 
-  const slots = ['krane', 'eebek', 'fenbin', 'human'];
+  const slots = getOrderedCrewSlots(session.crew);
   slots.forEach((slotId, idx) => {
     const member = session.crew?.[slotId];
     if (!member) return;
@@ -204,17 +219,19 @@ export default function DotMatrixObituaryModal({ open, session, onClose, inline 
 
   if (!open || !session) return null;
 
+  const tapeMeta = resolveTapeMeta(null, session);
+  const isFinished = ['VICTORY', 'SURVIVED', 'LOST'].includes(session.status);
   const shareUrl = `https://genesisrpg.com/share/tape/${encodeURIComponent(session.sessionId)}`;
   const outcomeWord =
     session.status === 'VICTORY'
-      ? 'RESCUED THE HOSTAGES'
+      ? 'COMPLETED THE MISSION'
       : session.status === 'SURVIVED'
         ? 'ESCAPED WITH THE BLACK BOX'
         : session.status === 'LOST'
           ? 'LOST THE CREW'
           : `REACHED ACT ${session.currentAct}`;
 
-  const shareText = `Ship ${session.shipJoinCode} ${outcomeWord} on Tape 01: Dead Signal at Sedna (${session.turnNumber} turns, O₂ ${session.oxygenRemaining}/${session.maxOxygenTicks}) in 1988 hard sci-fi Genesis RPG! Play free solo or Co-op:`;
+  const shareText = `Ship ${session.shipJoinCode} ${outcomeWord} on ${tapeMeta.shortLabel}: ${tapeMeta.title} (${session.turnNumber} turns, O₂ ${session.oxygenRemaining}/${session.maxOxygenTicks}) in 1988 hard sci-fi Genesis RPG! Play free solo or Co-op:`;
 
   const trackObituaryShare = (channel) => {
     trackEvent('tape_obituary_share', {
@@ -485,6 +502,17 @@ export default function DotMatrixObituaryModal({ open, session, onClose, inline 
           <span className={inline && zineMode ? 'text-cyan-700 break-all' : 'text-cyan-400 break-all'}>{shareUrl}</span>
         </p>
 
+        {/* Subtle Post-Mission 1-Tap Feedback (End of Act III only) */}
+        {isFinished && (
+          <TapeFeedbackWidget
+            tapeId={session.tapeId || tapeMeta.tapeId}
+            sessionId={session.sessionId || ''}
+            placement="act3_obituary"
+            zineMode={inline && zineMode}
+            compact
+          />
+        )}
+
         {/* Post-Game Retention & Funnel Loop */}
         <div
           className={`pt-3 border-t flex flex-wrap items-center justify-between gap-2.5 ${
@@ -492,11 +520,11 @@ export default function DotMatrixObituaryModal({ open, session, onClose, inline 
           }`}
         >
           <a
-            href="/tapes/tape-01"
+            href={`/tapes/${tapeMeta.slug}`}
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-amber-500/40 bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 text-xs font-bold"
           >
             <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
-            Replay Tape 01 (Try Another Act III Ending)
+            Replay {tapeMeta.shortLabel} (Try Another Act III Ending)
           </a>
           <a
             href="/machina/generator"
