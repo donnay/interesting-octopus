@@ -232,12 +232,12 @@
           "type": 301
         },
         {
-          "source": "/tapes",
+          "regex": "^/tapes$",
           "destination": "/tapes/",
           "type": 301
         },
         {
-          "source": "/tapes/tape-01",
+          "regex": "^/tapes/tape-01$",
           "destination": "/tapes/tape-01/",
           "type": 301
         },
