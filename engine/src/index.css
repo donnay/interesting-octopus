@@ -34,6 +34,60 @@
   }
 }
 
+/* Digital Tape Console Mission Briefing collapse & cue animation (#207) */
+@keyframes briefing-collapse-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(34, 211, 238, 0.55);
+    border-color: rgba(34, 211, 238, 0.85);
+  }
+  45% {
+    box-shadow: 0 0 0 4px rgba(251, 191, 36, 0.35), 0 0 18px rgba(34, 211, 238, 0.35);
+    border-color: rgba(251, 191, 36, 0.85);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(34, 211, 238, 0);
+  }
+}
+
+.briefing-collapse-body {
+  display: grid;
+  grid-template-rows: 1fr;
+  opacity: 1;
+  transition: grid-template-rows 400ms ease-in-out, opacity 350ms ease-in-out;
+}
+
+.briefing-collapse-body[data-collapsed="true"] {
+  grid-template-rows: 0fr;
+  opacity: 0;
+}
+
+.briefing-collapse-inner {
+  min-height: 0;
+  overflow: hidden;
+  visibility: visible;
+  transition: visibility 400ms step-start;
+}
+
+.briefing-collapse-body[data-collapsed="true"] .briefing-collapse-inner {
+  visibility: hidden;
+  transition: visibility 400ms step-end;
+}
+
+.briefing-collapse-pulse {
+  animation: briefing-collapse-pulse 900ms ease-out 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .briefing-collapse-body,
+  .briefing-collapse-inner {
+    transition: none;
+  }
+
+  .briefing-collapse-pulse {
+    animation: none;
+  }
+}
+
 /* Light Theme Variables and Overrides for Genesis Engine */
 html.theme-light body,
 html.light body {

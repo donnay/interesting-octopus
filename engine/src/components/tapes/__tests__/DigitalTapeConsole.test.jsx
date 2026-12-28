@@ -1,6 +1,6 @@
 import React from 'react';
-import { describe, it, expect, vi } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { describe, it, expect, vi, afterEach } from 'vitest';
+import { render, screen, fireEvent, act } from '@testing-library/react';
 import { MemoryRouter, Routes, Route, useLocation } from 'react-router-dom';
 import DigitalTapeConsole from '../DigitalTapeConsole';
 
@@ -69,6 +69,11 @@ const MOCK_SESSION = {
 };
 
 describe('DigitalTapeConsole', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
+
   it('renders live limb-penalized % on tactical buttons, 6-zone SVG wireframe, theme toggle, and social Obituary modal', () => {
     render(
       <MemoryRouter>
@@ -85,9 +90,13 @@ describe('DigitalTapeConsole', () => {
     const readout = screen.getByTestId('mother-readout-screen');
     expect(readout.textContent).toContain('MOTHER OS v3.88 // LIVE READOUT');
 
-    // Quick Help (1-2-3 rules) is collapsible and collapsed by default
+    // Mission Briefing starts open even on mid-game sessions (1C); Quick Help starts collapsed inside it
+    const briefingToggle = screen.getByTestId('mission-briefing-toggle');
+    const briefingBody = screen.getByTestId('mission-briefing-body');
+    expect(briefingToggle.getAttribute('aria-expanded')).toBe('true');
+    expect(briefingBody.getAttribute('aria-hidden')).toBe('false');
+    expect(briefingToggle.getAttribute('aria-controls')).toBe(briefingBody.id);
     expect(screen.queryByTestId('quick-help-content')).toBeNull();
-    fireEvent.click(screen.getByTestId('mission-briefing-card').querySelector('button'));
     fireEvent.click(screen.getByTestId('quick-help-toggle'));
     expect(screen.getByTestId('quick-help-content').textContent).toContain('1. ZERO-FUDGE 1:100sd');
 
@@ -260,5 +269,222 @@ describe('DigitalTapeConsole', () => {
     expect(await screen.findByTestId('unlock-route-target')).toHaveTextContent(
       '/tapes/tape-01/unlock?session=tape_mock_01&source=command_deck'
     );
+  });
+
+  it('auto-collapses briefing immediately on first tactical action with pulse cue and respects manual re-open', async () => {
+    vi.useFakeTimers();
+    let resolveTurn;
+    const fetchMock = vi.fn(
+      () =>
+        new Promise((resolve) => {
+          resolveTurn = resolve;
+        })
+    );
+    vi.stubGlobal('fetch', fetchMock);
+
+    const turnZeroSession = { ...MOCK_SESSION, turnNumber: 0 };
+    render(
+      <MemoryRouter>
+        <DigitalTapeConsole initialSessionOverride={turnZeroSession} />
+      </MemoryRouter>
+    );
+
+    const card = screen.getByTestId('mission-briefing-card');
+    const toggle = screen.getByTestId('mission-briefing-toggle');
+    const body = screen.getByTestId('mission-briefing-body');
+
+    expect(card.getAttribute('data-collapsed')).toBe('false');
+    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+    expect(body.getAttribute('aria-hidden')).toBe('false');
+    expect(body.hasAttribute('inert')).toBe(false);
+    expect(screen.queryByTestId('briefing-collapsed-hint')).toBeNull();
+
+    // Click first tactical action — briefing collapses BEFORE /api/tape/turn resolves
+    fireEvent.click(screen.getByTestId('tactical-btn-krane_shot'));
+
+    expect(card.getAttribute('data-collapsed')).toBe('true');
+    expect(card.getAttribute('data-auto-pulse')).toBe('true');
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    expect(body.getAttribute('aria-hidden')).toBe('true');
+    expect(body.hasAttribute('inert')).toBe(true);
+    expect(screen.getByTestId('briefing-collapsed-hint').textContent).toBe('Show');
+
+    // Pulse clears after ~900ms
+    act(() => {
+      vi.advanceTimersByTime(950);
+    });
+    expect(card.getAttribute('data-auto-pulse')).toBe('false');
+
+    // Flush async getIdToken() microtask so fetchMock is invoked, then resolve turn 1
+    await act(async () => {
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    await act(async () => {
+      resolveTurn({
+        ok: true,
+        json: async () => ({
+          status: 'ACTIVE',
+          session: { ...MOCK_SESSION, turnNumber: 1 }
+        })
+      });
+    });
+    expect(card.getAttribute('data-collapsed')).toBe('true');
+
+    // Player manually re-opens briefing — stays open on subsequent action (2A)
+    fireEvent.click(toggle);
+    expect(card.getAttribute('data-collapsed')).toBe('false');
+    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+    expect(body.hasAttribute('inert')).toBe(false);
+
+    let resolveTurnTwo;
+    fetchMock.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          resolveTurnTwo = resolve;
+        })
+    );
+    fireEvent.click(screen.getByTestId('tactical-btn-krane_shot'));
+    await act(async () => {
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    await act(async () => {
+      resolveTurnTwo({
+        ok: true,
+        json: async () => ({
+          status: 'ACTIVE',
+          session: { ...MOCK_SESSION, turnNumber: 2 }
+        })
+      });
+    });
+    expect(card.getAttribute('data-collapsed')).toBe('false');
+    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+  });
+
+  it('auto-collapses briefing immediately on first freeform submit and scrolls inner readout container instead of scrollIntoView', async () => {
+    const scrollIntoViewMock = vi.fn();
+    const scrollToMock = vi.fn();
+    Element.prototype.scrollIntoView = scrollIntoViewMock;
+
+    let resolveTurn;
+    const fetchMock = vi.fn(
+      () =>
+        new Promise((resolve) => {
+          resolveTurn = resolve;
+        })
+    );
+    vi.stubGlobal('fetch', fetchMock);
+
+    const { container } = render(
+      <MemoryRouter>
+        <DigitalTapeConsole initialSessionOverride={{ ...MOCK_SESSION, turnNumber: 0 }} />
+      </MemoryRouter>
+    );
+
+    const readoutScroll = screen.getByTestId('mother-readout-scroll');
+    readoutScroll.scrollTo = scrollToMock;
+
+    const input = container.querySelector('input[placeholder*="Custom action"]');
+    fireEvent.change(input, { target: { value: 'Jam the hatch relay with a prybar' } });
+    fireEvent.submit(input.closest('form'));
+
+    expect(screen.getByTestId('mission-briefing-card').getAttribute('data-collapsed')).toBe('true');
+    expect(screen.getByTestId('mission-briefing-toggle').getAttribute('aria-expanded')).toBe('false');
+    expect(screen.getByTestId('mission-briefing-body').hasAttribute('inert')).toBe(true);
+    expect(scrollIntoViewMock).not.toHaveBeenCalled();
+
+    // Flush async getIdToken() microtask so fetchMock is invoked, then resolve turn
+    await act(async () => {
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    await act(async () => {
+      resolveTurn({
+        ok: true,
+        json: async () => ({
+          status: 'ACTIVE',
+          session: { ...MOCK_SESSION, turnNumber: 1 }
+        })
+      });
+    });
+    expect(scrollToMock).toHaveBeenCalled();
+  });
+
+  it('resets one-shot auto-collapse when switching to a different ship session', async () => {
+    const fetchMock = vi.fn(async (url, opts) => {
+      const body = JSON.parse(opts.body);
+      if (String(url).endsWith('/turn')) {
+        return { ok: true, json: async () => ({ status: 'ACTIVE', session: { ...MOCK_SESSION, turnNumber: 3 } }) };
+      }
+      if (String(url).endsWith('/preview')) {
+        return {
+          ok: true,
+          json: async () => ({
+            shipJoinCode: body.shipJoinCode,
+            sessionId: 'tape_mock_02',
+            tapeId: 'tape_01_sedna',
+            currentAct: 1,
+            turnNumber: 4,
+            existingSlot: null,
+            crew: [
+              {
+                slotId: 'fenbin',
+                species: 'Fenbin',
+                role: 'Exo-Scout',
+                callsign: 'SCT. FENBIN',
+                alienEdgeName: 'Low-G Reflex',
+                isAvailable: true,
+                isMe: false,
+                playerDisplayName: 'OPEN (aiPC)'
+              }
+            ]
+          })
+        };
+      }
+      if (String(url).endsWith('/join')) {
+        return {
+          ok: true,
+          json: async () => ({
+            assignedSlot: body.slotId,
+            session: { ...MOCK_SESSION, sessionId: 'tape_mock_02', shipJoinCode: body.shipJoinCode, turnNumber: 4 }
+          })
+        };
+      }
+      return { ok: false, json: async () => ({ error: 'unexpected' }) };
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    render(
+      <MemoryRouter>
+        <DigitalTapeConsole initialSessionOverride={MOCK_SESSION} />
+      </MemoryRouter>
+    );
+
+    // First session collapses after player's first action
+    fireEvent.click(screen.getByTestId('tactical-btn-krane_shot'));
+    await vi.waitFor(() => {
+      expect(screen.getByTestId('mission-briefing-card').getAttribute('data-collapsed')).toBe('true');
+    });
+
+    // Wait for busy to clear then board a different mid-game ship
+    await vi.waitFor(() => {
+      expect(screen.getByTestId('tactical-btn-krane_shot').disabled).toBe(false);
+    });
+    const joinInput = screen.getByTestId('coop-join-input');
+    fireEvent.change(joinInput, { target: { value: 'NOVA' } });
+    fireEvent.submit(joinInput.closest('form'));
+
+    await screen.findByTestId('crew-picker-modal');
+    fireEvent.click(screen.getByTestId('crew-pick-fenbin'));
+    fireEvent.click(screen.getByTestId('crew-picker-confirm-btn'));
+
+    // Late joiner sees briefing expanded again for the new ship (1C)
+    await vi.waitFor(() => {
+      expect(screen.getByTestId('mission-briefing-card').getAttribute('data-collapsed')).toBe('false');
+    });
   });
 });

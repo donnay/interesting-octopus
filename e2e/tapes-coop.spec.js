@@ -99,12 +99,15 @@ test.describe('Digital Tapes CRT Console — Solo & 4-Player Anonymous Co-op E2E
 
       // Real-time sync check: Host executes a turn; all 3 guests receive identical decremented O2 & narration live via SSE
       await p1.page.getByTestId('tactical-btn-act1_decrypt_sos').click();
+      await expect(p1.page.getByTestId('mission-briefing-card')).toHaveAttribute('data-collapsed', 'true');
       await expect(p1.page.getByTestId('o2-meter')).toContainText(/(23|22)\/24/, { timeout: 10000 });
       const syncedO2 = ((await p1.page.getByTestId('o2-meter').textContent()) || '').trim();
 
       for (const { player } of joins) {
         await expect(player.page.getByTestId('o2-meter')).toContainText(syncedO2, { timeout: 10000 });
         await expect(player.page.getByTestId('mother-readout-screen')).toContainText('MOTHER relays clack');
+        // Briefing stays open for crewmates until their own first action (1C)
+        await expect(player.page.getByTestId('mission-briefing-card')).toHaveAttribute('data-collapsed', 'false');
       }
 
       // --- Scenario 4: 5th player is blocked (room full) without evicting existing players ---
@@ -202,6 +205,58 @@ test.describe('Digital Tapes CRT Console — Solo & 4-Player Anonymous Co-op E2E
         await expect(page.getByTestId('unlock-step-1')).toBeVisible();
         await expect(page.getByTestId('plans-locked-banner')).toBeVisible();
         await expect(page.getByTestId('checkout-tape-01-btn')).toBeDisabled();
+      }
+    } finally {
+      await context.close();
+    }
+  });
+
+  test('8. Mobile viewport animated mission briefing collapse & persistent manual re-open (#207)', async ({
+    browser
+  }) => {
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    await context.addInitScript(() => {
+      window.__GENESIS_TAPE_E2E__ = {
+        token: 'e2e-anon-mobile_briefing_p1',
+        sseStream: true
+      };
+    });
+    const page = await context.newPage();
+    try {
+      await page.goto('/tapes/tape-01');
+      const card = page.getByTestId('mission-briefing-card');
+      const toggle = page.getByTestId('mission-briefing-toggle');
+      const body = page.getByTestId('mission-briefing-body');
+
+      await expect(card).toBeVisible({ timeout: 15000 });
+      await expect(card).toHaveAttribute('data-collapsed', 'false');
+      await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+
+      const expandedBox = await body.boundingBox();
+      expect(expandedBox?.height || 0).toBeGreaterThan(60);
+
+      // First action collapses briefing immediately on mobile and shows the "Show" hint
+      await page.getByTestId('tactical-btn-act1_decrypt_sos').click();
+      await expect(card).toHaveAttribute('data-collapsed', 'true');
+      await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+      await expect(page.getByTestId('briefing-collapsed-hint')).toHaveText('Show');
+      await expect(page.getByTestId('o2-meter')).toContainText(/(23|22)\/24/, { timeout: 10000 });
+
+      // Wait for 400ms CSS grid-template-rows collapse animation to settle
+      await page.waitForTimeout(500);
+      const collapsedBox = await body.boundingBox();
+      expect(collapsedBox?.height || 0).toBeLessThanOrEqual(1);
+
+      // Manual re-open stays open across the next turn (2A)
+      await toggle.click();
+      await expect(card).toHaveAttribute('data-collapsed', 'false');
+      await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+
+      const nextAction = page.locator('[data-testid^="tactical-btn-"]').first();
+      if (await nextAction.isVisible().catch(() => false)) {
+        await nextAction.click();
+        await page.waitForTimeout(350);
+        await expect(card).toHaveAttribute('data-collapsed', 'false');
       }
     } finally {
       await context.close();
