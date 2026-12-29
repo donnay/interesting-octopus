@@ -66,36 +66,38 @@ export default function TapeShelfView({ onOpenAuth, onOpenGeminiKey }) {
   };
 
   return (
-    <div className="min-h-screen bg-[#070b14] text-amber-100 font-mono flex flex-col">
+    <div className="min-h-screen bg-[#070b14] text-amber-100 font-mono flex flex-col overflow-x-hidden">
       {/* Top Bar */}
-      <header className="border-b border-amber-500/30 bg-slate-950/95 px-4 py-3 flex items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
+      <header className="border-b border-amber-500/30 bg-slate-950/95 px-3 sm:px-4 py-2.5 sm:py-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+        <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
           <a
             href="/regulum/adventures/"
-            className="inline-flex items-center gap-1 text-xs px-2.5 py-1 rounded border border-slate-700 text-slate-400 hover:text-amber-200 hover:border-amber-500/40"
+            className="shrink-0 inline-flex items-center gap-1 text-[11px] sm:text-xs px-2 sm:px-2.5 py-1 rounded border border-slate-700 text-slate-400 hover:text-amber-200 hover:border-amber-500/40 whitespace-nowrap"
           >
             <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
             ADVENTURES
           </a>
-          <div className="flex items-center gap-2 text-amber-300 font-bold text-xs sm:text-sm tracking-wider">
-            <Disc className="w-4 h-4 text-amber-400" aria-hidden="true" />
-            <span>POLY SOLAR FOUNDATION // DIGITAL TAPE DECK</span>
+          <div className="flex items-center gap-1.5 sm:gap-2 text-amber-300 font-bold text-xs sm:text-sm tracking-wider min-w-0">
+            <Disc className="w-4 h-4 text-amber-400 shrink-0" aria-hidden="true" />
+            <span className="sm:hidden truncate">DIGITAL TAPE DECK</span>
+            <span className="hidden sm:inline truncate">POLY SOLAR FOUNDATION // DIGITAL TAPE DECK</span>
           </div>
         </div>
-        <div className="flex items-center gap-3 shrink-0">
+        <div className="flex items-center gap-3 shrink-0 ml-auto">
           <button
             type="button"
             onClick={() => navigate('/tapes/plans?source=shelf_header')}
             data-testid="shelf-view-plans-link"
-            className="text-[11px] font-bold text-amber-300 hover:text-amber-200 underline decoration-dotted cursor-pointer"
+            className="text-[11px] font-bold text-amber-300 hover:text-amber-200 underline decoration-dotted cursor-pointer whitespace-nowrap"
           >
             View Plans
           </button>
           <a
             href="/machina/"
-            className="text-[11px] text-cyan-400 hover:text-cyan-300 underline decoration-dotted"
+            className="text-[11px] text-cyan-400 hover:text-cyan-300 underline decoration-dotted whitespace-nowrap"
           >
-            Full theEngine Suite &rarr;
+            <span className="sm:hidden">theEngine &rarr;</span>
+            <span className="hidden sm:inline">Full theEngine Suite &rarr;</span>
           </a>
         </div>
       </header>
@@ -103,9 +105,9 @@ export default function TapeShelfView({ onOpenAuth, onOpenGeminiKey }) {
       <main className="flex-1 max-w-5xl w-full mx-auto px-4 py-8 sm:py-12 space-y-8">
         {/* Hero */}
         <section className="text-center space-y-3 max-w-2xl mx-auto">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-cyan-500/40 bg-cyan-950/40 text-cyan-300 text-[11px] font-bold uppercase tracking-widest">
-            <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
-            Zero-Fudge 1:100sd &amp; 1:10sd by <span className="normal-case">theEngine</span> • Est. Calgary 1988
+          <div className="inline-flex flex-wrap items-center justify-center gap-1.5 px-3 py-1 rounded-full border border-cyan-500/40 bg-cyan-950/40 text-cyan-300 text-[10px] sm:text-[11px] font-bold uppercase tracking-wider sm:tracking-widest max-w-full">
+            <ShieldCheck className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+            <span>Zero-Fudge 1:100sd &amp; 1:10sd by <span className="normal-case">theEngine</span> • Est. Calgary 1988</span>
           </div>
           <h1 className="text-2xl sm:text-4xl font-black tracking-tight text-amber-200">
             1988 Hard Sci-Fi Survival Tapes
