@@ -1,7 +1,7 @@
 {
   "version": 1,
   "styleEra": "Year 2239 Hard-Sci-Fi Technical Plate (512x512 WebP, #0b1120)",
-  "updatedAt": "2026-12-29T22:32:48.725Z",
+  "updatedAt": "2026-12-29T22:35:07.655Z",
   "totalPhysicalItems": 572,
   "items": [
     {
@@ -8720,10 +8720,10 @@
       "details": "Assorted snowshoes, goggles, etc.",
       "massDisplay": "10 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-5-80-snow-gear.webp"
     },
     {
       "order": 514,
@@ -8737,10 +8737,10 @@
       "details": "An ultrasonic neural restraint device.",
       "massDisplay": "1 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-5-81-sonic-cuffs.webp"
     },
     {
       "order": 515,
@@ -8754,10 +8754,10 @@
       "details": "Wilderness cutting tool. Hollow storage handle.",
       "massDisplay": "1 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-5-82-survival-knife.webp"
     },
     {
       "order": 516,
@@ -8771,10 +8771,10 @@
       "details": "2 by 3 metre multi spline 14 sheet.",
       "massDisplay": ".5 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-5-83-tarp.webp"
     },
     {
       "order": 517,
@@ -8788,10 +8788,10 @@
       "details": "Watertight, pressurized and insulated",
       "massDisplay": "5 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-5-84-tent-1-to-4-being.webp"
     },
     {
       "order": 518,
@@ -8805,10 +8805,10 @@
       "details": "domes that collapse into the space of a",
       "massDisplay": "10 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-5-85-tent-4-to-8-being.webp"
     },
     {
       "order": 519,
@@ -8822,10 +8822,10 @@
       "details": "small backpack.",
       "massDisplay": "15 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-5-86-tent-8-to-12-being.webp"
     },
     {
       "order": 520,
@@ -8839,10 +8839,10 @@
       "details": "A multi spline 56 heat reflective sheet.",
       "massDisplay": ".1 kg",
       "loreHint": "Fabricated from the latest materials a thermal blanket can conserve up to 95% of a wearer's body heat. The standard blanket is 3 x 4 meters but can be ordered any size.",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-5-87-thermal-blanket.webp"
     },
     {
       "order": 521,
@@ -8856,10 +8856,10 @@
       "details": "Compressed gas jet canister for moving in zero G.",
       "massDisplay": "2 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-5-88-thruster.webp"
     },
     {
       "order": 522,
@@ -8873,10 +8873,10 @@
       "details": "For making those minor adjustments...",
       "massDisplay": "1.5 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-5-89-tools-force-hammer.webp"
     },
     {
       "order": 523,
@@ -8890,10 +8890,10 @@
       "details": "...for use in aircraft and grav vehicles.",
       "massDisplay": "75 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-5-9-batt-size-d.webp"
     },
     {
       "order": 524,
@@ -8907,10 +8907,10 @@
       "details": "Super adhesive that stick to any surface.",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-5-90-tools-ionic-bonding-tape.webp"
     },
     {
       "order": 525,
@@ -8924,10 +8924,10 @@
       "details": "For cutting, drilling and welding.",
       "massDisplay": "1 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-5-91-tools-laser-torch.webp"
     },
     {
       "order": 526,
@@ -8941,10 +8941,10 @@
       "details": "For making more of those minor adjustments...",
       "massDisplay": "2 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-5-92-tools-power-pry-bar.webp"
     },
     {
       "order": 527,
@@ -8958,10 +8958,10 @@
       "details": "Multiple heads for all screws, nuts, etc.",
       "massDisplay": ".7 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-5-93-tools-rotary-tool.webp"
     },
     {
       "order": 528,
@@ -8975,10 +8975,10 @@
       "details": "Suppressed and induces ionic chemical bonds for perfect cuts and welds -- glasses, salts, etc.",
       "massDisplay": "3 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-5-94-tools-seamer-field-ibi-s.webp"
     },
     {
       "order": 529,
@@ -8992,10 +8992,10 @@
       "details": "As above, but metallic bonds -- steel, alloys, etc.",
       "massDisplay": "3 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-5-95-tools-mbi-s.webp"
     },
     {
       "order": 530,
@@ -9009,10 +9009,10 @@
       "details": "For cutting and drilling typical surfaces.",
       "massDisplay": ".7 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-5-96-tools-sonic-saw-drill.webp"
     },
     {
       "order": 531,
@@ -9026,10 +9026,10 @@
       "details": "Electronic tracer bug.",
       "massDisplay": ".1 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-5-97-transmitter-locator.webp"
     },
     {
       "order": 532,
@@ -9043,10 +9043,10 @@
       "details": "Protects from visible brightness.",
       "massDisplay": ".1 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-5-98-visor-sun.webp"
     },
     {
       "order": 533,
