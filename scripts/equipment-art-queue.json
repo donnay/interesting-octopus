@@ -1,7 +1,7 @@
 {
   "version": 1,
   "styleEra": "Year 2239 Hard-Sci-Fi Technical Plate (512x512 WebP, #0b1120)",
-  "updatedAt": "2026-12-29T21:56:03.304Z",
+  "updatedAt": "2026-12-29T22:20:27.193Z",
   "totalPhysicalItems": 572,
   "items": [
     {
@@ -7360,10 +7360,10 @@
       "details": "Magnifies objects more than 1 m away up to 1000x.",
       "massDisplay": ".3 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-5-104-visor-macroscopic.webp"
     },
     {
       "order": 434,
@@ -7377,10 +7377,10 @@
       "details": "Any 3.",
       "massDisplay": "sum",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-5-105-visor-combo.webp"
     },
     {
       "order": 435,
@@ -7394,10 +7394,10 @@
       "details": "Filters and detoxifies water for most races.",
       "massDisplay": "4 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-5-106-water-purifier.webp"
     },
     {
       "order": 436,
@@ -7411,10 +7411,10 @@
       "details": "10 metres of strong superconducting material.",
       "massDisplay": ".1 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-5-107-wire.webp"
     },
     {
       "order": 437,
@@ -7428,10 +7428,10 @@
       "details": "Will restore life to dead batts when connected to a power source.",
       "massDisplay": ".1 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-5-11-batt-charger.webp"
     },
     {
       "order": 438,
@@ -7445,10 +7445,10 @@
       "details": "A thermally insulated ground blanket.",
       "massDisplay": "2 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-5-12-bedroll.webp"
     },
     {
       "order": 439,
@@ -7462,10 +7462,10 @@
       "details": "A 2 m hydraulic or pneumatic strut. Holds 5 T.",
       "massDisplay": "10 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-5-13-brace-jack.webp"
     },
     {
       "order": 440,
@@ -7479,10 +7479,10 @@
       "details": "Tiny listening device often disguised as an insect.",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-5-14-bug-micro-listener.webp"
     },
     {
       "order": 441,
@@ -7496,10 +7496,10 @@
       "details": "10 m of metallic chain link.",
       "massDisplay": "5 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-5-15-chain.webp"
     },
     {
       "order": 442,
@@ -7513,10 +7513,10 @@
       "details": "An environment adapting holomation devise.",
       "massDisplay": "3 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-5-16-chamaeleon-screen.webp"
     },
     {
       "order": 443,
@@ -7530,10 +7530,10 @@
       "details": "Timepiece adjustable to any zone or world.",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-5-17-chronometre-watch.webp"
     },
     {
       "order": 444,
@@ -7547,10 +7547,10 @@
       "details": "Assorted hooks, hammers and crampons.",
       "massDisplay": "15 kg",
       "loreHint": "This is an optional kit for the scale gun, but it can be used seperately. Containing various types of attachment hardware, pitons and clips as well as 300 m of rope, the kit is essential for many type of climbing.",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-5-18-climbing-gear.webp"
     },
     {
       "order": 445,
@@ -7564,10 +7564,10 @@
       "details": "Specially bred crop seed for 1000 m². Unlimited.",
       "massDisplay": "5 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-5-19-colony-seed.webp"
     },
     {
       "order": 446,
@@ -7581,10 +7581,10 @@
       "details": "Used to lift up to 100 kg of cargo to orbit.",
       "massDisplay": "155 kg",
       "loreHint": "An altitude rocket is a simpler, smaller, and more portable version of larger kindred used to catapult heavy payloads offworld. At maximum capacity, it can shuttle about 250kg or 3.0 cubic meters of cargo to any desired inclination of low planetary orbit (LoPO",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-5-2-altitude-rocket.webp"
     },
     {
       "order": 447,
@@ -7598,10 +7598,10 @@
       "details": "A communicator pac for on-planet use.",
       "massDisplay": "3 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-5-20-commpac-standard.webp"
     },
     {
       "order": 448,
@@ -7615,10 +7615,10 @@
       "details": "A powerful commpac for use in-system.",
       "massDisplay": "5 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-5-21-commpac-long.webp"
     },
     {
       "order": 449,
@@ -7632,10 +7632,10 @@
       "details": "Will point to the magnetic north pole.",
       "massDisplay": ".1 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-5-22-compass-magnetic.webp"
     },
     {
       "order": 450,
@@ -7649,10 +7649,10 @@
       "details": "Will find the geographic north pole.",
       "massDisplay": ".2 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-5-23-compass-geographic.webp"
     },
     {
       "order": 451,
@@ -7666,10 +7666,10 @@
       "details": "Uses immobile quasars to find galactic north.",
       "massDisplay": ".4 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-5-24-compass-stellar.webp"
     },
     {
       "order": 452,
@@ -7683,10 +7683,10 @@
       "details": "Liquefies atmospheric water vapor.",
       "massDisplay": "2 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-5-25-condenser.webp"
     },
     {
       "order": 453,
