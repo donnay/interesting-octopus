@@ -1,7 +1,7 @@
 {
   "version": 1,
   "styleEra": "Year 2239 Hard-Sci-Fi Technical Plate (512x512 WebP, #0b1120)",
-  "updatedAt": "2026-12-29T22:20:27.193Z",
+  "updatedAt": "2026-12-29T22:27:13.883Z",
   "totalPhysicalItems": 572,
   "items": [
     {
@@ -7700,10 +7700,10 @@
       "details": "Manual or remote.",
       "massDisplay": ".1 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-5-26-detonator.webp"
     },
     {
       "order": 454,
@@ -7717,10 +7717,10 @@
       "details": "Assorted regulators, flippers and weights.",
       "massDisplay": "7 kg",
       "loreHint": "Assorted regulators, flippers, and weights useful in underwater diving.",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-5-27-diving-gear.webp"
     },
     {
       "order": 455,
@@ -7734,10 +7734,10 @@
       "details": "An electronic signaling device. Range 16.3 lyrs.",
       "massDisplay": "1 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-5-28-distress-beacon.webp"
     },
     {
       "order": 456,
@@ -7751,10 +7751,10 @@
       "details": "Sprays chemical foam to suffocate flames.",
       "massDisplay": "4 kg",
       "loreHint": "Containing a balance of mixed gases and solids an extinguisher can put-out any type of fire - electrical, grease, or chemical. The extinguisher is 30 cm in length and 10 cm in diameter, and when used properly it can extinguish and area approximately 5m square.",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-5-29-fire-extinguisher.webp"
     },
     {
       "order": 457,
@@ -7768,10 +7768,10 @@
       "details": "Sound wave amplification and filtering set.",
       "massDisplay": ".1 kg",
       "loreHint": "Designed and moulded to fit completely within the ear canal, a set of audio ampufactors can perform overall amplification and basic filtering of sound waves. An optional interface unit can be attached to allow a computer to aid the set in processing and filter",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-5-3-audio-ampufactors.webp"
     },
     {
       "order": 458,
@@ -7785,10 +7785,10 @@
       "details": "10 photochemical signaling devices.",
       "massDisplay": "1 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-5-30-flares.webp"
     },
     {
       "order": 459,
@@ -7802,10 +7802,10 @@
       "details": "Fills areas will visible or near visible light.",
       "massDisplay": "4 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-5-31-floodlight.webp"
     },
     {
       "order": 460,
@@ -7819,10 +7819,10 @@
       "details": "Turns organic matter into racially edible wafers.",
       "massDisplay": "3 kg",
       "loreHint": "Turns organic matter into edible wafers (race specific), and with vitamin supplements can provide complete, yet bland nutrition.",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-5-32-food-processor.webp"
     },
     {
       "order": 461,
@@ -7836,10 +7836,10 @@
       "details": "Air filtering device. Can be attached to gaspac.",
       "massDisplay": ".5 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-5-33-gas-mask.webp"
     },
     {
       "order": 462,
@@ -7853,10 +7853,10 @@
       "details": "Removes oxygen from water for breathing.",
       "massDisplay": ".1 kg",
       "loreHint": "Used in underwater diving, a gill looks like a large semi-opaque sac with the texture of extremely firm gel. Produced to extract gases from the water this sac will filter out breathable air for inhalation in exchange for expelled gases. Most gills filter out n",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-5-34-gill.webp"
     },
     {
       "order": 463,
@@ -7870,10 +7870,10 @@
       "details": "Fires a securing bolt trailing 30 m of line.",
       "massDisplay": "4.5 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-5-35-grapnel.webp"
     },
     {
       "order": 464,
@@ -7887,10 +7887,10 @@
       "details": "Anti-gravity belt developed for Vjesperé.",
       "massDisplay": "5 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-5-36-grav-belt.webp"
     },
     {
       "order": 465,
@@ -7904,10 +7904,10 @@
       "details": "Anti-gravity cargo trolley. Holds 1500 kg.",
       "massDisplay": "25 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-5-37-gravplat.webp"
     },
     {
       "order": 466,
@@ -7921,10 +7921,10 @@
       "details": "A powerful, self charging flashlight.",
       "massDisplay": ".1 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-5-38-handlight.webp"
     },
     {
       "order": 467,
@@ -7938,10 +7938,10 @@
       "details": "Soft heating devices activated by water.",
       "massDisplay": ".3 kg",
       "loreHint": "Activated by cracking the disk down the middle this soft and flexible, disk will provide temperatures of 70-180°C for up to 12 hours a use. The energy is put back into the disk by heating it (boiling is a common method) then the disk is recharged and ready for",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-5-39-heat-disk.webp"
     },
     {
       "order": 468,
@@ -7955,10 +7955,10 @@
       "details": "Force cutting tool.",
       "massDisplay": "1 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-5-4-axe.webp"
     },
     {
       "order": 469,
@@ -7972,10 +7972,10 @@
       "details": "A hologram projector.",
       "massDisplay": "1.5 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-5-40-holojector.webp"
     },
     {
       "order": 470,
@@ -7989,10 +7989,10 @@
       "details": "A hologram recorder. Both motion and still.",
       "massDisplay": "1 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-5-41-holocam.webp"
     },
     {
       "order": 471,
@@ -8006,10 +8006,10 @@
       "details": "Splits water up into its component parts",
       "massDisplay": "10 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-5-42-hydrocracker-small.webp"
     },
     {
       "order": 472,
@@ -8023,10 +8023,10 @@
       "details": "for use in hydra burners. Fills ½, 1 or 5 fuel",
       "massDisplay": "20 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-5-43-hydrocracker-large.webp"
     },
     {
       "order": 473,
