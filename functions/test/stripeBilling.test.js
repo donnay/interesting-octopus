@@ -3,6 +3,7 @@ const assert = require("node:assert/strict");
 const {
   createStripeBillingHandlers,
   buildBrandingSettings,
+  formatStripeErrorResponse,
   resolveCheckoutUiMode,
   resolveTapeSlug
 } = require("../src/stripeBilling");
@@ -146,7 +147,7 @@ test("stripeBilling creates Embedded Checkout (default) with amber Genesis brand
     nowFn: () => new Date("2026-12-21T19:00:00.000Z")
   });
 
-  // 0. Branding helper matches approved amber Genesis palette
+  // 0. Branding helper matches approved amber Genesis palette and omits icon on embedded_page
   assert.deepEqual(buildBrandingSettings(), {
     background_color: "#0a0d14",
     button_color: "#f59e0b",
@@ -158,6 +159,16 @@ test("stripeBilling creates Embedded Checkout (default) with amber Genesis brand
       url: "https://genesisrpg.com/images/favicon/android-chrome-512x512.png"
     }
   });
+  assert.deepEqual(buildBrandingSettings("hosted_page"), buildBrandingSettings());
+  assert.deepEqual(buildBrandingSettings("embedded_page"), {
+    background_color: "#0a0d14",
+    button_color: "#f59e0b",
+    border_style: "rounded",
+    font_family: "chakra_petch",
+    display_name: "Genesis RPG — theEngine"
+  });
+  assert.equal("icon" in buildBrandingSettings("embedded_page"), false);
+  assert.equal("logo" in buildBrandingSettings("embedded_page"), false);
   assert.equal(resolveCheckoutUiMode({}), "embedded_page");
   assert.equal(resolveCheckoutUiMode({ STRIPE_CHECKOUT_UI_MODE: "hosted_page" }), "hosted_page");
 
@@ -190,7 +201,11 @@ test("stripeBilling creates Embedded Checkout (default) with amber Genesis brand
   assert.equal(capturedCheckoutParams.line_items[0].price, "price_tape01");
   assert.equal(capturedCheckoutParams.branding_settings.background_color, "#0a0d14");
   assert.equal(capturedCheckoutParams.branding_settings.button_color, "#f59e0b");
+  assert.equal(capturedCheckoutParams.branding_settings.border_style, "rounded");
   assert.equal(capturedCheckoutParams.branding_settings.font_family, "chakra_petch");
+  assert.equal(capturedCheckoutParams.branding_settings.display_name, "Genesis RPG — theEngine");
+  assert.equal(capturedCheckoutParams.branding_settings.icon, undefined);
+  assert.equal(capturedCheckoutParams.branding_settings.logo, undefined);
   assert.equal(capturedCheckoutParams.success_url, undefined);
   assert.equal(capturedCheckoutParams.cancel_url, undefined);
   assert.equal(
@@ -252,6 +267,10 @@ test("stripeBilling creates Embedded Checkout (default) with amber Genesis brand
   assert.equal(hostedRes.body.url, "https://checkout.stripe.com/c/pay/cs_live_123");
   assert.equal(capturedCheckoutParams.ui_mode, "hosted_page");
   assert.equal(capturedCheckoutParams.branding_settings.button_color, "#f59e0b");
+  assert.deepEqual(capturedCheckoutParams.branding_settings.icon, {
+    type: "url",
+    url: "https://genesisrpg.com/images/favicon/android-chrome-512x512.png"
+  });
   assert.equal(
     capturedCheckoutParams.success_url,
     "https://genesisrpg.com/tapes/tape-01?session=sess-abc&checkout=success"
@@ -281,6 +300,10 @@ test("stripeBilling creates Embedded Checkout (default) with amber Genesis brand
   assert.equal(missingPkRes.status, 200);
   assert.equal(missingPkRes.body.mode, "hosted_page");
   assert.equal(missingPkRes.body.url, "https://checkout.stripe.com/c/pay/cs_live_123");
+  assert.deepEqual(capturedCheckoutParams.branding_settings.icon, {
+    type: "url",
+    url: "https://genesisrpg.com/images/favicon/android-chrome-512x512.png"
+  });
 
   // 3. Invalid webhook signature rejected with 400
   const badWebhook = await runReq(handleRequest, {
@@ -401,4 +424,114 @@ test("stripeBilling creates Embedded Checkout (default) with amber Genesis brand
   assert.equal(roseSess.isUnlockedSideB, true);
   assert.equal(roseSess.status, "ACTIVE");
   assert.equal(roseSess.currentNodeId, "act2_arboretum_vault");
+});
+
+test("stripeBilling logs structured Stripe error details and sanitizes player-facing checkout/portal errors", async () => {
+  const db = createMockDb();
+  const admin = createMockAdmin(db);
+
+  assert.deepEqual(
+    formatStripeErrorResponse({
+      type: "StripeInvalidRequestError",
+      statusCode: 400,
+      requestId: "req_abc123",
+      message: "You cannot set `icon` when `ui_mode` is `embedded_page`."
+    }),
+    {
+      status: 400,
+      error: "We couldn't start checkout right now. Please try again in a moment. (Ref: req_abc123)"
+    }
+  );
+  assert.deepEqual(
+    formatStripeErrorResponse({
+      type: "StripeInvalidRequestError",
+      requestId: "req_no_status",
+      message: "bad param"
+    }),
+    {
+      status: 400,
+      error: "We couldn't start checkout right now. Please try again in a moment. (Ref: req_no_status)"
+    }
+  );
+  assert.deepEqual(formatStripeErrorResponse(new Error("Internal secret detail")), {
+    status: 500,
+    error: "We hit a temporary error trying to start checkout. Please try again in a moment."
+  });
+
+  const loggedErrors = [];
+  const originalConsoleError = console.error;
+  console.error = (...args) => loggedErrors.push(args);
+  try {
+    const failingStripe = {
+      checkout: {
+        sessions: {
+          async create() {
+            const err = new Error("You cannot set `icon` when `ui_mode` is `embedded_page`.");
+            err.type = "StripeInvalidRequestError";
+            err.code = "parameter_invalid_empty";
+            err.statusCode = 400;
+            err.requestId = "req_test_400";
+            throw err;
+          }
+        }
+      },
+      billingPortal: {
+        sessions: {
+          async create() {
+            throw new Error("Upstream connection reset");
+          }
+        }
+      }
+    };
+
+    const { handleRequest } = createStripeBillingHandlers({
+      admin,
+      stripeFactory: () => failingStripe,
+      env: {
+        STRIPE_SECRET_KEY: "sk_test_mock",
+        STRIPE_PUBLISHABLE_KEY: "pk_test_mock"
+      }
+    });
+
+    const checkoutErrRes = await runReq(handleRequest, {
+      method: "POST",
+      path: "/api/stripe/checkout",
+      token: "user-token",
+      body: { plan: "tape_02", returnOrigin: "https://genesisrpg.com" }
+    });
+    assert.equal(checkoutErrRes.status, 400);
+    assert.equal(
+      checkoutErrRes.body.error,
+      "We couldn't start checkout right now. Please try again in a moment. (Ref: req_test_400)"
+    );
+    assert.equal(checkoutErrRes.body.error.includes("`icon`"), false);
+    assert.equal(checkoutErrRes.body.error.includes("embedded_page"), false);
+    assert.deepEqual(loggedErrors[0], [
+      "Stripe billing error:",
+      {
+        path: "/api/stripe/checkout",
+        type: "StripeInvalidRequestError",
+        code: "parameter_invalid_empty",
+        statusCode: 400,
+        requestId: "req_test_400",
+        message: "You cannot set `icon` when `ui_mode` is `embedded_page`."
+      }
+    ]);
+
+    db.store.set("tapeEntitlements/user-1", { stripeCustomerId: "cus_test_1" });
+    const portalErrRes = await runReq(handleRequest, {
+      method: "POST",
+      path: "/api/stripe/portal",
+      token: "user-token",
+      body: { returnOrigin: "https://genesisrpg.com", tapeSlug: "tape-02" }
+    });
+    assert.equal(portalErrRes.status, 500);
+    assert.equal(
+      portalErrRes.body.error,
+      "We hit a temporary error trying to open the billing portal. Please try again in a moment."
+    );
+    assert.equal(portalErrRes.body.error.includes("Upstream connection reset"), false);
+  } finally {
+    console.error = originalConsoleError;
+  }
 });
