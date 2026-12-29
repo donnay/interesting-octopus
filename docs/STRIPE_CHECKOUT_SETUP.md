@@ -10,6 +10,7 @@
    - If `STRIPE_PUBLISHABLE_KEY` is unset, `stripeBilling` logs a warning and falls back safely to branded Hosted Checkout (`ui_mode: 'hosted_page'`) so live checkout never breaks during rollout.
 
 2. **Match Stripe Dashboard Branding (also styles Billing Portal, invoices, and receipts):**
+   - `stripeBilling` only sends `branding_settings.icon` on `hosted_page` sessions because Stripe rejects `icon` when `ui_mode` is `embedded_page` (#212). Embedded Checkout relies on the Dashboard Branding settings below for icon, Billing Portal, invoice, and receipt parity.
    - Go to **Stripe Dashboard → Settings → Branding**:
      - **Background color:** `#0a0d14`
      - **Accent / Button color:** `#f59e0b` (Genesis amber)

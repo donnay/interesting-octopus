@@ -39,10 +39,32 @@ const GENESIS_BRANDING = {
   }
 };
 
-function buildBrandingSettings() {
+function buildBrandingSettings(uiMode = "hosted_page") {
+  const { icon, logo, ...base } = GENESIS_BRANDING;
+  if (uiMode === "embedded_page") {
+    return base;
+  }
   return {
-    ...GENESIS_BRANDING,
-    icon: { ...GENESIS_BRANDING.icon }
+    ...base,
+    ...(icon ? { icon: { ...icon } } : {}),
+    ...(logo ? { logo: { ...logo } } : {})
+  };
+}
+
+function formatStripeErrorResponse(err, { isPortal = false } = {}) {
+  const type = typeof err?.type === "string" ? err.type : null;
+  const rawStatus = Number(err?.statusCode);
+  const has4xxStatus = Number.isInteger(rawStatus) && rawStatus >= 400 && rawStatus < 500;
+  const isClientError = type === "StripeInvalidRequestError" || has4xxStatus;
+  const status = isClientError ? (has4xxStatus ? rawStatus : 400) : 500;
+  const refId = typeof err?.requestId === "string" && err.requestId.trim() ? err.requestId.trim() : null;
+  const action = isPortal ? "open the billing portal" : "start checkout";
+  const baseMessage = isClientError
+    ? `We couldn't ${action} right now. Please try again in a moment.`
+    : `We hit a temporary error trying to ${action}. Please try again in a moment.`;
+  return {
+    status,
+    error: refId ? `${baseMessage} (Ref: ${refId})` : baseMessage
   };
 }
 
@@ -475,7 +497,7 @@ function createStripeBillingHandlers({
           line_items: [lineItem],
           automatic_tax: { enabled: true },
           allow_promotion_codes: true,
-          branding_settings: buildBrandingSettings(),
+          branding_settings: buildBrandingSettings(uiMode),
           ...(uiMode === "embedded_page"
             ? {
                 redirect_on_completion: "if_required",
@@ -548,8 +570,18 @@ function createStripeBillingHandlers({
 
       res.status(404).json({ error: `Unknown Stripe billing endpoint: ${rawPath}` });
     } catch (err) {
-      console.error("Stripe billing error:", err);
-      res.status(500).json({ error: err?.message || "Stripe billing error." });
+      console.error("Stripe billing error:", {
+        path: rawPath,
+        type: err?.type || null,
+        code: err?.code || null,
+        statusCode: err?.statusCode || null,
+        requestId: err?.requestId || null,
+        message: err?.message || String(err)
+      });
+      const { status, error } = formatStripeErrorResponse(err, {
+        isPortal: rawPath.endsWith("/portal")
+      });
+      res.status(status).json({ error });
     }
   }
 
@@ -559,6 +591,7 @@ function createStripeBillingHandlers({
 module.exports = {
   createStripeBillingHandlers,
   buildBrandingSettings,
+  formatStripeErrorResponse,
   resolveCheckoutUiMode,
   isAllowedReturnOrigin,
   resolvePlanConfig,
