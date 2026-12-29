@@ -1,7 +1,7 @@
 {
   "version": 1,
   "styleEra": "Year 2239 Hard-Sci-Fi Technical Plate (512x512 WebP, #0b1120)",
-  "updatedAt": "2026-12-28T22:27:17.735Z",
+  "updatedAt": "2026-12-29T21:33:12.335Z",
   "totalPhysicalItems": 572,
   "items": [
     {
@@ -6170,10 +6170,10 @@
       "details": "Painkillers. • Form: inject • Doses: 22",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-9-11-e-dorphs.webp"
     },
     {
       "order": 364,
@@ -6187,10 +6187,10 @@
       "details": "Clots blood and sterilizes. • Form: spray • Doses: 20",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-9-12-endbleed.webp"
     },
     {
       "order": 365,
@@ -6204,10 +6204,10 @@
       "details": "Enhances sight, kills touch and hearing. • Form: drop • Doses: 1",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-9-13-farsee.webp"
     },
     {
       "order": 366,
@@ -6221,10 +6221,10 @@
       "details": "Increases the natural production of blood. • Form: inject • Doses: 13",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-9-14-hhb.webp"
     },
     {
       "order": 367,
@@ -6238,10 +6238,10 @@
       "details": "Speeds up metabolism to heal quickly. Ages. • Form: inject • Doses: 10",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-9-15-hypermetabolin.webp"
     },
     {
       "order": 368,
@@ -6255,10 +6255,10 @@
       "details": "Gives immunity to 1 disease. • Form: inject • Doses: 1",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-9-16-innoculagen.webp"
     },
     {
       "order": 369,
@@ -6272,10 +6272,10 @@
       "details": "Holds and mends endo-bone. • Form: inject • Doses: 14",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-9-17-instacast.webp"
     },
     {
       "order": 370,
@@ -6289,10 +6289,10 @@
       "details": "Insta-exocast. • Form: paste • Doses: 10",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-9-18-kirib-anzz.webp"
     },
     {
       "order": 371,
@@ -6306,10 +6306,10 @@
       "details": "Enhances Intellect (+10). • Form: pill • Doses: 1",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-9-19-mindscape.webp"
     },
     {
       "order": 372,
@@ -6323,10 +6323,10 @@
       "details": "Various drugs to lessen radiation damage. • Form: inject • Doses: 1",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-9-2-antirad-treatments.webp"
     },
     {
       "order": 373,
@@ -6340,10 +6340,10 @@
       "details": "Saturates blood with O2 and N2. • Form: stick • Doses: 11",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-9-20-nitrox-plus.webp"
     },
     {
       "order": 374,
@@ -6357,10 +6357,10 @@
       "details": "Gives complete viral resistance. • Form: inject • Doses: 1",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-9-21-pan-immunogen.webp"
     },
     {
       "order": 375,
@@ -6374,10 +6374,10 @@
       "details": "Enhances Perception (+25). • Form: oil • Doses: 3",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-9-22-perk.webp"
     },
     {
       "order": 376,
@@ -6391,10 +6391,10 @@
       "details": "Burn relief. • Form: gel • Doses: 30",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-9-23-promethel-gel.webp"
     },
     {
       "order": 377,
@@ -6408,10 +6408,10 @@
       "details": "Stimulate pleasure centre. Non-addictive. • Form: any • Doses: 16",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-9-24-recreational-drugs-standard.webp"
     },
     {
       "order": 378,
@@ -6425,10 +6425,10 @@
       "details": "Other, more powerful, addictive forms. • Form: any • Doses: 8",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-9-25-recreational-drugs-addictive.webp"
     },
     {
       "order": 379,
@@ -6442,10 +6442,10 @@
       "details": "Wakes the sleeping or stunned. • Form: inhale • Doses: 33",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-9-26-smelling-salt.webp"
     },
     {
       "order": 380,
@@ -6459,10 +6459,10 @@
       "details": "Skin sealant. • Form: spray • Doses: 22",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-9-27-spray-skin.webp"
     },
     {
       "order": 381,
@@ -6476,10 +6476,10 @@
       "details": "Protect skin against harmful UV light. • Form: oil • Doses: 30",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-9-28-sunoil.webp"
     },
     {
       "order": 382,
@@ -6493,10 +6493,10 @@
       "details": "Regenerative Growth Factor. • Form: inject • Doses: 1",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-9-29-thenelin-rgf.webp"
     },
     {
       "order": 383,
