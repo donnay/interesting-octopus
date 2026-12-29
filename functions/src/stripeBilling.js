@@ -73,7 +73,10 @@ function resolveCheckoutUiMode(env = process.env) {
   if (raw === "hosted_page" || raw === "hosted") {
     return "hosted_page";
   }
-  return "embedded_page";
+  if (raw === "embedded_page" || raw === "embedded") {
+    return "embedded_page";
+  }
+  return "custom";
 }
 
 function resolveTapeSlug(rawSlug, rawTapeId) {
@@ -461,7 +464,7 @@ function createStripeBillingHandlers({
 
         let uiMode = resolveCheckoutUiMode(env);
         const publishableKey = String(env.STRIPE_PUBLISHABLE_KEY || "").trim();
-        if (uiMode === "embedded_page" && !publishableKey) {
+        if ((uiMode === "custom" || uiMode === "embedded_page") && !publishableKey) {
           console.warn(
             "STRIPE_PUBLISHABLE_KEY is not configured; falling back to branded hosted_page Stripe Checkout."
           );
@@ -497,20 +500,24 @@ function createStripeBillingHandlers({
           line_items: [lineItem],
           automatic_tax: { enabled: true },
           allow_promotion_codes: true,
-          branding_settings: buildBrandingSettings(uiMode),
-          ...(uiMode === "embedded_page"
+          ...(uiMode !== "custom" ? { branding_settings: buildBrandingSettings(uiMode) } : {}),
+          ...(uiMode === "custom"
             ? {
-                redirect_on_completion: "if_required",
                 return_url: returnUrl
               }
-            : {
-                success_url: isPlansReturn
-                  ? returnUrl
-                  : `${returnOrigin}/tapes/${tapeSlug}${sessionQuery}checkout=success`,
-                cancel_url: isPlansReturn
-                  ? `${returnOrigin}/tapes/plans?checkout=cancelled`
-                  : `${returnOrigin}/tapes/${tapeSlug}/unlock${sessionQuery}checkout=cancelled`
-              }),
+            : uiMode === "embedded_page"
+              ? {
+                  redirect_on_completion: "if_required",
+                  return_url: returnUrl
+                }
+              : {
+                  success_url: isPlansReturn
+                    ? returnUrl
+                    : `${returnOrigin}/tapes/${tapeSlug}${sessionQuery}checkout=success`,
+                  cancel_url: isPlansReturn
+                    ? `${returnOrigin}/tapes/plans?checkout=cancelled`
+                    : `${returnOrigin}/tapes/${tapeSlug}/unlock${sessionQuery}checkout=cancelled`
+                }),
           metadata: {
             uid,
             sessionId,
@@ -529,11 +536,11 @@ function createStripeBillingHandlers({
 
         const checkoutSession = await stripe.checkout.sessions.create(checkoutParams);
         await recordFunnelMetrics({ db, checkoutStartsDelta: 1 }).catch(() => {});
-        if (uiMode === "embedded_page") {
+        if (uiMode === "custom" || uiMode === "embedded_page") {
           res.status(200).json({
             clientSecret: checkoutSession.client_secret,
             checkoutSessionId: checkoutSession.id,
-            mode: "embedded_page",
+            mode: uiMode,
             publishableKey
           });
         } else {

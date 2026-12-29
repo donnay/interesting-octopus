@@ -446,6 +446,7 @@ export default function SideFlipUnlockPage({
           plan,
           clientSecret: data.clientSecret,
           publishableKey: data.publishableKey,
+          mode: data.mode || 'custom',
           checkoutSessionId: data.checkoutSessionId || ''
         });
         setUnlockingPlan('');
@@ -845,6 +846,7 @@ export default function SideFlipUnlockPage({
               <EmbeddedCheckoutPanel
                 publishableKey={activeCheckout.publishableKey}
                 clientSecret={activeCheckout.clientSecret}
+                mode={activeCheckout.mode}
                 planLabel={PLAN_LABELS[activeCheckout.plan] || ''}
                 onComplete={handleCheckoutComplete}
                 onChangePlan={handleChangePlan}

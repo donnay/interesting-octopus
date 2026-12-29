@@ -108,7 +108,7 @@ test("stripeBilling creates Embedded Checkout (default) with amber Genesis brand
       sessions: {
         async create(params) {
           capturedCheckoutParams = params;
-          if (params.ui_mode === "embedded_page") {
+          if (params.ui_mode === "custom" || params.ui_mode === "embedded_page") {
             return {
               id: "cs_emb_123",
               client_secret: "cs_emb_123_secret_abc",
@@ -169,7 +169,8 @@ test("stripeBilling creates Embedded Checkout (default) with amber Genesis brand
   });
   assert.equal("icon" in buildBrandingSettings("embedded_page"), false);
   assert.equal("logo" in buildBrandingSettings("embedded_page"), false);
-  assert.equal(resolveCheckoutUiMode({}), "embedded_page");
+  assert.equal(resolveCheckoutUiMode({}), "custom");
+  assert.equal(resolveCheckoutUiMode({ STRIPE_CHECKOUT_UI_MODE: "embedded_page" }), "embedded_page");
   assert.equal(resolveCheckoutUiMode({ STRIPE_CHECKOUT_UI_MODE: "hosted_page" }), "hosted_page");
 
   // 1. Anonymous user rejected from checkout
@@ -181,7 +182,7 @@ test("stripeBilling creates Embedded Checkout (default) with amber Genesis brand
   });
   assert.equal(anonRes.status, 403);
 
-  // 2. Registered user creates Embedded Stripe Checkout session (default)
+  // 2. Registered user creates Custom Dark-Mode Stripe Checkout session (default)
   const checkoutRes = await runReq(handleRequest, {
     method: "POST",
     path: "/api/stripe/checkout",
@@ -189,23 +190,17 @@ test("stripeBilling creates Embedded Checkout (default) with amber Genesis brand
     body: { plan: "tape_01", sessionId: "sess-abc", returnOrigin: "https://genesisrpg.com" }
   });
   assert.equal(checkoutRes.status, 200);
-  assert.equal(checkoutRes.body.mode, "embedded_page");
+  assert.equal(checkoutRes.body.mode, "custom");
   assert.equal(checkoutRes.body.clientSecret, "cs_emb_123_secret_abc");
   assert.equal(checkoutRes.body.publishableKey, "pk_live_mock");
   assert.equal(checkoutRes.body.checkoutSessionId, "cs_emb_123");
   assert.equal(checkoutRes.body.url, undefined);
-  assert.equal(capturedCheckoutParams.ui_mode, "embedded_page");
-  assert.equal(capturedCheckoutParams.redirect_on_completion, "if_required");
+  assert.equal(capturedCheckoutParams.ui_mode, "custom");
+  assert.equal(capturedCheckoutParams.redirect_on_completion, undefined);
+  assert.equal(capturedCheckoutParams.branding_settings, undefined);
   assert.equal(capturedCheckoutParams.automatic_tax.enabled, true);
   assert.equal(capturedCheckoutParams.allow_promotion_codes, true);
   assert.equal(capturedCheckoutParams.line_items[0].price, "price_tape01");
-  assert.equal(capturedCheckoutParams.branding_settings.background_color, "#0a0d14");
-  assert.equal(capturedCheckoutParams.branding_settings.button_color, "#f59e0b");
-  assert.equal(capturedCheckoutParams.branding_settings.border_style, "rounded");
-  assert.equal(capturedCheckoutParams.branding_settings.font_family, "chakra_petch");
-  assert.equal(capturedCheckoutParams.branding_settings.display_name, "Genesis RPG — theEngine");
-  assert.equal(capturedCheckoutParams.branding_settings.icon, undefined);
-  assert.equal(capturedCheckoutParams.branding_settings.logo, undefined);
   assert.equal(capturedCheckoutParams.success_url, undefined);
   assert.equal(capturedCheckoutParams.cancel_url, undefined);
   assert.equal(
