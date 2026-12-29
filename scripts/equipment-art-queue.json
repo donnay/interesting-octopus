@@ -1,7 +1,7 @@
 {
   "version": 1,
   "styleEra": "Year 2239 Hard-Sci-Fi Technical Plate (512x512 WebP, #0b1120)",
-  "updatedAt": "2026-12-29T21:47:52.933Z",
+  "updatedAt": "2026-12-29T21:52:37.194Z",
   "totalPhysicalItems": 572,
   "items": [
     {
@@ -7020,10 +7020,10 @@
       "details": "Holds: bolts or arrows • Volume / Amount: 20 draws",
       "massDisplay": ".1 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-4-28-quiver.webp"
     },
     {
       "order": 414,
@@ -7037,10 +7037,10 @@
       "details": "Holds: material goods • Volume / Amount: 15 l / 7 kg",
       "massDisplay": ".1 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-4-29-sack-normal.webp"
     },
     {
       "order": 415,
@@ -7054,10 +7054,10 @@
       "details": "Holds: material goods • Volume / Amount: 10 kl / 100 kg",
       "massDisplay": "7 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-4-3-amc-large.webp"
     },
     {
       "order": 416,
@@ -7071,10 +7071,10 @@
       "details": "Holds: material goods • Volume / Amount: 30 l / 13 kg",
       "massDisplay": ".2 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-4-30-sack-large.webp"
     },
     {
       "order": 417,
@@ -7088,10 +7088,10 @@
       "details": "Holds: bladed weaponry • Volume / Amount: 1 blade",
       "massDisplay": ".2 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-4-31-sheath.webp"
     },
     {
       "order": 418,
@@ -7105,10 +7105,10 @@
       "details": "Holds: hydrogen fuel • Volume / Amount: 42 kg",
       "massDisplay": "8 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-4-32-vehicle-fuel-cell.webp"
     },
     {
       "order": 419,
@@ -7122,10 +7122,10 @@
       "details": "Holds: various liquids • Volume / Amount: 8.5 l / 8.5 kg",
       "massDisplay": "1.5 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-4-33-waterpac-regular.webp"
     },
     {
       "order": 420,
@@ -7139,10 +7139,10 @@
       "details": "Holds: various liquids • Volume / Amount: 8.5 l / 8.5 kg",
       "massDisplay": ".5 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-4-34-waterpac-bio.webp"
     },
     {
       "order": 421,
@@ -7156,10 +7156,10 @@
       "details": "Holds: material goods • Volume / Amount: 3 l / 5 kg",
       "massDisplay": ".1 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-4-4-asspac.webp"
     },
     {
       "order": 422,
@@ -7173,10 +7173,10 @@
       "details": "Holds: material goods • Volume / Amount: 10 l / 20 kg",
       "massDisplay": "1 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-4-5-backpack-normal.webp"
     },
     {
       "order": 423,
