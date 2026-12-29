@@ -1,7 +1,7 @@
 {
   "version": 1,
   "styleEra": "Year 2239 Hard-Sci-Fi Technical Plate (512x512 WebP, #0b1120)",
-  "updatedAt": "2026-12-29T22:37:42.678Z",
+  "updatedAt": "2026-12-29T22:39:42.792Z",
   "totalPhysicalItems": 572,
   "items": [
     {
@@ -9400,10 +9400,10 @@
       "details": "Pet. Sharp hearing. • Meals: C½",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-15-2-cat.webp"
     },
     {
       "order": 554,
@@ -9417,10 +9417,10 @@
       "details": "Pet and security. Acute sense of smell. • Meals: C1",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-15-3-dog.webp"
     },
     {
       "order": 555,
@@ -9434,10 +9434,10 @@
       "details": "Bipedal riding and work reptile. • Meals: O6 • Capacity: 100 kg",
       "massDisplay": "—",
       "loreHint": "Light bipedal creatures a dowser stands 2.5 meters tall and the saddle is 1.5 m off the ground. They have hair, essentially wool, and they are usually shaved. Their wool coat can protect them in cool environments but they prefer the desert.",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-15-4-dowser.webp"
     },
     {
       "order": 556,
@@ -9451,10 +9451,10 @@
       "details": "Common livestock. • Meals: H2 • Capacity: 20 kg",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-15-5-goat.webp"
     },
     {
       "order": 557,
@@ -9468,10 +9468,10 @@
       "details": "Molelike pet and tracker. Heat sensitive. • Meals: O2",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-15-6-grubb.webp"
     },
     {
       "order": 558,
@@ -9485,10 +9485,10 @@
       "details": "Riding and work animal. • Meals: H8 • Capacity: 175 kg",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-15-7-horse.webp"
     },
     {
       "order": 559,
@@ -9502,10 +9502,10 @@
       "details": "Common work animal for rugged regions. • Meals: H5 • Capacity: 135 kg",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-15-8-mule-donkey.webp"
     },
     {
       "order": 560,
@@ -9519,10 +9519,10 @@
       "details": "Large riding animal for cold climates. • Meals: C7 • Capacity: 225 kg",
       "massDisplay": "—",
       "loreHint": "A large horse-like beast of burden standing 2 meters tall at the shoulders that walks on four legs. A nauge is covered in long shaggy hair, making it excellent for cool and cold environments. Capable of carrying up to 1 tonne for 4 hours at a stretch they are ",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-15-9-nuage.webp"
     },
     {
       "order": 561,
@@ -9536,10 +9536,10 @@
       "details": "Local prices will vary. • Amount: 1 l",
       "massDisplay": ".9 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-3-1-alcohol.webp"
     },
     {
       "order": 562,
@@ -9553,10 +9553,10 @@
       "details": "Each pill has the nutritional value of a fair sized meal. • Amount: 50 pills",
       "massDisplay": ".1 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-3-10-ration-pills.webp"
     },
     {
       "order": 563,
@@ -9570,10 +9570,10 @@
       "details": "A supplement of vitamins, salts and minerals. • Amount: 100 pills",
       "massDisplay": ".1 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-3-11-vitamin-tablets.webp"
     },
     {
       "order": 564,
@@ -9587,10 +9587,10 @@
       "details": "On worlds where water is rare, it is occasionally charged. • Amount: 1 l",
       "massDisplay": "1 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-3-12-water.webp"
     },
     {
       "order": 565,
@@ -9604,10 +9604,10 @@
       "details": "Juice, pop, milk, coffee, tea, etc. • Amount: 1 l",
       "massDisplay": "1 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-3-2-beverage.webp"
     },
     {
       "order": 566,
@@ -9621,10 +9621,10 @@
       "details": "Prices will vary as to size of dish, quality, and availability of ingredients. • Amount: 1 serving",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-3-3-meal-carnivore.webp"
     },
     {
       "order": 567,
@@ -9638,10 +9638,10 @@
       "details": "Prices will vary as to size of dish, quality, and availability of ingredients. • Amount: 1 serving",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-3-4-meal-herbivore.webp"
     },
     {
       "order": 568,
@@ -9655,10 +9655,10 @@
       "details": "Prices will vary as to size of dish, quality, and availability of ingredients. • Amount: 1 serving",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-3-5-meal-omnivore.webp"
     },
     {
       "order": 569,
@@ -9672,10 +9672,10 @@
       "details": "A thick energy giving syrup. • Amount: 1 l",
       "massDisplay": "1.3 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-3-6-nutrijuice.webp"
     },
     {
       "order": 570,
@@ -9689,10 +9689,10 @@
       "details": "About 1 week of well preserved food goods. Spoilage chance 1% per year. • Amount: 20 meals",
       "massDisplay": "4 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-3-7-preserves-carnivore.webp"
     },
     {
       "order": 571,
@@ -9706,10 +9706,10 @@
       "details": "About 1 week of well preserved food goods. Spoilage chance 1% per year. • Amount: 20 meals",
       "massDisplay": "6 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-3-8-preserves-herbivore.webp"
     },
     {
       "order": 572,
@@ -9723,10 +9723,10 @@
       "details": "About 1 week of well preserved food goods. Spoilage chance 1% per year. • Amount: 20 meals",
       "massDisplay": "5 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-3-9-preserves-omnivore.webp"
     }
   ]
 }
