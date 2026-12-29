@@ -1,7 +1,7 @@
 {
   "version": 1,
   "styleEra": "Year 2239 Hard-Sci-Fi Technical Plate (512x512 WebP, #0b1120)",
-  "updatedAt": "2026-12-29T21:52:37.194Z",
+  "updatedAt": "2026-12-29T21:56:03.304Z",
   "totalPhysicalItems": 572,
   "items": [
     {
@@ -7190,10 +7190,10 @@
       "details": "Holds: material goods • Volume / Amount: 20 l / 30 kg",
       "massDisplay": "1.5 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-4-6-backpack-large.webp"
     },
     {
       "order": 424,
@@ -7207,10 +7207,10 @@
       "details": "Holds: grenades, clips • Volume / Amount: 10 grenades",
       "massDisplay": ".1 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-4-7-bandolier.webp"
     },
     {
       "order": 425,
@@ -7224,10 +7224,10 @@
       "details": "Holds: material goods • Volume / Amount: 7 l / 10 kg",
       "massDisplay": "2.5 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-4-8-case-attache.webp"
     },
     {
       "order": 426,
@@ -7241,10 +7241,10 @@
       "details": "Holds: clothing • Volume / Amount: 15 l / 25 kg",
       "massDisplay": "2 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-4-9-case-clothes.webp"
     },
     {
       "order": 427,
@@ -7258,10 +7258,10 @@
       "details": "1 vial of various super-bases.",
       "massDisplay": ".1 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-5-1-acid-neutralizer.webp"
     },
     {
       "order": 428,
@@ -7275,10 +7275,10 @@
       "details": "...for use in starships.",
       "massDisplay": "500 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-5-10-batt-macro.webp"
     },
     {
       "order": 429,
@@ -7292,10 +7292,10 @@
       "details": "See infrared or heat.",
       "massDisplay": ".3 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-5-100-visor-ir.webp"
     },
     {
       "order": 430,
@@ -7309,10 +7309,10 @@
       "details": "See ultraviolet, X-ray and higher. Radioactives.",
       "massDisplay": ".4 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-5-101-visor-high-energy.webp"
     },
     {
       "order": 431,
@@ -7326,10 +7326,10 @@
       "details": "Low energy waves. Allow one to see force items.",
       "massDisplay": ".5 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-5-102-visor-radio.webp"
     },
     {
       "order": 432,
@@ -7343,10 +7343,10 @@
       "details": "Magnifies objects less than .1 m away up to 1000x.",
       "massDisplay": ".3 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-5-103-visor-microscopic.webp"
     },
     {
       "order": 433,
