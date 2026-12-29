@@ -1,7 +1,7 @@
 {
   "version": 1,
   "styleEra": "Year 2239 Hard-Sci-Fi Technical Plate (512x512 WebP, #0b1120)",
-  "updatedAt": "2026-12-29T22:30:08.491Z",
+  "updatedAt": "2026-12-29T22:32:48.725Z",
   "totalPhysicalItems": 572,
   "items": [
     {
@@ -8380,10 +8380,10 @@
       "details": "A small finger laser for igniting combustibles.",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-5-62-photomatch-lighter.webp"
     },
     {
       "order": 494,
@@ -8397,10 +8397,10 @@
       "details": "Will allow a batt devise to draw directly from a power source.",
       "massDisplay": ".3 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-5-63-power-adaptor.webp"
     },
     {
       "order": 495,
@@ -8414,10 +8414,10 @@
       "details": "A small hydrogen burning electric engine.",
       "massDisplay": "25 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-5-64-power-generator-hydroburner.webp"
     },
     {
       "order": 496,
@@ -8431,10 +8431,10 @@
       "details": "A desktop electric fusion plant.",
       "massDisplay": "40 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-5-65-power-generator-micro-fusion.webp"
     },
     {
       "order": 497,
@@ -8448,10 +8448,10 @@
       "details": "A 10 m² flexible, photovoltaic mat.",
       "massDisplay": "10 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-5-66-power-generator-solar-array.webp"
     },
     {
       "order": 498,
@@ -8465,10 +8465,10 @@
       "details": "5 m of high tech electric fence.",
       "massDisplay": "6 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-5-67-powergrid.webp"
     },
     {
       "order": 499,
@@ -8482,10 +8482,10 @@
       "details": "Aids breathing in high pressure atmospheres.",
       "massDisplay": "1 kg",
       "loreHint": "Designed to cut the inhaled pressure and help the wearer to breath in pressures up to 5 atmospheres. With additions of supplementary air tanks to increase atmosphere contents to necessary partial pressures, it can allow normal breathing.",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-5-68-reducer-mask.webp"
     },
     {
       "order": 500,
@@ -8499,10 +8499,10 @@
       "details": "Aids breathing in low pressure atmospheres.",
       "massDisplay": "1 kg",
       "loreHint": "Essentially a self-contained breathing device, that can assist or assume all normal function.",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-5-69-respirator.webp"
     },
     {
       "order": 501,
@@ -8516,10 +8516,10 @@
       "details": "...for use in larger equipment and weapons.",
       "massDisplay": "1 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-5-7-batt-size-b.webp"
     },
     {
       "order": 502,
@@ -8533,10 +8533,10 @@
       "details": "10 m of fabric weave.",
       "massDisplay": "5 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-5-70-rope-normal.webp"
     },
     {
       "order": 503,
@@ -8550,10 +8550,10 @@
       "details": "10 m of bound multi spline",
       "massDisplay": ".3 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-5-71-rope-superior.webp"
     },
     {
       "order": 504,
@@ -8567,10 +8567,10 @@
       "details": "A biostring C4 liquid dispenser.",
       "massDisplay": "5 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-5-72-rope-synth.webp"
     },
     {
       "order": 505,
@@ -8584,10 +8584,10 @@
       "details": "Allow tight-beam communication with orbit.",
       "massDisplay": "3 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-5-73-satellite-uplink.webp"
     },
     {
       "order": 506,
@@ -8601,10 +8601,10 @@
       "details": "All have active and passive modes, and",
       "massDisplay": ".7 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-5-74-sensor-hand.webp"
     },
     {
       "order": 507,
@@ -8618,10 +8618,10 @@
       "details": "are sensitive to specific stimuli --",
       "massDisplay": "5 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-5-75-sensor-box.webp"
     },
     {
       "order": 508,
@@ -8635,10 +8635,10 @@
       "details": "heat, radiation, etc. Price is per stimuli.",
       "massDisplay": "1.4 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-5-76-sensor-pad-point.webp"
     },
     {
       "order": 509,
@@ -8652,10 +8652,10 @@
       "details": "Hides 2 cubic m from active sensors.",
       "massDisplay": "2 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-5-77-sensor-blanket.webp"
     },
     {
       "order": 510,
@@ -8669,10 +8669,10 @@
       "details": "An external body frame to enhance strength.",
       "massDisplay": "13 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-5-78-servoskeliton.webp"
     },
     {
       "order": 511,
@@ -8686,10 +8686,10 @@
       "details": "A multi-coloured gas signaling device.",
       "massDisplay": ".2 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-5-79-smoke-grenade.webp"
     },
     {
       "order": 512,
@@ -8703,10 +8703,10 @@
       "details": "...for use in most vehicles.",
       "massDisplay": "10 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-5-8-batt-size-c.webp"
     },
     {
       "order": 513,
