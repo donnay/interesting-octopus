@@ -1,7 +1,7 @@
 {
   "version": 1,
   "styleEra": "Year 2239 Hard-Sci-Fi Technical Plate (512x512 WebP, #0b1120)",
-  "updatedAt": "2026-12-29T21:37:59.192Z",
+  "updatedAt": "2026-12-29T21:41:42.178Z",
   "totalPhysicalItems": 572,
   "items": [
     {
@@ -6680,10 +6680,10 @@
       "details": "Holds: material goods • Volume / Amount: 250 l / 50 kg",
       "massDisplay": "3 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-4-1-amc-small.webp"
     },
     {
       "order": 394,
@@ -6697,10 +6697,10 @@
       "details": "Holds: electronic goods • Volume / Amount: 10 l / 10 kg",
       "massDisplay": "2.5 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-4-10-case-electronics.webp"
     },
     {
       "order": 395,
@@ -6714,10 +6714,10 @@
       "details": "Holds: temp. sensitive goods • Volume / Amount: 10 l / 15 kg",
       "massDisplay": "3 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-4-11-coolers.webp"
     },
     {
       "order": 396,
@@ -6731,10 +6731,10 @@
       "details": "Holds: material goods • Volume / Amount: 20 l / 45 kg",
       "massDisplay": ".5 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-4-12-duffle-bag.webp"
     },
     {
       "order": 397,
@@ -6748,10 +6748,10 @@
       "details": "Holds: pressurized gases • Volume / Amount: 12 hours",
       "massDisplay": "full 5 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-4-13-gaspac.webp"
     },
     {
       "order": 398,
@@ -6765,10 +6765,10 @@
       "details": "Holds: pistol weaponry • Volume / Amount: 1 pistol",
       "massDisplay": ".1 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-4-14-holster-pistol.webp"
     },
     {
       "order": 399,
@@ -6782,10 +6782,10 @@
       "details": "Holds: rifle weaponry • Volume / Amount: 1 rifle",
       "massDisplay": ".3 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-4-15-holster-rifle.webp"
     },
     {
       "order": 400,
@@ -6799,10 +6799,10 @@
       "details": "Holds: weaponry • Volume / Amount: 1 weapon",
       "massDisplay": "+ .1 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-4-16-holster-jump-version.webp"
     },
     {
       "order": 401,
@@ -6816,10 +6816,10 @@
       "details": "Holds: rounds • Volume / Amount: varies",
       "massDisplay": "full .3 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-4-17-magazines-pistol.webp"
     },
     {
       "order": 402,
@@ -6833,10 +6833,10 @@
       "details": "Holds: rounds • Volume / Amount: varies",
       "massDisplay": "full .5 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-4-18-magazines-rifle.webp"
     },
     {
       "order": 403,
