@@ -1,6 +1,16 @@
 {
   "lastUpdated": "2026-12-29",
-  "inProgress": [],
+  "inProgress": [
+    {
+      "issueId": 202,
+      "title": "Public GM Adventure Studio & Community Contributions",
+      "status": "Coming Soon",
+      "category": "Adventures & Tools",
+      "summary": "Opening the unified 3-format Adventure & Digital Tape Studio to all registered GMs with BYOK AI drafting, review workflows, and one-click GitLab Merge Request contributions.",
+      "issueUrl": "https://gitlab.com/theengine-public/interesting-octopus/-/work_items/202",
+      "targetUrl": "/machina/adventure"
+    }
+  ],
   "posts": [
     {
       "id": "2026-12-29-equipment-illustrations-compendium",

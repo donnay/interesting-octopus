@@ -13,17 +13,15 @@ hideCanonPrintBar: true
   </p>
 
   <nav class="updates-jump-pills" aria-label="Jump to updates section">
-    {% if featureUpdates.inProgress and featureUpdates.inProgress.length %}
     <a href="#coming-soon" class="updates-pill">Coming Soon ({{ featureUpdates.inProgress.length }})</a>
-    {% endif %}
     <a href="#whats-new" class="updates-pill">What's New ({{ featureUpdates.posts.length }})</a>
     <a href="#machina-guides" class="updates-pill">Caudex Machina Tool Guides ({{ featureUpdates.toolGuides.length }})</a>
   </nav>
 
-  {% if featureUpdates.inProgress and featureUpdates.inProgress.length %}
   <section id="coming-soon" class="updates-section">
     <h2>Coming Soon &amp; In Development</h2>
     <p>Active work items currently tracked in our <a href="https://gitlab.com/theengine-public/interesting-octopus/-/issues" target="_blank" rel="noopener">GitLab issue tracker</a>.</p>
+    {% if featureUpdates.inProgress and featureUpdates.inProgress.length %}
     <div class="updates-grid">
       {% for item in featureUpdates.inProgress %}
       <article class="updates-card updates-card--roadmap">
@@ -44,10 +42,12 @@ hideCanonPrintBar: true
       </article>
       {% endfor %}
     </div>
+    {% else %}
+    <p class="updates-meta-note">All tracked roadmap milestones have recently shipped — check back soon for the next wave.</p>
+    {% endif %}
   </section>
 
   <hr>
-  {% endif %}
 
   <section id="whats-new" class="updates-section">
     <h2>What's New (Shipped to Production)</h2>
