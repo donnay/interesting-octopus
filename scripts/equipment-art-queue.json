@@ -1,7 +1,7 @@
 {
   "version": 1,
   "styleEra": "Year 2239 Hard-Sci-Fi Technical Plate (512x512 WebP, #0b1120)",
-  "updatedAt": "2026-12-29T21:33:12.335Z",
+  "updatedAt": "2026-12-29T21:37:59.192Z",
   "totalPhysicalItems": 572,
   "items": [
     {
@@ -6510,10 +6510,10 @@
       "details": "Antibiotic. • Form: inject • Doses: 12",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-9-3-bioxin.webp"
     },
     {
       "order": 384,
@@ -6527,10 +6527,10 @@
       "details": "Changes one's perception of temperature. • Form: inject • Doses: 12",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-9-30-thermasol.webp"
     },
     {
       "order": 385,
@@ -6544,10 +6544,10 @@
       "details": "Truth serum. • Form: pill • Doses: 1",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-9-31-truth.webp"
     },
     {
       "order": 386,
@@ -6561,10 +6561,10 @@
       "details": "Enhances hearing, kills sight. • Form: drink • Doses: 2",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-9-32-xarotin-broth.webp"
     },
     {
       "order": 387,
@@ -6578,10 +6578,10 @@
       "details": "Insect (and Aracnian) repellant. • Form: stick • Doses: 31",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-9-4-bug-off.webp"
     },
     {
       "order": 388,
@@ -6595,10 +6595,10 @@
       "details": "90% anti-agathic. Addictive. • Form: inject • Doses: 1",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-9-5-cronozine-r.webp"
     },
     {
       "order": 389,
@@ -6612,10 +6612,10 @@
       "details": "Frostbite aid. • Form: gel • Doses: 30",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-9-6-cryogel.webp"
     },
     {
       "order": 390,
@@ -6629,10 +6629,10 @@
       "details": "Enhances Constitution (+15). • Form: pill • Doses: 1",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-9-7-dash-7.webp"
     },
     {
       "order": 391,
@@ -6646,10 +6646,10 @@
       "details": "Preserves dead. • Form: inject • Doses: 2",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-9-8-delsurathol-12.webp"
     },
     {
       "order": 392,
@@ -6663,10 +6663,10 @@
       "details": "Enhances smell, kills taste. • Form: inhale • Doses: 3",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-9-9-de-jubin-pollen.webp"
     },
     {
       "order": 393,
