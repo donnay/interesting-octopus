@@ -73,10 +73,10 @@ function resolveCheckoutUiMode(env = process.env) {
   if (raw === "hosted_page" || raw === "hosted") {
     return "hosted_page";
   }
-  if (raw === "embedded_page" || raw === "embedded") {
-    return "embedded_page";
+  if (raw === "custom") {
+    return "custom";
   }
-  return "custom";
+  return "embedded_page";
 }
 
 function resolveTapeSlug(rawSlug, rawTapeId) {
