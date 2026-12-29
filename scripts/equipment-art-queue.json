@@ -1,7 +1,7 @@
 {
   "version": 1,
   "styleEra": "Year 2239 Hard-Sci-Fi Technical Plate (512x512 WebP, #0b1120)",
-  "updatedAt": "2026-12-29T22:35:07.655Z",
+  "updatedAt": "2026-12-29T22:37:42.678Z",
   "totalPhysicalItems": 572,
   "items": [
     {
@@ -9060,10 +9060,10 @@
       "details": "For seeing in dim visible light.",
       "massDisplay": ".2 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-5-99-visor-night.webp"
     },
     {
       "order": 534,
@@ -9077,10 +9077,10 @@
       "details": "Spaces: 4",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-14-1-apartment-small.webp"
     },
     {
       "order": 535,
@@ -9094,10 +9094,10 @@
       "details": "Spaces: 4",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-14-10-hotel-room-adequate.webp"
     },
     {
       "order": 536,
@@ -9111,10 +9111,10 @@
       "details": "Spaces: 6",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-14-11-hotel-room-luxury.webp"
     },
     {
       "order": 537,
@@ -9128,10 +9128,10 @@
       "details": "Spaces: 14",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-14-12-lunarian-bubble-small.webp"
     },
     {
       "order": 538,
@@ -9145,10 +9145,10 @@
       "details": "Spaces: 28",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-14-13-lunarian-bubble-large.webp"
     },
     {
       "order": 539,
@@ -9162,10 +9162,10 @@
       "details": "Spaces: 8",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-14-14-tunnel-complex-chamber-small.webp"
     },
     {
       "order": 540,
@@ -9179,10 +9179,10 @@
       "details": "Spaces: 12",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-14-15-tunnel-complex-chamber-large.webp"
     },
     {
       "order": 541,
@@ -9196,10 +9196,10 @@
       "details": "Spaces: 8",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-14-2-apartment-large.webp"
     },
     {
       "order": 542,
@@ -9213,10 +9213,10 @@
       "details": "Spaces: 2",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-14-3-colony-housing.webp"
     },
     {
       "order": 543,
@@ -9230,10 +9230,10 @@
       "details": "Spaces: .045",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-14-4-cubicle.webp"
     },
     {
       "order": 544,
@@ -9247,10 +9247,10 @@
       "details": "Spaces: 12",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-14-5-dwelling-small.webp"
     },
     {
       "order": 545,
@@ -9264,10 +9264,10 @@
       "details": "Spaces: 16",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-14-6-dwelling-large.webp"
     },
     {
       "order": 546,
@@ -9281,10 +9281,10 @@
       "details": "",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-14-7-foundation-nightcentre.webp"
     },
     {
       "order": 547,
@@ -9298,10 +9298,10 @@
       "details": "",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-14-8-hostel-common-room.webp"
     },
     {
       "order": 548,
@@ -9315,10 +9315,10 @@
       "details": "Spaces: 2",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-14-9-hotel-room-poor.webp"
     },
     {
       "order": 549,
@@ -9332,10 +9332,10 @@
       "details": "Work animal for rugged and arid regions. • Meals: H6 • Capacity: 200 kg",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-15-1-camel-llama.webp"
     },
     {
       "order": 550,
@@ -9349,10 +9349,10 @@
       "details": "All purpose work animal. • Meals: H10 • Capacity: 305 kg",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-15-10-oxen.webp"
     },
     {
       "order": 551,
@@ -9366,10 +9366,10 @@
       "details": "A flying work animal for low G worlds. • Meals: H9 • Capacity: 85 kg",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-15-11-penpine.webp"
     },
     {
       "order": 552,
@@ -9383,10 +9383,10 @@
       "details": "An extremely fast, monkey-like pet lizard. • Meals: O3",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-15-12-shirkel.webp"
     },
     {
       "order": 553,
