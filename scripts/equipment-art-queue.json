@@ -1,7 +1,7 @@
 {
   "version": 1,
   "styleEra": "Year 2239 Hard-Sci-Fi Technical Plate (512x512 WebP, #0b1120)",
-  "updatedAt": "2026-12-29T22:27:13.883Z",
+  "updatedAt": "2026-12-29T22:30:08.491Z",
   "totalPhysicalItems": 572,
   "items": [
     {
@@ -8040,10 +8040,10 @@
       "details": "cells per hour.",
       "massDisplay": "40 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-5-44-hydrocracker-industrial.webp"
     },
     {
       "order": 474,
@@ -8057,10 +8057,10 @@
       "details": "An audio/visual recorder/display.",
       "massDisplay": ".3 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-5-45-imager-camera.webp"
     },
     {
       "order": 475,
@@ -8074,10 +8074,10 @@
       "details": "Electronics tools and upkeep.",
       "massDisplay": "4 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-5-46-kits-electrokit.webp"
     },
     {
       "order": 476,
@@ -8091,10 +8091,10 @@
       "details": "Cooking, eating utensils and toiletry.",
       "massDisplay": "7 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-5-47-hygenekit.webp"
     },
     {
       "order": 477,
@@ -8108,10 +8108,10 @@
       "details": "Basic field laboratory.",
       "massDisplay": "5 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-5-48-enviro-kit.webp"
     },
     {
       "order": 478,
@@ -8125,10 +8125,10 @@
       "details": "Artists make-up ... useful for disguise.",
       "massDisplay": "2 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-5-49-personakit.webp"
     },
     {
       "order": 479,
@@ -8142,10 +8142,10 @@
       "details": "Energy stores for use in very small items.",
       "massDisplay": "—",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-5-5-batt-micro.webp"
     },
     {
       "order": 480,
@@ -8159,10 +8159,10 @@
       "details": "Mechanical tools for vehicles and machinery.",
       "massDisplay": "8 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-5-50-toolkit.webp"
     },
     {
       "order": 481,
@@ -8176,10 +8176,10 @@
       "details": "Weapon upkeep and repair tools.",
       "massDisplay": "3 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-5-51-webkit.webp"
     },
     {
       "order": 482,
@@ -8193,10 +8193,10 @@
       "details": "Will print a hardcopy for any electronic device.",
       "massDisplay": "1 kg",
       "loreHint": "Employing a laser to charge a normal sheet of paper the printer can render images in full colour on sheets as large as 30 x 45 cm. the printer is 35 cm long and 10 cm square, with flush-fit paper rollers on the front and back. Two paper trays included can atta",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-5-52-laser-printer.webp"
     },
     {
       "order": 483,
@@ -8210,10 +8210,10 @@
       "details": "Insulting body gloves that keep victims afloat.",
       "massDisplay": "3 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-5-53-lifejacket-liquid.webp"
     },
     {
       "order": 484,
@@ -8227,10 +8227,10 @@
       "details": "Gravity harness which floats to safer levels.",
       "massDisplay": "4 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-5-54-lifejacket-gaseous.webp"
     },
     {
       "order": 485,
@@ -8244,10 +8244,10 @@
       "details": "Emergency space bubble. 12 hours of air.",
       "massDisplay": "5 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-5-55-lifejacket-vacuum.webp"
     },
     {
       "order": 486,
@@ -8261,10 +8261,10 @@
       "details": "A cross between gaseous and vacuum.",
       "massDisplay": "9 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-5-56-lifejacket-orbital.webp"
     },
     {
       "order": 487,
@@ -8278,10 +8278,10 @@
       "details": "Light amplifying, filtering binoculars.",
       "massDisplay": ".1 kg",
       "loreHint": "Looking like a pair of wide sunglasses these perform the same amplifying and filtering functions as their audio counterparts, except in the visual spectrum.",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-5-57-light-ampufactors.webp"
     },
     {
       "order": 488,
@@ -8295,10 +8295,10 @@
       "details": "A bioproduct disguise kit. Same race only.",
       "massDisplay": ".5 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-5-58-makeover.webp"
     },
     {
       "order": 489,
@@ -8312,10 +8312,10 @@
       "details": "Large cutting blade.",
       "massDisplay": "1 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-5-59-machete.webp"
     },
     {
       "order": 490,
@@ -8329,10 +8329,10 @@
       "details": "...for use in small equipment and weapons.",
       "massDisplay": ".1 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-5-6-batt-size-a.webp"
     },
     {
       "order": 491,
@@ -8346,10 +8346,10 @@
       "details": "Reinforced plastic frames for up to 5 pacs.",
       "massDisplay": "1 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-5-60-pac-frame.webp"
     },
     {
       "order": 492,
@@ -8363,10 +8363,10 @@
       "details": "Two-way holophones or walkie-talkies (PTs).",
       "massDisplay": ".1 kg",
       "loreHint": "",
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "lastError": null,
-      "imagePath": null
+      "imagePath": "/images/equipment/10-5-61-personal-teletranciever.webp"
     },
     {
       "order": 493,
