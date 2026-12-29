@@ -1,17 +1,57 @@
 {
-  "lastUpdated": "2026-12-22",
-  "inProgress": [
-    {
-      "issueId": 173,
-      "title": "Full Equipment & Vehicle Illustration Catalog",
-      "status": "Coming Soon",
-      "category": "Art & Gear",
-      "summary": "Expanding visual illustrations for weapons, armor, field gear, and starship/planetary vehicles across Caudex Centia and the Outfitter Shop.",
-      "issueUrl": "https://gitlab.com/theengine-public/interesting-octopus/-/work_items/173",
-      "targetUrl": "/centia/technology/"
-    }
-  ],
+  "lastUpdated": "2026-12-29",
+  "inProgress": [],
   "posts": [
+    {
+      "id": "2026-12-29-equipment-illustrations-compendium",
+      "date": "2026-12-29",
+      "version": "v1.49.0",
+      "category": "Shipped",
+      "title": "Complete Year 2239 Equipment & Vehicle Illustration Catalog (572 / 572 Plates)",
+      "summary": "Every single weapon, armor suit, medical device, droid, vehicle, starship, creature, and foodstuff in Genesis RPG now has a bespoke Year 2239 studio plate—integrated Canon-first across Caudex Centia and theEngine.",
+      "highlights": [
+        "All 572 / 572 catalog items illustrated in a consistent photorealistic 3D studio style across all 6 equipment categories (Weapons & Ammo, Vehicles & Space, Clothing & Armor, Tech & Medical, Gear & Containers, Living & Animals).",
+        "Canon-first 1988 Canon ↔ Year 2239 Plate lightbox live across Outfitter Shop (/machina/shop), Character Sheet, Character Vault, and Combat Wizard (automatically hidden when printing).",
+        "Added row hovercards on the Equipment Tables, collapsible appendices on Centia technology pages, and a new searchable Visual Equipment Compendium at /centia/technology/gallery/."
+      ],
+      "links": [
+        {
+          "label": "Browse Visual Equipment Compendium",
+          "url": "/centia/technology/gallery/"
+        },
+        {
+          "label": "Open Outfitter Shop",
+          "url": "/machina/shop"
+        },
+        {
+          "label": "View Equipment Tables",
+          "url": "/centia/technology/equipment-tables/"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-29-tapes-elevenlabs-checkout-and-zines",
+      "date": "2026-12-29",
+      "version": "v1.49.0",
+      "category": "Shipped",
+      "title": "ElevenLabs Neural Voice Tape Briefings, Onsite Checkout & Free Zines Polish",
+      "summary": "Upgraded all 6 Digital Tape mission intros to ElevenLabs neural voice narration, launched onsite Genesis-branded Stripe Embedded Checkout, streamlined the Digital Tapes mobile & co-op UX, and added dossier hovercards to the Free Zines catalog.",
+      "highlights": [
+        "All 6 Tape opening mission briefings now play mastered ElevenLabs neural voice narration with analog relay-click intros, warm console EQ, and per-tape Mission Briefings.",
+        "Added onsite Stripe Embedded Checkout with Genesis dark/amber branding, a dedicated tracked /tapes/:slug/unlock page, post-Tape feedback, and smooth one-shot Mission Briefing auto-collapse on your first action.",
+        "Moved the Drop-In Co-op ship code bar to the top of /tapes, fixed the mobile /machina/tapes header layout, and added hovercard dossiers + cleaner TOC headings to the Free Zines archive."
+      ],
+      "links": [
+        {
+          "label": "Play Digital Tapes",
+          "url": "/tapes"
+        },
+        {
+          "label": "Explore Free Zines (Issues 01–06)",
+          "url": "/regulum/adventures/zines/"
+        }
+      ]
+    },
     {
       "id": "2026-12-22-digital-tapes-crt-console-and-coop",
       "date": "2026-12-22",
