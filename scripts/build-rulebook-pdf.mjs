@@ -860,6 +860,7 @@ async function cleanAndOptimizeDom(page, isTwoCol) {
   return page.evaluate(async (twoCol) => {
     const removeSelectors = [
       '.machina-callout',
+      '.canon-download-block',
       '.regulum-plus-block',
       '.dramatis-personae',
       '.universe-dossier-section',

@@ -102,6 +102,33 @@ test.describe('Universe Personalities & Story Cross-Links (#168–#171)', () => 
     // Downloadable PDF is served cleanly
     const pdfRes = await request.head('/downloads/Genesis-RPG-Original-Rulebook.pdf');
     expect(pdfRes.status()).toBe(200);
+
+    // #213: Methods #version-3 card exposes Original v3 Rulebook CTA (hidden in print),
+    // and Regulum sidebar + top-nav dropdown include the separated Rulebook PDF link
+    await page.goto('/regulum/about/methods/index.html');
+    const methodsCta = page.locator('#version-3 .canon-download-block a.canon-download-cta');
+    await expect(methodsCta).toBeVisible();
+    await expect(methodsCta).toHaveAttribute('href', '/downloads/Genesis-RPG-Original-Rulebook.pdf');
+    await expect(methodsCta).toHaveAttribute('download', '');
+    await expect(methodsCta).toContainText('Original v3 Rulebook (PDF, 18 MB)');
+
+    const sidebarPdfLink = page.locator('#docs-menu a.nav-pdf-download-link');
+    await expect(sidebarPdfLink).toHaveAttribute('href', '/downloads/Genesis-RPG-Original-Rulebook.pdf');
+    await expect(sidebarPdfLink).toHaveAttribute('download', '');
+    await expect(sidebarPdfLink).toContainText('Rulebook PDF (18 MB)');
+    await expect(sidebarPdfLink).not.toHaveAttribute('aria-current', 'page');
+    if (!isMobile) {
+      await expect(sidebarPdfLink).toBeVisible();
+    }
+
+    const headerPdfLink = page.locator('#main-navigation .submenu a.nav-pdf-download-link');
+    await expect(headerPdfLink).toHaveAttribute('href', '/downloads/Genesis-RPG-Original-Rulebook.pdf');
+    await expect(headerPdfLink).toHaveAttribute('download', '');
+    await expect(headerPdfLink).toContainText('Rulebook PDF (18 MB)');
+
+    await page.emulateMedia({ media: 'print' });
+    await expect(page.locator('#version-3 .canon-download-block')).not.toBeVisible();
+    await page.emulateMedia({ media: 'screen' });
   });
 
   test('cross-links Caudex Universum stories directly to Universe character sheets', async ({ page }) => {

@@ -423,6 +423,16 @@ body.palette-gold .user-menu-logout:focus {
     padding: 0.35em 0;
   }
 
+  .submenu a.nav-pdf-download-link {
+    display: flex;
+    align-items: center;
+    gap: 0.45em;
+  }
+
+  .submenu a.nav-pdf-download-link svg {
+    flex-shrink: 0;
+  }
+
   .submenu a:hover {
     color: #fdc71c !important;
     background: rgba(253, 199, 28, 0.05);
@@ -743,6 +753,22 @@ body.palette-gold .user-menu-logout:focus {
 
   .menu-item.active .submenu {
     display: block;
+  }
+
+  .submenu .menu-item.menu-group-start {
+    margin-top: 0.35em;
+    padding-top: 0.35em;
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
+  }
+
+  #masthead .menu-item a.nav-pdf-download-link {
+    display: flex !important;
+    align-items: center;
+    gap: 0.45em;
+  }
+
+  #masthead .menu-item a.nav-pdf-download-link svg {
+    flex-shrink: 0;
   }
 
   .menu-button > .button:not(.button-icon) {
@@ -1957,11 +1983,67 @@ html.light .canon-pdf-link:hover {
   text-decoration: none;
 }
 
+.canon-download-block {
+  margin: 1.25rem 0 1.5rem;
+}
+
+.canon-download-cta svg {
+  flex-shrink: 0;
+}
+
+.canon-download-cta:focus-visible {
+  outline: 2px solid #fbbf24;
+  outline-offset: 2px;
+}
+
+.canon-download-caption {
+  margin: 0.55rem 0 0;
+  font-size: 0.85rem;
+  line-height: 1.45;
+  color: #475569;
+}
+
+html.theme-dark .canon-download-caption,
+html.dark .canon-download-caption {
+  color: #94a3b8;
+}
+
 html.theme-light .canon-download-cta,
 html.light .canon-download-cta {
   background: #fffbeb;
   border-color: #d97706;
   color: #92400e;
+}
+
+html.theme-light .canon-download-cta:hover,
+html.light .canon-download-cta:hover,
+html.theme-light .canon-download-cta:focus-visible,
+html.light .canon-download-cta:focus-visible {
+  background: #fef3c7;
+  border-color: #b45309;
+  color: #78350f;
+}
+
+#docs-menu .docs-menu-item.docs-menu-group-start {
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid #dde0e7;
+}
+
+html.theme-dark #docs-menu .docs-menu-item.docs-menu-group-start,
+html.dark #docs-menu .docs-menu-item.docs-menu-group-start {
+  border-top-color: #1e293b;
+}
+
+#docs-menu a.nav-pdf-download-link {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.875rem;
+}
+
+#docs-menu a.nav-pdf-download-link svg {
+  flex-shrink: 0;
 }
 
 @page {
@@ -1982,6 +2064,7 @@ html.light .canon-download-cta {
   .page-nav,
   .skip-link,
   .canon-print-bar,
+  .canon-download-block,
   .machina-callout,
   .dramatis-personae,
   .universe-dossier-section,
