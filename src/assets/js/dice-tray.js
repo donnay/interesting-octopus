@@ -183,7 +183,7 @@
   }
 
   function downloadExport(format, list) {
-    var content = '';
+    var content;
     var mime = 'application/json;charset=utf-8';
     var ext = 'json';
     if (format === 'csv') {
@@ -695,7 +695,7 @@
       var step = 15;
       var dx = 0;
       var dy = 0;
-      var dir = '';
+      var dir;
       if (e.key === 'ArrowLeft') {
         dx = -step;
         dir = 'moved left';

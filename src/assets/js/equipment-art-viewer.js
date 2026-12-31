@@ -17,6 +17,15 @@
   const platesById = manifest.plates || {};
   const canonById = manifest.canon || {};
 
+  function escapeHtml(raw) {
+    return String(raw === null || raw === undefined ? '' : raw)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
   function normalizeName(raw) {
     return String(raw || '')
       .toLowerCase()
@@ -136,7 +145,7 @@
       viewsEl.innerHTML = currentItem.canon
         .map(
           (v, idx) =>
-            `<button type="button" class="equip-filter-pill" data-view-idx="${idx}" aria-pressed="${idx === currentViewIdx}">${v.viewLabel || `View ${idx + 1}`}</button>`
+            `<button type="button" class="equip-filter-pill" data-view-idx="${idx}" aria-pressed="${idx === currentViewIdx}">${escapeHtml(v.viewLabel || `View ${idx + 1}`)}</button>`
         )
         .join('');
     } else {
@@ -146,10 +155,12 @@
 
     tableEl.textContent = currentItem.tableId ? `Table #${currentItem.tableId}` : '';
     const shopHref = `/machina/shop?search=${encodeURIComponent(currentItem.name)}`;
-    const loreHref = currentItem.centiaPage ? `/centia/technology/${currentItem.centiaPage}/` : '';
+    const loreHref = currentItem.centiaPage
+      ? `/centia/technology/${encodeURIComponent(currentItem.centiaPage)}/`
+      : '';
     linksEl.innerHTML =
-      `<a href="${shopHref}">Open in Shop</a>` +
-      (loreHref ? `<a href="${loreHref}">Lore Page</a>` : '');
+      `<a href="${escapeHtml(shopHref)}">Open in Shop</a>` +
+      (loreHref ? `<a href="${escapeHtml(loreHref)}">Lore Page</a>` : '');
   }
 
   function openLightbox(item, preferredMode) {
@@ -184,13 +195,13 @@
     if (e.target === dialogEl) closeLightbox();
   });
   tabsEl.addEventListener('click', (e) => {
-    const btn = e.target.closest('[data-mode]');
+    const btn = e.target && typeof e.target.closest === 'function' ? e.target.closest('[data-mode]') : null;
     if (!btn) return;
     currentMode = btn.getAttribute('data-mode');
     renderLightbox();
   });
   viewsEl.addEventListener('click', (e) => {
-    const btn = e.target.closest('[data-view-idx]');
+    const btn = e.target && typeof e.target.closest === 'function' ? e.target.closest('[data-view-idx]') : null;
     if (!btn) return;
     currentViewIdx = Number(btn.getAttribute('data-view-idx')) || 0;
     renderLightbox();
@@ -209,16 +220,21 @@
     fig.className = `equip-card${showCanon ? ' equip-card--canon' : ''}`;
     fig.dataset.equipId = item.id;
     fig.dataset.equipProvenance = activeMedia.mode;
+    const safeName = escapeHtml(item.name);
+    const safeLabel = escapeHtml(activeMedia.label);
+    const safeSrc = escapeHtml(activeMedia.src);
+    const safeAlt = escapeHtml(activeMedia.alt);
+    const safeTableId = escapeHtml(item.tableId);
     fig.innerHTML = `
-      <button type="button" class="equip-card-trigger" aria-label="Inspect ${item.name} (${activeMedia.label})">
+      <button type="button" class="equip-card-trigger" aria-label="Inspect ${safeName} (${safeLabel})">
         <div class="equip-card-img-wrap">
-          <img src="${activeMedia.src}" alt="${activeMedia.alt}" width="512" height="512" loading="lazy" decoding="async">
+          <img src="${safeSrc}" alt="${safeAlt}" width="512" height="512" loading="lazy" decoding="async">
         </div>
         <figcaption class="equip-card-caption">
-          <strong>${item.name}</strong>
+          <strong>${safeName}</strong>
           <div class="equip-card-meta">
-            <span class="equip-badge ${showCanon ? 'equip-badge--canon' : 'equip-badge--plate'}">${activeMedia.label}</span>
-            ${item.tableId ? `<span>#${item.tableId}</span>` : ''}
+            <span class="equip-badge ${showCanon ? 'equip-badge--canon' : 'equip-badge--plate'}">${safeLabel}</span>
+            ${item.tableId ? `<span>#${safeTableId}</span>` : ''}
           </div>
         </figcaption>
       </button>
@@ -243,6 +259,7 @@
     const INITIAL_LIMIT = 12;
 
     function renderAppendix() {
+      if (!gridEl) return;
       const q = normalizeName(searchInput?.value || '');
       const filtered = pageItems.filter((it) => {
         if (provFilter === 'canon' && !it.hasCanon) return false;
@@ -321,6 +338,7 @@
     populateTableDropdown('all');
 
     function renderCompendium() {
+      if (!gridEl) return;
       const q = normalizeName(searchInput?.value || '');
       const cat = catSelect?.value || 'all';
       const tbl = tableSelect?.value || 'all';
@@ -442,7 +460,7 @@
     function showHover(row, item) {
       hcImg.src = item.primary.src;
       hcImg.alt = item.primary.alt;
-      hcBadge.innerHTML = `<span class="equip-badge ${item.hasCanon ? 'equip-badge--canon' : 'equip-badge--plate'}">${item.primary.label}</span>`;
+      hcBadge.innerHTML = `<span class="equip-badge ${item.hasCanon ? 'equip-badge--canon' : 'equip-badge--plate'}">${escapeHtml(item.primary.label)}</span>`;
       hcTitle.textContent = item.name;
       hcHint.textContent = item.hasBoth
         ? 'Click to inspect & toggle 1988 Canon / Year 2239 Plate'

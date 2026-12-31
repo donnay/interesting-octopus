@@ -9,7 +9,7 @@ eleventyNavigation:
   order: 12
 ---
 
-<link rel="stylesheet" href="/css/equipment-art.css">
+<link rel="stylesheet" href="{{ '/css/equipment-art.css' | assetUrl }}">
 
 <p>
   Explore the complete visual archive of <strong>Genesis: The Role Playing Game</strong> gear across <em>Caudex Centia</em> and <em>Caudex Machina</em> (<code>theEngine</code>).
@@ -64,4 +64,4 @@ eleventyNavigation:
 </section>
 
 <script id="genesis-equipment-art-manifest" type="application/json">{"plates":{{ equipmentImages | dump | safe }},"canon":{{ canonEquipmentArt | dump | safe }}}</script>
-<script src="/js/equipment-art-viewer.js" defer></script>
+<script src="{{ '/js/equipment-art-viewer.js' | assetUrl }}" defer></script>

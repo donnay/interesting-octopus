@@ -8,10 +8,10 @@
   {% endfor %}
 
   {% if techSlug == 'equipment-tables' %}
-    <link rel="stylesheet" href="/css/equipment-art.css">
+    <link rel="stylesheet" href="{{ '/css/equipment-art.css' | assetUrl }}">
     <div data-equip-tables-hover="true" hidden></div>
     <script id="genesis-equipment-art-manifest" type="application/json">{"plates":{{ equipmentImages | dump | safe }},"canon":{{ canonEquipmentArt | dump | safe }}}</script>
-    <script src="/js/equipment-art-viewer.js" defer></script>
+    <script src="{{ '/js/equipment-art-viewer.js' | assetUrl }}" defer></script>
   {% elif techSlug and techSlug != 'gallery' %}
     {% set hasMatching = false %}
     {% set canonCount = 0 %}
@@ -26,7 +26,7 @@
       {% endif %}
     {% endfor %}
     {% if hasMatching %}
-      <link rel="stylesheet" href="/css/equipment-art.css">
+      <link rel="stylesheet" href="{{ '/css/equipment-art.css' | assetUrl }}">
       <section class="equip-gallery-section" data-equip-appendix="{{ techSlug }}" aria-labelledby="centia-equipment-gallery-heading">
         <h2 id="centia-equipment-gallery-heading">Illustrated Technical Plates (Year 2239)</h2>
         <p style="font-size: 0.9rem; opacity: 0.85; margin-bottom: 0.5rem;">
@@ -50,7 +50,7 @@
         </div>
       </section>
       <script id="genesis-equipment-art-manifest" type="application/json">{"plates":{{ equipmentImages | dump | safe }},"canon":{{ canonEquipmentArt | dump | safe }}}</script>
-      <script src="/js/equipment-art-viewer.js" defer></script>
+      <script src="{{ '/js/equipment-art-viewer.js' | assetUrl }}" defer></script>
     {% endif %}
   {% endif %}
 {% endif %}

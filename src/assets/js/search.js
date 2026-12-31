@@ -11,11 +11,38 @@
     return new Promise((resolve) => setTimeout(resolve, 0));
   }
 
+  function escapeHtml(raw) {
+    return String(raw === null || raw === undefined ? '' : raw)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function sanitizeUrl(rawUrl) {
+    const val = String(rawUrl || '').trim();
+    if (!val) return '#';
+    if (val.startsWith('/')) return val;
+    try {
+      const parsed = new URL(val);
+      if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+        return parsed.href;
+      }
+    } catch (err) {}
+    return '#';
+  }
+
   function ensureSearchIndex() {
     if (searchIndex) return Promise.resolve(searchIndex);
     if (!searchIndexPromise) {
       searchIndexPromise = fetch('/search-index.json')
-        .then((response) => response.json())
+        .then((response) => {
+          if (!response.ok) {
+            throw new Error(`Search index HTTP ${response.status}`);
+          }
+          return response.json();
+        })
         .then((data) => {
           searchIndex = Array.isArray(data) ? data : [];
           return searchIndex;
@@ -47,10 +74,13 @@
       `;
       input.parentElement.appendChild(hintPopup);
 
-      hintPopup.querySelector('.hint-close').addEventListener('click', (e) => {
-        e.stopPropagation();
-        hideHint();
-      });
+      const hintCloseBtn = hintPopup.querySelector('.hint-close');
+      if (hintCloseBtn) {
+        hintCloseBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          hideHint();
+        });
+      }
     }
 
     let hintTimer = null;
@@ -95,9 +125,10 @@
         let deadline = performance.now() + 50;
         for (let i = 0; i < items.length; i++) {
           const page = items[i];
-          const titleMatch = page.title && page.title.toLowerCase().includes(query);
-          const descMatch = page.description && page.description.toLowerCase().includes(query);
-          const contentMatch = page.content && page.content.toLowerCase().includes(query);
+          if (!page || typeof page !== 'object') continue;
+          const titleMatch = typeof page.title === 'string' && page.title.toLowerCase().includes(query);
+          const descMatch = typeof page.description === 'string' && page.description.toLowerCase().includes(query);
+          const contentMatch = typeof page.content === 'string' && page.content.toLowerCase().includes(query);
           if (titleMatch || descMatch || contentMatch) {
             results.push(page);
             if (results.length >= 8) break;
@@ -125,7 +156,9 @@
     });
 
     resultsContainer.addEventListener('click', (e) => {
-      const item = e.target.closest('a.search-result-item');
+      const item = e.target && typeof e.target.closest === 'function'
+        ? e.target.closest('a.search-result-item')
+        : null;
       if (item && typeof window.gtag === 'function') {
         window.gtag('event', 'select_content', {
           content_type: 'search_result',
@@ -188,12 +221,21 @@
     if (results.length === 0) {
       container.innerHTML = '<div class="search-no-results">No matches found in the archives.</div>';
     } else {
-      container.innerHTML = results.map(res => `
-        <a href="${res.url}" class="search-result-item">
-          <div class="search-result-title">${res.title}</div>
-          <div class="search-result-snippet">${res.description || res.content.substring(0, 100) + '...'}</div>
+      container.innerHTML = results.map((res) => {
+        const safeUrl = escapeHtml(sanitizeUrl(res && res.url));
+        const safeTitle = escapeHtml(res && res.title ? res.title : 'Untitled Entry');
+        const snippetRaw =
+          (res && typeof res.description === 'string' && res.description) ||
+          (res && typeof res.content === 'string' && res.content
+            ? `${res.content.substring(0, 100)}...`
+            : '');
+        return `
+        <a href="${safeUrl}" class="search-result-item">
+          <div class="search-result-title">${safeTitle}</div>
+          <div class="search-result-snippet">${escapeHtml(snippetRaw)}</div>
         </a>
-      `).join('');
+      `;
+      }).join('');
     }
     container.style.display = 'block';
   }

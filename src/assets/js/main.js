@@ -111,6 +111,34 @@ document.addEventListener('DOMContentLoaded', function() {
     }
   };
 
+  function closestFromTarget(event, selector) {
+    if (!event || !event.target || typeof event.target.closest !== 'function') {
+      return null;
+    }
+    return event.target.closest(selector);
+  }
+
+  function isBrowserExtensionSource(source) {
+    const raw = String(source || '').trim();
+    if (!raw) return false;
+    return /(?:chrome|moz|safari|safari-web)-extension:\/\//i.test(raw);
+  }
+
+  function sanitizeSourceFile(rawSource) {
+    const raw = String(rawSource || '').trim();
+    if (!raw || isBrowserExtensionSource(raw)) return '';
+    const withoutHash = raw.split('#')[0].split('?')[0];
+    try {
+      const parsed = new URL(withoutHash);
+      if (window.location && window.location.origin && parsed.origin === window.location.origin) {
+        return parsed.pathname.slice(0, 100);
+      }
+      return (parsed.origin + parsed.pathname).slice(0, 100);
+    } catch (err) {
+      return withoutHash.slice(0, 100);
+    }
+  }
+
   window.addPageNavLinks = function() {
     const pageToc = document.getElementById('page-nav-inside');
     const pageTocContainer = document.getElementById('page-nav-link-container');
@@ -142,7 +170,7 @@ document.addEventListener('DOMContentLoaded', function() {
             pageNavToggle.setAttribute('aria-expanded', expanded ? 'true' : 'false');
           });
           pageTocContainer.addEventListener('click', function(e) {
-            if (e.target.closest('a') && pageToc.classList.contains('is-expanded')) {
+            if (closestFromTarget(e, 'a') && pageToc.classList.contains('is-expanded')) {
               pageToc.classList.remove('is-expanded');
               pageNavToggle.setAttribute('aria-expanded', 'false');
             }
@@ -151,9 +179,14 @@ document.addEventListener('DOMContentLoaded', function() {
       }
 
       // Scroll to anchors
-      let scroll = new SmoothScroll('[data-scroll]');
-      let hash = window.decodeURI(location.hash.replace('#', ''));
-      if (hash !== '') {
+      let scroll = typeof window.SmoothScroll === 'function' ? new window.SmoothScroll('[data-scroll]') : null;
+      let hash = '';
+      try {
+        hash = window.decodeURI(location.hash.replace('#', ''));
+      } catch (err) {
+        hash = '';
+      }
+      if (hash !== '' && scroll) {
         window.setTimeout( function(){
           let anchor = document.getElementById(hash);
           if (anchor) {
@@ -164,11 +197,21 @@ document.addEventListener('DOMContentLoaded', function() {
 
       // Highlight current anchor
       let pageTocLinks = pageTocContainer.getElementsByTagName('a');
-      if (pageTocLinks.length > 0) {
-        let spy = new Gumshoe('#page-nav-inside a', {
-          nested: true,
-          nestedClass: 'active-parent'
+      if (pageTocLinks.length > 0 && typeof window.Gumshoe === 'function') {
+        const hasValidTocTarget = Array.prototype.some.call(pageTocLinks, function(link) {
+          if (!link.hash || link.hash.length <= 1) return false;
+          try {
+            return Boolean(document.getElementById(decodeURIComponent(link.hash.slice(1))));
+          } catch (err) {
+            return false;
+          }
         });
+        if (hasValidTocTarget) {
+          new window.Gumshoe('#page-nav-inside a', {
+            nested: true,
+            nestedClass: 'active-parent'
+          });
+        }
       }
 
       // Add link to page content headings
@@ -181,11 +224,13 @@ document.addEventListener('DOMContentLoaded', function() {
       }
 
       // Copy link url
-      let clipboard = new ClipboardJS('.hash-link', {
-        text: function(trigger) {
-          return window.location.href.replace(window.location.hash,"") + trigger.getAttribute('href');
-        }
-      });
+      if (typeof window.ClipboardJS === 'function') {
+        new window.ClipboardJS('.hash-link', {
+          text: function(trigger) {
+            return window.location.href.replace(window.location.hash,"") + trigger.getAttribute('href');
+          }
+        });
+      }
     }
   }
 
@@ -368,7 +413,7 @@ document.addEventListener('DOMContentLoaded', function() {
         if (li) {
           li.classList.add('current');
           a.setAttribute('aria-current', 'page');
-          const parentItem = li.parentElement.closest('.menu-item.has-children');
+          const parentItem = li.parentElement ? li.parentElement.closest('.menu-item.has-children') : null;
           if (parentItem) {
             parentItem.classList.add('current-parent');
             matchedParent = parentItem;
@@ -682,7 +727,10 @@ document.addEventListener('DOMContentLoaded', function() {
         }
       } catch (err) {
         try {
-          if (!legacyCopy(text)) throw new Error('Copy failed');
+          if (!legacyCopy(text)) {
+            report(button, false);
+            return;
+          }
           report(button, true);
           if (typeof window.gtag === 'function') {
             window.gtag('event', 'mcp_snippet_copy', {
@@ -710,7 +758,7 @@ document.addEventListener('DOMContentLoaded', function() {
     } else {
       document.addEventListener('click', function(event) {
         if (event.defaultPrevented) return;
-        const button = event.target.closest('button[command^="--copy"]');
+        const button = closestFromTarget(event, 'button[command^="--copy"]');
         if (!button) return;
         const targetId = button.getAttribute('commandfor');
         const target = targetId ? document.getElementById(targetId) : null;
@@ -774,7 +822,7 @@ document.addEventListener('DOMContentLoaded', function() {
     // Fire binder_page_turn/print before inline onclick="window.print()" blocks the browser
     document.addEventListener('click', function(event) {
       if (typeof window.gtag !== 'function') return;
-      const printBtn = event.target.closest('.canon-print-btn');
+      const printBtn = closestFromTarget(event, '.canon-print-btn');
       if (printBtn) {
         window.gtag('event', 'binder_page_print', {
           content_section: sectionMatch ? sectionMatch[1].toLowerCase() : 'portal',
@@ -786,7 +834,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
     document.addEventListener('click', function(event) {
       if (typeof window.gtag !== 'function') return;
-      const binderLink = event.target.closest('a.binder-pager-link');
+      const binderLink = closestFromTarget(event, 'a.binder-pager-link');
       if (binderLink) {
         const pager = binderLink.closest('.binder-pager');
         const bookEl = pager ? pager.querySelector('.binder-pager-book') : null;
@@ -799,7 +847,7 @@ document.addEventListener('DOMContentLoaded', function() {
         });
         return;
       }
-      const pdfLink = event.target.closest('a[href]');
+      const pdfLink = closestFromTarget(event, 'a[href]');
       if (pdfLink && /\.pdf(?:$|[?#])/i.test(pdfLink.getAttribute('href') || '')) {
         const href = pdfLink.getAttribute('href') || '';
         const fileName = href.split(/[?#]/)[0].split('/').pop() || 'document.pdf';
@@ -811,7 +859,7 @@ document.addEventListener('DOMContentLoaded', function() {
         });
         return;
       }
-      const calloutLink = event.target.closest('a.machina-callout-btn');
+      const calloutLink = closestFromTarget(event, 'a.machina-callout-btn');
       if (calloutLink) {
         const href = calloutLink.getAttribute('href') || '';
         const match = href.match(/\/machina\/([a-z0-9_-]+)/i);
@@ -823,7 +871,7 @@ document.addEventListener('DOMContentLoaded', function() {
         });
         return;
       }
-      const ctaLink = event.target.closest('.block-hero a.button, .grid-item-buttons a, .block-text a.button, .block-cta a.button');
+      const ctaLink = closestFromTarget(event, '.block-hero a.button, .grid-item-buttons a, .block-text a.button, .block-cta a.button');
       if (ctaLink) {
         const href = ctaLink.getAttribute('href') || '';
         const sectionEl = ctaLink.closest('section[id]');
@@ -838,7 +886,7 @@ document.addEventListener('DOMContentLoaded', function() {
         });
         return;
       }
-      const themeBtn = event.target.closest('#theme-toggle');
+      const themeBtn = closestFromTarget(event, '#theme-toggle');
       if (themeBtn) {
         const nextTheme = document.documentElement.classList.contains('theme-dark') ? 'light' : 'dark';
         window.gtag('event', 'theme_toggle', { surface: 'portal', theme_mode: nextTheme });
@@ -851,7 +899,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
     document.addEventListener('click', function(event) {
       if (typeof window.clarity !== 'function' || typeof window.gtag === 'function') return;
-      if (event.target.closest('#theme-toggle')) {
+      if (closestFromTarget(event, '#theme-toggle')) {
         const nextTheme = document.documentElement.classList.contains('theme-dark') ? 'light' : 'dark';
         window.clarity('set', 'preferred_theme', nextTheme);
       }
@@ -893,7 +941,12 @@ document.addEventListener('DOMContentLoaded', function() {
 
     // Lightweight global error & Web Vitals telemetry (capped, zero-PII)
     var portalExceptionCount = 0;
-    var sendPortalException = function(rawMsg) {
+    var sendPortalException = function(rawMsg, sourceFile, lineCol, errorName) {
+      if (typeof window.clarity === 'function') {
+        try {
+          window.clarity('set', 'has_js_error', 'true');
+        } catch (err) {}
+      }
       if (typeof window.gtag !== 'function' || portalExceptionCount >= 5) return;
       portalExceptionCount += 1;
       var clean = String(rawMsg || 'Unknown portal error')
@@ -902,18 +955,44 @@ document.addEventListener('DOMContentLoaded', function() {
         .replace(/\s+/g, ' ')
         .trim()
         .slice(0, 100);
-      window.gtag('event', 'exception', {
+      var payload = {
         description: clean,
         fatal: false,
-        surface: 'portal'
-      });
+        surface: 'portal',
+        page_path: normalizedPath.slice(0, 100)
+      };
+      if (sourceFile) payload.source_file = sourceFile;
+      if (lineCol) payload.line_col = lineCol;
+      if (errorName) payload.error_name = String(errorName).slice(0, 60);
+      window.gtag('event', 'exception', payload);
     };
     window.addEventListener('error', function(e) {
-      sendPortalException(e && (e.message || (e.error && e.error.message)));
+      var filename = e && (e.filename || (e.error && e.error.fileName)) || '';
+      var stack = e && e.error && e.error.stack || '';
+      if (isBrowserExtensionSource(filename) || isBrowserExtensionSource(stack)) return;
+      var lineno = e ? Number(e.lineno) : NaN;
+      var colno = e ? Number(e.colno) : NaN;
+      var lineCol = Number.isFinite(lineno) && lineno > 0
+        ? lineno + ':' + (Number.isFinite(colno) && colno > 0 ? colno : 0)
+        : '';
+      sendPortalException(
+        e && (e.message || (e.error && e.error.message)),
+        sanitizeSourceFile(filename),
+        lineCol,
+        e && e.error && e.error.name
+      );
     });
     window.addEventListener('unhandledrejection', function(e) {
       var r = e && e.reason;
-      sendPortalException((r && r.message) || (typeof r === 'string' ? r : 'Unhandled promise rejection'));
+      var fileName = (r && r.fileName) || '';
+      var stack = (r && r.stack) || '';
+      if (isBrowserExtensionSource(fileName) || isBrowserExtensionSource(stack)) return;
+      sendPortalException(
+        (r && r.message) || (typeof r === 'string' ? r : 'Unhandled promise rejection'),
+        sanitizeSourceFile(fileName),
+        '',
+        r && r.name
+      );
     });
 
     if (typeof PerformanceObserver === 'function') {

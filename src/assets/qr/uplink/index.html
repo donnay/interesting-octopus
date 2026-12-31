@@ -1241,11 +1241,11 @@
     });
 
     // Initialize Page State
-    window.onload = function () {
+    window.addEventListener('load', function () {
       renderSpeciesPills();
       selectSpecies(0);
       selectSystemBarter('milmoth');
-    };
+    });
   </script>
   <script>
     if ("serviceWorker" in navigator) {

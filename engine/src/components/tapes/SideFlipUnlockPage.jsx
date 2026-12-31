@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useCallback, lazy, Suspense } from 'react';
+import React, { useState, useEffect, useRef, useCallback, Suspense } from 'react';
 import { useParams, useSearchParams, useNavigate, useLocation } from 'react-router-dom';
 import { doc, onSnapshot } from 'firebase/firestore';
 import {
@@ -20,8 +20,9 @@ import { trackEvent } from '../../utils/analytics';
 import AuthForm from '../AuthForm';
 import TapeFeedbackWidget from './TapeFeedbackWidget';
 import { resolveTapeMeta, TAPE_METADATA_MAP } from './tapeMetadata';
+import { lazyWithRetry } from '../../utils/errorRecovery';
 
-const EmbeddedCheckoutPanel = lazy(() => import('./EmbeddedCheckoutPanel'));
+const EmbeddedCheckoutPanel = lazyWithRetry(() => import('./EmbeddedCheckoutPanel'));
 
 const PLAN_LABELS = {
   tape_01: 'Single Tape — $5.99 USD one-time',

@@ -1,9 +1,20 @@
 import { initializeApp } from 'firebase/app';
 import { initializeAppCheck, ReCaptchaEnterpriseProvider, ReCaptchaV3Provider } from 'firebase/app-check';
 import { getAuth } from 'firebase/auth';
-import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager } from 'firebase/firestore';
+import { initializeFirestore, memoryLocalCache } from 'firebase/firestore';
 import { getFunctions } from 'firebase/functions';
 import { getStorage } from 'firebase/storage';
+import { hasFirestoreMemoryFallback } from './utils/errorRecovery';
+
+export function resolveFirestoreCache() {
+  // Always use memoryLocalCache() across all browsers to eliminate IndexedDB
+  // mutation-queue corruption (b7de/b815) and Safari/WebKit multi-tab lease crashes.
+  return memoryLocalCache();
+}
+
+export function isUsingFirestoreMemoryFallback() {
+  return hasFirestoreMemoryFallback();
+}
 
 const firebaseConfig = {
   apiKey: "AIzaSyCFtk69FaCrpnLLinOgYzTWXBk0Hwxott8",
@@ -38,7 +49,7 @@ export const auth = getAuth(app);
 export const functions = getFunctions(app);
 export const storage = getStorage(app);
 export const db = initializeFirestore(app, {
-  localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }),
+  localCache: resolveFirestoreCache(),
   experimentalAutoDetectLongPolling: true,
 });
 

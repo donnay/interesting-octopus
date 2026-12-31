@@ -1317,10 +1317,10 @@
     }
 
     // Initialize Terminal on Load
-    window.onload = function () {
+    window.addEventListener('load', function () {
       selectTape('tape01');
       renderLimbStatusChips();
-    };
+    });
   </script>
   <script>
     if ("serviceWorker" in navigator) {

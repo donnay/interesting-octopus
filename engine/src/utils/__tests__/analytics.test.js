@@ -12,10 +12,15 @@ import {
   syncStoredUserProperties,
   trackEnginePageView,
   classifyPortraitError,
+  sanitizeSourceFile,
   trackException,
   initRuntimeTelemetry,
   _resetRuntimeTelemetryForTest
 } from '../analytics';
+import {
+  FIRESTORE_MEMORY_FALLBACK_KEY,
+  FIRESTORE_RELOAD_GUARD_KEY
+} from '../errorRecovery';
 
 describe('GA4 Analytics Client Helper (engine/src/utils/analytics.js)', () => {
   beforeEach(() => {
@@ -219,5 +224,84 @@ describe('GA4 Analytics Client Helper (engine/src/utils/analytics.js)', () => {
     trackEnginePageView('/combat');
     expect(window.clarity).toHaveBeenCalledWith('set', 'engine_module', 'combat');
     expect(window.clarity).toHaveBeenCalledWith('set', 'surface', 'machina');
+  });
+
+  it('sanitizes source_file URLs and enriches first-party error telemetry while filtering extensions', () => {
+    window.sessionStorage.clear();
+    _resetRuntimeTelemetryForTest();
+    window.clarity = vi.fn();
+    window.history.replaceState({}, '', '/machina/combat');
+
+    expect(sanitizeSourceFile('https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js?v=1#top')).toBe(
+      'https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js'
+    );
+    expect(sanitizeSourceFile(`${window.location.origin}/machina/assets/app.js?token=secret#line`)).toBe(
+      '/machina/assets/app.js'
+    );
+    expect(sanitizeSourceFile('chrome-extension://abcdef/script.js')).toBe('');
+
+    expect(initRuntimeTelemetry('machina')).toBe(true);
+
+    // Extension errors are ignored (no GA4, no Clarity tag, no cap consumed)
+    window.dispatchEvent(
+      new ErrorEvent('error', {
+        message: 'Extension boom',
+        filename: 'chrome-extension://abcdef/script.js',
+        lineno: 4,
+        colno: 9
+      })
+    );
+    expect(window.gtag).not.toHaveBeenCalled();
+    expect(window.clarity).not.toHaveBeenCalled();
+
+    // First-party error reports sanitized location + Clarity has_js_error flag
+    window.dispatchEvent(
+      new ErrorEvent('error', {
+        message: 'Real boom for player@example.com',
+        filename: `${window.location.origin}/machina/assets/index.js?cache=1#frag`,
+        lineno: 42,
+        colno: 7,
+        error: new TypeError('Real boom for player@example.com')
+      })
+    );
+    expect(window.clarity).toHaveBeenCalledWith('set', 'has_js_error', 'true');
+    expect(window.gtag).toHaveBeenCalledWith(
+      'event',
+      'exception',
+      expect.objectContaining({
+        description: 'Real boom for [email]',
+        fatal: 'false',
+        surface: 'machina',
+        page_path: '/machina/combat',
+        source_file: '/machina/assets/index.js',
+        line_col: '42:7',
+        error_name: 'TypeError'
+      })
+    );
+  });
+
+  it('reports Firestore b815/b7de assertion failures as fatal and trips the memory fallback circuit-breaker', () => {
+    window.sessionStorage.clear();
+    // Pre-set reload guard so jsdom does not attempt navigation reload
+    window.sessionStorage.setItem(FIRESTORE_RELOAD_GUARD_KEY, '1');
+    _resetRuntimeTelemetryForTest();
+    window.clarity = vi.fn();
+
+    expect(initRuntimeTelemetry('machina')).toBe(true);
+    window.dispatchEvent(
+      new ErrorEvent('error', {
+        message: 'FIRESTORE (13.4.0) INTERNAL ASSERTION FAILED: Unexpected state (ID: b815)'
+      })
+    );
+    expect(window.sessionStorage.getItem(FIRESTORE_MEMORY_FALLBACK_KEY)).toBe('1');
+    expect(window.clarity).toHaveBeenCalledWith('set', 'has_js_error', 'true');
+    expect(window.gtag).toHaveBeenCalledWith(
+      'event',
+      'exception',
+      expect.objectContaining({
+        fatal: 'true',
+        surface: 'machina'
+      })
+    );
   });
 });

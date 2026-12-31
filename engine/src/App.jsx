@@ -1,6 +1,7 @@
-import React, { Suspense, lazy, useState, useEffect, useRef } from 'react';
+import React, { Suspense, useState, useEffect, useRef } from 'react';
 import { Routes, Route, useNavigate, useLocation, useParams, useSearchParams } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
+import AppErrorBoundary from './components/AppErrorBoundary';
 import SiteHeader from './components/SiteHeader';
 import SiteFooter from './components/SiteFooter';
 import MachinaContextBar from './components/MachinaContextBar';
@@ -15,27 +16,28 @@ import {
   resolveTutorialToolId
 } from './data/machinaTutorial';
 import { setUserProperties, trackEnginePageView, trackEvent } from './utils/analytics';
+import { lazyWithRetry } from './utils/errorRecovery';
 
-const AuthModal = lazy(() => import('./components/AuthModal'));
-const GeminiKeyModal = lazy(() => import('./components/GeminiKeyModal'));
-const CharacterGenerator = lazy(() => import('./components/CharacterGenerator'));
-const ManualCharacterCreator = lazy(() => import('./components/ManualCharacterCreator'));
-const CharacterVault = lazy(() => import('./components/CharacterVault'));
-const UniverseDirectory = lazy(() => import('./components/UniverseDirectory'));
-const DiceRoller = lazy(() => import('./components/DiceRoller'));
-const CharacterSheetView = lazy(() => import('./components/CharacterSheetView'));
-const GeminiKeyPage = lazy(() => import('./components/GeminiKeyPage'));
-const TeamsDirectory = lazy(() => import('./components/TeamsDirectory'));
-const FlightCalculator = lazy(() => import('./components/FlightCalculator'));
-const CombatWizard = lazy(() => import('./components/CombatWizard'));
-const AdventureSetup = lazy(() => import('./components/AdventureSetup'));
-const CharacterLife = lazy(() => import('./components/CharacterLife'));
-const GenesisShop = lazy(() => import('./components/GenesisShop'));
-const AdminDashboard = lazy(() => import('./components/AdminDashboard'));
-const McpConnectionPage = lazy(() => import('./components/McpConnectionPage'));
-const DigitalTapeConsole = lazy(() => import('./components/tapes/DigitalTapeConsole'));
-const TapeShelfView = lazy(() => import('./components/tapes/TapeShelfView'));
-const SideFlipUnlockPage = lazy(() => import('./components/tapes/SideFlipUnlockPage'));
+const AuthModal = lazyWithRetry(() => import('./components/AuthModal'));
+const GeminiKeyModal = lazyWithRetry(() => import('./components/GeminiKeyModal'));
+const CharacterGenerator = lazyWithRetry(() => import('./components/CharacterGenerator'));
+const ManualCharacterCreator = lazyWithRetry(() => import('./components/ManualCharacterCreator'));
+const CharacterVault = lazyWithRetry(() => import('./components/CharacterVault'));
+const UniverseDirectory = lazyWithRetry(() => import('./components/UniverseDirectory'));
+const DiceRoller = lazyWithRetry(() => import('./components/DiceRoller'));
+const CharacterSheetView = lazyWithRetry(() => import('./components/CharacterSheetView'));
+const GeminiKeyPage = lazyWithRetry(() => import('./components/GeminiKeyPage'));
+const TeamsDirectory = lazyWithRetry(() => import('./components/TeamsDirectory'));
+const FlightCalculator = lazyWithRetry(() => import('./components/FlightCalculator'));
+const CombatWizard = lazyWithRetry(() => import('./components/CombatWizard'));
+const AdventureSetup = lazyWithRetry(() => import('./components/AdventureSetup'));
+const CharacterLife = lazyWithRetry(() => import('./components/CharacterLife'));
+const GenesisShop = lazyWithRetry(() => import('./components/GenesisShop'));
+const AdminDashboard = lazyWithRetry(() => import('./components/AdminDashboard'));
+const McpConnectionPage = lazyWithRetry(() => import('./components/McpConnectionPage'));
+const DigitalTapeConsole = lazyWithRetry(() => import('./components/tapes/DigitalTapeConsole'));
+const TapeShelfView = lazyWithRetry(() => import('./components/tapes/TapeShelfView'));
+const SideFlipUnlockPage = lazyWithRetry(() => import('./components/tapes/SideFlipUnlockPage'));
 
 function RouteLoadingFallback() {
   return (
@@ -543,12 +545,12 @@ function AppContent() {
 
     if (hash === '#sheet' || storageKey || (sheetId && !location.pathname.includes('/character'))) {
       if (sheetId) {
-        navigate(`/character/${sheetId}`, { replace: true });
+        navigate(`/character/${encodeURIComponent(sheetId)}`, { replace: true });
       } else if (storageKey) {
-        navigate(`/character/local?storageKey=${storageKey}`, { replace: true });
+        navigate(`/character/local?storageKey=${encodeURIComponent(storageKey)}`, { replace: true });
       }
     } else if (teamParam && !location.pathname.startsWith('/teams')) {
-      navigate(`/teams/${teamParam}`, { replace: true });
+      navigate(`/teams/${encodeURIComponent(teamParam)}`, { replace: true });
     } else if (hash === '#generator' || hash === '#chargen') {
       navigate('/generator', { replace: true });
     } else if (hash === '#universe' || hash === '#personalities') {
@@ -665,9 +667,11 @@ function AppContent() {
             {theme === 'theme-dark' ? 'Light Theme' : 'Dark Theme'}
           </button>
         </div>
-        <Suspense fallback={<RouteLoadingFallback />}>
-          <DiceRoller isPopupWindow={true} />
-        </Suspense>
+        <AppErrorBoundary>
+          <Suspense fallback={<RouteLoadingFallback />}>
+            <DiceRoller isPopupWindow={true} />
+          </Suspense>
+        </AppErrorBoundary>
       </div>
     );
   }
@@ -677,50 +681,56 @@ function AppContent() {
   if (isTapesRoute) {
     return (
       <>
-        <Suspense fallback={<RouteLoadingFallback />}>
-          <Routes>
-            <Route
-              path="/tapes"
-              element={
-                <TapeShelfView
-                  onOpenAuth={() => setIsAuthOpen(true)}
-                  onOpenGeminiKey={() => setIsGeminiKeyOpen(true)}
-                />
-              }
-            />
-            <Route
-              path="/tapes/plans"
-              element={<SideFlipUnlockPage isPlansRoute={true} />}
-            />
-            <Route
-              path="/tapes/:tapeSlug/unlock"
-              element={<SideFlipUnlockPage />}
-            />
-            <Route
-              path="/tapes/:tapeSlug"
-              element={
-                <DigitalTapeConsole
-                  onOpenGeminiKey={() => setIsGeminiKeyOpen(true)}
-                />
-              }
-            />
-          </Routes>
-        </Suspense>
+        <AppErrorBoundary>
+          <Suspense fallback={<RouteLoadingFallback />}>
+            <Routes>
+              <Route
+                path="/tapes"
+                element={
+                  <TapeShelfView
+                    onOpenAuth={() => setIsAuthOpen(true)}
+                    onOpenGeminiKey={() => setIsGeminiKeyOpen(true)}
+                  />
+                }
+              />
+              <Route
+                path="/tapes/plans"
+                element={<SideFlipUnlockPage isPlansRoute={true} />}
+              />
+              <Route
+                path="/tapes/:tapeSlug/unlock"
+                element={<SideFlipUnlockPage />}
+              />
+              <Route
+                path="/tapes/:tapeSlug"
+                element={
+                  <DigitalTapeConsole
+                    onOpenGeminiKey={() => setIsGeminiKeyOpen(true)}
+                  />
+                }
+              />
+            </Routes>
+          </Suspense>
+        </AppErrorBoundary>
 
         {isAuthOpen && (
-          <Suspense fallback={null}>
-            <AuthModal isOpen={isAuthOpen} onClose={() => setIsAuthOpen(false)} />
-          </Suspense>
+          <AppErrorBoundary compact={true} onReset={() => setIsAuthOpen(false)}>
+            <Suspense fallback={null}>
+              <AuthModal isOpen={isAuthOpen} onClose={() => setIsAuthOpen(false)} />
+            </Suspense>
+          </AppErrorBoundary>
         )}
 
         {isGeminiKeyOpen && (
-          <Suspense fallback={null}>
-            <GeminiKeyModal
-              isOpen={isGeminiKeyOpen}
-              onClose={() => setIsGeminiKeyOpen(false)}
-              onOpenAuth={() => setIsAuthOpen(true)}
-            />
-          </Suspense>
+          <AppErrorBoundary compact={true} onReset={() => setIsGeminiKeyOpen(false)}>
+            <Suspense fallback={null}>
+              <GeminiKeyModal
+                isOpen={isGeminiKeyOpen}
+                onClose={() => setIsGeminiKeyOpen(false)}
+                onOpenAuth={() => setIsAuthOpen(true)}
+              />
+            </Suspense>
+          </AppErrorBoundary>
         )}
       </>
     );
@@ -745,8 +755,9 @@ function AppContent() {
             pathname={location.pathname}
             onOpenTutorial={() => handleOpenTutorialHub('context_bar')}
           />
-          <Suspense fallback={<RouteLoadingFallback />}>
-            <Routes>
+          <AppErrorBoundary>
+            <Suspense fallback={<RouteLoadingFallback />}>
+              <Routes>
             <Route
               path="/"
               element={
@@ -918,8 +929,9 @@ function AppContent() {
               path="*"
               element={<CharacterGenerator onSaveSuccess={() => navigate('/vault')} />}
             />
-            </Routes>
-          </Suspense>
+              </Routes>
+            </Suspense>
+          </AppErrorBoundary>
         </div>
       </main>
 
@@ -933,17 +945,25 @@ function AppContent() {
                 <span>Synchronizing Full Record...</span>
               </div>
             )}
-            <Suspense fallback={<RouteLoadingFallback />}>
-              <CharacterSheetView
-                character={selectedCharacter}
-                onClose={() => {
-                  setSelectedCharacter(null);
-                  setIsSelectedLoading(false);
-                }}
-                onOpenShop={handleOpenShopForCharacter}
-                isStandalone={false}
-              />
-            </Suspense>
+            <AppErrorBoundary
+              compact={true}
+              onReset={() => {
+                setSelectedCharacter(null);
+                setIsSelectedLoading(false);
+              }}
+            >
+              <Suspense fallback={<RouteLoadingFallback />}>
+                <CharacterSheetView
+                  character={selectedCharacter}
+                  onClose={() => {
+                    setSelectedCharacter(null);
+                    setIsSelectedLoading(false);
+                  }}
+                  onOpenShop={handleOpenShopForCharacter}
+                  isStandalone={false}
+                />
+              </Suspense>
+            </AppErrorBoundary>
           </div>
         </div>
       )}
@@ -977,20 +997,24 @@ function AppContent() {
 
       {/* Authentication Modal */}
       {isAuthOpen && (
-        <Suspense fallback={null}>
-          <AuthModal isOpen={isAuthOpen} onClose={() => setIsAuthOpen(false)} />
-        </Suspense>
+        <AppErrorBoundary compact={true} onReset={() => setIsAuthOpen(false)}>
+          <Suspense fallback={null}>
+            <AuthModal isOpen={isAuthOpen} onClose={() => setIsAuthOpen(false)} />
+          </Suspense>
+        </AppErrorBoundary>
       )}
 
       {/* Gemini API Key Configuration Modal */}
       {isGeminiKeyOpen && (
-        <Suspense fallback={null}>
-          <GeminiKeyModal
-            isOpen={isGeminiKeyOpen}
-            onClose={() => setIsGeminiKeyOpen(false)}
-            onOpenAuth={() => setIsAuthOpen(true)}
-          />
-        </Suspense>
+        <AppErrorBoundary compact={true} onReset={() => setIsGeminiKeyOpen(false)}>
+          <Suspense fallback={null}>
+            <GeminiKeyModal
+              isOpen={isGeminiKeyOpen}
+              onClose={() => setIsGeminiKeyOpen(false)}
+              onOpenAuth={() => setIsAuthOpen(true)}
+            />
+          </Suspense>
+        </AppErrorBoundary>
       )}
     </div>
   );

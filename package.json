@@ -11,7 +11,7 @@
     "build:mcp": "cd mcp-combat && npm run build",
     "build:all": "eleventy && cd engine && npm run build && mkdir -p ../public/machina && rm -rf ../public/machina/* && cp -r dist/* ../public/machina/ && cd ../mcp-combat && npm run build",
     "serve": "eleventy --serve",
-    "lint": "eslint engine/src functions scripts",
+    "lint": "eslint engine/src functions scripts src/assets/js",
     "test": "node scripts/verify-links.js && cd engine && npm test && cd ../mcp-combat && npm test && cd ../functions && npm test",
     "test:portal": "node scripts/verify-links.js",
     "test:engine": "cd engine && npm test",
