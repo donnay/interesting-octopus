@@ -697,6 +697,17 @@ export default function SiteHeader({
                         Adventure Setup
                       </a>
                     </li>
+                    <li className={`menu-item ${activeTab === 'adventure/studio' ? 'current' : ''}`}>
+                      <a
+                        href="/machina/adventure/studio"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          handleEngineTabClick('adventure/studio');
+                        }}
+                      >
+                        GM Adventure Studio
+                      </a>
+                    </li>
                     <li className={`menu-item ${activeTab === 'life' || activeTab === 'character-life' ? 'current' : ''}`}>
                       <a
                         href="/machina/life"
