@@ -214,9 +214,9 @@ function createAdventureContributionHandlers({ functions, admin, fetchImpl = glo
     };
   }
 
-  const submitAdventureMergeRequest = functions
-    .runWith({ secrets: ["GITLAB_CONTRIBUTION_TOKEN"] })
-    .https.onCall(handler);
+  // Note: bind `.runWith({ secrets: ["GITLAB_CONTRIBUTION_TOKEN"] })` once
+  // GITLAB_CONTRIBUTION_TOKEN is provisioned in Firebase Secret Manager.
+  const submitAdventureMergeRequest = functions.https.onCall(handler);
 
   return {
     submitAdventureMergeRequest,

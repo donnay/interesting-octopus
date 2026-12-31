@@ -15,7 +15,7 @@ function createMockFunctions() {
         onCall: (fn) => fn
       }
     }),
-    https: { HttpsError }
+    https: { HttpsError, onCall: (fn) => fn }
   };
 }
 
