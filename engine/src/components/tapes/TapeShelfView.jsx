@@ -156,19 +156,20 @@ export default function TapeShelfView({ onOpenAuth, onOpenGeminiKey }) {
         <section className="grid grid-cols-1 md:grid-cols-2 gap-5">
           {/* TAPE 01 — LIVE */}
           <article className="rounded-2xl border-2 border-amber-500/70 bg-slate-950 overflow-hidden shadow-2xl flex flex-col">
-            <div className="relative h-44 bg-slate-900 overflow-hidden border-b border-amber-500/30">
+            <div className="relative h-64 sm:h-72 bg-slate-900 overflow-hidden border-b border-amber-500/30">
               <img
                 src="/images/tapes/tape-01-act1-bridge-sos.webp"
                 alt="Bridge of Eclipse-class cruiser E.S. Icarus overlooking the wrecked L.C.M.S. Condor"
-                className="w-full h-full object-cover opacity-90"
+                className="w-full h-full object-cover"
               />
-              <div className="absolute top-3 left-3 px-2.5 py-1 rounded bg-emerald-500 text-slate-950 font-black text-[10px] uppercase tracking-wider">
+              <div className="absolute top-3 left-3 px-2.5 py-1 rounded bg-emerald-500 text-slate-950 font-black text-[10px] uppercase tracking-wider shadow-md">
                 PLAY FULL TAPE FREE • NO LOGIN
               </div>
-              <div className="absolute bottom-3 left-3 right-3 bg-slate-950/85 backdrop-blur px-3 py-1.5 rounded border border-amber-500/40">
-                <div className="text-[10px] text-cyan-300 font-bold">ARCHIVE TAPE 01 // 3 ACTS • 20–45 MIN</div>
-                <div className="text-base font-black text-amber-200">DEAD SIGNAL AT SEDNA</div>
-              </div>
+            </div>
+
+            <div className="px-5 pt-4 pb-2.5 border-b border-amber-500/20 bg-slate-950">
+              <div className="text-[10px] text-cyan-300 font-bold">ARCHIVE TAPE 01 // 3 ACTS • 20–45 MIN</div>
+              <div className="text-base font-black text-amber-200">DEAD SIGNAL AT SEDNA</div>
             </div>
 
             <div className="p-5 flex-1 flex flex-col justify-between gap-4">
@@ -214,19 +215,20 @@ export default function TapeShelfView({ onOpenAuth, onOpenGeminiKey }) {
 
           {/* TAPE 02 — LIVE (ACT I FREE • SIDE B PAYWALL) */}
           <article className="rounded-2xl border-2 border-cyan-500/70 bg-slate-950 overflow-hidden shadow-2xl flex flex-col">
-            <div className="relative h-44 bg-slate-900 overflow-hidden border-b border-cyan-500/30">
+            <div className="relative h-64 sm:h-72 bg-slate-900 overflow-hidden border-b border-cyan-500/30">
               <img
                 src="/images/tapes/tape-02-act1-promenade-gala.webp"
                 alt="Deck A promenade aboard luxury liner M.V. Golden Borealis above a violet ringed gas giant"
-                className="w-full h-full object-cover opacity-90"
+                className="w-full h-full object-cover"
               />
-              <div className="absolute top-3 left-3 px-2.5 py-1 rounded bg-emerald-500 text-slate-950 font-black text-[10px] uppercase tracking-wider">
+              <div className="absolute top-3 left-3 px-2.5 py-1 rounded bg-emerald-500 text-slate-950 font-black text-[10px] uppercase tracking-wider shadow-md">
                 PLAY ACT I FREE • NO LOGIN
               </div>
-              <div className="absolute bottom-3 left-3 right-3 bg-slate-950/85 backdrop-blur px-3 py-1.5 rounded border border-cyan-500/40">
-                <div className="text-[10px] text-cyan-300 font-bold">ARCHIVE TAPE 02 // 3 ACTS • 20–45 MIN</div>
-                <div className="text-base font-black text-amber-200">THE ANDROMEDIAN ROSE</div>
-              </div>
+            </div>
+
+            <div className="px-5 pt-4 pb-2.5 border-b border-cyan-500/20 bg-slate-950">
+              <div className="text-[10px] text-cyan-300 font-bold">ARCHIVE TAPE 02 // 3 ACTS • 20–45 MIN</div>
+              <div className="text-base font-black text-amber-200">THE ANDROMEDIAN ROSE</div>
             </div>
 
             <div className="p-5 flex-1 flex flex-col justify-between gap-4">
@@ -338,20 +340,21 @@ export default function TapeShelfView({ onOpenAuth, onOpenGeminiKey }) {
               key={tape.slug}
               className="rounded-2xl border-2 border-cyan-500/55 bg-slate-950 overflow-hidden shadow-xl flex flex-col"
             >
-              <div className="relative h-44 bg-slate-900 overflow-hidden border-b border-cyan-500/30">
+              <div className="relative h-64 sm:h-72 bg-slate-900 overflow-hidden border-b border-cyan-500/30">
                 <img
                   src={tape.image}
                   alt={tape.alt}
-                  className="w-full h-full object-cover opacity-90"
+                  className="w-full h-full object-cover"
                   loading="lazy"
                 />
-                <div className="absolute top-3 left-3 px-2.5 py-1 rounded bg-emerald-500 text-slate-950 font-black text-[10px] uppercase tracking-wider">
+                <div className="absolute top-3 left-3 px-2.5 py-1 rounded bg-emerald-500 text-slate-950 font-black text-[10px] uppercase tracking-wider shadow-md">
                   PLAY ACT I FREE • VOICED
                 </div>
-                <div className="absolute bottom-3 left-3 right-3 bg-slate-950/85 backdrop-blur px-3 py-1.5 rounded border border-cyan-500/40">
-                  <div className="text-[10px] text-cyan-300 font-bold">{tape.code} // 3 ACTS • 20–45 MIN</div>
-                  <div className="text-base font-black text-amber-200">{tape.title}</div>
-                </div>
+              </div>
+
+              <div className="px-5 pt-4 pb-2.5 border-b border-cyan-500/20 bg-slate-950">
+                <div className="text-[10px] text-cyan-300 font-bold">{tape.code} // 3 ACTS • 20–45 MIN</div>
+                <div className="text-base font-black text-amber-200">{tape.title}</div>
               </div>
 
               <div className="p-5 flex-1 flex flex-col justify-between gap-4">
@@ -427,14 +430,14 @@ export default function TapeShelfView({ onOpenAuth, onOpenGeminiKey }) {
                   key={tape.slug}
                   className="rounded-2xl border border-cyan-500/45 bg-slate-950 overflow-hidden shadow-xl flex flex-col"
                 >
-                  <div className="relative h-40 bg-slate-900 overflow-hidden border-b border-cyan-500/30">
+                  <div className="relative h-56 sm:h-64 bg-slate-900 overflow-hidden border-b border-cyan-500/30">
                     <img
                       src={tape.image || '/images/ESIcarus.webp'}
                       alt={tape.title}
-                      className="w-full h-full object-cover opacity-80"
+                      className="w-full h-full object-cover"
                       loading="lazy"
                     />
-                    <div className="absolute top-3 left-3 px-2.5 py-1 rounded bg-cyan-500 text-slate-950 font-black text-[10px] uppercase tracking-wider">
+                    <div className="absolute top-3 left-3 px-2.5 py-1 rounded bg-cyan-500 text-slate-950 font-black text-[10px] uppercase tracking-wider shadow-md">
                       COMMUNITY • {tape.ownerName ? `BY ${tape.ownerName}` : 'BYOK OR UPLINK'}
                     </div>
                     {tape.visibility && tape.visibility !== 'published' && (
@@ -442,12 +445,12 @@ export default function TapeShelfView({ onOpenAuth, onOpenGeminiKey }) {
                         {tape.visibility}
                       </div>
                     )}
-                    <div className="absolute bottom-3 left-3 right-3 bg-slate-950/85 backdrop-blur px-3 py-1.5 rounded border border-cyan-500/40">
-                      <div className="text-[10px] text-cyan-300 font-bold">
-                        {tape.code || 'COMMUNITY TAPE'} // {tape.maxOxygenTicks || 24} O₂ TICKS
-                      </div>
-                      <div className="text-base font-black text-amber-200">{tape.title}</div>
+                  </div>
+                  <div className="px-4 pt-3.5 pb-2 border-b border-cyan-500/20 bg-slate-950">
+                    <div className="text-[10px] text-cyan-300 font-bold">
+                      {tape.code || 'COMMUNITY TAPE'} // {tape.maxOxygenTicks || 24} O₂ TICKS
                     </div>
+                    <div className="text-base font-black text-amber-200">{tape.title}</div>
                   </div>
                   <div className="p-4 flex-1 flex flex-col justify-between gap-3">
                     <p className="text-xs text-slate-300 leading-relaxed line-clamp-3">{tape.summary}</p>
