@@ -27,7 +27,7 @@
 - [Tech Stack & Architecture](#tech-stack--architecture)
 - [Local Development, Testing & Deployment](#local-development-testing--deployment)
 - [Security, Authentication & Privacy](#security-authentication--privacy)
-- [Changelog Summary (`v1.0.0` – `v1.48.0`)](#changelog-summary-v100--v1480)
+- [Changelog Summary (`v1.0.0` – `v1.49.0`)](#changelog-summary-v100--v1490)
 - [Contributing & Issue Tracking](#contributing--issue-tracking)
 - [Copyright & Dual License](#copyright--dual-license)
 
@@ -186,9 +186,14 @@ npm run test:e2e:tapes
 
 ---
 
-## Changelog Summary (`v1.0.0` – `v1.48.0`)
+## Changelog Summary (`v1.0.0` – `v1.49.0`)
 
-Currently at **v1.48.0** (2026-12-26). See [CHANGELOG.md](./CHANGELOG.md) for file-by-file details across every release.
+Currently at **v1.49.0** (2026-12-29). See [CHANGELOG.md](./CHANGELOG.md) for file-by-file details across every release.
+
+- **`v1.49.0` (2026-12-29) — Complete 572/572 Equipment & Vehicle Illustration Catalog, ElevenLabs Voice Briefings, Onsite Stripe Embedded Checkout & Free Zines Polish:**
+  - Completed all **572 / 572 (100%)** Year 2239 equipment, weapon, armor, tech, medical, vehicle, starship, creature, and foodstuff studio plates with Canon-first `1988 Canon` ↔ `Year 2239 Plate` lightbox integration across `/machina/shop`, Character Sheet, Character Vault, Combat Wizard, Equipment Tables row hovercards, and the new **Visual Equipment Compendium** at [`/centia/technology/gallery/`](https://genesisrpg.com/centia/technology/gallery/) (`#173`).
+  - Mastered **ElevenLabs neural voice mission briefings** for all 6 Digital Tapes, launched **onsite Stripe Embedded Checkout** (`#208`) with dedicated tracked conversion routes (`/tapes/:tapeSlug/unlock`, `/tapes/plans`, `#206`), animated one-shot Mission Briefing auto-collapse (`#207`), Tape 02 paywall & post-Tape feedback (`#203`, `#205`), and Stripe Managed Payments error handling (`#212`).
+  - Standardized **Zine vs. Tape** terminology (`Zine 01`–`Zine 06`), added accessible **Free Zines row hovercard dossiers**, streamlined **Digital Tapes shelf navigation** (`#204`), fixed `/tapes/` redirect loops, and completed **Google crawl/SEO** (`#209`) and **navigation/link integrity** (`#211`) fixes.
 
 - **`v1.48.0` (2026-12-26) — Digital Survival Tapes (`/tapes`), Free Tabletop Zines (Issues 01–06), Unified Adventures CRUD, Universal `mathAudit`, & SEO/Mobile Polish:**
   - Published the **Free Zines (Issues 01–06)** archive at [`/regulum/adventures/zines/`](https://genesisrpg.com/regulum/adventures/zines/) with 6 standalone 2.5-hour printable 4-page US Letter PDFs (`/downloads/zines/`), sidebar & breadcrumb integration, and Markdown `{#id}` heading anchors.
