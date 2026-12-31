@@ -65,7 +65,7 @@
     {
       "id": "2026-12-22-digital-tapes-crt-console-and-coop",
       "date": "2026-12-22",
-      "version": "v1.50",
+      "version": "v1.48.0",
       "category": "Shipped",
       "title": "Digital Tapes CRT Console: Play 1988 Hard Sci-Fi Solo or 4-Player Co-op",
       "summary": "Introducing Genesis RPG Digital Tapes at /tapes — a zero-prep, no-login 1988 CRT survival experience powered by deterministic theEngine 1:100sd & 1:10sd limb trauma math, live MOTHER AI narration, 4-letter Drop-In Co-op, and shareable 1988 Dot-Matrix Crew Obituary cards.",
@@ -92,7 +92,7 @@
     {
       "id": "2026-12-14-mathaudit-universum-art-heat-rewrite",
       "date": "2026-12-14",
-      "version": "v1.49",
+      "version": "v1.48.0",
       "category": "Shipped",
       "title": "Universal MathAudit Inspector, Universum Story Scenes & Heat Rules Rewrite",
       "summary": "Every dice-rolling tool in theEngine and the Caudex Machina MCP server now exposes full step-by-step MathAudit telemetry. Also shipped bespoke sequential story illustrations across Caudex Universum and a clarified Radiation Burns & Heat Exposure worked example.",
@@ -123,7 +123,7 @@
     {
       "id": "2026-12-11-feature-updates-hub",
       "date": "2026-12-11",
-      "version": "v1.48",
+      "version": "v1.48.0",
       "category": "Shipped",
       "title": "Feature Updates Hub, Caudex Navigation Hints & Print Polish",
       "summary": "Launched this What's New & Tool Guides hub, added plain-English mobile menu cues (Rules, World, Stories, Tools), standardized Squads terminology across theEngine, and overhauled printouts for dark-mode contrast and a clean upper-left Genesis logo.",
@@ -146,7 +146,7 @@
     {
       "id": "2026-12-10-mobile-ux-pwa-polish",
       "date": "2026-12-10",
-      "version": "v1.48",
+      "version": "v1.48.0",
       "category": "Shipped",
       "title": "Mobile UX Polish, Bottom Thumb-Bar & Offline Rulebook Caching",
       "summary": "Tailored genesisrpg.com and theEngine for phones (~50% of traffic): added a 5-action mobile bottom thumb-bar in Caudex Machina, sticky first columns on wide tables, iOS Home Screen safe-area support, and offline rulebook caching.",
@@ -169,7 +169,7 @@
     {
       "id": "2026-12-08-squad-invites-and-telemetry",
       "date": "2026-12-08",
-      "version": "v1.47",
+      "version": "v1.48.0",
       "category": "Shipped",
       "title": "Squad Email Invitations & Guided Tutorial Tour",
       "summary": "Squad leaders can now send real email invitations via Mailgun directly from Squads, and new players get a Just-in-Time Tutorial & 2-Minute Guided Tour covering all 12 tools in Caudex Machina.",
@@ -191,7 +191,7 @@
     {
       "id": "2026-12-06-cassette-mini-adventures-and-canon-pdf",
       "date": "2026-12-06",
-      "version": "v1.47",
+      "version": "v1.47.0",
       "category": "Shipped",
       "title": "Free Tabletop Zines (Issues 01–06), /play/ QR Deck & 1988 Canon PDF",
       "summary": "Published six printable 4-page US Letter Free Zines (Issues 01–06: Dead Signal at Sedna through Siege at Berland Sea), standalone offline QR tabletop terminals (/play/ & /uplink/), and a rebuilt 278-page 1988 two-column Original Canon Rulebook PDF.",
