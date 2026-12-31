@@ -23,17 +23,27 @@ const ENGINE_ROUTES = [
 ];
 
 function isIgnoredExternalError(text) {
-  return (
+  if (
     /fonts\.googleapis\.com|fonts\.gstatic\.com|googletagmanager\.com|clarity\.ms/i.test(text) &&
     /net::ERR_|Failed to load resource/i.test(text)
-  );
+  ) {
+    return true;
+  }
+  // WebKit/Safari reports aborted cross-origin Firestore long-polling Listen/channel XHRs
+  // on rapid route navigation as "due to access control checks." (not a JS or Firestore crash)
+  if (/firestore\.googleapis\.com\/google\.firestore\.v1\.Firestore\/Listen\/channel/i.test(text) && /access control checks/i.test(text)) {
+    return true;
+  }
+  return false;
 }
 
 function attachErrorCollectors(page) {
   const pageErrors = [];
   const consoleErrors = [];
   page.on('pageerror', (err) => {
-    pageErrors.push(err?.message || String(err));
+    const text = err?.message || String(err);
+    if (isIgnoredExternalError(text)) return;
+    pageErrors.push(text);
   });
   page.on('console', (msg) => {
     if (msg.type() !== 'error') return;

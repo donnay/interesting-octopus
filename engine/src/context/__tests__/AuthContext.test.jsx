@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
+const getDocMock = vi.fn(() => Promise.resolve({ exists: () => false, data: () => null }));
 const setDocMock = vi.fn(() => Promise.resolve());
 const docMock = vi.fn((_db, col, id) => ({ path: `${col}/${id}` }));
 const serverTimestampMock = vi.fn(() => 'SERVER_TS');
@@ -43,6 +44,7 @@ vi.mock('firebase/firestore', () => ({
   persistentLocalCache: persistentLocalCacheMock,
   persistentMultipleTabManager: vi.fn(),
   doc: docMock,
+  getDoc: getDocMock,
   setDoc: setDocMock,
   serverTimestamp: serverTimestampMock
 }));
@@ -50,6 +52,7 @@ vi.mock('firebase/firestore', () => ({
 describe('Firestore memoryLocalCache & AuthContext cross-tab profile sync dedupe', () => {
   beforeEach(() => {
     window.localStorage.clear();
+    getDocMock.mockClear();
     setDocMock.mockClear();
     docMock.mockClear();
     memoryLocalCacheMock.mockClear();
@@ -141,6 +144,8 @@ describe('Firestore memoryLocalCache & AuthContext cross-tab profile sync dedupe
 
     const p1 = syncUserProfileToFirestore(user, { now: t0, db: { name: 'mock-db' } });
     const p2 = syncUserProfileToFirestore(user, { now: t0, db: { name: 'mock-db' } });
+    await Promise.resolve();
+    await Promise.resolve();
     resolveWrite();
     const [r1, r2] = await Promise.all([p1, p2]);
     expect([r1, r2]).toEqual([true, false]);
