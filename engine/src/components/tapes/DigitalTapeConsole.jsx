@@ -103,6 +103,27 @@ export default function DigitalTapeConsole({
   const [joiningCrew, setJoiningCrew] = useState(false);
   const [mobileTab, setMobileTab] = useState('deck'); // 'deck' | 'crew' | 'coop' | 'log' | 'settings'
   const [showDeckMenu, setShowDeckMenu] = useState(false);
+  const [showSfxHint, setShowSfxHint] = useState(() => {
+    try {
+      return localStorage.getItem('genesis_tape_sfx_hint_dismissed_v1') !== '1';
+    } catch {
+      return true;
+    }
+  });
+  const dismissSfxHint = useCallback(() => {
+    setShowSfxHint(false);
+    try {
+      localStorage.setItem('genesis_tape_sfx_hint_dismissed_v1', '1');
+    } catch {
+      // Ignore storage errors
+    }
+  }, []);
+
+  useEffect(() => {
+    if (audio.enabled && showSfxHint) {
+      dismissSfxHint();
+    }
+  }, [audio.enabled, showSfxHint, dismissSfxHint]);
   const [checkoutBanner, setCheckoutBanner] = useState(() => {
     const status = searchParams.get('checkout');
     if (status === 'success') return 'Payment confirmed — flipping cassette to Side B!';
@@ -934,10 +955,45 @@ export default function DigitalTapeConsole({
             </button>
           )}
 
-          <div className="relative" ref={deckMenuRef}>
+          <div className="relative flex items-center gap-1.5" ref={deckMenuRef}>
+            {session && showSfxHint && !audio.enabled && (
+              <div
+                role="status"
+                data-testid="sfx-settings-hint"
+                className={`inline-flex items-center gap-1 pl-2.5 pr-1 py-1 rounded border text-[10px] font-bold tracking-wide shadow-lg ${
+                  zineMode
+                    ? 'bg-amber-200 border-stone-500 text-stone-950'
+                    : 'bg-amber-500/20 border-amber-400/70 text-amber-200'
+                }`}
+              >
+                <button
+                  type="button"
+                  onClick={() => {
+                    dismissSfxHint();
+                    if (typeof window !== 'undefined' && window.innerWidth < 1024) {
+                      setMobileTab('settings');
+                    } else {
+                      setShowDeckMenu(true);
+                    }
+                  }}
+                  className="cursor-pointer hover:underline whitespace-nowrap"
+                >
+                  Enable SFX in Settings for full effect &gt;&gt;
+                </button>
+                <button
+                  type="button"
+                  onClick={dismissSfxHint}
+                  aria-label="Dismiss SFX hint"
+                  className="p-0.5 rounded hover:bg-amber-500/25 cursor-pointer"
+                >
+                  <X className="w-3 h-3" aria-hidden="true" />
+                </button>
+              </div>
+            )}
             <button
               type="button"
               onClick={() => {
+                if (showSfxHint) dismissSfxHint();
                 if (mobileTab === 'settings') setMobileTab('deck');
                 setShowDeckMenu((open) => !open);
               }}
