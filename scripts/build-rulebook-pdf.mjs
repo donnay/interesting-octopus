@@ -638,12 +638,36 @@ function buildChapterHtml(baseUrl, normalizedBody, layoutMode, isRaceChapter = f
 
     /* Paragraphs that only contain an image or lead-in label shouldn't indent */
     .chapter-body p.no-indent,
+    .chapter-body p.era-subtitle,
+    .chapter-body p.history-coda,
     .chapter-body li p,
     .chapter-body blockquote p,
     .chapter-body td p,
     .chapter-body th p,
     .chapter-body figcaption p {
       text-indent: 0;
+    }
+
+    .chapter-body p.era-subtitle {
+      font-style: italic;
+      font-size: 8.8pt;
+      color: #333333;
+      border-left: 1.5pt solid #666666;
+      padding-left: 6pt;
+      margin: 0 0 6pt 0;
+      text-align: left;
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+
+    .chapter-body p.history-coda {
+      font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+      font-size: 12pt;
+      font-weight: 700;
+      margin: 10pt 0 6pt 0;
+      text-align: left;
+      break-after: avoid;
+      page-break-after: avoid;
     }
 
     .chapter-body ul,

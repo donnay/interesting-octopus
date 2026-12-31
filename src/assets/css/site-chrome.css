@@ -4604,3 +4604,112 @@ html.theme-dark .updates-link-muted,
 html.dark .updates-link-muted {
   color: #94a3b8 !important;
 }
+
+/* =========================================================================
+   Caudex Centia — Historical Eras (/centia/history/)
+   ========================================================================= */
+.history-era-heading {
+  scroll-margin-top: 1.25rem;
+  margin-bottom: 0.35rem;
+}
+
+.era-subtitle {
+  margin: 0 0 1.15rem 0;
+  font-size: 0.96rem;
+  font-style: italic;
+  line-height: 1.5;
+  color: #475569;
+  border-left: 2px solid rgba(14, 116, 144, 0.35);
+  padding-left: 0.75rem;
+}
+
+html.theme-dark .era-subtitle,
+html.dark .era-subtitle {
+  color: #94a3b8;
+  border-left-color: rgba(56, 189, 248, 0.45);
+}
+
+.history-era-figure {
+  margin: 1.25rem 0 1.5rem 0;
+}
+
+.history-era-figure img {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  border-radius: 6px;
+}
+
+.history-era-figure--wide img {
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+
+.history-era-figure figcaption {
+  margin-top: 0.5rem;
+  font-size: 0.875rem;
+  line-height: 1.45;
+  color: #475569;
+}
+
+html.theme-dark .history-era-figure figcaption,
+html.dark .history-era-figure figcaption {
+  color: #94a3b8;
+}
+
+.history-coda {
+  margin: 2rem 0 1.25rem 0;
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: #283040;
+}
+
+html.theme-dark .history-coda,
+html.dark .history-coda {
+  color: #f1f5f9;
+}
+
+@media only screen and (min-width: 1100px) {
+  #page-nav .page-nav-inside.sticky {
+    max-height: calc(100vh - 3rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-right: 0.35rem;
+  }
+}
+
+@media (forced-colors: active) {
+  .era-subtitle {
+    color: CanvasText;
+    border-left-color: CanvasText;
+  }
+
+  .history-era-figure figcaption,
+  .history-coda {
+    color: CanvasText;
+  }
+}
+
+@media print {
+  .era-subtitle {
+    color: #333333 !important;
+    border-left-color: #666666 !important;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  .history-era-figure {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .history-coda {
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif !important;
+    font-size: 16pt !important;
+    color: #000000 !important;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+}
