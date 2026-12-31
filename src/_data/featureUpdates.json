@@ -1,17 +1,35 @@
 {
-  "lastUpdated": "2026-12-29",
-  "inProgress": [
-    {
-      "issueId": 202,
-      "title": "Public GM Adventure Studio & Community Contributions",
-      "status": "Coming Soon",
-      "category": "Adventures & Tools",
-      "summary": "Opening the unified 3-format Adventure & Digital Tape Studio to all registered GMs with BYOK AI drafting, review workflows, and one-click GitLab Merge Request contributions.",
-      "issueUrl": "https://gitlab.com/theengine-public/interesting-octopus/-/work_items/202",
-      "targetUrl": "/machina/adventure"
-    }
-  ],
+  "lastUpdated": "2026-12-31",
+  "inProgress": [],
   "posts": [
+    {
+      "id": "2026-12-31-gm-adventure-studio-and-six-voiced-tapes",
+      "date": "2026-12-31",
+      "version": "v1.49.0",
+      "category": "Shipped",
+      "title": "Public GM Adventure Studio, Community Shelf & All 6 Voiced Digital Tapes Live",
+      "summary": "Opened the 3-format GM Adventure & Digital Tape Studio to all registered GMs with BYOK AI drafting and 1-click GitLab Merge Requests (#202), published Tapes 03–07 so all 6 ElevenLabs-voiced Digital Tapes are live with free Act I previews, and hardened site-wide Firestore & portal stability (#217).",
+      "highlights": [
+        "Launched /machina/adventure/studio for all registered GMs (Standard Modules, Mini-Zines, and Solo/Co-op Digital Tapes) with private Co-op playtesting, Community Shelf submissions, Admin review queue, and 1-click GitLab MR contributions.",
+        "Published Tapes 03 (Cold Signal at Danderon 5), 04 (Claim Jump at Milmoth), 05 (Red Moons of Carakuss), and 07 (Siege at Berland Sea) — all 6 voiced Foundation Tapes now offer Free Act I previews with Side B unlocked via Poly Solar Uplink Pass or BYOK.",
+        "Upgraded /tapes with taller unobscured hero artwork cards, an above-the-fold mobile Turn 1 quick-action bar, and a one-time SFX Settings hint.",
+        "Hardened runtime stability across theEngine and portal (Firestore memoryLocalCache + firebase@13.5.1, squad/profile permission fixes, Equipment Gallery category & 1988 vs. 2239 toggle fix, v3 Rulebook PDF links, and 7-era History view)."
+      ],
+      "links": [
+        {
+          "label": "Open GM Adventure Studio",
+          "url": "/machina/adventure/studio"
+        },
+        {
+          "label": "Play All 6 Digital Tapes",
+          "url": "/tapes"
+        },
+        {
+          "label": "Browse Equipment Compendium",
+          "url": "/centia/technology/gallery/"
+        }
+      ]
+    },
     {
       "id": "2026-12-29-equipment-illustrations-compendium",
       "date": "2026-12-29",
