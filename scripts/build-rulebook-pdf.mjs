@@ -303,7 +303,181 @@ function buildChapterHeaderTemplate(chapterTitle, partTabLabel) {
   `;
 }
 
-function buildFrontMatterHtml(baseUrl) {
+// Authentic Genesis calligraphic "g" emblem (gold-foil variant for the Version 2 black binder cover)
+const GENESIS_COVER_GOLD_G_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="368 4 62 98" width="210" height="332" style="display:block;margin:0 auto;">
+  <defs>
+    <linearGradient id="binderGoldFoil" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#d7bc7d" />
+      <stop offset="48%" stop-color="#bfa05a" />
+      <stop offset="100%" stop-color="#9e8040" />
+    </linearGradient>
+  </defs>
+  <g fill="url(#binderGoldFoil)">
+    <path d="M 422.11 44.42 C 422.89 72.86 413.87 97.13 375.72 98.00 Q 383.87 93.84 389.08 86.03 C 406.42 81.01 416.82 68.52 419.25 52.74 C 413.87 57.94 407.28 60.54 399.65 60.54 C 385.38 60.54 373.82 48.89 373.82 34.53 C 373.82 19.88 385.38 8.00 399.65 8.00 C 412.14 8.00 419.77 16.84 422.11 29.50 L 421.76 29.59 C 419.08 19.62 411.45 13.55 401.04 13.55 C 389.65 13.55 380.40 23.10 380.40 34.88 C 380.40 46.84 389.80 56.55 401.39 56.55 C 411.10 56.55 418.21 51.53 421.81 44.42 Z" />
+    <circle cx="422.20" cy="37.31" r="3.99" />
+  </g>
+</svg>`;
+
+// Authentic Version 2 binder gold-foil IUV publisher mark (solid serif I, half-outlined U, outlined V)
+const GENESIS_COVER_IUV_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 66" width="108" height="44" style="display:block;">
+  <defs>
+    <linearGradient id="iuvGoldFoil" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#d7bc7d" />
+      <stop offset="50%" stop-color="#bfa05a" />
+      <stop offset="100%" stop-color="#9e8040" />
+    </linearGradient>
+  </defs>
+  <g font-family="Georgia, 'Times New Roman', serif" font-size="56" font-weight="700" letter-spacing="1">
+    <text x="4" y="54" fill="url(#iuvGoldFoil)">I</text>
+    <text x="34" y="54" fill="url(#iuvGoldFoil)">U</text>
+    <text x="34" y="54" fill="none" stroke="#0d0e10" stroke-width="2.2" transform="translate(2.5,-0.5)">U</text>
+    <text x="34" y="54" fill="none" stroke="url(#iuvGoldFoil)" stroke-width="1.35">U</text>
+    <text x="86" y="54" fill="none" stroke="url(#iuvGoldFoil)" stroke-width="2.2">V</text>
+  </g>
+</svg>`;
+
+function buildCoverHtml() {
+  return `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <style>
+    @page { size: letter portrait; margin: 0; }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 8.5in;
+      height: 11in;
+      background: #0d0e10;
+      color: #c5a869;
+      font-family: Georgia, "Times New Roman", Times, serif;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+      overflow: hidden;
+    }
+    .binder-cover {
+      position: relative;
+      width: 8.5in;
+      height: 11in;
+      background:
+        radial-gradient(ellipse at 50% 34%, rgba(255, 255, 255, 0.045) 0%, rgba(0, 0, 0, 0) 64%),
+        linear-gradient(155deg, #16181c 0%, #0d0e10 46%, #090a0c 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 0.9in 0.85in 1.15in 0.85in;
+    }
+    /* Subtle gold debossed hairline border framing the vinyl cover */
+    .binder-cover::before {
+      content: "";
+      position: absolute;
+      inset: 0.34in;
+      border: 0.75pt solid rgba(197, 168, 105, 0.22);
+      pointer-events: none;
+    }
+    .binder-emblem {
+      margin-bottom: 0.42in;
+    }
+    .binder-wordmark {
+      text-align: center;
+      width: 4.55in;
+    }
+    .binder-title-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      line-height: 0.86;
+      color: #c5a869;
+      letter-spacing: 0.03em;
+    }
+    .binder-cap-g,
+    .binder-cap-s {
+      font-size: 62pt;
+      font-weight: 400;
+      line-height: 0.88;
+    }
+    .binder-mid-stack {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 0 2px;
+    }
+    .binder-mid-letters {
+      font-size: 46pt;
+      font-weight: 400;
+      line-height: 0.94;
+      letter-spacing: 0.055em;
+    }
+    .binder-subtitle {
+      margin-top: 3pt;
+      font-size: 10.6pt;
+      font-weight: 400;
+      letter-spacing: 0.095em;
+      text-transform: uppercase;
+      color: #c5a869;
+      white-space: nowrap;
+    }
+    .binder-rule {
+      width: 4.35in;
+      height: 1.8pt;
+      background: linear-gradient(90deg, #9e8040 0%, #d7bc7d 50%, #9e8040 100%);
+      margin: 10pt auto 0 auto;
+    }
+    .binder-edition-tag {
+      margin-top: 0.42in;
+      font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+      font-size: 8.5pt;
+      font-weight: 600;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: rgba(197, 168, 105, 0.72);
+    }
+    .binder-footer-left {
+      position: absolute;
+      left: 0.68in;
+      bottom: 0.62in;
+      font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+      font-size: 7.5pt;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: rgba(197, 168, 105, 0.58);
+      line-height: 1.55;
+    }
+    .binder-iuv-mark {
+      position: absolute;
+      right: 0.64in;
+      bottom: 0.56in;
+    }
+  </style>
+</head>
+<body>
+  <section class="binder-cover">
+    <div class="binder-emblem">${GENESIS_COVER_GOLD_G_SVG}</div>
+    <div class="binder-wordmark">
+      <div class="binder-title-row">
+        <span class="binder-cap-g">G</span>
+        <span class="binder-mid-stack">
+          <span class="binder-mid-letters">ENESI</span>
+          <span class="binder-subtitle">The Role-Playing Game</span>
+        </span>
+        <span class="binder-cap-s">S</span>
+      </div>
+      <div class="binder-rule"></div>
+    </div>
+    <div class="binder-edition-tag">Original Canon Edition</div>
+    <div class="binder-footer-left">
+      &copy; Inkeptum Ultra Visio<br />
+      genesisrpg.com &bull; TheEngine.com
+    </div>
+    <div class="binder-iuv-mark">${GENESIS_COVER_IUV_SVG}</div>
+  </section>
+</body>
+</html>`;
+}
+
+function buildTocHtml() {
   const tocBlocks = BOOK_PARTS.map((part) => {
     const items = part.chapters.map((ch) => `<li>${escapeHtml(ch.title)}</li>`).join('\n');
     return `
@@ -322,61 +496,16 @@ function buildFrontMatterHtml(baseUrl) {
     @page { size: letter portrait; margin: 0.72in 0.65in; }
     * { box-sizing: border-box; }
     body { margin: 0; padding: 0; background: #ffffff; color: #111111; font-family: "Times New Roman", Times, Georgia, serif; }
-    .book-cover {
-      page-break-after: always;
-      break-after: page;
-      min-height: 9.4in;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      border: 3px double #111111;
-      padding: 0.8in 0.65in;
-    }
-    .cover-logo { max-width: 3.4in; height: auto; margin-bottom: 0.42in; }
-    .cover-kicker {
-      font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
-      font-size: 11pt;
-      font-weight: 700;
-      letter-spacing: 0.24em;
-      text-transform: uppercase;
-      color: #333333;
-      margin-bottom: 0.18in;
-    }
-    .cover-title {
-      font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
-      font-size: 34pt;
-      font-weight: 900;
-      letter-spacing: 0.08em;
-      margin: 0 0 0.14in 0;
-      color: #000000;
-    }
-    .cover-subtitle {
-      font-size: 14pt;
-      font-style: italic;
-      color: #222222;
-      margin: 0 0 0.42in 0;
-    }
-    .cover-rule { width: 3in; height: 2px; background: #111111; margin: 0 auto 0.42in auto; }
-    .cover-edition-box {
-      max-width: 4.9in;
-      border: 1px solid #444444;
-      background: #f7f7f5;
-      padding: 0.22in 0.28in;
-      font-size: 9.5pt;
-      line-height: 1.5;
-      color: #222222;
-      margin-bottom: 0.5in;
-    }
-    .cover-footer {
-      margin-top: auto;
-      font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
-      font-size: 8.5pt;
-      color: #444444;
-      line-height: 1.5;
-    }
     .book-toc { page-break-after: auto; }
+    .toc-edition-banner {
+      border: 1px solid #333333;
+      background: #f7f7f5;
+      padding: 0.14in 0.2in;
+      font-size: 8.6pt;
+      line-height: 1.45;
+      color: #222222;
+      margin: 0 0 14px 0;
+    }
     .toc-heading {
       font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
       font-size: 18pt;
@@ -385,7 +514,7 @@ function buildFrontMatterHtml(baseUrl) {
       text-transform: uppercase;
       border-bottom: 2px solid #111111;
       padding-bottom: 6px;
-      margin: 0 0 14px 0;
+      margin: 0 0 12px 0;
     }
     .toc-grid { column-count: 2; column-gap: 0.35in; }
     .toc-part { break-inside: avoid; page-break-inside: avoid; margin-bottom: 12px; }
@@ -414,24 +543,11 @@ function buildFrontMatterHtml(baseUrl) {
   </style>
 </head>
 <body>
-  <section class="book-cover">
-    <img src="${baseUrl}/images/Genesislogo1.webp" alt="Genesis RPG Logo" class="cover-logo" />
-    <div class="cover-kicker">The Classic Paper-Based Science Fiction RPG</div>
-    <h1 class="cover-title">GENESIS</h1>
-    <div class="cover-subtitle">The Role Playing Game &mdash; Original Canon Edition</div>
-    <div class="cover-rule"></div>
-    <div class="cover-edition-box">
-      <strong>Print-Ready 1988 Tabletop Edition</strong><br />
-      Compiled directly from the original canon (<em>Caudex Regulum</em>, <em>Caudex Centia</em>, and <em>Caudex Universum</em>) in the classic 1988 two-column print layout, with all OCR fixes, typographical corrections, and remastered anatomical reference plates preserved &mdash; free of digital <code>/machina/</code> web overlays.
-    </div>
-    <div class="cover-footer">
-      &copy; Inkeptum Ultra Visio. All rights reserved.<br />
-      Published at genesisrpg.com &bull; Hosted by TheEngine.com
-    </div>
-  </section>
-
   <section class="book-toc">
     <h1 class="toc-heading">Table of Contents</h1>
+    <div class="toc-edition-banner">
+      <strong>Print-Ready Original Canon Edition</strong> &mdash; Compiled from <em>Caudex Regulum</em>, <em>Caudex Centia</em>, and <em>Caudex Universum</em> in the classic two-column binder print layout (with OCR fixes, typographical corrections, and remastered anatomical plates preserved; free of digital <code>/machina/</code> web overlays). Styled after the original 1990 Inkeptum Ultra Visio (IUV) black &amp; gold-foil three-ring binder.
+    </div>
     <div class="toc-grid">${tocBlocks}</div>
   </section>
 </body>
@@ -885,6 +1001,8 @@ async function cleanAndOptimizeDom(page, isTwoCol) {
     const removeSelectors = [
       '.machina-callout',
       '.canon-download-block',
+      '.v2-binder-archive',
+      '.v2-binder-lightbox',
       '.regulum-plus-block',
       '.dramatis-personae',
       '.universe-dossier-section',
@@ -1341,16 +1459,27 @@ async function main() {
     const fontRegular = await mergedPdf.embedFont(StandardFonts.Helvetica);
     const fontSerif = await mergedPdf.embedFont(StandardFonts.TimesRoman);
 
-    // 1. Render Cover + Table of Contents (no running header/thumb tab)
-    currentHtml = buildFrontMatterHtml(baseUrl);
+    // 1a. Render Full-Bleed Version 2 Black & Gold-Foil Binder Cover
+    currentHtml = buildCoverHtml();
     await page.goto(`${baseUrl}/render.html`, { waitUntil: 'networkidle', timeout: 60000 });
-    const frontBytes = await page.pdf({
+    const coverBytes = await page.pdf({
+      format: 'Letter',
+      printBackground: true,
+      displayHeaderFooter: false,
+      margin: { top: '0in', bottom: '0in', left: '0in', right: '0in' }
+    });
+    await appendPdfBytes(mergedPdf, coverBytes);
+
+    // 1b. Render Table of Contents (no running header/thumb tab)
+    currentHtml = buildTocHtml();
+    await page.goto(`${baseUrl}/render.html`, { waitUntil: 'networkidle', timeout: 60000 });
+    const tocBytes = await page.pdf({
       format: 'Letter',
       printBackground: true,
       displayHeaderFooter: false,
       margin: { top: '0.72in', bottom: '0.72in', left: '0.65in', right: '0.65in' }
     });
-    await appendPdfBytes(mergedPdf, frontBytes);
+    await appendPdfBytes(mergedPdf, tocBytes);
 
     let totalChapters = 0;
     let totalImages = 0;
