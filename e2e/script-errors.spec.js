@@ -30,8 +30,12 @@ function isIgnoredExternalError(text) {
     return true;
   }
   // WebKit/Safari reports aborted cross-origin Firestore long-polling Listen/channel XHRs
-  // on rapid route navigation as "due to access control checks." (not a JS or Firestore crash)
+  // on rapid route navigation as "due to access control checks." or transient code=unavailable
+  // (not a JS crash, permission error, or Firestore b815/b7de assertion)
   if (/firestore\.googleapis\.com\/google\.firestore\.v1\.Firestore\/Listen\/channel/i.test(text) && /access control checks/i.test(text)) {
+    return true;
+  }
+  if (/@firebase\/firestore/i.test(text) && /Could not reach Cloud Firestore backend/i.test(text) && /code=unavailable/i.test(text)) {
     return true;
   }
   return false;
