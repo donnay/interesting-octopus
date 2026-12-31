@@ -9,7 +9,8 @@ export default [
       '**/dist/**',
       'public/**',
       'functions/generated/**',
-      'mcp-combat/dist/**'
+      'mcp-combat/dist/**',
+      'src/assets/js/plugins.js'
     ]
   },
   {
@@ -83,6 +84,26 @@ export default [
         ...globals.node,
         ...globals.browser,
         ...globals.es2022
+      }
+    },
+    rules: {
+      ...js.configs.recommended.rules,
+      'no-unused-vars': ['warn', { argsIgnorePattern: '^_', varsIgnorePattern: '^_' }],
+      'no-empty': ['error', { allowEmptyCatch: true }]
+    }
+  },
+  {
+    files: ['src/assets/js/**/*.js'],
+    languageOptions: {
+      ecmaVersion: 2022,
+      sourceType: 'script',
+      globals: {
+        ...globals.browser,
+        ...globals.es2022,
+        SmoothScroll: 'readonly',
+        Gumshoe: 'readonly',
+        ClipboardJS: 'readonly',
+        reframe: 'readonly'
       }
     },
     rules: {

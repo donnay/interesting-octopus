@@ -16,6 +16,12 @@ import { GA_MEASUREMENT_ID, syncStoredUserProperties, trackEvent } from '../util
 const AuthContext = createContext(null);
 
 const ADMIN_EMAILS = ['kevindclarke@gmail.com'];
+export const PROFILE_SYNC_TTL_MS = 15 * 60 * 1000;
+const inFlightProfileSyncs = new Set();
+
+export function getProfileSyncStorageKey(uid) {
+  return `genesis_profile_synced_at_${uid}`;
+}
 
 export function isRegisteredUser(user) {
   return Boolean(user && !user.isAnonymous);
@@ -27,18 +33,45 @@ export function isAdminUser(user) {
   return email.endsWith('@theengine.com') || ADMIN_EMAILS.includes(email);
 }
 
-async function syncUserProfileToFirestore(currentUser) {
-  if (!currentUser || !currentUser.uid || !db) return;
-  const sessionSyncKey = `genesis_profile_synced_${currentUser.uid}`;
-  if (typeof window !== 'undefined') {
+export async function syncUserProfileToFirestore(currentUser, options = {}) {
+  if (!currentUser || !currentUser.uid) return false;
+  const targetDb = options.db || db;
+  if (!targetDb) return false;
+  const uid = currentUser.uid;
+  const now = typeof options.now === 'number' ? options.now : Date.now();
+  const ttlMs = typeof options.ttlMs === 'number' ? options.ttlMs : PROFILE_SYNC_TTL_MS;
+  const syncKey = getProfileSyncStorageKey(uid);
+  const storage =
+    options.storage !== undefined
+      ? options.storage
+      : typeof window !== 'undefined'
+        ? window.localStorage
+        : null;
+
+  if (inFlightProfileSyncs.has(uid)) {
+    return false;
+  }
+
+  if (storage) {
     try {
-      if (window.sessionStorage?.getItem(sessionSyncKey) === '1') {
-        return;
+      const rawTimestamp = storage.getItem(syncKey);
+      const lastSyncedAt = rawTimestamp ? Number(rawTimestamp) : NaN;
+      if (Number.isFinite(lastSyncedAt) && now - lastSyncedAt >= 0 && now - lastSyncedAt < ttlMs) {
+        return false;
       }
     } catch {}
   }
+
+  const claimValue = String(now);
+  inFlightProfileSyncs.add(uid);
+  if (storage) {
+    try {
+      storage.setItem(syncKey, claimValue);
+    } catch {}
+  }
+
   try {
-    const userRef = doc(db, 'users', currentUser.uid);
+    const userRef = doc(targetDb, 'users', uid);
     const providerIds = Array.isArray(currentUser.providerData)
       ? currentUser.providerData.map((p) => p?.providerId).filter(Boolean).slice(0, 20)
       : [];
@@ -50,29 +83,40 @@ async function syncUserProfileToFirestore(currentUser) {
     }
     const existingSnap = await getDoc(userRef).catch(() => null);
     const payload = {
-      uid: currentUser.uid,
+      uid,
       email: currentUser.email || null,
       displayName: currentUser.displayName ? currentUser.displayName.slice(0, 200) : null,
       photoURL: currentUser.photoURL ? currentUser.photoURL.slice(0, 2000) : null,
       isAnonymous: Boolean(currentUser.isAnonymous),
       emailVerified: Boolean(currentUser.emailVerified),
       providerIds,
-      lastLoginAt: currentUser.metadata?.lastSignInTime || new Date().toISOString(),
+      lastLoginAt: currentUser.metadata?.lastSignInTime || new Date(now).toISOString(),
       hasByokKey,
       updatedAt: serverTimestamp(),
     };
     if (!existingSnap || !existingSnap.exists() || !existingSnap.data()?.createdAt) {
-      payload.createdAt = currentUser.metadata?.creationTime || new Date().toISOString();
+      payload.createdAt = currentUser.metadata?.creationTime || new Date(now).toISOString();
     }
     await setDoc(userRef, payload, { merge: true });
-    if (typeof window !== 'undefined') {
+    if (storage) {
       try {
-        window.sessionStorage?.setItem(sessionSyncKey, '1');
+        storage.setItem(syncKey, String(now));
       } catch {}
     }
+    return true;
   } catch (err) {
+    if (storage) {
+      try {
+        if (storage.getItem(syncKey) === claimValue) {
+          storage.removeItem(syncKey);
+        }
+      } catch {}
+    }
     // Non-fatal if rules haven't propagated or offline
     console.debug('User profile sync skipped:', err?.message || err);
+    return false;
+  } finally {
+    inFlightProfileSyncs.delete(uid);
   }
 }
 

@@ -100,10 +100,12 @@ export default function SiteHeader({
   useEffect(() => {
     const handleBodyClick = (e) => {
       // If mobile menu is open and click is on body backdrop (outside .site-navigation and not on menu-open button)
+      const target = e.target && typeof e.target.closest === 'function' ? e.target : null;
       if (
         document.body.classList.contains('menu--opened') &&
-        !e.target.closest('.site-navigation') &&
-        !e.target.closest('#menu-open')
+        target &&
+        !target.closest('.site-navigation') &&
+        !target.closest('#menu-open')
       ) {
         setMobileMenuOpen(false);
       }

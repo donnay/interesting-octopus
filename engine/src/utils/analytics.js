@@ -1,3 +1,9 @@
+import {
+  isBrowserExtensionSource,
+  isFirestoreAssertionError,
+  recoverFromFirestoreAssertion
+} from './errorRecovery';
+
 // Unified Google Analytics 4 (GA4) telemetry helper for theEngine (/machina/*)
 // Property: Genesis (properties/264032881) — Measurement ID: G-WQ787F9BJ0
 // Strictly zero-PII: never pass user emails, character names, free-text notes, or API keys.
@@ -355,6 +361,35 @@ function sanitizeExceptionDescription(raw) {
     .slice(0, 100);
 }
 
+export function sanitizeSourceFile(rawSource) {
+  const raw = String(rawSource || '').trim();
+  if (!raw) return '';
+  if (isBrowserExtensionSource(raw)) return '';
+  const withoutHash = raw.split('#')[0].split('?')[0];
+  try {
+    const parsed = new URL(withoutHash);
+    if (
+      typeof window !== 'undefined' &&
+      window.location?.origin &&
+      parsed.origin === window.location.origin
+    ) {
+      return parsed.pathname.slice(0, 100);
+    }
+    return `${parsed.origin}${parsed.pathname}`.slice(0, 100);
+  } catch {
+    return withoutHash.slice(0, 100);
+  }
+}
+
+function getTelemetryPagePath(surface) {
+  if (typeof window === 'undefined') return '';
+  const rawPath = String(window.location?.pathname || '/').split('#')[0].split('?')[0];
+  if (surface === 'machina') {
+    return normalizeEnginePagePath(rawPath).slice(0, 100);
+  }
+  return rawPath.replace(/\/index\.html$/i, '/').slice(0, 100);
+}
+
 /**
  * Dispatches GA4's recommended `exception` event without leaking PII or API keys.
  */
@@ -368,6 +403,8 @@ export function trackException(description, fatal = false, extra = {}) {
 }
 
 let runtimeTelemetryInitialized = false;
+let runtimeErrorHandler = null;
+let runtimeRejectionHandler = null;
 
 /**
  * Registers global runtime error/rejection tracking and native Web Vitals reporting once per page load.
@@ -381,22 +418,63 @@ export function initRuntimeTelemetry(surface = 'machina') {
   let exceptionCount = 0;
   const MAX_EXCEPTIONS_PER_SESSION = 5;
 
-  const emitException = (msg, fatal = false) => {
+  const emitException = (msg, fatal = false, extra = {}) => {
+    setClarityTags({ has_js_error: 'true' });
     if (exceptionCount >= MAX_EXCEPTIONS_PER_SESSION) return;
     exceptionCount += 1;
-    trackException(msg, fatal, { surface });
+    trackException(msg, fatal, {
+      surface,
+      page_path: getTelemetryPagePath(surface),
+      ...extra
+    });
   };
 
-  window.addEventListener('error', (event) => {
+  runtimeErrorHandler = (event) => {
+    const filename = event?.filename || event?.error?.fileName || '';
+    const stack = event?.error?.stack || '';
+    if (isBrowserExtensionSource(filename) || isBrowserExtensionSource(stack)) {
+      return;
+    }
+    const errInput = event?.error || event?.message || '';
+    const isFirestoreFatal = isFirestoreAssertionError(errInput);
     const msg = event?.message || event?.error?.message || 'Uncaught window error';
-    emitException(msg, false);
-  });
+    const lineno = Number(event?.lineno);
+    const colno = Number(event?.colno);
+    const lineCol =
+      Number.isFinite(lineno) && lineno > 0
+        ? `${lineno}:${Number.isFinite(colno) && colno > 0 ? colno : 0}`
+        : '';
+    emitException(msg, isFirestoreFatal, {
+      source_file: sanitizeSourceFile(filename),
+      line_col: lineCol,
+      error_name: event?.error?.name || ''
+    });
+    if (isFirestoreFatal) {
+      recoverFromFirestoreAssertion(errInput);
+    }
+  };
 
-  window.addEventListener('unhandledrejection', (event) => {
+  runtimeRejectionHandler = (event) => {
     const reason = event?.reason;
-    const msg = reason?.message || (typeof reason === 'string' ? reason : 'Unhandled promise rejection');
-    emitException(msg, false);
-  });
+    const stack = reason?.stack || '';
+    const fileName = reason?.fileName || '';
+    if (isBrowserExtensionSource(fileName) || isBrowserExtensionSource(stack)) {
+      return;
+    }
+    const isFirestoreFatal = isFirestoreAssertionError(reason);
+    const msg =
+      reason?.message || (typeof reason === 'string' ? reason : 'Unhandled promise rejection');
+    emitException(msg, isFirestoreFatal, {
+      source_file: sanitizeSourceFile(fileName),
+      error_name: reason?.name || ''
+    });
+    if (isFirestoreFatal) {
+      recoverFromFirestoreAssertion(reason);
+    }
+  };
+
+  window.addEventListener('error', runtimeErrorHandler);
+  window.addEventListener('unhandledrejection', runtimeRejectionHandler);
 
   if (typeof PerformanceObserver === 'function') {
     const vitals = { lcp: null, cls: 0, inp: 0 };
@@ -501,5 +579,15 @@ export function initRuntimeTelemetry(surface = 'machina') {
 }
 
 export function _resetRuntimeTelemetryForTest() {
+  if (typeof window !== 'undefined') {
+    if (runtimeErrorHandler) {
+      window.removeEventListener('error', runtimeErrorHandler);
+    }
+    if (runtimeRejectionHandler) {
+      window.removeEventListener('unhandledrejection', runtimeRejectionHandler);
+    }
+  }
+  runtimeErrorHandler = null;
+  runtimeRejectionHandler = null;
   runtimeTelemetryInitialized = false;
 }

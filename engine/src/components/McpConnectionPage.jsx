@@ -195,7 +195,10 @@ export default function McpConnectionPage() {
 
     const onClick = (event) => {
       if (event.defaultPrevented) return;
-      const button = event.target.closest('button[command^="--copy"]');
+      const button =
+        event.target && typeof event.target.closest === 'function'
+          ? event.target.closest('button[command^="--copy"]')
+          : null;
       if (!button || !rootEl.contains(button)) return;
       const targetId = button.getAttribute('commandfor');
       const target = targetId ? document.getElementById(targetId) : null;

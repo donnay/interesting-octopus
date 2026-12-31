@@ -34,37 +34,78 @@ description: "We are happy to hear what you think. Please let us know."
                     <p><button type="submit" id="submit-btn">Send</button></p>
                   </form>
 
-                  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
-                  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-functions.js"></script>
-                  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+                  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js" crossorigin="anonymous"></script>
+                  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-functions.js" crossorigin="anonymous"></script>
+                  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js" crossorigin="anonymous"></script>
+
+                  <p id="contact-status" role="alert" hidden></p>
 
                   <script>
-                    const firebaseConfig = {
-                      apiKey: "AIzaSyCFtk69FaCrpnLLinOgYzTWXBk0Hwxott8",
-                      authDomain: "genesisrpg-site.firebaseapp.com",
-                      projectId: "genesisrpg-site",
-                      storageBucket: "genesisrpg-site.firebasestorage.app",
-                      messagingSenderId: "1053533444020",
-                      appId: "1:1053533444020:web:08980b8f389078816dc4e1",
-                      measurementId: "G-WQ787F9BJ0",
-                    };
+                    (function () {
+                      const statusEl = document.getElementById("contact-status");
+                      const form = document.getElementById("contact-form");
+                      const btn = document.getElementById("submit-btn");
 
-                    firebase.initializeApp(firebaseConfig);
+                      function showStatus(msg) {
+                        if (statusEl) {
+                          statusEl.textContent = msg;
+                          statusEl.hidden = false;
+                        }
+                      }
 
-                    document
-                      .getElementById("contact-form")
-                      .addEventListener("submit", function (e) {
+                      const firebaseConfig = {
+                        apiKey: "AIzaSyCFtk69FaCrpnLLinOgYzTWXBk0Hwxott8",
+                        authDomain: "genesisrpg-site.firebaseapp.com",
+                        projectId: "genesisrpg-site",
+                        storageBucket: "genesisrpg-site.firebasestorage.app",
+                        messagingSenderId: "1053533444020",
+                        appId: "1:1053533444020:web:08980b8f389078816dc4e1",
+                        measurementId: "G-WQ787F9BJ0",
+                      };
+
+                      let firebaseReady = false;
+                      try {
+                        if (
+                          typeof window.firebase !== "undefined" &&
+                          typeof window.firebase.initializeApp === "function" &&
+                          typeof window.firebase.functions === "function"
+                        ) {
+                          if (!window.firebase.apps || window.firebase.apps.length === 0) {
+                            window.firebase.initializeApp(firebaseConfig);
+                          }
+                          firebaseReady = true;
+                        }
+                      } catch (initErr) {
+                        console.error("Contact form initialization failed:", initErr);
+                      }
+
+                      if (!firebaseReady) {
+                        showStatus(
+                          "The contact service is temporarily unavailable (a browser extension or network filter may have blocked it). Please try again later.",
+                        );
+                      }
+
+                      if (!form) return;
+
+                      form.addEventListener("submit", function (e) {
                         e.preventDefault();
-                        const btn = document.getElementById("submit-btn");
-                        btn.disabled = true;
-                        btn.innerText = "Sending...";
+                        if (!firebaseReady) {
+                          showStatus(
+                            "Unable to send right now because the contact service failed to load. Please refresh or try again later.",
+                          );
+                          return;
+                        }
+                        if (btn) {
+                          btn.disabled = true;
+                          btn.innerText = "Sending...";
+                        }
+                        if (statusEl) statusEl.hidden = true;
 
-                        const name = document.getElementById("name").value;
-                        const email = document.getElementById("email").value;
-                        const message =
-                          document.getElementById("message").value;
+                        const name = (document.getElementById("name") || {}).value || "";
+                        const email = (document.getElementById("email") || {}).value || "";
+                        const message = (document.getElementById("message") || {}).value || "";
 
-                        const sendContactEmail = firebase
+                        const sendContactEmail = window.firebase
                           .functions()
                           .httpsCallable("sendContactEmail");
 
@@ -84,14 +125,18 @@ description: "We are happy to hear what you think. Please let us know."
                                 error_code: String(error && error.code ? error.code : "unknown").slice(0, 60),
                               });
                             }
-                            alert(
-                              "Sorry, there was an error sending your message: " +
-                                error.message,
-                            );
-                            btn.disabled = false;
-                            btn.innerText = "Send";
+                            const errorMsg =
+                              error && typeof error.message === "string" && error.message
+                                ? error.message
+                                : "Please try again later.";
+                            showStatus("Sorry, there was an error sending your message: " + errorMsg);
+                            if (btn) {
+                              btn.disabled = false;
+                              btn.innerText = "Send";
+                            }
                           });
                       });
+                    })();
                   </script>
                 </div>
               </div>

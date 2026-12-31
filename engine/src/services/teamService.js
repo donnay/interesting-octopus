@@ -347,7 +347,7 @@ export async function addCharacterToTeam(teamId, user, character, options = {}) 
     updatedUserIds.length !== existingUserIds.length ||
     updatedUserIds.some((uid, i) => uid !== existingUserIds[i]);
 
-  // Firestore persistentLocalCache queues the write locally right away; guard against stalled long-polling streams
+  // Guard against stalled long-polling streams when syncing squad membership
   const updatePayload = {
     members: updatedMembers,
     memberIds: updatedMemberIds,
