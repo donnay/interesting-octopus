@@ -48,7 +48,7 @@
       if (opts && opts.scrollIntoView && typeof tab.scrollIntoView === 'function') {
         try {
           tab.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-        } catch (err) {}
+        } catch {}
       }
 
       if (opts && opts.track && typeof window.gtag === 'function') {
@@ -117,7 +117,7 @@
       if (content[i] && content[i].type === 'text' && typeof content[i].text === 'string') {
         try {
           return JSON.parse(content[i].text);
-        } catch (err) {
+        } catch {
           return { text: content[i].text };
         }
       }

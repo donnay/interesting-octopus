@@ -279,51 +279,202 @@ export default function TapeShelfView({ onOpenAuth, onOpenGeminiKey }) {
             </div>
           </article>
 
-          {/* DYNAMIC CUSTOM / COMMUNITY TAPES FROM FIRESTORE */}
-          {customTapes.map((tape) => (
+          {/* TAPES 03, 04, 05, 07 — OFFICIAL FOUNDATION ARCHIVE (ACT I FREE • SIDE B UPLINK / BYOK) */}
+          {[
+            {
+              slug: 'tape-03',
+              code: 'ARCHIVE TAPE 03',
+              shortCode: 'TAPE 03',
+              title: 'COLD SIGNAL AT DANDERON 5',
+              image: '/images/tapes/tape-03-act1-whiteout-drop.webp',
+              alt: 'Sub-zero sulfur-snow gale along Kossenajar Crevasse at Outpost Danderon 5',
+              summary:
+                'Drop into a -40°C sulfur-snow gale at Outpost Danderon 5 to recover the Gulrus Crater seismic telemetry core before Faborian claim-jumpers and superheated steam seal the cavern.',
+              species: 'Krane • Vjesperé • Mahendoshi • Tanaian',
+              zineHref: '/regulum/adventures/zines/cold-signal-at-danderon-5/',
+              zineLabel: 'Download Zine 03 (4-Page PDF)'
+            },
+            {
+              slug: 'tape-04',
+              code: 'ARCHIVE TAPE 04',
+              shortCode: 'TAPE 04',
+              title: 'CLAIM JUMP AT MILMOTH',
+              image: '/images/tapes/tape-04-act1-kirkwood-drop.webp',
+              alt: 'Mining tender M.V. Kirkwood approaching rogue asteroid 9-Mil in the Milmoth accretion disk',
+              summary:
+                'Race a 90-minute claim line aboard M.V. Kirkwood to mine 0.5% Courant on rogue asteroid "9-Mil", recover drifting pods, and survive a 5-minute drive-core fizz.',
+              species: 'Blue Aracnian • Faborian • Sooaacoli • Human',
+              zineHref: '/regulum/adventures/zines/claim-jump-at-milmoth/',
+              zineLabel: 'Download Zine 04 (4-Page PDF)'
+            },
+            {
+              slug: 'tape-05',
+              code: 'ARCHIVE TAPE 05',
+              shortCode: 'TAPE 05',
+              title: 'RED MOONS OF CARAKUSS',
+              image: '/images/tapes/tape-05-act1-kdit-market.webp',
+              alt: 'Three red moons bleeding through pre-dawn rain over Kdit Market on Carakuss',
+              summary:
+                'Work a rain-slicked CCOP noir sting through K’dit Market to bug the Customs Annex, rescue a chop-shop witness, and stop a Chock Pirate gravitic-mine courier on Pad 9.',
+              species: 'Eebek • Low Kaa • Fenbin • Green Aracnian',
+              zineHref: '/regulum/adventures/zines/red-moons-of-carakuss/',
+              zineLabel: 'Download Zine 05 (4-Page PDF)'
+            },
+            {
+              slug: 'tape-07',
+              code: 'ARCHIVE TAPE 07',
+              shortCode: 'TAPE 07',
+              title: 'SIEGE AT BERLAND SEA',
+              image: '/images/tapes/tape-07-act1-hour672-pad2.webp',
+              alt: 'Fog-bound coastal outpost seawall on Talemeed facing the Berland Sea',
+              summary:
+                'Hold the fog-bound Talemeed coastal outpost with CO3 Combots against 4.5-meter Throw predators and rescue 14 civilians aboard the disabled ferry Berland Queen.',
+              species: 'Human • Vjesperé • Brown Aracnian • Krane',
+              zineHref: '/regulum/adventures/zines/siege-at-berland-sea/',
+              zineLabel: 'Download Zine 06 (4-Page PDF)'
+            }
+          ].map((tape) => (
             <article
               key={tape.slug}
-              className="rounded-2xl border border-cyan-500/50 bg-slate-950 overflow-hidden shadow-xl flex flex-col"
+              className="rounded-2xl border-2 border-cyan-500/55 bg-slate-950 overflow-hidden shadow-xl flex flex-col"
             >
               <div className="relative h-44 bg-slate-900 overflow-hidden border-b border-cyan-500/30">
                 <img
-                  src={tape.image || '/images/ESIcarus.webp'}
-                  alt={tape.title}
-                  className="w-full h-full object-cover opacity-80"
+                  src={tape.image}
+                  alt={tape.alt}
+                  className="w-full h-full object-cover opacity-90"
+                  loading="lazy"
                 />
-                <div className="absolute top-3 left-3 px-2.5 py-1 rounded bg-cyan-500 text-slate-950 font-black text-[10px] uppercase tracking-wider">
-                  CUSTOM TAPE • BYOK OR UPLINK
+                <div className="absolute top-3 left-3 px-2.5 py-1 rounded bg-emerald-500 text-slate-950 font-black text-[10px] uppercase tracking-wider">
+                  PLAY ACT I FREE • VOICED
                 </div>
-                {tape.visibility && tape.visibility !== 'published' && (
-                  <div className="absolute top-3 right-3 px-2 py-0.5 rounded bg-rose-950/90 border border-rose-500/60 text-rose-200 font-bold text-[10px] uppercase">
-                    {tape.visibility}
-                  </div>
-                )}
                 <div className="absolute bottom-3 left-3 right-3 bg-slate-950/85 backdrop-blur px-3 py-1.5 rounded border border-cyan-500/40">
-                  <div className="text-[10px] text-cyan-300 font-bold">
-                    {tape.code || 'CUSTOM TAPE'} // {tape.maxOxygenTicks || 24} O₂ TICKS
-                  </div>
+                  <div className="text-[10px] text-cyan-300 font-bold">{tape.code} // 3 ACTS • 20–45 MIN</div>
                   <div className="text-base font-black text-amber-200">{tape.title}</div>
                 </div>
               </div>
+
               <div className="p-5 flex-1 flex flex-col justify-between gap-4">
-                <p className="text-xs text-slate-300 leading-relaxed line-clamp-4">{tape.summary}</p>
+                <div className="space-y-2.5 text-xs text-slate-300 leading-relaxed">
+                  <p>{tape.summary}</p>
+                  <div className="flex flex-wrap gap-1.5 text-[10px]">
+                    <span className="px-2 py-0.5 rounded bg-slate-900 border border-slate-700 text-cyan-300">
+                      {tape.species}
+                    </span>
+                    <span className="px-2 py-0.5 rounded bg-slate-900 border border-slate-700 text-amber-300">
+                      1–4 Players (Co-op)
+                    </span>
+                  </div>
+                </div>
+
                 <div className="space-y-2">
                   <button
                     type="button"
                     onClick={() => navigate(`/tapes/${tape.slug}`)}
+                    data-testid={`shelf-play-${tape.slug}-btn`}
                     className="w-full py-3 px-4 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-black text-xs uppercase tracking-widest inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
                   >
                     <Play className="w-4 h-4 fill-current" aria-hidden="true" />
-                    INSERT {tape.code || 'TAPE'} — LAUNCH CONSOLE
+                    INSERT {tape.shortCode} — PLAY ACT I FREE
                   </button>
                   <div className="text-[10px] text-center text-slate-400">
-                    Play free with your own BYOK Gemini key or an active Poly Solar Uplink Pass
+                    Act I Free • Side B: Uplink Pass ($11.99/mo • $99/yr) or BYOK Gemini key
+                  </div>
+                  <div className="text-[10px] text-center text-slate-500">
+                    Prefer physical paper zines?{' '}
+                    <a href={tape.zineHref} className="text-cyan-400 hover:underline">
+                      {tape.zineLabel} &rarr;
+                    </a>
                   </div>
                 </div>
               </div>
             </article>
           ))}
+        </section>
+
+        {/* COMMUNITY SHELF — APPROVED GM-CREATED TAPES (SEPARATE FROM OFFICIAL FOUNDATION ARCHIVE) */}
+        <section
+          data-testid="community-tapes-shelf"
+          className="rounded-2xl border border-cyan-500/35 bg-slate-950/80 p-5 space-y-4"
+        >
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div>
+              <div className="text-[10px] font-bold tracking-widest uppercase text-cyan-400">
+                COMMUNITY SHELF // REGISTERED GM CARTRIDGES
+              </div>
+              <h2 className="text-lg font-black text-amber-200 mt-0.5">
+                Player-Authored Digital Tapes
+              </h2>
+              <p className="text-xs text-slate-400 mt-0.5">
+                Community-created cartridges reviewed by Foundation Staff. Playable with your own BYOK Gemini key or Poly Solar Uplink Pass.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => navigate('/machina/adventure/studio')}
+              data-testid="shelf-open-studio-btn"
+              className="shrink-0 inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/50 text-amber-200 text-xs font-bold uppercase tracking-wider cursor-pointer transition-colors"
+            >
+              <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
+              Create in GM Studio &rarr;
+            </button>
+          </div>
+
+          {customTapes.length > 0 ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {customTapes.map((tape) => (
+                <article
+                  key={tape.slug}
+                  className="rounded-2xl border border-cyan-500/45 bg-slate-950 overflow-hidden shadow-xl flex flex-col"
+                >
+                  <div className="relative h-40 bg-slate-900 overflow-hidden border-b border-cyan-500/30">
+                    <img
+                      src={tape.image || '/images/ESIcarus.webp'}
+                      alt={tape.title}
+                      className="w-full h-full object-cover opacity-80"
+                      loading="lazy"
+                    />
+                    <div className="absolute top-3 left-3 px-2.5 py-1 rounded bg-cyan-500 text-slate-950 font-black text-[10px] uppercase tracking-wider">
+                      COMMUNITY • {tape.ownerName ? `BY ${tape.ownerName}` : 'BYOK OR UPLINK'}
+                    </div>
+                    {tape.visibility && tape.visibility !== 'published' && (
+                      <div className="absolute top-3 right-3 px-2 py-0.5 rounded bg-rose-950/90 border border-rose-500/60 text-rose-200 font-bold text-[10px] uppercase">
+                        {tape.visibility}
+                      </div>
+                    )}
+                    <div className="absolute bottom-3 left-3 right-3 bg-slate-950/85 backdrop-blur px-3 py-1.5 rounded border border-cyan-500/40">
+                      <div className="text-[10px] text-cyan-300 font-bold">
+                        {tape.code || 'COMMUNITY TAPE'} // {tape.maxOxygenTicks || 24} O₂ TICKS
+                      </div>
+                      <div className="text-base font-black text-amber-200">{tape.title}</div>
+                    </div>
+                  </div>
+                  <div className="p-4 flex-1 flex flex-col justify-between gap-3">
+                    <p className="text-xs text-slate-300 leading-relaxed line-clamp-3">{tape.summary}</p>
+                    <button
+                      type="button"
+                      onClick={() => navigate(`/tapes/${tape.slug}`)}
+                      className="w-full py-2.5 px-4 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-black text-xs uppercase tracking-widest inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                    >
+                      <Play className="w-4 h-4 fill-current" aria-hidden="true" />
+                      INSERT {tape.code || 'TAPE'} — LAUNCH CONSOLE
+                    </button>
+                  </div>
+                </article>
+              ))}
+            </div>
+          ) : (
+            <div className="rounded-xl border border-dashed border-slate-700/80 bg-slate-900/40 px-4 py-4 text-xs text-slate-400 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+              <span>Be the first GM to publish a community Digital Tape to the Poly Solar Foundation shelf.</span>
+              <button
+                type="button"
+                onClick={() => navigate('/machina/adventure/studio')}
+                className="text-amber-300 hover:text-amber-200 font-bold underline decoration-dotted cursor-pointer text-left sm:text-right"
+              >
+                Open Adventure Studio &rarr;
+              </button>
+            </div>
+          )}
         </section>
 
         {/* Subtle Uplink Pass Multi-Tape Callout */}
@@ -336,7 +487,7 @@ export default function TapeShelfView({ onOpenAuth, onOpenGeminiKey }) {
             <div>
               <span className="font-bold text-amber-200">Poly Solar Uplink Pass:</span>{' '}
               <span className="text-slate-300">
-                Tape 01 is free in full. Uplink unlocks <strong>Tape 02 &amp; every upcoming drop</strong> — 1 host unlocks Co-op for 3 friends ($11.99/mo or $99/yr).
+                Tape 01 is free in full. Uplink unlocks <strong>all 6 voiced Foundation Tapes &amp; every Community Shelf drop</strong> — 1 host unlocks Co-op for 3 friends ($11.99/mo or $99/yr).
               </span>
             </div>
           </div>

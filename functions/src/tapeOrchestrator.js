@@ -395,13 +395,15 @@ function createTapeOrchestratorHandlers({
       return { error: `Custom Digital Tape "${raw}" has an incomplete cartridge definition.`, status: 500 };
     }
 
+    const isOfficialArchive = Boolean(data.isOfficialArchive);
     return {
       cartridge: {
         ...cart,
         tapeId: cart.tapeId || resolvedDocId,
         slug: data.tapeSlug || resolvedDocId
       },
-      isCustom: true,
+      isCustom: !isOfficialArchive,
+      isOfficialArchive,
       meta: {
         slug: data.tapeSlug || resolvedDocId,
         visibility: vis,
@@ -474,7 +476,7 @@ function createTapeOrchestratorHandlers({
           : "Play 1988 hard sci-fi Digital Tapes solo or 4-player Co-op at genesisrpg.com/tapes.";
         const svgCardUrl = `https://genesisrpg.com/share/tape-image/${encodeURIComponent(sessionId)}`;
         const ogRasterImgUrl = "https://genesisrpg.com/images/og-image.jpg";
-        const tapeSlug = cartridge.tapeId === "tape_02_rose" ? "tape-02" : "tape-01";
+        const tapeSlug = cartridge.slug || (cartridge.tapeId === "tape_02_rose" ? "tape-02" : "tape-01");
         const playUrl = `https://genesisrpg.com/tapes/${tapeSlug}`;
 
         const historyRows = Array.isArray(session?.recentHistory)
@@ -609,9 +611,11 @@ ${historyRows || '<p style="color:#94a3b8;font-size:13px;">No turn narration ent
                 image: d.image || "/images/ESIcarus.webp",
                 maxOxygenTicks: c.maxOxygenTicks || 24,
                 maxTurns: c.maxTurns || 60,
-                isOfficialBuiltIn: false,
+                isOfficialBuiltIn: Boolean(d.isOfficialArchive),
+                isCommunity: !d.isOfficialArchive,
                 visibility: vis,
-                ownerUid: d.ownerUid || null
+                ownerUid: d.ownerUid || null,
+                ownerName: d.ownerName || (d.ownerEmail ? String(d.ownerEmail).split("@")[0] : null)
               });
             }
           });
@@ -619,28 +623,29 @@ ${historyRows || '<p style="color:#94a3b8;font-size:13px;">No turn narration ent
           console.warn("Unable to read tapes_catalog:", catalogErr?.message || catalogErr);
         }
 
-        // Include repo-backed draft cartridges (staff-only until published in /machina/admin)
-        if (isStaff) {
-          Object.values(DRAFT_TAPE_CARTRIDGES).forEach((d) => {
-            const slug = d.tapeSlug || d.id;
-            if (seenSlugs.has(slug)) return;
-            const c = d.tapeCartridge || {};
-            catalog.push({
-              slug,
-              tapeId: c.tapeId || slug,
-              code: c.code || "DRAFT TAPE",
-              title: d.title || c.title || slug,
-              subtitle: d.subtitle || c.subtitle || "",
-              summary: d.summary || c.openingNarration || "",
-              image: d.image || "/images/ESIcarus.webp",
-              maxOxygenTicks: c.maxOxygenTicks || 24,
-              maxTurns: c.maxTurns || 60,
-              isOfficialBuiltIn: false,
-              visibility: d.visibility || "draft",
-              ownerUid: d.ownerUid || null
-            });
+        // Include repo-backed Foundation Archive cartridges (published for all visitors; drafts staff-only)
+        Object.values(DRAFT_TAPE_CARTRIDGES).forEach((d) => {
+          const slug = d.tapeSlug || d.id;
+          if (seenSlugs.has(slug)) return;
+          const vis = d.visibility || "draft";
+          if (vis !== "published" && !isStaff) return;
+          const c = d.tapeCartridge || {};
+          catalog.push({
+            slug,
+            tapeId: c.tapeId || slug,
+            code: c.code || "ARCHIVE TAPE",
+            title: d.title || c.title || slug,
+            subtitle: d.subtitle || c.subtitle || "",
+            summary: d.summary || c.openingNarration || "",
+            image: d.image || "/images/ESIcarus.webp",
+            maxOxygenTicks: c.maxOxygenTicks || 24,
+            maxTurns: c.maxTurns || 60,
+            isOfficialBuiltIn: Boolean(d.isOfficialArchive),
+            isCommunity: !d.isOfficialArchive,
+            visibility: vis,
+            ownerUid: d.ownerUid || null
           });
-        }
+        });
 
         res.status(200).json({ tapes: catalog });
         return;
@@ -795,8 +800,8 @@ ${historyRows || '<p style="color:#94a3b8;font-size:13px;">No turn narration ent
           nowIso: now.toISOString()
         });
 
-        // Custom tapes (already gated by BYOK/Uplink/Staff) and free full tapes (Tape 01) unlock all acts automatically
-        if (isCustom || isStaff || cartridge.isFreeFullTape) {
+        // Custom tapes (already gated by BYOK/Uplink/Staff), BYOK runs, Staff, and free full tapes (Tape 01) unlock all acts automatically
+        if (isCustom || isStaff || isByok || cartridge.isFreeFullTape) {
           session.isUnlockedSideB = true;
         } else if (!isAnonymous) {
           const entSnap = await db.collection("tapeEntitlements").doc(uid).get();

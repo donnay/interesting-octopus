@@ -410,7 +410,7 @@ export default function CharacterSheetView({ character: initialChar, onClose, on
           await navigator.clipboard.writeText(fallbackUrl);
         }
         setShareStatus('Share link copied to clipboard!');
-      } catch (e) {
+      } catch {
         setShareStatus('Could not generate share link.');
       }
     } finally {

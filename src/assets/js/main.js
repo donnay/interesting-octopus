@@ -41,7 +41,7 @@ document.addEventListener('DOMContentLoaded', function() {
           }
         });
         sessionStorage.setItem('expandedDocsMenus', JSON.stringify(activeItems));
-      } catch (err) {}
+      } catch {}
     }, 0);
   }
 
@@ -134,7 +134,7 @@ document.addEventListener('DOMContentLoaded', function() {
         return parsed.pathname.slice(0, 100);
       }
       return (parsed.origin + parsed.pathname).slice(0, 100);
-    } catch (err) {
+    } catch {
       return withoutHash.slice(0, 100);
     }
   }
@@ -183,7 +183,7 @@ document.addEventListener('DOMContentLoaded', function() {
       let hash = '';
       try {
         hash = window.decodeURI(location.hash.replace('#', ''));
-      } catch (err) {
+      } catch {
         hash = '';
       }
       if (hash !== '' && scroll) {
@@ -202,7 +202,7 @@ document.addEventListener('DOMContentLoaded', function() {
           if (!link.hash || link.hash.length <= 1) return false;
           try {
             return Boolean(document.getElementById(decodeURIComponent(link.hash.slice(1))));
-          } catch (err) {
+          } catch {
             return false;
           }
         });
@@ -367,7 +367,7 @@ document.addEventListener('DOMContentLoaded', function() {
           });
         }
       }
-    } catch (err) {}
+    } catch {}
 
     // 2. Highlight current link in docs sidebar and keep parent expanded
     const docsLinks = document.querySelectorAll('#docs-menu a');
@@ -469,7 +469,7 @@ document.addEventListener('DOMContentLoaded', function() {
       }
       try {
         localStorage.setItem('genesis_theme', theme);
-      } catch (err) {}
+      } catch {}
       
       const isDark = theme === 'theme-dark';
       themeToggleBtn.setAttribute('aria-pressed', isDark ? 'true' : 'false');
@@ -500,7 +500,7 @@ document.addEventListener('DOMContentLoaded', function() {
           if (!localStorage.getItem('genesis_theme')) {
             applyTheme(e.matches ? 'theme-dark' : 'theme-light');
           }
-        } catch (err) {}
+        } catch {}
       });
     }
   }
@@ -602,7 +602,7 @@ document.addEventListener('DOMContentLoaded', function() {
             return;
           }
         }
-      } catch (e) {}
+      } catch {}
 
       if (label) label.textContent = 'SIGN IN';
       if (headerBox) headerBox.style.display = 'none';
@@ -725,7 +725,7 @@ document.addEventListener('DOMContentLoaded', function() {
             surface: 'portal'
           });
         }
-      } catch (err) {
+      } catch {
         try {
           if (!legacyCopy(text)) {
             report(button, false);
@@ -739,7 +739,7 @@ document.addEventListener('DOMContentLoaded', function() {
               surface: 'portal'
             });
           }
-        } catch (fallbackErr) {
+        } catch {
           report(button, false);
         }
       }
@@ -795,7 +795,7 @@ document.addEventListener('DOMContentLoaded', function() {
         else if (storedTheme === 'theme-light') preferredTheme = 'light';
         hasGeminiKey = Boolean(localStorage.getItem('genesis_gemini_api_key'));
         hasSavedCharacter = localStorage.getItem('genesis_has_saved_char') === '1';
-      } catch (e) {}
+      } catch {}
 
       var userProps = {
         auth_state: authState,
@@ -945,7 +945,7 @@ document.addEventListener('DOMContentLoaded', function() {
       if (typeof window.clarity === 'function') {
         try {
           window.clarity('set', 'has_js_error', 'true');
-        } catch (err) {}
+        } catch {}
       }
       if (typeof window.gtag !== 'function' || portalExceptionCount >= 5) return;
       portalExceptionCount += 1;
@@ -1042,7 +1042,7 @@ document.addEventListener('DOMContentLoaded', function() {
           var last = entries[entries.length - 1];
           if (last) portalVitals.lcp = last.startTime;
         }).observe({ type: 'largest-contentful-paint', buffered: true });
-      } catch (err) {}
+      } catch {}
       try {
         var clsWindowValue = 0;
         var clsWindowStart = 0;
@@ -1069,7 +1069,7 @@ document.addEventListener('DOMContentLoaded', function() {
             }
           }
         }).observe({ type: 'layout-shift', buffered: true });
-      } catch (err) {}
+      } catch {}
       try {
         new PerformanceObserver(function(list) {
           var entries = list.getEntries();
@@ -1078,7 +1078,7 @@ document.addEventListener('DOMContentLoaded', function() {
             if ((entries[i].duration || 0) > portalVitals.inp) portalVitals.inp = entries[i].duration;
           }
         }).observe({ type: 'event', durationThreshold: 40, buffered: true });
-      } catch (err) {}
+      } catch {}
       document.addEventListener('visibilitychange', function() {
         if (document.visibilityState === 'hidden') flushPortalVitals();
       });

@@ -160,13 +160,13 @@ export function AuthProvider({ children }) {
         } else {
           localStorage.removeItem('genesis_auth_user');
         }
-      } catch (e) {}
+      } catch {}
       if (currentUser) {
         syncUserProfileToFirestore(currentUser);
         if (typeof window !== 'undefined' && typeof window.gtag === 'function') {
           try {
             window.gtag('config', GA_MEASUREMENT_ID, { user_id: currentUser.uid });
-          } catch (e) {}
+          } catch {}
         }
       }
       syncStoredUserProperties(currentUser, isAdminUser(currentUser));

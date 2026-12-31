@@ -63,15 +63,49 @@ rules_version = '2';
 //
 // Collection: tapes_catalog/{tapeId}
 // Document ID: Digital Tape cartridge slug or UUID
-// Description: Hybrid Repo + Firestore Digital Tape cartridges catalog (Issue #196).
+// Description: Hybrid Repo + Firestore Digital Tape cartridges catalog (Issue #196, Phase 2 Studio #202).
 //              Readable by all visitors when visibility == 'published', by Engine Staff / Super Admins,
 //              or by the non-anonymous owner (ownerUid == request.auth.uid).
-//              Creatable, updatable, and deletable exclusively by Engine Staff / Super Admins.
+//              Creatable, updatable, and deletable by Engine Staff / Super Admins, or by non-anonymous
+//              owners for their own non-canon draft/private/pending_review cartridges (once published,
+//              only Engine Staff / Super Admins may edit or delete).
 // Fields for tapes_catalog/{tapeId}:
 //   - title: string (required, 1 to 200 characters)
 //   - visibility: string (required, enum in ['draft', 'private', 'pending_review', 'published'])
 //   - tapeCartridge: map (required, Digital Tape cartridge payload)
-//   - ownerUid: string or null (optional, max 128 characters, creator Firebase Auth UID)
+//   - ownerUid: string or null (optional for staff; required == request.auth.uid for non-staff, max 128 characters, immutable on update)
+//   - ownerEmail: string or null (optional, max 255 characters)
+//   - ownerName: string or null (optional, max 120 characters)
+//   - subtitle: string or null (optional, max 300 characters)
+//   - summary: string or null (optional, max 2000 characters)
+//   - isCanon: bool or null (optional, non-staff may only omit or set false)
+//   - reviewNote: string or null (optional, max 1000 characters)
+//
+// Collection: community_adventures/{adventureId}
+// Document ID: GM-authored adventure slug or UUID
+// Description: Public GM Adventure Studio & Community Shelf records (Phase 2, Issue #202) supporting
+//              standard, mini_zine, and digital_tape formats.
+//              Readable by all visitors when visibility == 'published', by Engine Staff / Super Admins,
+//              or by the non-anonymous owner (ownerUid == request.auth.uid).
+//              Creatable, updatable, and deletable by Engine Staff / Super Admins, or by non-anonymous
+//              owners for their own non-canon draft/private/pending_review records (once published,
+//              only Engine Staff / Super Admins may edit or delete; reviewNote is staff-only).
+// Fields for community_adventures/{adventureId}:
+//   - title: string (required, 1 to 200 characters)
+//   - format: string (required, enum in ['standard', 'mini_zine', 'digital_tape'])
+//   - visibility: string (required, enum in ['draft', 'private', 'pending_review', 'published'])
+//   - ownerUid: string (required, 1 to 128 characters, immutable on update for non-staff)
+//   - ownerEmail: string or null (optional, max 255 characters)
+//   - ownerName: string or null (optional, max 120 characters)
+//   - subtitle: string or null (optional, max 300 characters)
+//   - summary: string or null (optional, max 2000 characters)
+//   - isCanon: bool or null (optional, non-staff may only omit or set false)
+//   - reviewNote: string or null (optional, max 1000 characters, staff-only)
+//
+// Collection: adventureMrLimits/{uid}
+// Document ID: Firebase Auth UID
+// Description: Server-only rate-limit tracking for GM Adventure Studio GitLab MR submissions written
+//              strictly via Firebase Admin SDK. All client reads and writes are denied.
 //
 // Collection: tapeSessions/{sessionId}
 // Document ID: server-generated Digital Tapes session ID
@@ -712,7 +746,31 @@ service cloud.firestore {
         data.title is string && data.title.size() > 0 && data.title.size() <= 200 &&
         data.visibility is string && data.visibility in ['draft', 'private', 'pending_review', 'published'] &&
         data.tapeCartridge is map &&
-        (!('ownerUid' in data) || data.ownerUid == null || (data.ownerUid is string && data.ownerUid.size() <= 128));
+        (!('ownerUid' in data) || data.ownerUid == null || (data.ownerUid is string && data.ownerUid.size() <= 128)) &&
+        (!('ownerEmail' in data) || data.ownerEmail == null || (data.ownerEmail is string && data.ownerEmail.size() <= 255)) &&
+        (!('ownerName' in data) || data.ownerName == null || (data.ownerName is string && data.ownerName.size() <= 120)) &&
+        (!('subtitle' in data) || data.subtitle == null || (data.subtitle is string && data.subtitle.size() <= 300)) &&
+        (!('summary' in data) || data.summary == null || (data.summary is string && data.summary.size() <= 2000)) &&
+        (!('isCanon' in data) || data.isCanon == null || data.isCanon is bool) &&
+        (!('reviewNote' in data) || data.reviewNote == null || (data.reviewNote is string && data.reviewNote.size() <= 1000));
+    }
+
+    // ===============================================================
+    // Community Adventures Domain Validators (GM Adventure Studio)
+    // ===============================================================
+
+    function isValidCommunityAdventurePayload(data) {
+      return hasRequiredFields(['title', 'format', 'visibility', 'ownerUid']) &&
+        data.title is string && data.title.size() > 0 && data.title.size() <= 200 &&
+        data.format is string && data.format in ['standard', 'mini_zine', 'digital_tape'] &&
+        data.visibility is string && data.visibility in ['draft', 'private', 'pending_review', 'published'] &&
+        data.ownerUid is string && data.ownerUid.size() > 0 && data.ownerUid.size() <= 128 &&
+        (!('ownerEmail' in data) || data.ownerEmail == null || (data.ownerEmail is string && data.ownerEmail.size() <= 255)) &&
+        (!('ownerName' in data) || data.ownerName == null || (data.ownerName is string && data.ownerName.size() <= 120)) &&
+        (!('subtitle' in data) || data.subtitle == null || (data.subtitle is string && data.subtitle.size() <= 300)) &&
+        (!('summary' in data) || data.summary == null || (data.summary is string && data.summary.size() <= 2000)) &&
+        (!('isCanon' in data) || data.isCanon == null || data.isCanon is bool) &&
+        (!('reviewNote' in data) || data.reviewNote == null || (data.reviewNote is string && data.reviewNote.size() <= 1000));
     }
 
     // ===============================================================
@@ -970,12 +1028,111 @@ service cloud.firestore {
         ('visibility' in resource.data && resource.data.visibility == 'published') ||
         (isNonAnonymousAuth() && 'ownerUid' in resource.data && resource.data.ownerUid == request.auth.uid);
 
-      // Only Engine Staff / Super Admins may create or update validated tape catalog entries
-      allow create, update: if isEngineStaff() &&
-        isValidTapeCatalogPayload(request.resource.data);
+      // Engine Staff / Super Admins may create any validated cartridge;
+      // non-anonymous users may create their own non-canon draft/private/pending_review cartridges
+      allow create: if isValidTapeCatalogPayload(request.resource.data) && (
+        isEngineStaff() ||
+        (
+          isNonAnonymousAuth() &&
+          'ownerUid' in request.resource.data &&
+          request.resource.data.ownerUid == request.auth.uid &&
+          request.resource.data.visibility in ['draft', 'private', 'pending_review'] &&
+          (!('isCanon' in request.resource.data) || request.resource.data.isCanon == false)
+        )
+      );
 
-      // Only Engine Staff / Super Admins may delete tape catalog entries
-      allow delete: if isEngineStaff();
+      // Engine Staff / Super Admins may update any validated cartridge;
+      // non-anonymous owners may update their own non-canon draft/private/pending_review cartridges
+      // (ownerUid is immutable; once published, only Engine Staff may edit)
+      allow update: if isValidTapeCatalogPayload(request.resource.data) && (
+        isEngineStaff() ||
+        (
+          isNonAnonymousAuth() &&
+          'ownerUid' in resource.data &&
+          resource.data.ownerUid == request.auth.uid &&
+          'ownerUid' in request.resource.data &&
+          request.resource.data.ownerUid == resource.data.ownerUid &&
+          'visibility' in resource.data &&
+          resource.data.visibility in ['draft', 'private', 'pending_review'] &&
+          request.resource.data.visibility in ['draft', 'private', 'pending_review'] &&
+          (!('isCanon' in request.resource.data) || request.resource.data.isCanon == false) &&
+          (!('createdAt' in resource.data) || ('createdAt' in request.resource.data && request.resource.data.createdAt == resource.data.createdAt))
+        )
+      );
+
+      // Engine Staff / Super Admins may delete any cartridge;
+      // non-anonymous owners may delete their own unpublished draft/private/pending_review cartridges
+      allow delete: if isEngineStaff() ||
+        (
+          isNonAnonymousAuth() &&
+          'ownerUid' in resource.data &&
+          resource.data.ownerUid == request.auth.uid &&
+          'visibility' in resource.data &&
+          resource.data.visibility in ['draft', 'private', 'pending_review']
+        );
+    }
+
+    // ===============================================================
+    // Community Adventures — Public GM Adventure Studio & Shelf
+    // ===============================================================
+    match /community_adventures/{adventureId} {
+      // Published adventures are readable by all visitors;
+      // Engine Staff / Super Admins may read any adventure;
+      // non-anonymous owners may read their own draft/private/pending_review adventures
+      allow read: if isEngineStaff() ||
+        ('visibility' in resource.data && resource.data.visibility == 'published') ||
+        (isNonAnonymousAuth() && 'ownerUid' in resource.data && resource.data.ownerUid == request.auth.uid);
+
+      // Engine Staff / Super Admins may create any validated adventure;
+      // non-anonymous users may create their own non-canon draft/private/pending_review adventures without reviewNote
+      allow create: if isValidCommunityAdventurePayload(request.resource.data) && (
+        isEngineStaff() ||
+        (
+          isNonAnonymousAuth() &&
+          request.resource.data.ownerUid == request.auth.uid &&
+          request.resource.data.visibility in ['draft', 'private', 'pending_review'] &&
+          (!('isCanon' in request.resource.data) || request.resource.data.isCanon == false) &&
+          !('reviewNote' in request.resource.data)
+        )
+      );
+
+      // Engine Staff / Super Admins may update any validated adventure;
+      // non-anonymous owners may update their own non-canon draft/private/pending_review adventures
+      // (ownerUid, createdAt, and reviewNote are protected; once published, only Engine Staff may edit)
+      allow update: if isValidCommunityAdventurePayload(request.resource.data) && (
+        isEngineStaff() ||
+        (
+          isNonAnonymousAuth() &&
+          'ownerUid' in resource.data &&
+          resource.data.ownerUid == request.auth.uid &&
+          request.resource.data.ownerUid == resource.data.ownerUid &&
+          'visibility' in resource.data &&
+          resource.data.visibility in ['draft', 'private', 'pending_review'] &&
+          request.resource.data.visibility in ['draft', 'private', 'pending_review'] &&
+          (!('isCanon' in request.resource.data) || request.resource.data.isCanon == false) &&
+          !request.resource.data.diff(resource.data).affectedKeys().hasAny(['reviewNote']) &&
+          (!('createdAt' in resource.data) || ('createdAt' in request.resource.data && request.resource.data.createdAt == resource.data.createdAt))
+        )
+      );
+
+      // Engine Staff / Super Admins may delete any adventure;
+      // non-anonymous owners may delete their own unpublished draft/private/pending_review adventures
+      allow delete: if isEngineStaff() ||
+        (
+          isNonAnonymousAuth() &&
+          'ownerUid' in resource.data &&
+          resource.data.ownerUid == request.auth.uid &&
+          'visibility' in resource.data &&
+          resource.data.visibility in ['draft', 'private', 'pending_review']
+        );
+    }
+
+    // ===============================================================
+    // GM Adventure Studio — MR Submission Rate Limits (Server-Only)
+    // ===============================================================
+    match /adventureMrLimits/{uid} {
+      // Strictly server-side rate-limit tracking via Firebase Admin SDK; no client access
+      allow read, write: if false;
     }
 
     // ===============================================================

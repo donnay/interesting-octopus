@@ -31,6 +31,7 @@ const TeamsDirectory = lazyWithRetry(() => import('./components/TeamsDirectory')
 const FlightCalculator = lazyWithRetry(() => import('./components/FlightCalculator'));
 const CombatWizard = lazyWithRetry(() => import('./components/CombatWizard'));
 const AdventureSetup = lazyWithRetry(() => import('./components/AdventureSetup'));
+const AdventureStudioPage = lazyWithRetry(() => import('./components/adventures/AdventureStudioPage'));
 const CharacterLife = lazyWithRetry(() => import('./components/CharacterLife'));
 const GenesisShop = lazyWithRetry(() => import('./components/GenesisShop'));
 const AdminDashboard = lazyWithRetry(() => import('./components/AdminDashboard'));
@@ -263,7 +264,7 @@ function AppContent() {
       if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
         return 'theme-dark';
       }
-    } catch (e) {}
+    } catch {}
     return 'theme-dark';
   });
 
@@ -507,7 +508,7 @@ function AppContent() {
     }
     try {
       localStorage.setItem('genesis_theme', theme);
-    } catch (e) {}
+    } catch {}
   }, [theme]);
 
   const toggleTheme = () => {
@@ -836,6 +837,14 @@ function AppContent() {
               element={
                 <AdventureSetup
                   onSelectCharacter={handleOpenCharacterModal}
+                  onOpenAuth={() => setIsAuthOpen(true)}
+                />
+              }
+            />
+            <Route
+              path="/adventure/studio"
+              element={
+                <AdventureStudioPage
                   onOpenAuth={() => setIsAuthOpen(true)}
                 />
               }

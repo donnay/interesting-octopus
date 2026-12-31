@@ -27,7 +27,7 @@
   if (typeof BroadcastChannel !== 'undefined') {
     try {
       channel = new BroadcastChannel(CHANNEL_NAME);
-    } catch (e) {
+    } catch {
       channel = null;
     }
   }
@@ -61,7 +61,7 @@
           (p.email ? String(p.email).split('@')[0] : '') ||
           (p.isAnonymous ? 'Guest Operative' : 'Operative')
       };
-    } catch (e) {
+    } catch {
       return null;
     }
   }
@@ -79,7 +79,7 @@
           }
         }
       }
-    } catch (e) {}
+    } catch {}
     return base;
   }
 
@@ -92,11 +92,11 @@
     }
     try {
       localStorage.setItem(TRAY_UI_KEY, JSON.stringify(curr));
-    } catch (e) {}
+    } catch {}
     if (shouldBroadcast !== false && channel) {
       try {
         channel.postMessage({ type: 'TRAY_STATE_UPDATED', state: curr });
-      } catch (e) {}
+      } catch {}
     }
     return curr;
   }
@@ -107,7 +107,7 @@
       if (!raw) return [];
       var parsed = JSON.parse(raw);
       return Array.isArray(parsed) ? parsed : [];
-    } catch (e) {
+    } catch {
       return [];
     }
   }
@@ -116,11 +116,11 @@
     var trimmed = entries.slice(0, MAX_LOCAL_ROLLS);
     try {
       localStorage.setItem(ROLL_LOG_KEY, JSON.stringify(trimmed));
-    } catch (e) {}
+    } catch {}
     if (shouldBroadcast !== false && channel) {
       try {
         channel.postMessage({ type: 'ROLL_LOG_UPDATED', entries: trimmed });
-      } catch (e) {}
+      } catch {}
     }
     return trimmed;
   }
@@ -650,7 +650,7 @@
       if (typeof handle.setPointerCapture === 'function') {
         try {
           handle.setPointerCapture(e.pointerId);
-        } catch (err) {}
+        } catch {}
       }
     });
 
@@ -659,7 +659,7 @@
       if (typeof handle.hasPointerCapture === 'function') {
         try {
           if (!handle.hasPointerCapture(e.pointerId) && e.buttons !== 1) return;
-        } catch (err) {}
+        } catch {}
       }
       var dist = Math.hypot(e.clientX - drag.startX, e.clientY - drag.startY);
       if (!drag.moved && dist < 4) return;

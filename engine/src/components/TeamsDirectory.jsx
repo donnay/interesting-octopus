@@ -667,7 +667,7 @@ export default function TeamsDirectory({ onSelectCharacter, onOpenAuth, initialT
         window.prompt('Squad URL:', shareUrl);
         setCopyStatus('Ready!');
       }
-    } catch (err) {
+    } catch {
       setCopyStatus('Link copied');
     } finally {
       setTimeout(() => setCopyStatus(''), 3000);

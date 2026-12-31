@@ -29,7 +29,7 @@
       if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
         return parsed.href;
       }
-    } catch (err) {}
+    } catch {}
     return '#';
   }
 

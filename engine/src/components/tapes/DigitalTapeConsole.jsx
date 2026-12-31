@@ -462,8 +462,30 @@ export default function DigitalTapeConsole({
     setShowBriefing((prev) => !prev);
   };
 
-  const handleActionButton = async (intent) => {
+  const fireTurn1EventIfNeeded = (actionSource) => {
+    if (!session || (session.turnCount || 0) > 0) return;
+    trackEvent('tape_turn_1', {
+      engine_module: 'tapes',
+      tape_id: session.tapeId || tapeMeta.tapeId,
+      action_source: actionSource,
+      is_coop: (session.memberUids?.length || 1) > 1
+    });
+  };
+
+  const handlePlayBriefingClick = () => {
+    if (audio.briefingState !== 'playing') {
+      trackEvent('tape_audio_play', {
+        engine_module: 'tapes',
+        tape_id: session?.tapeId || tapeMeta.tapeId,
+        mode: tapeMeta.briefingAudioUrl ? 'elevenlabs' : 'synth'
+      });
+    }
+    audio.playBriefing(tapeMeta.briefingAudioUrl, tapeMeta.openingNarrationText);
+  };
+
+  const handleActionButton = async (intent, actionSource = 'command_deck') => {
     if (!session || busy) return;
+    fireTurn1EventIfNeeded(actionSource);
     collapseBriefingOnFirstAction();
     setBusy(true);
     setRollingActionLabel(intent?.label || 'Executing tactical action...');
@@ -501,6 +523,7 @@ export default function DigitalTapeConsole({
     e.preventDefault();
     const trimmed = stuntText.trim();
     if (!session || !trimmed || busy) return;
+    fireTurn1EventIfNeeded('custom_stunt');
     collapseBriefingOnFirstAction();
     setBusy(true);
     setRollingActionLabel(trimmed);
@@ -1338,12 +1361,7 @@ export default function DigitalTapeConsole({
                       {(tapeMeta.briefingAudioUrl || tapeMeta.openingNarrationText) && (
                         <button
                           type="button"
-                          onClick={() =>
-                            audio.playBriefing(
-                              tapeMeta.briefingAudioUrl,
-                              tapeMeta.openingNarrationText
-                            )
-                          }
+                          onClick={handlePlayBriefingClick}
                           aria-pressed={audio.briefingState === 'playing'}
                           data-testid="play-briefing-btn"
                           className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border text-[10px] font-bold uppercase tracking-wider shrink-0 cursor-pointer transition-colors ${
@@ -1790,6 +1808,73 @@ export default function DigitalTapeConsole({
           {renderDeckSettingsItems()}
         </div>
       )}
+
+      {/* MOBILE TURN-1 ABOVE-THE-FOLD QUICK ACTION BAR (disappears after Turn 1) */}
+      {session &&
+        mobileTab === 'deck' &&
+        (session.turnCount || 0) === 0 &&
+        !['PAYWALL_SIDE_A', 'VICTORY', 'SURVIVED', 'LOST'].includes(session.status) &&
+        (session.suggestedActions || []).length > 0 && (
+          <div
+            data-testid="mobile-turn1-quick-bar"
+            className={`lg:hidden fixed left-0 right-0 bottom-[52px] z-30 border-t px-3 py-2 shadow-2xl ${
+              zineMode
+                ? 'bg-amber-100/95 border-stone-500 text-stone-950 backdrop-blur'
+                : 'bg-slate-950/95 border-amber-400/60 text-amber-100 backdrop-blur'
+            }`}
+          >
+            <div className="flex items-center justify-between gap-2 mb-1.5">
+              <span className="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest text-amber-400">
+                <span className="w-2 h-2 rounded-full bg-amber-400 motion-safe:animate-pulse" aria-hidden="true" />
+                Take Your First Action &rarr;
+              </span>
+              {(tapeMeta.briefingAudioUrl || tapeMeta.openingNarrationText) && (
+                <button
+                  type="button"
+                  onClick={handlePlayBriefingClick}
+                  data-testid="turn1-bar-audio-btn"
+                  className={`inline-flex items-center gap-1 px-2 py-0.5 rounded border text-[10px] font-bold uppercase cursor-pointer ${
+                    audio.briefingState === 'playing'
+                      ? 'bg-amber-400 text-slate-950 border-amber-300'
+                      : zineMode
+                        ? 'bg-white border-stone-400 text-stone-800'
+                        : 'bg-slate-900 border-amber-500/40 text-amber-200'
+                  }`}
+                >
+                  {audio.briefingState === 'playing' ? (
+                    <>
+                      <Square className="w-2.5 h-2.5 fill-current" aria-hidden="true" />
+                      <span>Stop Audio</span>
+                    </>
+                  ) : (
+                    <>
+                      <Play className="w-2.5 h-2.5 fill-current" aria-hidden="true" />
+                      <span>Briefing Audio</span>
+                    </>
+                  )}
+                </button>
+              )}
+            </div>
+            <div className="flex gap-1.5 overflow-x-auto pb-0.5">
+              {(session.suggestedActions || []).slice(0, 3).map((action) => (
+                <button
+                  key={`q1-${action.id || action.label}`}
+                  type="button"
+                  disabled={busy}
+                  onClick={() => handleActionButton(action, 'quick_bar')}
+                  data-testid={`quick-turn1-btn-${action.id}`}
+                  className={`shrink-0 max-w-[210px] px-2.5 py-1.5 rounded-lg border text-left text-[11px] font-bold truncate cursor-pointer disabled:opacity-50 ${
+                    zineMode
+                      ? 'bg-white border-stone-500 text-stone-950 active:bg-amber-200'
+                      : 'bg-amber-500/15 border-amber-400/55 text-amber-100 active:bg-amber-500/30'
+                  }`}
+                >
+                  {action.label}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
 
       {/* MOBILE BOTTOM ACTION BAR */}
       <nav

@@ -38,6 +38,7 @@ import AdminExportImportTab from './admin/AdminExportImportTab';
 import AdminStarsTab from './admin/AdminStarsTab';
 import AdminReferenceTab from './admin/AdminReferenceTab';
 import AdminUsageWidget from './admin/AdminUsageWidget';
+import CommunityModerationPanel from './admin/CommunityModerationPanel';
 import {
   Shield,
   Users,
@@ -1765,9 +1766,23 @@ export default function AdminDashboard({ onSelectCharacter, onOpenAuth }) {
               >
                 Active Cloud Sessions ({adventureSessions.length})
               </button>
+              <button
+                type="button"
+                onClick={() => setAdventureSubTab('moderation')}
+                data-testid="admin-adventure-moderation-tab"
+                className={`px-3 py-1.5 rounded-lg text-xs font-mono font-bold ${
+                  adventureSubTab === 'moderation'
+                    ? 'bg-amber-500 text-slate-950'
+                    : 'bg-[#111726] text-amber-200 border border-amber-500/35'
+                }`}
+              >
+                Community Review Queue
+              </button>
             </div>
 
-            {adventureSubTab === 'templates' ? (
+            {adventureSubTab === 'moderation' ? (
+            <CommunityModerationPanel />
+          ) : adventureSubTab === 'templates' ? (
               <div className="flex items-center gap-2">
                 <button
                   type="button"
@@ -1798,7 +1813,9 @@ export default function AdminDashboard({ onSelectCharacter, onOpenAuth }) {
             )}
           </div>
 
-          {adventureSubTab === 'templates' ? (
+          {adventureSubTab === 'moderation' ? (
+            <CommunityModerationPanel />
+          ) : adventureSubTab === 'templates' ? (
             <div className="bg-[#0b0f19] border border-slate-800 rounded-2xl overflow-hidden shadow-xl">
               <table className="w-full text-left border-collapse font-mono text-xs">
                 <thead>

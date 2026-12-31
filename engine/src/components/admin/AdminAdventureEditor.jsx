@@ -42,6 +42,7 @@ function triggerTextDownload(filename, content, mimeType = 'application/json') {
 }
 
 export default function AdminAdventureEditor({
+  mode = 'admin',
   draft,
   isCreate,
   currentUser,
@@ -50,6 +51,11 @@ export default function AdminAdventureEditor({
   inputCls,
   labelCls
 }) {
+  const isGmMode = mode === 'gm';
+  const allowedVisibilityOptions = useMemo(
+    () => (isGmMode ? ADVENTURE_VISIBILITY_OPTIONS.filter((v) => v.id !== 'published') : ADVENTURE_VISIBILITY_OPTIONS),
+    [isGmMode]
+  );
   const format = draft.format || 'standard';
   const [showAiPanel, setShowAiPanel] = useState(false);
   const [aiPremise, setAiPremise] = useState('');
@@ -449,11 +455,11 @@ export default function AdminAdventureEditor({
         <div>
           <label className={labelCls}>Visibility</label>
           <select
-            value={draft.visibility || 'published'}
+            value={draft.visibility || (isGmMode ? 'private' : 'published')}
             onChange={(e) => onUpdateField('visibility', e.target.value)}
             className={inputCls}
           >
-            {ADVENTURE_VISIBILITY_OPTIONS.map((v) => (
+            {allowedVisibilityOptions.map((v) => (
               <option key={v.id} value={v.id}>
                 {v.label}
               </option>
@@ -482,16 +488,18 @@ export default function AdminAdventureEditor({
           />
         </div>
         <div className="flex items-end gap-4 pb-2">
-          <label className="inline-flex items-center gap-2 text-xs font-mono text-amber-300 cursor-pointer">
-            <input
-              type="checkbox"
-              checked={Boolean(draft.isCanon)}
-              onChange={(e) => onUpdateField('isCanon', e.target.checked)}
-            />
-            <span>Official Canon</span>
-          </label>
+          {!isGmMode && (
+            <label className="inline-flex items-center gap-2 text-xs font-mono text-amber-300 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={Boolean(draft.isCanon)}
+                onChange={(e) => onUpdateField('isCanon', e.target.checked)}
+              />
+              <span>Official Canon</span>
+            </label>
+          )}
           <span className="text-[10px] font-mono text-slate-500 truncate">
-            Owner: {draft.ownerEmail || currentUser?.email || 'Admin'}
+            Owner: {draft.ownerEmail || currentUser?.email || (isGmMode ? 'You' : 'Admin')}
           </span>
         </div>
       </div>

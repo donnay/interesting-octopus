@@ -55,6 +55,46 @@ const ROUTES = [
     url: 'https://genesisrpg.com/tapes/tape-02/'
   },
   {
+    path: 'tapes/tape-03',
+    title: 'TAPE 03: Cold Signal at Danderon 5 — Play Act I Free (Solo or Co-op) | Genesis RPG',
+    description: 'Sub-zero sulfur-snow extraction at Outpost Danderon 5. Play Act I free with ElevenLabs voice narration; Side B unlocked via Poly Solar Uplink Pass or BYOK.',
+    image: 'https://genesisrpg.com/images/tapes/tape-03-act1-whiteout-drop.webp',
+    imageAlt: 'Tape 03: Cold Signal at Danderon 5 — Kossenajar Crevasse',
+    url: 'https://genesisrpg.com/tapes/tape-03/'
+  },
+  {
+    path: 'tapes/tape-04',
+    title: 'TAPE 04: Claim Jump at Milmoth — Play Act I Free (Solo or Co-op) | Genesis RPG',
+    description: 'Zero-G asteroid rush aboard M.V. Kirkwood in the Milmoth accretion disk. Play Act I free with ElevenLabs voice narration; Side B unlocked via Uplink Pass or BYOK.',
+    image: 'https://genesisrpg.com/images/tapes/tape-04-act1-kirkwood-drop.webp',
+    imageAlt: 'Tape 04: Claim Jump at Milmoth — Asteroid 9-Mil Approach',
+    url: 'https://genesisrpg.com/tapes/tape-04/'
+  },
+  {
+    path: 'tapes/tape-05',
+    title: 'TAPE 05: Red Moons of Carakuss — Play Act I Free (Solo or Co-op) | Genesis RPG',
+    description: 'Rain-slicked CCOP noir sting under three red moons on Carakuss. Play Act I free with ElevenLabs voice narration; Side B unlocked via Uplink Pass or BYOK.',
+    image: 'https://genesisrpg.com/images/tapes/tape-05-act1-kdit-market.webp',
+    imageAlt: 'Tape 05: Red Moons of Carakuss — Kdit Market',
+    url: 'https://genesisrpg.com/tapes/tape-05/'
+  },
+  {
+    path: 'tapes/tape-07',
+    title: 'TAPE 07: Siege at Berland Sea — Play Act I Free (Solo or Co-op) | Genesis RPG',
+    description: 'Hold the fog-bound Talemeed coastal seawall against 4.5m Throw predators. Play Act I free with ElevenLabs voice narration; Side B unlocked via Uplink Pass or BYOK.',
+    image: 'https://genesisrpg.com/images/tapes/tape-07-act1-hour672-pad2.webp',
+    imageAlt: 'Tape 07: Siege at Berland Sea — Talemeed Seawall',
+    url: 'https://genesisrpg.com/tapes/tape-07/'
+  },
+  {
+    path: 'adventure/studio',
+    title: 'GM Adventure & Digital Tape Studio — Genesis RPG Engine',
+    description: 'Create, playtest, and contribute Standard GM Modules, Printable Mini-Zines, and Solo/Co-op Digital Tapes for Genesis RPG with BYOK Gemini AI drafting.',
+    image: 'https://genesisrpg.com/machina/images/og-image.jpg',
+    imageAlt: 'Genesis RPG GM Adventure Studio',
+    url: 'https://genesisrpg.com/machina/adventure/studio/'
+  },
+  {
     path: 'tapes/plans',
     title: 'Digital Tape Plans — Poly Solar Uplink | Genesis RPG',
     description: 'Compare Single Tape and Poly Solar Uplink plans for Genesis RPG Digital Tapes.',

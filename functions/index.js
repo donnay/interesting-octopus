@@ -27,6 +27,7 @@ const { createAdminHandlers } = require("./src/adminCleanup");
 const { createAdminUsageHandlers } = require("./src/adminUsage");
 const { createTapeOrchestratorHandlers } = require("./src/tapeOrchestrator");
 const { createStripeBillingHandlers } = require("./src/stripeBilling");
+const { createAdventureContributionHandlers } = require("./src/adventureContributions");
 
 if (!getApps().length) {
   firebaseAdmin.initializeApp();
@@ -68,6 +69,12 @@ exports.characterShareMeta = shareHandlers.characterShareMeta;
 exports.characterShareImage = shareHandlers.characterShareImage;
 exports.teamShareMeta = shareHandlers.teamShareMeta;
 exports.teamShareImage = shareHandlers.teamShareImage;
+
+const adventureContributionHandlers = createAdventureContributionHandlers({
+  functions,
+  admin
+});
+exports.submitAdventureMergeRequest = adventureContributionHandlers.submitAdventureMergeRequest;
 
 exports.publicDirectoryFeed = createPublicDirectoryFeed({
   functions,

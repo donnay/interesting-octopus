@@ -23,7 +23,8 @@ const DRAFT_TAPE_CARTRIDGES = {
     summary:
       "Drop into a -40°C sulfur-snow gale at Outpost Danderon 5 along the Kossenajar Crevasse to recover the Gulrus Crater seismic telemetry core before Faborian claim-jumpers and superheated steam seal the cavern.",
     image: "/images/tapes/tape-03-act1-whiteout-drop.webp",
-    visibility: "draft",
+    visibility: "published",
+    isOfficialArchive: true,
     isCanon: false,
     ownerEmail: "kevin@theengine.com",
     tapeCartridge: {
@@ -31,7 +32,7 @@ const DRAFT_TAPE_CARTRIDGES = {
       slug: "tape-03",
       code: "TAPE 03",
       title: "COLD SIGNAL AT DANDERON 5",
-      subtitle: "Poly Solar Foundation // Archive Tape 03 (Draft)",
+      subtitle: "Poly Solar Foundation // Archive Tape 03",
       initialNodeId: "act1_whiteout_drop",
       sideACliffhangerNode: "act2_thermal_tunnels",
       maxOxygenTicks: 24,
@@ -148,7 +149,8 @@ const DRAFT_TAPE_CARTRIDGES = {
     summary:
       'Race a 90-minute claim-line clock on rogue asteroid "9-Mil" in the Milmoth accretion disk aboard M.V. Kirkwood, fend off rival claim-jumpers, and stop a 5-minute drive-core implosion.',
     image: "/images/tapes/tape-04-act1-kirkwood-drop.webp",
-    visibility: "draft",
+    visibility: "published",
+    isOfficialArchive: true,
     isCanon: false,
     ownerEmail: "kevin@theengine.com",
     tapeCartridge: {
@@ -156,7 +158,7 @@ const DRAFT_TAPE_CARTRIDGES = {
       slug: "tape-04",
       code: "TAPE 04",
       title: "CLAIM JUMP AT MILMOTH",
-      subtitle: "Poly Solar Foundation // Archive Tape 04 (Draft)",
+      subtitle: "Poly Solar Foundation // Archive Tape 04",
       initialNodeId: "act1_kirkwood_drop",
       sideACliffhangerNode: "act2_claim_jumpers",
       maxOxygenTicks: 24,
@@ -273,7 +275,8 @@ const DRAFT_TAPE_CARTRIDGES = {
     summary:
       'Under three red moons and an 8°C pre-dawn chill on Carakuss, lead four CCOP/CSEPS covert operatives to bust a Chock Pirate "Slash" ring and disarm an orbital gravitic-mine courier on Pad 9.',
     image: "/images/tapes/tape-05-act1-kdit-market.webp",
-    visibility: "draft",
+    visibility: "published",
+    isOfficialArchive: true,
     isCanon: false,
     ownerEmail: "kevin@theengine.com",
     tapeCartridge: {
@@ -281,7 +284,7 @@ const DRAFT_TAPE_CARTRIDGES = {
       slug: "tape-05",
       code: "TAPE 05",
       title: "RED MOONS OF CARAKUSS",
-      subtitle: "Poly Solar Foundation // Archive Tape 05 (Draft)",
+      subtitle: "Poly Solar Foundation // Archive Tape 05",
       initialNodeId: "act1_kdit_market",
       sideACliffhangerNode: "act2_slash_clinic",
       maxOxygenTicks: 24,
@@ -401,7 +404,8 @@ const DRAFT_TAPE_CARTRIDGES = {
     summary:
       "Defend the emptied coastal outpost on Talemeed against 4.5-meter Throw predators using CO3 combots, Sphere Guns, and a Dolphin submersible—and rescue 14 civilians aboard the disabled ferry Berland Queen.",
     image: "/images/tapes/tape-07-act1-hour672-pad2.webp",
-    visibility: "draft",
+    visibility: "published",
+    isOfficialArchive: true,
     isCanon: false,
     ownerEmail: "kevin@theengine.com",
     tapeCartridge: {
@@ -409,7 +413,7 @@ const DRAFT_TAPE_CARTRIDGES = {
       slug: "tape-07",
       code: "TAPE 07",
       title: "SIEGE AT BERLAND SEA",
-      subtitle: "Poly Solar Foundation // Archive Tape 07 (Draft)",
+      subtitle: "Poly Solar Foundation // Archive Tape 07",
       initialNodeId: "act1_hour672_pad2",
       sideACliffhangerNode: "act2_seawall_fog",
       maxOxygenTicks: 24,

@@ -10,7 +10,7 @@
   let manifest;
   try {
     manifest = JSON.parse(manifestEl.textContent || '{}');
-  } catch (_) {
+  } catch {
     return;
   }
 
@@ -435,7 +435,7 @@
 
     function hideHover() {
       if (hasNativePopover) {
-        try { if (hoverCard.matches(':popover-open')) hoverCard.hidePopover(); } catch (_) {}
+        try { if (hoverCard.matches(':popover-open')) hoverCard.hidePopover(); } catch {}
       }
       hoverCard.classList.remove('is-open');
       if (activeRow) {
@@ -468,7 +468,7 @@
 
       if (activeRow && activeRow !== row) activeRow.classList.remove('is-equip-hover-active');
       if (hasNativePopover) {
-        try { if (!hoverCard.matches(':popover-open')) hoverCard.showPopover(); } catch (_) {}
+        try { if (!hoverCard.matches(':popover-open')) hoverCard.showPopover(); } catch {}
       }
       hoverCard.classList.add('is-open');
       positionHover(row);

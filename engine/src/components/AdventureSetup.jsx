@@ -81,6 +81,32 @@ export default function AdventureSetup({ onSelectCharacter, onOpenAuth }) {
 
   // Step 2: Adventure + Scenario State
   const [adventureFormatFilter, setAdventureFormatFilter] = useState('all');
+  const [communityAdventures, setCommunityAdventures] = useState([]);
+
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      try {
+        const [{ db }, { collection, query, where, getDocs, limit }] = await Promise.all([
+          import('../firebase'),
+          import('firebase/firestore')
+        ]);
+        if (!db) return;
+        const q = query(
+          collection(db, 'community_adventures'),
+          where('visibility', '==', 'published'),
+          limit(30)
+        );
+        const snap = await getDocs(q);
+        if (active) {
+          setCommunityAdventures(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
+        }
+      } catch {
+        // Non-fatal if offline or rules not yet propagated
+      }
+    })();
+    return () => { active = false; };
+  }, []);
   const [selectedAdventureId, setSelectedAdventureId] = useState(
     () => savedCtx.adventureId || ADVENTURES_CATALOG[0].id
   );
@@ -1118,6 +1144,60 @@ export default function AdventureSetup({ onSelectCharacter, onOpenAuth }) {
               })}
             </div>
           </fieldset>
+
+          {/* Dedicated Community Shelf + GM Adventure Studio CTA (#202) */}
+          <section
+            data-testid="adventure-community-shelf"
+            className="rounded-2xl border border-cyan-500/30 bg-slate-950/75 p-4 space-y-3"
+          >
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+              <div>
+                <div className="text-[10px] font-mono uppercase tracking-widest text-cyan-400">
+                  Community Shelf • Player-Authored Modules &amp; Tapes
+                </div>
+                <p className="text-xs text-slate-400 mt-0.5">
+                  Staff-reviewed adventures created by Genesis GMs. Build your own with BYOK AI drafting in the GM Studio.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => navigate('/adventure/studio')}
+                data-testid="open-adventure-studio-btn"
+                className="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/45 text-amber-200 text-xs font-mono font-bold cursor-pointer"
+              >
+                <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
+                Open GM Adventure Studio &rarr;
+              </button>
+            </div>
+            {communityAdventures.length > 0 && (
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                {communityAdventures.map((cAdv) => (
+                  <div
+                    key={cAdv.id}
+                    className="rounded-xl border border-slate-800 bg-slate-900/70 p-3 flex flex-col justify-between gap-2"
+                  >
+                    <div>
+                      <div className="flex items-center justify-between gap-1 text-[10px] font-mono">
+                        <span className="text-cyan-300 uppercase">{cAdv.format || 'standard'}</span>
+                        <span className="text-amber-300">By {cAdv.ownerName || 'Community GM'}</span>
+                      </div>
+                      <h4 className="text-sm font-bold text-white mt-1">{cAdv.title}</h4>
+                      {cAdv.summary && <p className="text-xs text-slate-400 line-clamp-2 mt-0.5">{cAdv.summary}</p>}
+                    </div>
+                    {cAdv.format === 'digital_tape' && cAdv.tapeSlug && (
+                      <button
+                        type="button"
+                        onClick={() => navigate(`/tapes/${cAdv.tapeSlug}`)}
+                        className="w-full py-1.5 px-2.5 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-500/40 text-cyan-200 text-[11px] font-mono font-bold cursor-pointer"
+                      >
+                        Launch Community Tape &rarr;
+                      </button>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
+          </section>
 
           {/* Conditional Scenario Selector for Sedna Rendezvous */}
           {currentAdventure?.scenarios && (
