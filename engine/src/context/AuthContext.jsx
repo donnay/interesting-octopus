@@ -9,7 +9,7 @@ import {
   signInAnonymously,
   signOut as fbSignOut 
 } from 'firebase/auth';
-import { doc, setDoc, serverTimestamp } from 'firebase/firestore';
+import { doc, getDoc, setDoc, serverTimestamp } from 'firebase/firestore';
 import { auth, db } from '../firebase';
 import { GA_MEASUREMENT_ID, syncStoredUserProperties, trackEvent } from '../utils/analytics';
 
@@ -48,6 +48,7 @@ async function syncUserProfileToFirestore(currentUser) {
     } catch {
       hasByokKey = false;
     }
+    const existingSnap = await getDoc(userRef).catch(() => null);
     const payload = {
       uid: currentUser.uid,
       email: currentUser.email || null,
@@ -56,11 +57,13 @@ async function syncUserProfileToFirestore(currentUser) {
       isAnonymous: Boolean(currentUser.isAnonymous),
       emailVerified: Boolean(currentUser.emailVerified),
       providerIds,
-      createdAt: currentUser.metadata?.creationTime || null,
       lastLoginAt: currentUser.metadata?.lastSignInTime || new Date().toISOString(),
       hasByokKey,
       updatedAt: serverTimestamp(),
     };
+    if (!existingSnap || !existingSnap.exists() || !existingSnap.data()?.createdAt) {
+      payload.createdAt = currentUser.metadata?.creationTime || new Date().toISOString();
+    }
     await setDoc(userRef, payload, { merge: true });
     if (typeof window !== 'undefined') {
       try {

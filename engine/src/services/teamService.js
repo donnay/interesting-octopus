@@ -343,14 +343,20 @@ export async function addCharacterToTeam(teamId, user, character, options = {}) 
   const updatedMembers = [...existingMembers, newMember];
   const updatedMemberIds = Array.from(new Set([...existingMemberIds.map(String), charId]));
   const updatedUserIds = Array.from(new Set([...existingUserIds, user.uid]));
+  const userIdsChanged =
+    updatedUserIds.length !== existingUserIds.length ||
+    updatedUserIds.some((uid, i) => uid !== existingUserIds[i]);
 
   // Firestore persistentLocalCache queues the write locally right away; guard against stalled long-polling streams
-  const updatePromise = updateDoc(docRef, {
+  const updatePayload = {
     members: updatedMembers,
     memberIds: updatedMemberIds,
-    userIds: updatedUserIds,
     updatedAt: serverTimestamp()
-  });
+  };
+  if (userIdsChanged) {
+    updatePayload.userIds = updatedUserIds;
+  }
+  const updatePromise = updateDoc(docRef, updatePayload);
 
   await Promise.race([
     updatePromise,
@@ -432,17 +438,25 @@ export async function removeCharacterFromTeam(teamId, characterId) {
   const updatedMembers = (team.members || []).filter(m => m.characterId !== characterId);
   const updatedMemberIds = (team.memberIds || []).filter(id => id !== characterId);
   
+  const existingUserIds = Array.isArray(team.userIds) ? team.userIds : [];
   // Recompute userIds remaining on team (always retain ownerId)
   const remainingUserIds = Array.from(
     new Set([team.ownerId, ...updatedMembers.map(m => m.userId)].filter(Boolean))
   );
+  const userIdsChanged =
+    remainingUserIds.length !== existingUserIds.length ||
+    remainingUserIds.some((uid) => !existingUserIds.includes(uid));
 
-  await updateDoc(docRef, {
+  const updatePayload = {
     members: updatedMembers,
     memberIds: updatedMemberIds,
-    userIds: remainingUserIds,
     updatedAt: serverTimestamp()
-  });
+  };
+  if (userIdsChanged) {
+    updatePayload.userIds = remainingUserIds;
+  }
+
+  await updateDoc(docRef, updatePayload);
 
   invalidateTeamCaches(teamId);
   return updatedMembers;
@@ -548,26 +562,55 @@ export async function deleteTeam(teamId) {
 }
 
 /**
- * Returns all teams that a given character belongs to
+ * Returns all teams that a given character belongs to (rule-compliant: queries public squads
+ * with isPublic == true and merges the signed-in user's own squads so non-staff callers never
+ * hit Firestore PERMISSION_DENIED).
  */
-export async function getTeamsForCharacter(characterId) {
+export async function getTeamsForCharacter(characterId, userId = null) {
   if (!characterId) return [];
-  const cacheKey = `char_teams_${characterId}`;
+  const charIdStr = String(characterId);
+  const cacheKey = `char_teams_${charIdStr}_${userId || 'anon'}`;
   const cached = getCachedTeamEntry(cacheKey);
   if (cached) return cached;
 
+  const teamsMap = new Map();
   const teamsRef = collection(db, 'teams');
+
+  // 1. Public squads containing this character (allowed for all visitors by firestore.rules)
   try {
-    const q = query(teamsRef, where('memberIds', 'array-contains', characterId), limit(50));
-    const snap = await getDocs(q);
-    return setCachedTeamEntry(
-      cacheKey,
-      snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(t => !isSoftDeletedRecord(t))
+    const q = query(
+      teamsRef,
+      where('isPublic', '==', true),
+      where('memberIds', 'array-contains', charIdStr),
+      limit(50)
     );
+    const snap = await getDocs(q);
+    snap.docs.forEach((d) => {
+      const data = { id: d.id, ...d.data() };
+      if (!isSoftDeletedRecord(data)) teamsMap.set(d.id, data);
+    });
   } catch (err) {
-    console.error('Error fetching teams for character:', err);
-    return [];
+    console.warn('Public squad lookup for character skipped:', err?.message || err);
   }
+
+  // 2. Signed-in user's own private/public squads containing this character
+  if (userId) {
+    try {
+      const userTeams = await getUserTeams(userId);
+      userTeams.forEach((t) => {
+        const hasChar =
+          (Array.isArray(t.memberIds) && t.memberIds.map(String).includes(charIdStr)) ||
+          (Array.isArray(t.members) && t.members.some((m) => String(m.characterId) === charIdStr));
+        if (hasChar && !isSoftDeletedRecord(t)) {
+          teamsMap.set(t.id, t);
+        }
+      });
+    } catch (err) {
+      console.warn('User squad lookup for character skipped:', err?.message || err);
+    }
+  }
+
+  return setCachedTeamEntry(cacheKey, Array.from(teamsMap.values()));
 }
 
 import { CAUDEX_RACE_LORE } from '../data/raceVisuals';

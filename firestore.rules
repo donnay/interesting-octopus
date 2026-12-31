@@ -850,7 +850,8 @@ service cloud.firestore {
         isValidAnonymousLifecycleOnCreate(request.resource.data);
 
       // Update allowed for non-anonymous owner, engine staff, or team member in userIds
-      // - Only owner or engine staff can change ownerId, isPublic, userIds, invitations, or lifecycle cleanup fields
+      // - Only owner or engine staff can change ownerId, isPublic, invitations, or lifecycle cleanup fields
+      // - Non-owner, non-staff members may modify userIds ONLY to remove their own request.auth.uid (leaving a Squad)
       // - Non-staff cannot flip createdByAnonymous == true to false or un-delete soft-deleted records
       // - id and createdAt are immutable once set for non-staff callers
       allow update: if isNonAnonymousAuth() &&
@@ -861,9 +862,20 @@ service cloud.firestore {
         ) &&
         isValidTeamPayload(request.resource.data, teamId) &&
         isValidAnonymousLifecycleOnUpdate() &&
-        // Only owner or engine staff can transfer ownership, change public visibility, or modify membership/invitation ACLs
+        // Only owner or engine staff can transfer ownership, change public visibility, or modify invitation ACLs
         ((resource.data.ownerId == request.auth.uid || isEngineStaff()) ||
-          !request.resource.data.diff(resource.data).affectedKeys().hasAny(['ownerId', 'isPublic', 'userIds', 'invitations'])) &&
+          !request.resource.data.diff(resource.data).affectedKeys().hasAny(['ownerId', 'isPublic', 'invitations'])) &&
+        // Non-owner, non-staff members can modify userIds ONLY by removing their own UID (no other UIDs added/removed)
+        ((resource.data.ownerId == request.auth.uid || isEngineStaff()) ||
+          !request.resource.data.diff(resource.data).affectedKeys().hasAny(['userIds']) ||
+          (
+            resource.data.userIds is list &&
+            'userIds' in request.resource.data &&
+            request.resource.data.userIds is list &&
+            !(request.auth.uid in request.resource.data.userIds) &&
+            request.resource.data.userIds.size() == resource.data.userIds.removeAll([request.auth.uid]).size() &&
+            request.resource.data.userIds.toSet() == resource.data.userIds.toSet().difference([request.auth.uid].toSet())
+          )) &&
         // Only owner or engine staff can change lifecycle cleanup fields on teams
         ((resource.data.ownerId == request.auth.uid || isEngineStaff()) ||
           !request.resource.data.diff(resource.data).affectedKeys().hasAny(['status', 'createdByAnonymous', 'deletedAt', 'cleanupReason', 'purgeAfter'])) &&

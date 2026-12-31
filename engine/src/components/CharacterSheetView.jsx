@@ -184,7 +184,7 @@ export default function CharacterSheetView({ character: initialChar, onClose, on
       }
       setIsLoadingTeams(true);
       try {
-        const teams = await getTeamsForCharacter(character.id);
+        const teams = await getTeamsForCharacter(character.id, user?.uid);
         if (isMounted) {
           setAffiliatedTeams(teams);
         }
@@ -209,7 +209,7 @@ export default function CharacterSheetView({ character: initialChar, onClose, on
     try {
       setTeamActionStatus('Assigning to squad...');
       await addCharacterToTeam(teamId, user, character);
-      const updated = await getTeamsForCharacter(character.id);
+      const updated = await getTeamsForCharacter(character.id, user?.uid);
       setAffiliatedTeams(updated);
       setSelectedTeamToJoin('');
       setTeamActionStatus('Assigned to squad!');
@@ -233,7 +233,7 @@ export default function CharacterSheetView({ character: initialChar, onClose, on
     try {
       setTeamActionStatus('Detaching from squad...');
       await removeCharacterFromTeam(teamId, character.id);
-      const updated = await getTeamsForCharacter(character.id);
+      const updated = await getTeamsForCharacter(character.id, user?.uid);
       setAffiliatedTeams(updated);
       setTeamActionStatus('Detached from squad.');
       trackEvent('squad_member_remove', {
