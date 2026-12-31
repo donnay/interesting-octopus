@@ -36,17 +36,50 @@ const CATEGORY_TO_CENTIA_PAGE = {
   '10.3': 'equipment',
   '10.4': 'equipment',
   '10.5': 'equipment',
-  '10.6': 'communications',
+  '10.6': 'computer',
   '10.7': 'computer',
   '10.8': 'medical',
-  '10.9': 'sensors',
+  '10.9': 'medical',
   '10.10': 'weapons',
   '10.11': 'weapons',
-  '10.12': 'transportation',
+  '10.12': 'weapons',
   '10.13': 'defense',
-  '10.14': 'starships',
-  '10.15': 'starships'
+  '10.14': 'equipment',
+  '10.15': 'equipment',
+  '10.16': 'transportation',
+  '10.17': 'transportation',
+  '10.18': 'transportation',
+  '10.19': 'starships',
+  '10.20': 'starships',
+  '10.21': 'starships',
+  '10.22': 'sensors'
 };
+
+const MISC_COMMUNICATIONS_IDS = new Set([
+  '10-5-3-audio-ampufactors',
+  '10-5-20-commpac-standard',
+  '10-5-21-commpac-long',
+  '10-5-28-distress-beacon',
+  '10-5-97-transmitter-locator',
+  '10-5-102-visor-radio'
+]);
+
+const MISC_SENSORS_IDS = new Set([
+  '10-5-22-compass-magnetic',
+  '10-5-23-compass-geographic',
+  '10-5-24-compass-stellar',
+  '10-5-74-sensor-hand',
+  '10-5-75-sensor-box',
+  '10-5-76-sensor-pad-point',
+  '10-5-77-sensor-blanket',
+  '10-5-99-visor-night'
+]);
+
+function resolveCentiaPage(item) {
+  if (MISC_COMMUNICATIONS_IDS.has(item.id)) return 'communications';
+  if (MISC_SENSORS_IDS.has(item.id)) return 'sensors';
+  return CATEGORY_TO_CENTIA_PAGE[item.tableId] || 'equipment';
+}
 
 function loadJson(filePath, fallback) {
   if (!fs.existsSync(filePath)) return fallback;
@@ -138,7 +171,7 @@ function cmdInit() {
       categoryGroup: item.categoryGroup,
       tableId: item.tableId,
       tableTitle: item.tableTitle,
-      centiaPage: CATEGORY_TO_CENTIA_PAGE[item.tableId] || 'equipment',
+      centiaPage: resolveCentiaPage(item),
       details: item.details || '',
       massDisplay: item.massDisplay || '',
       loreHint,

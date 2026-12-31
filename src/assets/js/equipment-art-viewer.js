@@ -34,6 +34,7 @@
     const hasPlate = Boolean(plate);
     const name = plate?.displayName || plate?.name || id;
     const tableId = plate?.tableId || '';
+    const tableTitle = plate?.tableTitle || '';
     const centiaPage = plate?.centiaPage || canonEntry?.centiaPage || '';
     const categoryGroup = plate?.categoryGroup || '';
     const primary = hasCanon
@@ -43,6 +44,7 @@
       id,
       name,
       tableId,
+      tableTitle,
       centiaPage,
       categoryGroup,
       hasCanon,
@@ -150,10 +152,16 @@
       (loreHref ? `<a href="${loreHref}">Lore Page</a>` : '');
   }
 
-  function openLightbox(item) {
+  function openLightbox(item, preferredMode) {
     if (!item) return;
     currentItem = item;
-    currentMode = item.hasCanon ? '1988_canon' : 'year_2239_plate';
+    if (preferredMode === 'year_2239_plate' && item.hasPlate) {
+      currentMode = 'year_2239_plate';
+    } else if (preferredMode === '1988_canon' && item.hasCanon) {
+      currentMode = '1988_canon';
+    } else {
+      currentMode = item.hasCanon ? '1988_canon' : 'year_2239_plate';
+    }
     currentViewIdx = 0;
     renderLightbox();
     if (typeof dialogEl.showModal === 'function') {
@@ -189,24 +197,33 @@
   });
 
   // --- Shared Card Renderer (for Collapsible Appendix & Compendium) ---
-  function createCardElement(item) {
+  function createCardElement(item, provMode = 'all') {
+    const forcePlate = provMode === 'plate' && item.hasPlate;
+    const forceCanon = provMode === 'canon' && item.hasCanon;
+    const showCanon = forceCanon || (!forcePlate && item.hasCanon);
+    const activeMedia = showCanon
+      ? { src: item.canon[0].src, alt: item.canon[0].alt, label: '1988 Canon', mode: '1988_canon' }
+      : { src: item.plate.src, alt: item.plate.alt, label: 'Year 2239 Plate', mode: 'year_2239_plate' };
+
     const fig = document.createElement('figure');
-    fig.className = `equip-card${item.hasCanon ? ' equip-card--canon' : ''}`;
+    fig.className = `equip-card${showCanon ? ' equip-card--canon' : ''}`;
+    fig.dataset.equipId = item.id;
+    fig.dataset.equipProvenance = activeMedia.mode;
     fig.innerHTML = `
-      <button type="button" class="equip-card-trigger" aria-label="Inspect ${item.name} (${item.primary.label})">
+      <button type="button" class="equip-card-trigger" aria-label="Inspect ${item.name} (${activeMedia.label})">
         <div class="equip-card-img-wrap">
-          <img src="${item.primary.src}" alt="${item.primary.alt}" width="512" height="512" loading="lazy" decoding="async">
+          <img src="${activeMedia.src}" alt="${activeMedia.alt}" width="512" height="512" loading="lazy" decoding="async">
         </div>
         <figcaption class="equip-card-caption">
           <strong>${item.name}</strong>
           <div class="equip-card-meta">
-            <span class="equip-badge ${item.hasCanon ? 'equip-badge--canon' : 'equip-badge--plate'}">${item.primary.label}</span>
+            <span class="equip-badge ${showCanon ? 'equip-badge--canon' : 'equip-badge--plate'}">${activeMedia.label}</span>
             ${item.tableId ? `<span>#${item.tableId}</span>` : ''}
           </div>
         </figcaption>
       </button>
     `;
-    fig.querySelector('.equip-card-trigger').addEventListener('click', () => openLightbox(item));
+    fig.querySelector('.equip-card-trigger').addEventListener('click', () => openLightbox(item, activeMedia.mode));
     return fig;
   }
 
@@ -235,7 +252,7 @@
       });
       const visible = showAll || q ? filtered : filtered.slice(0, INITIAL_LIMIT);
       gridEl.innerHTML = '';
-      visible.forEach((it) => gridEl.appendChild(createCardElement(it)));
+      visible.forEach((it) => gridEl.appendChild(createCardElement(it, provFilter)));
       if (countEl) {
         countEl.textContent = `Showing ${visible.length} of ${filtered.length} illustrated items`;
       }
@@ -279,18 +296,29 @@
     let visibleCount = PAGE_SIZE;
     let provFilter = 'all';
 
-    // Populate table dropdown dynamically
-    if (tableSelect) {
-      const tables = Array.from(new Set(resolvedItems.map((i) => i.tableId).filter(Boolean))).sort((a, b) =>
-        a.localeCompare(b, undefined, { numeric: true })
-      );
+    // Populate table dropdown dynamically (scoped to selected category)
+    function populateTableDropdown(cat) {
+      if (!tableSelect) return;
+      const prevValue = tableSelect.value || 'all';
+      const scoped = cat === 'all' ? resolvedItems : resolvedItems.filter((i) => i.centiaPage === cat);
+      const tableMap = new Map();
+      for (const it of scoped) {
+        if (it.tableId && !tableMap.has(it.tableId)) {
+          const shortTitle = (it.tableTitle || '').replace(/^Table\s*#?\d+\.\d+\s*[-–—:]\s*/i, '').trim();
+          tableMap.set(it.tableId, shortTitle ? `Table #${it.tableId} — ${shortTitle}` : `Table #${it.tableId}`);
+        }
+      }
+      const tables = Array.from(tableMap.keys()).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+      tableSelect.innerHTML = '<option value="all">All Tables</option>';
       tables.forEach((tid) => {
         const opt = document.createElement('option');
         opt.value = tid;
-        opt.textContent = `Table #${tid}`;
+        opt.textContent = tableMap.get(tid);
         tableSelect.appendChild(opt);
       });
+      tableSelect.value = tables.includes(prevValue) ? prevValue : 'all';
     }
+    populateTableDropdown('all');
 
     function renderCompendium() {
       const q = normalizeName(searchInput?.value || '');
@@ -302,17 +330,23 @@
         if (provFilter === 'plate' && !it.hasPlate) return false;
         if (cat !== 'all' && it.centiaPage !== cat) return false;
         if (tbl !== 'all' && it.tableId !== tbl) return false;
-        if (q && !normalizeName(`${it.name} ${it.tableId} ${it.centiaPage}`).includes(q)) return false;
+        if (q && !normalizeName(`${it.name} ${it.tableId} ${it.tableTitle} ${it.centiaPage}`).includes(q)) return false;
         return true;
       });
 
       const slice = filtered.slice(0, visibleCount);
       gridEl.innerHTML = '';
-      slice.forEach((it) => gridEl.appendChild(createCardElement(it)));
+      slice.forEach((it) => gridEl.appendChild(createCardElement(it, provFilter)));
 
       if (countEl) {
         const canonTotal = filtered.filter((i) => i.hasCanon).length;
-        countEl.textContent = `Showing ${slice.length} of ${filtered.length} items (${canonTotal} with 1988 Canon art)`;
+        if (provFilter === 'canon') {
+          countEl.textContent = `Showing ${slice.length} of ${filtered.length} original 1988 Canon archival illustrations`;
+        } else if (provFilter === 'plate') {
+          countEl.textContent = `Showing ${slice.length} of ${filtered.length} Year 2239 technical plates`;
+        } else {
+          countEl.textContent = `Showing ${slice.length} of ${filtered.length} items (${canonTotal} with 1988 Canon art)`;
+        }
       }
       if (moreBtn) {
         if (filtered.length > visibleCount) {
@@ -329,7 +363,10 @@
       renderCompendium();
     };
     searchInput?.addEventListener('input', resetAndRender);
-    catSelect?.addEventListener('change', resetAndRender);
+    catSelect?.addEventListener('change', () => {
+      populateTableDropdown(catSelect.value || 'all');
+      resetAndRender();
+    });
     tableSelect?.addEventListener('change', resetAndRender);
     pills.forEach((p) => {
       p.addEventListener('click', () => {
