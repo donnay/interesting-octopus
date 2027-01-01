@@ -33,6 +33,14 @@ function isStaffEmail(email) {
   return normalized.endsWith("@theengine.com") || normalized === "kevindclarke@gmail.com";
 }
 
+function unpackCallableRequest(requestOrData, legacyContext) {
+  if (legacyContext !== undefined) {
+    return { data: requestOrData, context: legacyContext };
+  }
+  const req = requestOrData && typeof requestOrData === "object" ? requestOrData : {};
+  return { data: req.data, context: req };
+}
+
 function assertStaffAuth(context, functions, unauthMessage = "Authentication required.") {
   if (!context || !context.auth || !context.auth.token) {
     throw new functions.https.HttpsError("unauthenticated", unauthMessage);
@@ -74,6 +82,7 @@ module.exports = {
   DEFAULT_OG_IMAGE,
   escapeHtml,
   isStaffEmail,
+  unpackCallableRequest,
   assertStaffAuth,
   resolveImageResponse
 };

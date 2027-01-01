@@ -1,6 +1,11 @@
-const functions = require("firebase-functions/v1");
-const { onRequest } = require("firebase-functions/v2/https");
+const { onRequest, onCall, HttpsError } = require("firebase-functions/v2/https");
+const { onSchedule } = require("firebase-functions/v2/scheduler");
 const firebaseAdmin = require("firebase-admin");
+
+const functions = {
+  https: { onRequest, onCall, HttpsError },
+  scheduler: { onSchedule }
+};
 const { getApps } = require("firebase-admin/app");
 const { getFirestore, FieldValue, Timestamp } = require("firebase-admin/firestore");
 const { getAuth } = require("firebase-admin/auth");

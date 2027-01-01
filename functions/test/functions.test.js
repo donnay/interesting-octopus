@@ -21,11 +21,15 @@ function createMockFunctions() {
       this.code = code;
     }
   }
+  const pickHandler = (optsOrFn, maybeFn) => (typeof maybeFn === "function" ? maybeFn : optsOrFn);
   const chain = {
     https: {
-      onCall: (fn) => fn,
-      onRequest: (fn) => fn,
+      onCall: pickHandler,
+      onRequest: pickHandler,
       HttpsError
+    },
+    scheduler: {
+      onSchedule: pickHandler
     },
     pubsub: {
       schedule: () => ({ onRun: (fn) => fn })
@@ -33,6 +37,7 @@ function createMockFunctions() {
   };
   return {
     https: chain.https,
+    scheduler: chain.scheduler,
     pubsub: chain.pubsub,
     runWith: () => chain
   };

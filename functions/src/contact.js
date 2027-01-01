@@ -1,5 +1,8 @@
+const { unpackCallableRequest } = require("./shared");
+
 function createSendContactEmail({ functions, mailgun, sendServerGa4Event }) {
-  const handler = async (data, context) => {
+  const handler = async (requestOrData, legacyContext) => {
+    const { data, context } = unpackCallableRequest(requestOrData, legacyContext);
     const { name, email, message } = data || {};
 
     if (!name || !email || !message) {
@@ -72,12 +75,14 @@ function createSendContactEmail({ functions, mailgun, sendServerGa4Event }) {
     }
   };
 
-  const fn = functions
-    .runWith({
-      secrets: ["MAILGUN_API_KEY", "MAILGUN_DOMAIN", "MAILGUN_REGION", "GA4_MP_API_SECRET"],
-      maxInstances: 5
-    })
-    .https.onCall(handler);
+  const fn = functions.https.onCall(
+    {
+      memory: "256MiB",
+      maxInstances: 5,
+      secrets: ["MAILGUN_API_KEY", "MAILGUN_DOMAIN", "MAILGUN_REGION", "GA4_MP_API_SECRET"]
+    },
+    handler
+  );
 
   fn._handler = handler;
   return fn;

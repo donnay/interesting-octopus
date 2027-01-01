@@ -1,4 +1,5 @@
 const crypto = require("crypto");
+const { unpackCallableRequest } = require("./shared");
 
 const GITLAB_PROJECT_ID = "80217155";
 const GITLAB_API_BASE = "https://gitlab.com/api/v4";
@@ -54,7 +55,8 @@ function validateContributionPayload(record) {
 }
 
 function createAdventureContributionHandlers({ functions, admin, fetchImpl = globalThis.fetch, nowFn = () => Date.now() }) {
-  async function handler(data, context) {
+  async function handler(requestOrData, legacyContext) {
+    const { data, context } = unpackCallableRequest(requestOrData, legacyContext);
     if (!context.auth || !context.auth.uid) {
       throw new functions.https.HttpsError("unauthenticated", "Sign in with Google or Email to submit a GitLab Merge Request.");
     }
@@ -214,9 +216,14 @@ function createAdventureContributionHandlers({ functions, admin, fetchImpl = glo
     };
   }
 
-  const submitAdventureMergeRequest = functions
-    .runWith({ secrets: ["GITLAB_CONTRIBUTION_TOKEN"] })
-    .https.onCall(handler);
+  const submitAdventureMergeRequest = functions.https.onCall(
+    {
+      memory: "256MiB",
+      maxInstances: 5,
+      secrets: ["GITLAB_CONTRIBUTION_TOKEN"]
+    },
+    handler
+  );
 
   return {
     submitAdventureMergeRequest,

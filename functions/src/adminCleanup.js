@@ -1,4 +1,4 @@
-const { assertStaffAuth } = require("./shared");
+const { assertStaffAuth, unpackCallableRequest } = require("./shared");
 
 function createAdminHandlers({
   functions,
@@ -6,7 +6,8 @@ function createAdminHandlers({
   cleanupAnonymousRecords,
   mergeCanonicalWithPublicCharacters
 }) {
-  const getAdminOverviewHandler = async (_data, context) => {
+  const getAdminOverviewHandler = async (requestOrData, legacyContext) => {
+    const { context } = unpackCallableRequest(requestOrData, legacyContext);
     assertStaffAuth(
       context,
       functions,
@@ -89,7 +90,8 @@ function createAdminHandlers({
     }
   };
 
-  const runAnonymousCleanupHandler = async (_data, context) => {
+  const runAnonymousCleanupHandler = async (requestOrData, legacyContext) => {
+    const { context } = unpackCallableRequest(requestOrData, legacyContext);
     assertStaffAuth(
       context,
       functions,
@@ -112,26 +114,27 @@ function createAdminHandlers({
     }
   };
 
-  const getAdminOverview = functions
-    .runWith({ maxInstances: 5 })
-    .https.onCall(getAdminOverviewHandler);
+  const getAdminOverview = functions.https.onCall(
+    { memory: "256MiB", maxInstances: 5 },
+    getAdminOverviewHandler
+  );
   getAdminOverview._handler = getAdminOverviewHandler;
 
-  const scheduledAnonymousRecordCleanup = functions
-    .runWith({ maxInstances: 1, timeoutSeconds: 300, memory: "256MB" })
-    .pubsub.schedule("every 6 hours")
-    .onRun(async () => {
+  const scheduledAnonymousRecordCleanup = functions.scheduler.onSchedule(
+    { schedule: "every 6 hours", maxInstances: 1, timeoutSeconds: 300, memory: "256MiB" },
+    async () => {
       const summary = await cleanupAnonymousRecords(admin.firestore(), admin.auth(), {
         serverTimestamp: () => admin.firestore.FieldValue.serverTimestamp(),
         fromMillis: (ms) => admin.firestore.Timestamp.fromMillis(ms)
       });
       console.log("Scheduled anonymous record cleanup completed:", JSON.stringify(summary));
-      return null;
-    });
+    }
+  );
 
-  const runAnonymousRecordCleanup = functions
-    .runWith({ maxInstances: 2, timeoutSeconds: 300, memory: "256MB" })
-    .https.onCall(runAnonymousCleanupHandler);
+  const runAnonymousRecordCleanup = functions.https.onCall(
+    { maxInstances: 2, timeoutSeconds: 300, memory: "256MiB" },
+    runAnonymousCleanupHandler
+  );
   runAnonymousRecordCleanup._handler = runAnonymousCleanupHandler;
 
   return {

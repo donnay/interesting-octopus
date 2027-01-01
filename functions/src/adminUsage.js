@@ -1,4 +1,4 @@
-const { assertStaffAuth } = require("./shared");
+const { assertStaffAuth, unpackCallableRequest } = require("./shared");
 
 const CACHE_TTL_MS = 5 * 60 * 1000; // 5 minutes
 const VALID_WINDOWS = new Set(["24h", "7d", "mtd"]);
@@ -387,7 +387,8 @@ function createAdminUsageHandlers({
     return Array.isArray(payload?.timeSeries) ? payload.timeSeries : [];
   }
 
-  const getAdminUsageMetricsHandler = async (data, context) => {
+  const getAdminUsageMetricsHandler = async (requestOrData, legacyContext) => {
+    const { data, context } = unpackCallableRequest(requestOrData, legacyContext);
     assertStaffAuth(
       context,
       functions,
@@ -632,9 +633,10 @@ function createAdminUsageHandlers({
     }
   };
 
-  const getAdminUsageMetrics = functions
-    .runWith({ maxInstances: 3, timeoutSeconds: 30, memory: "256MB" })
-    .https.onCall(getAdminUsageMetricsHandler);
+  const getAdminUsageMetrics = functions.https.onCall(
+    { maxInstances: 3, timeoutSeconds: 30, memory: "256MiB" },
+    getAdminUsageMetricsHandler
+  );
   getAdminUsageMetrics._handler = getAdminUsageMetricsHandler;
 
   return {

@@ -448,24 +448,28 @@ function createShareHandlers({
     }
   };
 
-  const characterShareMeta = functions
-    .runWith({ maxInstances: 10, secrets: ["GA4_MP_API_SECRET"] })
-    .https.onRequest(characterShareMetaHandler);
+  const characterShareMeta = functions.https.onRequest(
+    { memory: "256MiB", maxInstances: 10, concurrency: 40, secrets: ["GA4_MP_API_SECRET"] },
+    characterShareMetaHandler
+  );
   characterShareMeta._handler = characterShareMetaHandler;
 
-  const characterShareImage = functions
-    .runWith({ maxInstances: 10 })
-    .https.onRequest(characterShareImageHandler);
+  const characterShareImage = functions.https.onRequest(
+    { memory: "256MiB", maxInstances: 10, concurrency: 40 },
+    characterShareImageHandler
+  );
   characterShareImage._handler = characterShareImageHandler;
 
-  const teamShareMeta = functions
-    .runWith({ maxInstances: 10, secrets: ["GA4_MP_API_SECRET"] })
-    .https.onRequest(teamShareMetaHandler);
+  const teamShareMeta = functions.https.onRequest(
+    { memory: "256MiB", maxInstances: 10, concurrency: 40, secrets: ["GA4_MP_API_SECRET"] },
+    teamShareMetaHandler
+  );
   teamShareMeta._handler = teamShareMetaHandler;
 
-  const teamShareImage = functions
-    .runWith({ maxInstances: 10 })
-    .https.onRequest(teamShareImageHandler);
+  const teamShareImage = functions.https.onRequest(
+    { memory: "256MiB", maxInstances: 10, concurrency: 40 },
+    teamShareImageHandler
+  );
   teamShareImage._handler = teamShareImageHandler;
 
   return {

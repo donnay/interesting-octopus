@@ -1,9 +1,10 @@
-const { escapeHtml, isStaffEmail } = require("./shared");
+const { escapeHtml, isStaffEmail, unpackCallableRequest } = require("./shared");
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 function createSendTeamInviteEmail({ functions, admin, mailgun, sendServerGa4Event }) {
-  const handler = async (data, context) => {
+  const handler = async (requestOrData, legacyContext) => {
+    const { data, context } = unpackCallableRequest(requestOrData, legacyContext);
     if (!context || !context.auth || !context.auth.uid) {
       throw new functions.https.HttpsError(
         "unauthenticated",
@@ -172,12 +173,14 @@ function createSendTeamInviteEmail({ functions, admin, mailgun, sendServerGa4Eve
     }
   };
 
-  const fn = functions
-    .runWith({
-      secrets: ["MAILGUN_API_KEY", "MAILGUN_DOMAIN", "MAILGUN_REGION", "GA4_MP_API_SECRET"],
-      maxInstances: 5
-    })
-    .https.onCall(handler);
+  const fn = functions.https.onCall(
+    {
+      memory: "256MiB",
+      maxInstances: 5,
+      secrets: ["MAILGUN_API_KEY", "MAILGUN_DOMAIN", "MAILGUN_REGION", "GA4_MP_API_SECRET"]
+    },
+    handler
+  );
 
   fn._handler = handler;
   return fn;
