@@ -31,6 +31,15 @@ const PLAN_LABELS = {
   uplink_annual: 'Poly Solar Uplink Annual — $99/yr USD'
 };
 
+const PLAN_PRICES_USD = {
+  tape_01: 5.99,
+  tape_02: 5.99,
+  uplink_monthly: 11.99,
+  uplink_annual: 99.0
+};
+
+const PENDING_CHECKOUT_STORAGE_KEY = 'genesis_pending_stripe_checkout';
+
 const VALID_FUNNEL_SOURCES = new Set([
   'command_deck',
   'shelf_header',
@@ -164,6 +173,61 @@ export default function SideFlipUnlockPage({
       has_session: Boolean(sessionId)
     });
   }, [isCheckoutCancelled, resolvedTapeId, sessionId]);
+
+  const emitPurchaseEventOnce = useCallback(
+    ({ plan, checkoutSessionId, tapeId }) => {
+      const normalizedPlan = plan || 'uplink_monthly';
+      const txId = checkoutSessionId || `stripe_${normalizedPlan}_${tapeId || resolvedTapeId}`;
+      const dedupeKey = `genesis_ga4_purchase_${txId}`;
+      try {
+        if (window.sessionStorage.getItem(dedupeKey) === '1') return;
+        window.sessionStorage.setItem(dedupeKey, '1');
+      } catch {
+        // Proceed if sessionStorage is unavailable
+      }
+      const value = PLAN_PRICES_USD[normalizedPlan] ?? 5.99;
+      trackEvent('purchase', {
+        engine_module: 'tapes_unlock',
+        transaction_id: txId,
+        value,
+        currency: 'USD',
+        plan: normalizedPlan,
+        tape_id: tapeId || resolvedTapeId,
+        items: [
+          {
+            item_id: normalizedPlan,
+            item_name: PLAN_LABELS[normalizedPlan] || normalizedPlan,
+            item_category: 'digital_tapes',
+            price: value,
+            quantity: 1
+          }
+        ]
+      });
+    },
+    [resolvedTapeId]
+  );
+
+  // Fire deduplicated GA4 purchase event when returning from Hosted Stripe Checkout (?checkout=success)
+  useEffect(() => {
+    if (!isCheckoutSuccess) return;
+    let pending = null;
+    try {
+      const raw = window.sessionStorage.getItem(PENDING_CHECKOUT_STORAGE_KEY);
+      if (raw) {
+        pending = JSON.parse(raw);
+        window.sessionStorage.removeItem(PENDING_CHECKOUT_STORAGE_KEY);
+      }
+    } catch {
+      // Ignore storage errors
+    }
+    if (pending || checkoutSessionIdParam) {
+      emitPurchaseEventOnce({
+        plan: pending?.plan || (isTape02Route ? 'tape_02' : 'uplink_monthly'),
+        checkoutSessionId: checkoutSessionIdParam || pending?.checkoutSessionId || '',
+        tapeId: pending?.tapeId || resolvedTapeId
+      });
+    }
+  }, [isCheckoutSuccess, checkoutSessionIdParam, isTape02Route, resolvedTapeId, emitPurchaseEventOnce]);
 
   // Return helper for Side A / Tape Console
   const returnToTapeConsole = useCallback(
@@ -455,6 +519,18 @@ export default function SideFlipUnlockPage({
         return;
       }
       if (res.ok && data.url) {
+        try {
+          window.sessionStorage.setItem(
+            PENDING_CHECKOUT_STORAGE_KEY,
+            JSON.stringify({
+              plan,
+              checkoutSessionId: data.checkoutSessionId || '',
+              tapeId: resolvedTapeId
+            })
+          );
+        } catch {
+          // Ignore storage errors
+        }
         window.location.assign(data.url);
         return;
       }
@@ -466,11 +542,18 @@ export default function SideFlipUnlockPage({
   };
 
   const handleCheckoutComplete = useCallback(() => {
+    if (activeCheckout) {
+      emitPurchaseEventOnce({
+        plan: activeCheckout.plan,
+        checkoutSessionId: activeCheckout.checkoutSessionId,
+        tapeId: resolvedTapeId
+      });
+    }
     setActiveCheckout(null);
     setConfirmWaitExpired(false);
     setError('');
     setPaymentConfirmed(true);
-  }, []);
+  }, [activeCheckout, emitPurchaseEventOnce, resolvedTapeId]);
 
   const handleChangePlan = useCallback(() => {
     setActiveCheckout(null);
