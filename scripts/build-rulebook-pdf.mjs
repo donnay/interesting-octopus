@@ -999,6 +999,7 @@ function buildChapterHtml(baseUrl, normalizedBody, layoutMode, isRaceChapter = f
 async function cleanAndOptimizeDom(page, isTwoCol) {
   return page.evaluate(async (twoCol) => {
     const removeSelectors = [
+      '.canon-methods-box',
       '.machina-callout',
       '.canon-download-block',
       '.v2-binder-archive',
