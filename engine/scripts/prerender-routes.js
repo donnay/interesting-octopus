@@ -128,6 +128,22 @@ const ROUTES = [
     url: 'https://genesisrpg.com/machina/flight/'
   },
   {
+    path: 'currency',
+    title: 'Currency & Planetary Trade Converter — Genesis RPG Engine',
+    description: 'Convert Genesis RPG Alliance Dits (Đ), Eebekian Bolbs, Free League Coins, and Terran Rupees, estimate underworld Slash collateral, and calculate Equations 2a/2b planetary market prices.',
+    image: 'https://genesisrpg.com/images/economics/dit-disk-2239.webp',
+    imageAlt: 'Alliance Financial Trust Dit-Disk visual plate',
+    url: 'https://genesisrpg.com/machina/currency/'
+  },
+  {
+    path: 'travel',
+    title: 'Planetary Vehicle Travel Time Calculator — Genesis RPG Engine',
+    description: 'Calculate planetary surface, hover, air, and water travel times and Batt endurance for all canonical non-spacefaring Genesis RPG vehicles at Average or Max speed.',
+    image: 'https://genesisrpg.com/images/HOVRBIK.webp',
+    imageAlt: 'Genesis RPG Hover Bike illustration',
+    url: 'https://genesisrpg.com/machina/travel/'
+  },
+  {
     path: 'combat',
     title: 'Combat Wizard & GM Co-Pilot — Genesis RPG Engine',
     description: 'Interactive 5-step Genesis RPG tactical combat conductor supporting Procedures 1-3, Table #3.1/#3.2/#3.3 calculations, hit location trauma resolution, and GM coaching.',

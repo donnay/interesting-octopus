@@ -29,6 +29,8 @@ const CharacterSheetView = lazyWithRetry(() => import('./components/CharacterShe
 const GeminiKeyPage = lazyWithRetry(() => import('./components/GeminiKeyPage'));
 const TeamsDirectory = lazyWithRetry(() => import('./components/TeamsDirectory'));
 const FlightCalculator = lazyWithRetry(() => import('./components/FlightCalculator'));
+const CurrencyConverter = lazyWithRetry(() => import('./components/CurrencyConverter'));
+const VehicleTravelCalculator = lazyWithRetry(() => import('./components/VehicleTravelCalculator'));
 const CombatWizard = lazyWithRetry(() => import('./components/CombatWizard'));
 const AdventureSetup = lazyWithRetry(() => import('./components/AdventureSetup'));
 const AdventureStudioPage = lazyWithRetry(() => import('./components/adventures/AdventureStudioPage'));
@@ -568,6 +570,10 @@ function AppContent() {
       navigate('/dice', { replace: true });
     } else if (hash === '#flight' || hash === '#navigation' || hash === '#astrogation') {
       navigate('/flight', { replace: true });
+    } else if (hash === '#currency' || hash === '#economics') {
+      navigate('/currency', { replace: true });
+    } else if (hash === '#travel' || hash === '#vehicles') {
+      navigate('/travel', { replace: true });
     } else if (hash === '#combat' || hash === '#wizard') {
       navigate('/combat', { replace: true });
     } else if (hash === '#shop' || hash === '#outfitter' || hash === '#store') {
@@ -874,6 +880,14 @@ function AppContent() {
             <Route
               path="/flight"
               element={<FlightCalculator />}
+            />
+            <Route
+              path="/currency"
+              element={<CurrencyConverter />}
+            />
+            <Route
+              path="/travel"
+              element={<VehicleTravelCalculator />}
             />
             <Route
               path="/navigation"

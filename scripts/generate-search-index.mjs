@@ -182,6 +182,18 @@ const MACHINA_STATIC_ENTRIES = [
     content: 'Interstellar Flight Calculator Delta-Warp DWarp DeltaRatio G-dampener Micro-Singularity Crunch Hazard astrogation star travel'
   },
   {
+    title: 'Currency & Planetary Trade Converter | theEngine (Caudex Machina)',
+    description: 'Convert Alliance Dits (Đ), Eebekian Bolbs, Free League Coins, and Terran Rupees, estimate underworld Slash collateral, and calculate Equations 2a/2b planetary market prices.',
+    url: '/machina/currency',
+    content: 'Currency Converter Dit Bolb Free League Coin Rupee Slash planetary trade calculator Equations 2a 2b supply demand equilibrium price'
+  },
+  {
+    title: 'Planetary Vehicle Travel Time Calculator | theEngine (Caudex Machina)',
+    description: 'Calculate travel times and Batt swaps for canonical non-spacefaring Genesis RPG vehicles (Hover Bike, Wind Current, Wheel, STAN Truck, Dolphin, Climber, etc.) at Average or Max speed.',
+    url: '/machina/travel',
+    content: 'Vehicle Travel Time Calculator planetary non-spacefaring Hover Bike Wind Current Wheel Skif Car CCV STAN Truck Dolphin Climber average speed max speed distance'
+  },
+  {
     title: 'Personalities Directory | theEngine (Caudex Machina)',
     description: 'Explore public Genesis RPG characters and canonical Caudex Universum character dossiers.',
     url: '/machina/universe',

@@ -93,6 +93,8 @@
         { "label": "Character Life", "href": "/machina/life", "spaTab": "life", "activeTabs": ["life", "character-life"] },
         { "label": "Combat Wizard", "href": "/machina/combat", "spaTab": "combat", "activeTabs": ["combat", "wizard"] },
         { "label": "Flight Calculator", "href": "/machina/flight", "spaTab": "flight", "activeTabs": ["flight", "navigation"], "groupStart": true },
+        { "label": "Vehicle Travel Time", "href": "/machina/travel", "spaTab": "travel", "activeTabs": ["travel"] },
+        { "label": "Currency Converter", "href": "/machina/currency", "spaTab": "currency", "activeTabs": ["currency"] },
         { "label": "Personalities", "href": "/machina/universe", "spaTab": "universe", "activeTabs": ["universe", "personalities"] },
         { "label": "Squads", "href": "/machina/teams", "spaTab": "teams", "activeTabs": ["teams", "squads"] },
         { "label": "Dice Roller Tray", "href": "/machina/dice", "spaTab": "dice", "activeTabs": ["dice"], "openDiceTray": true, "groupStart": true },
