@@ -112,15 +112,15 @@ const tapeOrchestratorHandlers = createTapeOrchestratorHandlers({
 
 /**
  * Digital Tapes AI Solo/Co-op Orchestrator (`/api/tape/**`, `/share/tape/**`, `/share/tape-image/**`).
- * Runs deterministic Cassette-Lite theEngine math in-process + Gemini 2.5 Flash MOTHER narration
+ * Runs deterministic Cassette-Lite theEngine math in-process + Gemini 3 Flash MOTHER narration
  * + near real-time cost rollups in `adminMetrics/tapeUsage_*`.
  */
 exports.tapeOrchestrator = onRequest(
   {
-    memory: "256MiB",
+    memory: "512MiB",
     timeoutSeconds: 45,
-    maxInstances: 4,
-    concurrency: 40,
+    maxInstances: 10,
+    concurrency: 20,
     cors: false,
     secrets: ["GA4_MP_API_SECRET"]
   },
@@ -143,10 +143,10 @@ const stripeBillingHandlers = createStripeBillingHandlers({
  */
 exports.stripeBilling = onRequest(
   {
-    memory: "256MiB",
+    memory: "512MiB",
     timeoutSeconds: 30,
-    maxInstances: 4,
-    concurrency: 40,
+    maxInstances: 6,
+    concurrency: 30,
     cors: false,
     secrets: ["STRIPE_SECRET_KEY", "STRIPE_WEBHOOK_SECRET", "GA4_MP_API_SECRET"]
   },
