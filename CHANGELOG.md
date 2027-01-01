@@ -6,6 +6,35 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+## [1.50.0] - 2027-01-01
+
+### Added
+- **Unified Site & `theEngine` Navigation Overhaul** (`src/_data/navigation.json`, `src/_includes/partials/header.njk`, `src/_includes/partials/footer.njk`, `engine/src/components/SiteHeader.jsx`, `engine/src/components/SiteFooter.jsx`, `src/assets/js/main.js`, `src/assets/css/site-chrome.css`):
+  - Consolidated all four navigation surfaces (static header/footer + `theEngine` SPA header/footer) onto one shared `navigation.json` manifest to prevent menu drift.
+  - Surfaced a highlighted **`▶ Play Tapes`** entry in the top bar and added **Free Zines (Issues 01–06)**, **3D Star Catalog**, **Equipment Compendium**, **GM Adventure Studio**, **Manual Character**, and **Rulebook PDF (19 MB)** across headers and footers.
+  - Flipped top-level labels to plain-English primary with subtle Caudex hints (`Rules (Regulum)`, `Lore & Gear (Centia)`, `Stories (Universum)`, `theEngine (Machina)`), removed the duplicate utility-bar search button, and hid the redundant desktop `Home` link.
+  - Improved keyboard & mobile accessibility: fixed swapped mobile menu screen-reader labels, synced `aria-expanded` & `aria-current="page"`, added `Escape` dismissal for mobile drawers, and enlarged mobile submenu chevron tap targets to `44×44px`.
+- **Automated Unified Search Index Generator** (`scripts/generate-search-index.mjs`, `package.json`, `src/assets/search-index.json`, `engine/public/search-index.json`):
+  - Replaced the manual Ruby script with a zero-dependency Node generator hooked into `npm run build`, indexing **100 entries** (81 static pages including all Free Zines, Equipment Compendium, Updates, and Version 2 Binder archive + 13 `theEngine` tools + 6 Digital Tapes).
+- **Version 2 Original Black Binder Archival Gallery & Restyled Rulebook PDF Cover** (`src/assets/images/archive/*.webp`, `src/regulum/about/methods/index.html`, `src/assets/css/site-chrome.css`, `scripts/build-rulebook-pdf.mjs`, `src/assets/downloads/Genesis-RPG-Original-Rulebook.pdf`):
+  - Archived 5 photos of the original 1990 black vinyl three-ring binder and interior print spreads on `/regulum/about/methods/#version-2` with an accessible native `<dialog closedby="any">` lightbox.
+  - Restyled the Rulebook PDF cover (`291 pages`, `19.00 MB`) as a full-bleed matte black & gold-foil homage to the original Inkeptum Ultra Visio (`IUV`) binder, and added Rulebook PDF download links across Methods and Regulum nav (#213).
+- **Digital Tapes 03–07 Published, Mobile Turn 1 Quick-Bar & One-Time SFX Hint** (`engine/src/components/tapes/`, `functions/src/tapeOrchestrator.js`):
+  - Published Tapes 03–07 (*Cold Signal at Danderon 5*, *Claim Jump at Milmoth*, *Red Moons of Carakuss*, *Siege at Berland Sea*) with Free Act I and Uplink/BYOK Side B unlock.
+  - Increased `/tapes` card hero height for unobscured artwork, added mobile Turn 1 quick-action buttons + `tape_turn_1`/`tape_audio_play` GA4 telemetry, and added a one-time `"Enable SFX in Settings for full effect >>"` launch hint.
+- **Public GM Adventure Studio, Community Shelf & 1-Click GitLab MR Submission (#202)** (`engine/src/components/adventures/AdventureStudioPage.jsx`, `engine/src/components/admin/CommunityModerationPanel.jsx`, `functions/src/submitAdventureMergeRequest.js`, `firestore.rules`):
+  - Opened `/machina/adventure/studio` for public community authoring, added the Community Shelf and Admin Moderation Queue, scoped Firestore rules per author, and bound `GITLAB_CONTRIBUTION_TOKEN` for 1-click GitLab merge request submissions.
+- **Canonical History Eras, MathAudit Addendum & Methods Page Upgrades (#214, #216, #218)** (`src/centia/history/index.html`, `src/regulum/index.html`, `src/regulum/about/methods/index.html`):
+  - Segmented `/centia/history/` into 7 chronological eras (#216), added the non-canonical `theEngine` MathAudit & Target Clamping `.machina-callout` addendum to `#dice_rolls` (excluded from printed PDF), added canonical vs. non-canonical guidance (#218), and added V4/V5 tool links (#214).
+
+### Fixed
+- **Firestore Client Stability, Permissions & Script Errors (#217)** (`engine/src/firebase.js`, `engine/src/context/AuthContext.jsx`, `engine/src/services/teamService.js`, `firestore.rules`, `firestore.indexes.json`, `engine/package.json`):
+  - Switched Firestore to `memoryLocalCache()` and bumped `firebase` to `^13.5.1` to eliminate IndexedDB `b7de`/`b815` internal assertion crashes.
+  - Fixed 4 client Firestore errors (Squads composite index, `getTeamsForCharacter` permission guard, non-owner Squad self-removal rule, and `users/{uid}` `createdAt` immutability conflict).
+- **Visual Equipment Compendium Category & Era Toggle** (`scripts/equipment-art-queue.mjs`, `src/_data/equipmentImages.json`, `src/assets/js/equipment-art-viewer.js`, `src/centia/technology/gallery/index.njk`):
+  - Fixed 199 mis-mapped `centiaPage` category entries and wired the `1988 Canon Art Only` vs `2239 Plates Only` toggle to switch card artwork directly.
+- **Feature Updates SemVer Alignment & Graduation (#215)** (`src/_data/featureUpdates.json`): Aligned badges to semver and graduated Issue #202 from Coming Soon to What's New.
+
 ## [1.49.0] - 2026-12-29
 
 ### Added
@@ -1633,9 +1662,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **Firebase Deployment**: Initial setup and deployment to Firebase Hosting.
 - **Multi-Remote Support**: Configured concurrent synchronization with GitHub and GitLab.
 
-[unreleased]: https://gitlab.com/theengine-public/interesting-octopus/-/compare/v1.48.0...HEAD
-[1.48.0]: https://gitlab.com/theengine-public/interesting-octopus/-/compare/v1.47.0...v1.48.0
-[unreleased]: https://gitlab.com/theengine-public/interesting-octopus/-/compare/v1.49.0...HEAD
+[unreleased]: https://gitlab.com/theengine-public/interesting-octopus/-/compare/v1.50.0...HEAD
+[1.50.0]: https://gitlab.com/theengine-public/interesting-octopus/-/compare/v1.49.0...v1.50.0
 [1.49.0]: https://gitlab.com/theengine-public/interesting-octopus/-/compare/v1.48.0...v1.49.0
 [1.48.0]: https://gitlab.com/theengine-public/interesting-octopus/-/compare/v1.47.0...v1.48.0
 [1.47.0]: https://gitlab.com/theengine-public/interesting-octopus/-/compare/v1.46.0...v1.47.0
