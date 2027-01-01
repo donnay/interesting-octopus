@@ -28,10 +28,19 @@ const firebaseConfig = {
 
 export const app = initializeApp(firebaseConfig);
 
-// Optional Firebase App Check bot/abuse protection (activated automatically when VITE_FIREBASE_APPCHECK_KEY is set)
-const appCheckEnterpriseKey = import.meta.env?.VITE_FIREBASE_APPCHECK_ENTERPRISE_KEY;
+// Firebase App Check bot/abuse protection (Monitor-only until enforced in Firebase Console).
+// Public reCAPTCHA Enterprise site key for genesisrpg.com; skipped on localhost/automated E2E.
+const DEFAULT_APPCHECK_ENTERPRISE_KEY = '6Le6hVYuAAAAAMDUgRdv1z1CmquKW9Q997AWrQw6';
+const appCheckEnterpriseKey =
+  import.meta.env?.VITE_FIREBASE_APPCHECK_ENTERPRISE_KEY || DEFAULT_APPCHECK_ENTERPRISE_KEY;
 const appCheckV3Key = import.meta.env?.VITE_FIREBASE_APPCHECK_KEY;
-if (typeof window !== 'undefined' && (appCheckEnterpriseKey || appCheckV3Key)) {
+const isLocalOrAutomated =
+  typeof window !== 'undefined' &&
+  (window.location.hostname === 'localhost' ||
+    window.location.hostname === '127.0.0.1' ||
+    navigator.webdriver === true);
+
+if (typeof window !== 'undefined' && !isLocalOrAutomated && (appCheckEnterpriseKey || appCheckV3Key)) {
   try {
     const provider = appCheckEnterpriseKey
       ? new ReCaptchaEnterpriseProvider(appCheckEnterpriseKey)
