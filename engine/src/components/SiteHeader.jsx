@@ -15,9 +15,9 @@ import {
   Package,
   Compass,
   Globe,
-  BookOpen,
-  Search
+  BookOpen
 } from 'lucide-react';
+import navigation from '../../../src/_data/navigation.json';
 import { useAuth, isAdminUser } from '../context/AuthContext';
 import { openFloatingDiceTray, toggleFloatingDiceTray } from '../services/rollLogService';
 import { trackEvent } from '../utils/analytics';
@@ -201,6 +201,11 @@ export default function SiteHeader({
         return;
       }
 
+      if (event.key === 'Escape' && mobileMenuOpen) {
+        setMobileMenuOpen(false);
+        return;
+      }
+
       if ((event.key === 'k' && (event.metaKey || event.ctrlKey)) || event.key === '/') {
         event.preventDefault();
         if (searchInputRef.current) {
@@ -217,7 +222,7 @@ export default function SiteHeader({
       document.removeEventListener('mousedown', handleClickOutside);
       document.removeEventListener('keydown', handleKeyDown);
     };
-  }, []);
+  }, [mobileMenuOpen]);
 
   const toggleSubmenu = (menuName, e) => {
     if (e) {
@@ -318,27 +323,6 @@ export default function SiteHeader({
               </div>
             )}
 
-            {/* Persistent Header Search Trigger */}
-            <button
-              id="utility-search-btn"
-              type="button"
-              className="utility-search-btn"
-              aria-label="Search archives (/ or Cmd+K)"
-              title="Search archives (/ or ⌘K)"
-              onClick={() => {
-                if (searchInputRef.current) {
-                  searchInputRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                  searchInputRef.current.focus();
-                  searchInputRef.current.select();
-                  triggerSearchHint();
-                }
-              }}
-            >
-              <Search className="w-3 h-3 text-cyan-400 shrink-0" />
-              <span>Search</span>
-              <kbd className="utility-search-kbd">/ or ⌘K</kbd>
-            </button>
-
             {/* Floating Dice Tray Toggle in Utility Bar */}
             <button
               id="utility-dice-tray-toggle"
@@ -397,7 +381,7 @@ export default function SiteHeader({
               </button>
 
               {userMenuOpen && (
-                <div className="user-menu-dropdown" role="menu">
+                <div className="user-menu-dropdown">
                   {user ? (
                     <div className="user-menu-header">
                       <div className="user-menu-name">
@@ -513,278 +497,103 @@ export default function SiteHeader({
               </button>
 
               <ul className="menu">
-                <li className="menu-item">
-                  <a href="/">Home</a>
-                </li>
+                {navigation.header.map((item) => {
+                  const hasChildren = Array.isArray(item.children) && item.children.length > 0;
+                  const isMachina = item.id === 'machina';
+                  const isExpanded = Boolean(activeSubmenus[item.id]);
+                  const itemClasses = [
+                    'menu-item',
+                    hasChildren ? 'has-children' : '',
+                    item.mobileOnly ? 'menu-item--mobile-only' : '',
+                    item.accent ? 'menu-item--accent' : '',
+                    isMachina ? 'current' : '',
+                    isExpanded ? 'active' : ''
+                  ].filter(Boolean).join(' ');
 
-                {/* Caudex Regulum */}
-                <li className={`menu-item has-children ${activeSubmenus['regulum'] ? 'active' : ''}`}>
-                  <a href="/regulum/" title="Caudex Regulum (Rules)">
-                    Caudex Regulum <span className="nav-caudex-hint">(Rules)</span>
-                  </a>
-                  <button
-                    className="submenu-toggle"
-                    aria-expanded={activeSubmenus['regulum'] ? 'true' : 'false'}
-                    onClick={(e) => toggleSubmenu('regulum', e)}
-                    type="button"
-                  >
-                    <span className="icon-angle-right" aria-hidden="true"></span>
-                    <span className="screen-reader-text">Sub-menu</span>
-                  </button>
-                  <ul className="submenu">
-                    <li className="menu-item">
-                      <a href="/regulum/">Introduction</a>
-                    </li>
-                    <li className="menu-item">
-                      <a href="/regulum/about/">About</a>
-                    </li>
-                    <li className="menu-item">
-                      <a href="/regulum/characters/">Character</a>
-                    </li>
-                    <li className="menu-item">
-                      <a href="/regulum/character-life/">Character Life</a>
-                    </li>
-                    <li className="menu-item">
-                      <a href="/regulum/combat/">Combat</a>
-                    </li>
-                    <li className="menu-item">
-                      <a href="/regulum/adventures/">Adventures</a>
-                    </li>
-                  </ul>
-                </li>
+                  const handleTopClick = (e) => {
+                    if (typeof item.spaTab === 'string' && e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
+                      e.preventDefault();
+                      handleEngineTabClick(item.spaTab);
+                    }
+                  };
 
-                {/* Caudex Centia */}
-                <li className={`menu-item has-children ${activeSubmenus['centia'] ? 'active' : ''}`}>
-                  <a href="/centia/" title="Caudex Centia (Knowledge)">
-                    Caudex Centia <span className="nav-caudex-hint">(Knowledge)</span>
-                  </a>
-                  <button
-                    className="submenu-toggle"
-                    aria-expanded={activeSubmenus['centia'] ? 'true' : 'false'}
-                    onClick={(e) => toggleSubmenu('centia', e)}
-                    type="button"
-                  >
-                    <span className="icon-angle-right" aria-hidden="true"></span>
-                    <span className="screen-reader-text">Sub-menu</span>
-                  </button>
-                  <ul className="submenu">
-                    <li className="menu-item">
-                      <a href="/centia/history/">History</a>
-                    </li>
-                    <li className="menu-item">
-                      <a href="/centia/races/">All Races</a>
-                    </li>
-                    <li className="menu-item">
-                      <a href="/centia/player-races/">Player Races</a>
-                    </li>
-                    <li className="menu-item">
-                      <a href="/centia/non-player-races/">Non-Player Races</a>
-                    </li>
-                    <li className="menu-item">
-                      <a href="/centia/politics/">Politics &amp; Military</a>
-                    </li>
-                    <li className="menu-item">
-                      <a href="/centia/economics/">Economics &amp; Commerce</a>
-                    </li>
-                    <li className="menu-item">
-                      <a href="/centia/star-systems/">Star Travel</a>
-                    </li>
-                    <li className="menu-item">
-                      <a href="/centia/technology/">Technology</a>
-                    </li>
-                  </ul>
-                </li>
+                  return (
+                    <li key={item.id} className={itemClasses}>
+                      <a
+                        href={item.href}
+                        title={item.title || item.label}
+                        onClick={typeof item.spaTab === 'string' ? handleTopClick : undefined}
+                      >
+                        {item.accent && <span className="nav-play-icon" aria-hidden="true">&#9654;</span>}
+                        {item.accent ? ' ' : ''}
+                        {item.label}
+                        {item.hint && <> <span className="nav-caudex-hint">({item.hint})</span></>}
+                      </a>
+                      {hasChildren && (
+                        <>
+                          <button
+                            className="submenu-toggle"
+                            aria-expanded={isExpanded ? 'true' : 'false'}
+                            aria-label={`Toggle ${item.label} submenu`}
+                            onClick={(e) => toggleSubmenu(item.id, e)}
+                            type="button"
+                          >
+                            <span className="icon-angle-right" aria-hidden="true"></span>
+                            <span className="screen-reader-text">Toggle {item.label} submenu</span>
+                          </button>
+                          <ul className="submenu">
+                            {item.children.map((child) => {
+                              const isChildCurrent = Array.isArray(child.activeTabs) && child.activeTabs.includes(activeTab);
+                              const childClasses = [
+                                'menu-item',
+                                child.groupStart ? 'menu-group-start' : '',
+                                isChildCurrent ? 'current' : ''
+                              ].filter(Boolean).join(' ');
 
-                {/* Caudex Universum */}
-                <li className={`menu-item has-children ${activeSubmenus['universum'] ? 'active' : ''}`}>
-                  <a href="/universum/" title="Caudex Universum (Stories)">
-                    Caudex Universum <span className="nav-caudex-hint">(Stories)</span>
-                  </a>
-                  <button
-                    className="submenu-toggle"
-                    aria-expanded={activeSubmenus['universum'] ? 'true' : 'false'}
-                    onClick={(e) => toggleSubmenu('universum', e)}
-                    type="button"
-                  >
-                    <span className="icon-angle-right" aria-hidden="true"></span>
-                    <span className="screen-reader-text">Sub-menu</span>
-                  </button>
-                  <ul className="submenu">
-                    <li className="menu-item">
-                      <a href="/universum/aninterstellarchristmas/">An Interstellar Christmas</a>
-                    </li>
-                    <li className="menu-item">
-                      <a href="/universum/writersguidetogenesis/">Writers' Guide to Genesis</a>
-                    </li>
-                    <li className="menu-item">
-                      <a href="/universum/vaughn-marie-pendleton/">Vaughn Marie Pendleton</a>
-                    </li>
-                    <li className="menu-item">
-                      <a href="/universum/welcometotalemeed/">Welcome to Talemeed</a>
-                    </li>
-                    <li className="menu-item">
-                      <a href="/universum/hellofawaytodie/">Hell of a Way to Die</a>
-                    </li>
-                    <li className="menu-item">
-                      <a href="/universum/betweentherocks/">Between the Rocks!</a>
-                    </li>
-                    <li className="menu-item">
-                      <a href="/universum/risingsun/">The Rising Sun</a>
-                    </li>
-                  </ul>
-                </li>
+                              const handleChildClick = (e) => {
+                                if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                                if (child.openDiceTray) {
+                                  e.preventDefault();
+                                  setMobileMenuOpen(false);
+                                  setActiveSubmenus({});
+                                  openFloatingDiceTray();
+                                } else if (typeof child.spaTab === 'string') {
+                                  e.preventDefault();
+                                  handleEngineTabClick(child.spaTab);
+                                }
+                              };
 
-                {/* Caudex Machina (Genesis Engine tools) */}
-                <li className={`menu-item has-children current ${activeSubmenus['machina'] ? 'active' : ''}`}>
-                  <a
-                    href="/machina/"
-                    title="Caudex Machina (theEngine)"
-                    onClick={(e) => { e.preventDefault(); handleEngineTabClick('generator'); }}
-                  >
-                    Caudex Machina <span className="nav-caudex-hint">(theEngine)</span>
-                  </a>
-                  <button
-                    className="submenu-toggle"
-                    aria-expanded={activeSubmenus['machina'] ? 'true' : 'false'}
-                    onClick={(e) => toggleSubmenu('machina', e)}
-                    type="button"
-                  >
-                    <span className="icon-angle-right" aria-hidden="true"></span>
-                    <span className="screen-reader-text">Sub-menu</span>
-                  </button>
-                  <ul className="submenu">
-                    <li className={`menu-item ${activeTab === 'generator' ? 'current' : ''}`}>
-                      <a
-                        href="/machina/generator"
-                        onClick={(e) => {
-                          e.preventDefault();
-                          handleEngineTabClick('generator');
-                        }}
-                      >
-                        Character Generator
-                      </a>
+                              return (
+                                <li key={`${item.id}-${child.href}`} className={childClasses}>
+                                  <a
+                                    href={child.href}
+                                    className={child.download ? 'nav-pdf-download-link' : undefined}
+                                    download={child.download || undefined}
+                                    aria-current={isChildCurrent ? 'page' : undefined}
+                                    onClick={(child.openDiceTray || typeof child.spaTab === 'string') ? handleChildClick : undefined}
+                                  >
+                                    {child.download ? (
+                                      <>
+                                        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                          <polyline points="7 10 12 15 17 10"></polyline>
+                                          <line x1="12" y1="15" x2="12" y2="3"></line>
+                                        </svg>
+                                        <span>{child.label}</span>
+                                      </>
+                                    ) : (
+                                      child.label
+                                    )}
+                                  </a>
+                                </li>
+                              );
+                            })}
+                          </ul>
+                        </>
+                      )}
                     </li>
-                    <li className={`menu-item ${activeTab === 'manual' || activeTab === 'create' ? 'current' : ''}`}>
-                      <a
-                        href="/machina/manual"
-                        onClick={(e) => {
-                          e.preventDefault();
-                          handleEngineTabClick('manual');
-                        }}
-                      >
-                        Manual Character
-                      </a>
-                    </li>
-                    <li className={`menu-item ${activeTab === 'shop' || activeTab === 'outfitter' ? 'current' : ''}`}>
-                      <a
-                        href="/machina/shop"
-                        onClick={(e) => {
-                          e.preventDefault();
-                          handleEngineTabClick('shop');
-                        }}
-                      >
-                        Outfitter &amp; Shop
-                      </a>
-                    </li>
-                    <li className={`menu-item ${activeTab === 'adventure' ? 'current' : ''}`}>
-                      <a
-                        href="/machina/adventure"
-                        onClick={(e) => {
-                          e.preventDefault();
-                          handleEngineTabClick('adventure');
-                        }}
-                      >
-                        Adventure Setup
-                      </a>
-                    </li>
-                    <li className={`menu-item ${activeTab === 'adventure/studio' ? 'current' : ''}`}>
-                      <a
-                        href="/machina/adventure/studio"
-                        onClick={(e) => {
-                          e.preventDefault();
-                          handleEngineTabClick('adventure/studio');
-                        }}
-                      >
-                        GM Adventure Studio
-                      </a>
-                    </li>
-                    <li className={`menu-item ${activeTab === 'life' || activeTab === 'character-life' ? 'current' : ''}`}>
-                      <a
-                        href="/machina/life"
-                        onClick={(e) => {
-                          e.preventDefault();
-                          handleEngineTabClick('life');
-                        }}
-                      >
-                        Character Life
-                      </a>
-                    </li>
-                    <li className={`menu-item ${activeTab === 'combat' || activeTab === 'wizard' ? 'current' : ''}`}>
-                      <a
-                        href="/machina/combat"
-                        onClick={(e) => {
-                          e.preventDefault();
-                          handleEngineTabClick('combat');
-                        }}
-                      >
-                        Combat Wizard
-                      </a>
-                    </li>
-                    <li className={`menu-item menu-group-start ${activeTab === 'flight' || activeTab === 'navigation' ? 'current' : ''}`}>
-                      <a
-                        href="/machina/flight"
-                        onClick={(e) => {
-                          e.preventDefault();
-                          handleEngineTabClick('flight');
-                        }}
-                      >
-                        Flight Calculator
-                      </a>
-                    </li>
-                    <li className={`menu-item ${activeTab === 'universe' || activeTab === 'personalities' ? 'current' : ''}`}>
-                      <a
-                        href="/machina/universe"
-                        onClick={(e) => {
-                          e.preventDefault();
-                          handleEngineTabClick('universe');
-                        }}
-                      >
-                        Personalities
-                      </a>
-                    </li>
-                    <li className={`menu-item ${activeTab === 'teams' || activeTab === 'squads' ? 'current' : ''}`}>
-                      <a
-                        href="/machina/teams"
-                        onClick={(e) => {
-                          e.preventDefault();
-                          handleEngineTabClick('teams');
-                        }}
-                      >
-                        Squads
-                      </a>
-                    </li>
-                    <li className={`menu-item menu-group-start ${activeTab === 'dice' ? 'current' : ''}`}>
-                      <a
-                        href="/machina/dice"
-                        onClick={(e) => {
-                          if (e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
-                            e.preventDefault();
-                            setMobileMenuOpen(false);
-                            setActiveSubmenus({});
-                            openFloatingDiceTray();
-                          }
-                        }}
-                      >
-                        Dice Roller Tray
-                      </a>
-                    </li>
-                    <li className="menu-item">
-                      <a href="/regulum/about/mcp/">
-                        MCP &amp; Agent API
-                      </a>
-                    </li>
-                  </ul>
-                </li>
+                  );
+                })}
               </ul>
             </div>
           </nav>
@@ -794,7 +603,7 @@ export default function SiteHeader({
             <input
               ref={searchInputRef}
               id="search-input"
-              placeholder="Search archives..."
+              placeholder="Search archives... (/ or ⌘K)"
               type="search"
               name="q"
               autoComplete="off"
@@ -864,6 +673,9 @@ export default function SiteHeader({
             id="menu-open"
             className="menu-toggle"
             onClick={() => setMobileMenuOpen(true)}
+            aria-expanded={mobileMenuOpen ? 'true' : 'false'}
+            aria-controls="main-navigation"
+            aria-label="Open Menu"
             type="button"
           >
             <span className="screen-reader-text">Open Menu</span>

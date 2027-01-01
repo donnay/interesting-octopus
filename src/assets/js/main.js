@@ -14,20 +14,35 @@ document.addEventListener('DOMContentLoaded', function() {
   // Handle main navigation menu toggling on small screens
   function menuToggleHandler(e) {
     e.preventDefault();
-    document.body.classList.toggle('menu--opened');
+    const isOpened = document.body.classList.toggle('menu--opened');
+    const menuOpenBtn = document.getElementById('menu-open');
+    if (menuOpenBtn) {
+      menuOpenBtn.setAttribute('aria-expanded', isOpened ? 'true' : 'false');
+    }
+    if (isOpened) {
+      const closeBtn = document.getElementById('menu-close');
+      if (closeBtn) closeBtn.focus();
+    } else if (menuOpenBtn) {
+      menuOpenBtn.focus();
+    }
   }
 
   // Handle docs navigation menu toggling on small screens
   function docsNavToggleHandler(e) {
     e.preventDefault();
-    document.body.classList.toggle('docs-menu--opened');
+    const isOpened = document.body.classList.toggle('docs-menu--opened');
+    const docsNavToggle = document.getElementById('docs-nav-toggle');
+    if (docsNavToggle) {
+      docsNavToggle.setAttribute('aria-expanded', isOpened ? 'true' : 'false');
+    }
   }
 
   // Handle submenu toggling
   function submenuToggleHandler(e) {
     e.preventDefault();
     const parent = this.parentNode;
-    parent.classList.toggle('active');
+    const isActive = parent.classList.toggle('active');
+    this.setAttribute('aria-expanded', isActive ? 'true' : 'false');
 
     // Defer sidebar DOM scan + storage persistence so toggle paints without blocking INP
     setTimeout(function() {
@@ -44,6 +59,44 @@ document.addEventListener('DOMContentLoaded', function() {
       } catch {}
     }, 0);
   }
+
+  // Close mobile menus on Escape key for keyboard accessibility
+  document.addEventListener('keydown', function(e) {
+    if (e.key !== 'Escape') return;
+    if (document.body.classList.contains('menu--opened')) {
+      document.body.classList.remove('menu--opened');
+      const menuOpenBtn = document.getElementById('menu-open');
+      if (menuOpenBtn) {
+        menuOpenBtn.setAttribute('aria-expanded', 'false');
+        menuOpenBtn.focus();
+      }
+    }
+    if (document.body.classList.contains('docs-menu--opened')) {
+      document.body.classList.remove('docs-menu--opened');
+      const docsNavToggle = document.getElementById('docs-nav-toggle');
+      if (docsNavToggle) {
+        docsNavToggle.setAttribute('aria-expanded', 'false');
+        docsNavToggle.focus();
+      }
+    }
+  });
+
+  // Mark active sidebar link with aria-current="page" and sync aria-expanded on pre-expanded toggles
+  (function syncSidebarAria() {
+    const currentPath = window.location.pathname.replace(/\/index\.html$/, '/');
+    document.querySelectorAll('#docs-menu a[href]').forEach(function(link) {
+      const href = (link.getAttribute('href') || '').replace(/\/index\.html$/, '/');
+      if (href && href === currentPath) {
+        link.setAttribute('aria-current', 'page');
+      }
+    });
+    document.querySelectorAll('#docs-menu .docs-menu-item.has-children').forEach(function(item) {
+      const btn = item.querySelector(':scope > .docs-submenu-toggle');
+      if (btn) {
+        btn.setAttribute('aria-expanded', item.classList.contains('active') ? 'true' : 'false');
+      }
+    });
+  })();
 
   window.addMainNavigationHandlers = function() {
     const menuToggle = document.querySelectorAll('.menu-toggle');

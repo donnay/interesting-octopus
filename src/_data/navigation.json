@@ -1,0 +1,112 @@
+{
+  "header": [
+    {
+      "id": "home",
+      "label": "Home",
+      "href": "/",
+      "mobileOnly": true
+    },
+    {
+      "id": "tapes",
+      "label": "Play Tapes",
+      "href": "/tapes",
+      "spaTab": "tapes",
+      "title": "Play Digital Tapes (Solo / Co-op)",
+      "accent": true
+    },
+    {
+      "id": "regulum",
+      "label": "Rules",
+      "hint": "Regulum",
+      "footerHeading": "Caudex Regulum",
+      "href": "/regulum/",
+      "title": "Caudex Regulum (Rules)",
+      "children": [
+        { "label": "Introduction", "href": "/regulum/" },
+        { "label": "About", "href": "/regulum/about/" },
+        { "label": "Character", "href": "/regulum/characters/" },
+        { "label": "Character Life", "href": "/regulum/character-life/" },
+        { "label": "Combat", "href": "/regulum/combat/" },
+        { "label": "Adventures", "href": "/regulum/adventures/" },
+        { "label": "Free Zines (Issues 01–06)", "href": "/regulum/adventures/zines/" },
+        {
+          "label": "Rulebook PDF (19 MB)",
+          "footerLabel": "Print-Ready Rulebook (PDF, 19 MB)",
+          "href": "/downloads/Genesis-RPG-Original-Rulebook.pdf",
+          "download": true,
+          "groupStart": true
+        }
+      ]
+    },
+    {
+      "id": "centia",
+      "label": "Lore & Gear",
+      "hint": "Centia",
+      "footerHeading": "Caudex Centia",
+      "href": "/centia/",
+      "title": "Caudex Centia (Knowledge)",
+      "children": [
+        { "label": "History", "href": "/centia/history/" },
+        { "label": "All Races", "href": "/centia/races/" },
+        { "label": "Player Races", "href": "/centia/player-races/" },
+        { "label": "Non-Player Races", "href": "/centia/non-player-races/" },
+        { "label": "Politics & Military", "href": "/centia/politics/" },
+        { "label": "Economics & Commerce", "href": "/centia/economics/" },
+        { "label": "Star Travel", "href": "/centia/star-systems/" },
+        { "label": "3D Star Catalog", "href": "/centia/star-systems/catalog/" },
+        { "label": "Technology", "href": "/centia/technology/" },
+        { "label": "Equipment Compendium", "href": "/centia/technology/gallery/" }
+      ]
+    },
+    {
+      "id": "universum",
+      "label": "Stories",
+      "hint": "Universum",
+      "footerHeading": "Caudex Universum",
+      "href": "/universum/",
+      "title": "Caudex Universum (Stories)",
+      "children": [
+        { "label": "An Interstellar Christmas", "href": "/universum/aninterstellarchristmas/" },
+        { "label": "Writers' Guide to Genesis", "href": "/universum/writersguidetogenesis/" },
+        { "label": "Vaughn Marie Pendleton", "href": "/universum/vaughn-marie-pendleton/" },
+        { "label": "Welcome to Talemeed", "href": "/universum/welcometotalemeed/" },
+        { "label": "Hell of a Way to Die", "href": "/universum/hellofawaytodie/" },
+        { "label": "Between the Rocks!", "href": "/universum/betweentherocks/" },
+        { "label": "The Rising Sun", "href": "/universum/risingsun/" }
+      ]
+    },
+    {
+      "id": "machina",
+      "label": "theEngine",
+      "hint": "Machina",
+      "footerHeading": "Caudex Machina",
+      "href": "/machina/",
+      "spaTab": "",
+      "title": "Caudex Machina (theEngine)",
+      "children": [
+        { "label": "Play Digital Tapes", "href": "/tapes", "spaTab": "tapes" },
+        { "label": "Character Generator", "href": "/machina/generator", "spaTab": "generator", "activeTabs": ["generator"] },
+        { "label": "Manual Character", "href": "/machina/manual", "spaTab": "manual", "activeTabs": ["manual", "create"] },
+        { "label": "Outfitter & Shop", "href": "/machina/shop", "spaTab": "shop", "activeTabs": ["shop", "outfitter"] },
+        { "label": "Adventure Setup", "href": "/machina/adventure", "spaTab": "adventure", "activeTabs": ["adventure"] },
+        { "label": "GM Adventure Studio", "href": "/machina/adventure/studio", "spaTab": "adventure/studio", "activeTabs": ["adventure/studio"] },
+        { "label": "Character Life", "href": "/machina/life", "spaTab": "life", "activeTabs": ["life", "character-life"] },
+        { "label": "Combat Wizard", "href": "/machina/combat", "spaTab": "combat", "activeTabs": ["combat", "wizard"] },
+        { "label": "Flight Calculator", "href": "/machina/flight", "spaTab": "flight", "activeTabs": ["flight", "navigation"], "groupStart": true },
+        { "label": "Personalities", "href": "/machina/universe", "spaTab": "universe", "activeTabs": ["universe", "personalities"] },
+        { "label": "Squads", "href": "/machina/teams", "spaTab": "teams", "activeTabs": ["teams", "squads"] },
+        { "label": "Dice Roller Tray", "href": "/machina/dice", "spaTab": "dice", "activeTabs": ["dice"], "openDiceTray": true, "groupStart": true },
+        { "label": "MCP & Agent API", "href": "/regulum/about/mcp/" }
+      ]
+    }
+  ],
+  "footerHomeLinks": [
+    { "label": "Overview", "href": "/" },
+    { "label": "Play Digital Tapes", "href": "/tapes" },
+    { "label": "What's New & Guides", "href": "/regulum/about/updates/" },
+    { "label": "Contact Us", "href": "/contact/" },
+    { "label": "Privacy Policy", "href": "/regulum/about/privacy/" },
+    { "label": "Terms of Service", "href": "/regulum/about/terms/" },
+    { "label": "TheEngine.com", "href": "https://theengine.com", "external": true }
+  ]
+}

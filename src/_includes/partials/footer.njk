@@ -5,66 +5,25 @@
         <div class="footer-nav-col">
           <h3 class="footer-nav-heading"><a href="/">Home</a></h3>
           <ul class="footer-nav-list">
-            <li><a href="/">Overview</a></li>
-            <li><a href="/regulum/about/updates/">What's New &amp; Guides</a></li>
-            <li><a href="/contact/">Contact Us</a></li>
-            <li><a href="/regulum/about/privacy/">Privacy Policy</a></li>
-            <li><a href="/regulum/about/terms/">Terms of Service</a></li>
-            <li><a href="https://theengine.com" target="_blank" rel="noopener">TheEngine.com</a></li>
+            {% for link in navigation.footerHomeLinks %}
+            <li><a href="{{ link.href }}"{% if link.external %} target="_blank" rel="noopener"{% endif %}>{{ link.label }}</a></li>
+            {% endfor %}
           </ul>
         </div>
+        {% for section in navigation.header %}
+        {% if section.footerHeading %}
         <div class="footer-nav-col">
-          <h3 class="footer-nav-heading"><a href="/regulum/">Caudex Regulum</a></h3>
+          <h3 class="footer-nav-heading"><a href="{{ section.href }}">{{ section.footerHeading }}</a></h3>
           <ul class="footer-nav-list">
-            <li><a href="/regulum/">Introduction</a></li>
-            <li><a href="/regulum/about/">About</a></li>
-            <li><a href="/regulum/characters/">Character</a></li>
-            <li><a href="/regulum/character-life/">Character Life</a></li>
-            <li><a href="/regulum/combat/">Combat</a></li>
-            <li><a href="/regulum/adventures/">Adventures</a></li>
-            <li><a href="/downloads/Genesis-RPG-Original-Rulebook.pdf" download>Print-Ready Rulebook (PDF, 18 MB)</a></li>
+            {% for child in section.children %}
+            <li{% if child.groupStart %} class="menu-group-start"{% endif %}>
+              <a href="{{ child.href }}"{% if child.download %} download{% endif %}>{{ child.footerLabel or child.label }}</a>
+            </li>
+            {% endfor %}
           </ul>
         </div>
-        <div class="footer-nav-col">
-          <h3 class="footer-nav-heading"><a href="/centia/">Caudex Centia</a></h3>
-          <ul class="footer-nav-list">
-            <li><a href="/centia/history/">History</a></li>
-            <li><a href="/centia/races/">All Races</a></li>
-            <li><a href="/centia/player-races/">Player Races</a></li>
-            <li><a href="/centia/non-player-races/">Non-Player Races</a></li>
-            <li><a href="/centia/politics/">Politics &amp; Military</a></li>
-            <li><a href="/centia/economics/">Economics &amp; Commerce</a></li>
-            <li><a href="/centia/star-systems/">Star Travel</a></li>
-            <li><a href="/centia/technology/">Technology</a></li>
-          </ul>
-        </div>
-        <div class="footer-nav-col">
-          <h3 class="footer-nav-heading"><a href="/universum/">Caudex Universum</a></h3>
-          <ul class="footer-nav-list">
-            <li><a href="/universum/aninterstellarchristmas/">An Interstellar Christmas</a></li>
-            <li><a href="/universum/writersguidetogenesis/">Writers' Guide to Genesis</a></li>
-            <li><a href="/universum/vaughn-marie-pendleton/">Vaughn Marie Pendleton</a></li>
-            <li><a href="/universum/welcometotalemeed/">Welcome to Talemeed</a></li>
-            <li><a href="/universum/hellofawaytodie/">Hell of a Way to Die</a></li>
-            <li><a href="/universum/betweentherocks/">Between the Rocks!</a></li>
-            <li><a href="/universum/risingsun/">The Rising Sun</a></li>
-          </ul>
-        </div>
-        <div class="footer-nav-col">
-          <h3 class="footer-nav-heading"><a href="/machina/">Caudex Machina</a></h3>
-          <ul class="footer-nav-list">
-            <li><a href="/machina/generator">Character Generator</a></li>
-            <li><a href="/machina/shop">Outfitter &amp; Shop</a></li>
-            <li><a href="/machina/adventure">Adventure Setup</a></li>
-            <li><a href="/machina/life">Character Life</a></li>
-            <li><a href="/machina/combat">Combat Wizard</a></li>
-            <li class="menu-group-start"><a href="/machina/flight">Flight Calculator</a></li>
-            <li><a href="/machina/universe">Personalities</a></li>
-            <li><a href="/machina/teams">Squads</a></li>
-            <li class="menu-group-start"><a href="/machina/dice">Dice Roller Tray</a></li>
-            <li><a href="/regulum/about/mcp/">MCP &amp; Agent API</a></li>
-          </ul>
-        </div>
+        {% endif %}
+        {% endfor %}
       </div>
     </div>
   </div>

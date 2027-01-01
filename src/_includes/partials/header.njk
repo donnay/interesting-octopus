@@ -2,7 +2,7 @@
   <div class="inner" style="display:flex;align-items:center;justify-content:flex-end;height:100%;">
     <div class="utility-actions-group" style="display:flex;align-items:center;gap:10px;">
       <div class="user-menu-wrapper admin-menu-wrapper" id="portal-admin-menu-wrapper" style="display:none;">
-        <button id="portal-admin-menu-btn" type="button" class="utility-admin-btn" aria-expanded="false" title="Foundation Administrator Menu">
+        <button id="portal-admin-menu-btn" type="button" class="utility-admin-btn" aria-expanded="false" aria-controls="portal-admin-menu-dropdown" title="Foundation Administrator Menu">
           <svg viewBox="0 0 24 24" width="12" height="12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" style="color:#fbbf24;flex-shrink:0;" aria-hidden="true">
             <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path>
           </svg>
@@ -27,15 +27,6 @@
           <a href="/machina/admin?tab=io" class="user-menu-item"><span>Data Export / Import (.json)</span></a>
         </div>
       </div>
-
-      <button id="utility-search-btn" type="button" class="utility-search-btn" aria-label="Search archives (/ or Cmd+K)" title="Search archives (/ or ⌘K)">
-        <svg viewBox="0 0 24 24" width="12" height="12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" style="color:#22d3ee;flex-shrink:0;" aria-hidden="true">
-          <circle cx="11" cy="11" r="8"></circle>
-          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-        </svg>
-        <span>Search</span>
-        <kbd class="utility-search-kbd">/ or ⌘K</kbd>
-      </button>
 
       <button id="utility-dice-tray-toggle" type="button" class="utility-dice-btn" aria-label="Toggle Floating Dice Roll Tray (Alt+D)" title="Floating Dice Roll Tray (Alt+D)">
         <svg viewBox="0 0 24 24" width="13" height="13" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" style="color:#22d3ee;flex-shrink:0;" aria-hidden="true">
@@ -72,25 +63,25 @@
       </button>
 
       <div class="user-menu-wrapper" id="portal-user-menu-wrapper">
-        <button id="portal-user-menu-btn" type="button" class="utility-login-btn" aria-expanded="false" title="User Account Menu">
-          <svg viewBox="0 0 24 24" width="12" height="12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" style="color:#22d3ee;flex-shrink:0;">
+        <button id="portal-user-menu-btn" type="button" class="utility-login-btn" aria-expanded="false" aria-controls="portal-user-menu-dropdown" title="User Account Menu">
+          <svg viewBox="0 0 24 24" width="12" height="12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" style="color:#22d3ee;flex-shrink:0;" aria-hidden="true">
             <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path>
             <circle cx="12" cy="7" r="4"></circle>
           </svg>
           <span id="portal-user-menu-label" style="white-space:nowrap;">SIGN IN</span>
-          <svg viewBox="0 0 24 24" width="12" height="12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" style="color:#22d3ee;flex-shrink:0;">
+          <svg viewBox="0 0 24 24" width="12" height="12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" style="color:#22d3ee;flex-shrink:0;" aria-hidden="true">
             <polyline points="6 9 12 15 18 9"></polyline>
           </svg>
         </button>
 
-        <div id="portal-user-menu-dropdown" class="user-menu-dropdown" role="menu" style="display:none;">
+        <div id="portal-user-menu-dropdown" class="user-menu-dropdown" aria-labelledby="portal-user-menu-btn" style="display:none;">
           <div id="portal-user-menu-header" class="user-menu-header" data-clarity-mask="true" style="display:none;">
             <div id="portal-user-menu-name" class="user-menu-name"></div>
             <div id="portal-user-menu-email" class="user-menu-email"></div>
           </div>
 
           <a id="portal-user-signin-link" href="/machina/?auth=1" class="user-menu-item user-menu-signin">
-            <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" style="color:#22d3ee;flex-shrink:0;">
+            <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" style="color:#22d3ee;flex-shrink:0;" aria-hidden="true">
               <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path>
               <polyline points="10 17 15 12 10 7"></polyline>
               <line x1="15" y1="12" x2="3" y2="12"></line>
@@ -99,14 +90,14 @@
           </a>
 
           <a href="/machina/vault" class="user-menu-item">
-            <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" style="color:#22d3ee;flex-shrink:0;">
+            <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" style="color:#22d3ee;flex-shrink:0;" aria-hidden="true">
               <path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"></path>
             </svg>
             <span>My Characters</span>
           </a>
 
           <a href="/machina/teams?view=my" class="user-menu-item">
-            <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" style="color:#22d3ee;flex-shrink:0;">
+            <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" style="color:#22d3ee;flex-shrink:0;" aria-hidden="true">
               <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
               <circle cx="9" cy="7" r="4"></circle>
               <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
@@ -116,7 +107,7 @@
           </a>
 
           <a href="/machina/ai-key" class="user-menu-item">
-            <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" style="color:#22d3ee;flex-shrink:0;">
+            <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" style="color:#22d3ee;flex-shrink:0;" aria-hidden="true">
               <circle cx="7.5" cy="15.5" r="5.5"></circle>
               <path d="m21 2-9.6 9.6"></path>
               <path d="m15.5 7.5 3 3L22 7l-3-3"></path>
@@ -127,7 +118,7 @@
           <div id="portal-user-logout-wrap" style="display:none;">
             <div class="user-menu-divider"></div>
             <a id="portal-user-logout-link" href="/machina/?logout=1" class="user-menu-item user-menu-logout">
-              <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" style="color:#fb7185;flex-shrink:0;">
+              <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" style="color:#fb7185;flex-shrink:0;" aria-hidden="true">
                 <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
                 <polyline points="16 17 21 12 16 7"></polyline>
                 <line x1="21" y1="12" x2="9" y2="12"></line>
@@ -145,161 +136,43 @@
               <div class="site-header-inside">
                 <div class="site-branding">
                   <p class="site-logo">
-                    <a href="/"><img src="/images/Genesislogo1.webp" alt="Genesis logo" width="670" height="170" fetchpriority="high"></a>
+                    <a href="/" aria-label="Genesis RPG Home"><img src="/images/Genesislogo1.webp" alt="Genesis logo" width="670" height="170" fetchpriority="high"></a>
                   </p>
                 </div>
                 <nav id="main-navigation" class="site-navigation" aria-label="Main Navigation">
                   <div class="site-nav-inside">
-                    <button id="menu-close" class="menu-toggle">
-                      <span class="screen-reader-text">Open Menu</span><span class="icon-close" aria-hidden="true"></span>
+                    <button id="menu-close" type="button" class="menu-toggle" aria-label="Close Menu">
+                      <span class="screen-reader-text">Close Menu</span><span class="icon-close" aria-hidden="true"></span>
                     </button>
                     <ul class="menu">
-                      <li class="menu-item">
-                        <a href="/">Home</a>
-                      </li>
-                      <li class="menu-item has-children">
-                        <a href="/regulum/" title="Caudex Regulum (Rules)">Caudex Regulum <span class="nav-caudex-hint">(Rules)</span></a><button class="submenu-toggle" aria-expanded="false">
-                          <span class="icon-angle-right" aria-hidden="true"></span><span class="screen-reader-text">Sub-menu</span>
+                      {% for item in navigation.header %}
+                      {% set hasChildren = item.children and item.children.length > 0 %}
+                      {% set isCurrent = page.url == item.href or (item.href != '/' and page.url and page.url.startsWith(item.href)) %}
+                      <li class="menu-item{% if hasChildren %} has-children{% endif %}{% if item.mobileOnly %} menu-item--mobile-only{% endif %}{% if item.accent %} menu-item--accent{% endif %}{% if isCurrent %} current{% endif %}">
+                        <a href="{{ item.href }}"{% if item.title %} title="{{ item.title }}"{% endif %}{% if page.url == item.href %} aria-current="page"{% endif %}>{% if item.accent %}<span class="nav-play-icon" aria-hidden="true">&#9654;</span> {% endif %}{{ item.label }}{% if item.hint %} <span class="nav-caudex-hint">({{ item.hint }})</span>{% endif %}</a>{% if hasChildren %}<button type="button" class="submenu-toggle" aria-expanded="false" aria-label="Toggle {{ item.label }} submenu">
+                          <span class="icon-angle-right" aria-hidden="true"></span><span class="screen-reader-text">Toggle {{ item.label }} submenu</span>
                         </button>
                         <ul class="submenu">
-                          <li class="menu-item">
-                            <a href="/regulum/">Introduction</a>
-                          </li>
-                          <li class="menu-item">
-                            <a href="/regulum/about/">About</a>
-                          </li>
-                          <li class="menu-item">
-                            <a href="/regulum/characters/">Character</a>
-                          </li>
-                          <li class="menu-item">
-                            <a href="/regulum/character-life/">Character Life</a>
-                          </li>
-                          <li class="menu-item">
-                            <a href="/regulum/combat/">Combat</a>
-                          </li>
-                          <li class="menu-item">
-                            <a href="/regulum/adventures/">Adventures</a>
-                          </li>
-                          <li class="menu-item menu-group-start">
-                            <a href="/downloads/Genesis-RPG-Original-Rulebook.pdf" class="nav-pdf-download-link" download>
-                              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
-                              <span>Rulebook PDF (18 MB)</span>
+                          {% for child in item.children %}
+                          <li class="menu-item{% if child.groupStart %} menu-group-start{% endif %}{% if page.url == child.href %} current{% endif %}">
+                            <a href="{{ child.href }}"{% if child.download %} class="nav-pdf-download-link" download{% endif %}{% if page.url == child.href %} aria-current="page"{% endif %}>
+                              {% if child.download %}<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg><span>{{ child.label }}</span>{% else %}{{ child.label }}{% endif %}
                             </a>
                           </li>
-                        </ul>
+                          {% endfor %}
+                        </ul>{% endif %}
                       </li>
-                      <li class="menu-item has-children">
-                        <a href="/centia/" title="Caudex Centia (Knowledge)">Caudex Centia <span class="nav-caudex-hint">(Knowledge)</span></a><button class="submenu-toggle" aria-expanded="false">
-                          <span class="icon-angle-right" aria-hidden="true"></span><span class="screen-reader-text">Sub-menu</span>
-                        </button>
-                        <ul class="submenu">
-                          <li class="menu-item">
-                            <a href="/centia/history/">History</a>
-                          </li>
-                          <li class="menu-item">
-                            <a href="/centia/races/">All Races</a>
-                          </li>
-                          <li class="menu-item">
-                            <a href="/centia/player-races/">Player Races</a>
-                          </li>
-                          <li class="menu-item">
-                            <a href="/centia/non-player-races/">Non-Player Races</a>
-                          </li>
-                          <li class="menu-item">
-                            <a href="/centia/politics/">Politics &amp; Military</a>
-                          </li>
-                          <li class="menu-item">
-                            <a href="/centia/economics/">Economics &amp; Commerce</a>
-                          </li>
-                          <li class="menu-item">
-                            <a href="/centia/star-systems/">Star Travel</a>
-                          </li>
-                          <li class="menu-item">
-                            <a href="/centia/technology/">Technology</a>
-                          </li>
-                        </ul>
-                      </li>
-                      <li class="menu-item has-children">
-                        <a href="/universum/" title="Caudex Universum (Stories)">Caudex Universum <span class="nav-caudex-hint">(Stories)</span></a><button class="submenu-toggle" aria-expanded="false">
-                          <span class="icon-angle-right" aria-hidden="true"></span><span class="screen-reader-text">Sub-menu</span>
-                        </button>
-                        <ul class="submenu">
-                          <li class="menu-item">
-                            <a href="/universum/aninterstellarchristmas/">An Interstellar Christmas</a>
-                          </li>
-                          <li class="menu-item">
-                            <a href="/universum/writersguidetogenesis/">Writers' Guide to Genesis</a>
-                          </li>
-                          <li class="menu-item">
-                            <a href="/universum/vaughn-marie-pendleton/">Vaughn Marie Pendleton</a>
-                          </li>
-                          <li class="menu-item">
-                            <a href="/universum/welcometotalemeed/">Welcome to Talemeed</a>
-                          </li>
-                          <li class="menu-item">
-                            <a href="/universum/hellofawaytodie/">Hell of a Way to Die</a>
-                          </li>
-                          <li class="menu-item">
-                            <a href="/universum/betweentherocks/">Between the Rocks!</a>
-                          </li>
-                          <li class="menu-item">
-                            <a href="/universum/risingsun/">The Rising Sun</a>
-                          </li>
-                        </ul>
-                      </li>
-                      <li class="menu-item has-children">
-                        <a href="/machina/" title="Caudex Machina (theEngine)">Caudex Machina <span class="nav-caudex-hint">(theEngine)</span></a><button class="submenu-toggle" aria-expanded="false">
-                          <span class="icon-angle-right" aria-hidden="true"></span><span class="screen-reader-text">Sub-menu</span>
-                        </button>
-                        <ul class="submenu">
-                          <li class="menu-item">
-                            <a href="/machina/generator">Character Generator</a>
-                          </li>
-                          <li class="menu-item">
-                            <a href="/machina/manual">Manual Character</a>
-                          </li>
-                          <li class="menu-item">
-                            <a href="/machina/shop">Outfitter &amp; Shop</a>
-                          </li>
-                          <li class="menu-item">
-                            <a href="/machina/adventure">Adventure Setup</a>
-                          </li>
-                          <li class="menu-item">
-                            <a href="/machina/adventure/studio">GM Adventure Studio</a>
-                          </li>
-                          <li class="menu-item">
-                            <a href="/machina/life">Character Life</a>
-                          </li>
-                          <li class="menu-item">
-                            <a href="/machina/combat">Combat Wizard</a>
-                          </li>
-                          <li class="menu-item menu-group-start">
-                            <a href="/machina/flight">Flight Calculator</a>
-                          </li>
-                          <li class="menu-item">
-                            <a href="/machina/universe">Personalities</a>
-                          </li>
-                          <li class="menu-item">
-                            <a href="/machina/teams">Squads</a>
-                          </li>
-                          <li class="menu-item menu-group-start">
-                            <a href="/machina/dice">Dice Roller Tray</a>
-                          </li>
-                          <li class="menu-item">
-                            <a href="/regulum/about/mcp/">MCP &amp; Agent API</a>
-                          </li>
-                        </ul>
-                      </li>
+                      {% endfor %}
                     </ul>
                   </div>
                 </nav>
                 <div class="search-wrapper">
-                  <input id="search-input" placeholder="Search archives..." type="search" name="q" autocomplete="off" aria-label="Search site">
+                  <input id="search-input" placeholder="Search archives... (/ or ⌘K)" type="search" name="q" autocomplete="off" aria-label="Search site">
                   <div id="search-results"></div>
                 </div>
 
-                <button id="menu-open" class="menu-toggle">
-                  <span class="screen-reader-text">Close Menu</span><span class="icon-menu" aria-hidden="true"></span>
+                <button id="menu-open" type="button" class="menu-toggle" aria-expanded="false" aria-controls="main-navigation" aria-label="Open Menu">
+                  <span class="screen-reader-text">Open Menu</span><span class="icon-menu" aria-hidden="true"></span>
                 </button>
               </div>
             </div>

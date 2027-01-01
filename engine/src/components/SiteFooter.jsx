@@ -1,8 +1,11 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import navigation from '../../../src/_data/navigation.json';
 import { openFloatingDiceTray } from '../services/rollLogService';
 
 export default function SiteFooter({ onOpenTutorial }) {
+  const footerSections = navigation.header.filter((item) => Boolean(item.footerHeading));
+
   return (
     <footer id="colophon" className="site-footer outer">
       <div className="inner">
@@ -14,183 +17,75 @@ export default function SiteFooter({ onOpenTutorial }) {
                 <a href="/">Home</a>
               </h3>
               <ul className="footer-nav-list">
-                <li>
-                  <a href="/">Overview</a>
-                </li>
-                <li>
-                  <a href="/regulum/about/updates/">What's New &amp; Guides</a>
-                </li>
-                <li>
-                  <a href="/contact/">Contact Us</a>
-                </li>
-                <li>
-                  <a href="/regulum/about/privacy/">Privacy Policy</a>
-                </li>
-                <li>
-                  <a href="/regulum/about/terms/">Terms of Service</a>
-                </li>
-                <li>
-                  <a href="https://theengine.com" target="_blank" rel="noopener">
-                    TheEngine.com
-                  </a>
-                </li>
-              </ul>
-            </div>
-
-            {/* Caudex Regulum */}
-            <div className="footer-nav-col">
-              <h3 className="footer-nav-heading">
-                <a href="/regulum/">Caudex Regulum</a>
-              </h3>
-              <ul className="footer-nav-list">
-                <li>
-                  <a href="/regulum/">Introduction</a>
-                </li>
-                <li>
-                  <a href="/regulum/about/">About</a>
-                </li>
-                <li>
-                  <a href="/regulum/characters/">Character</a>
-                </li>
-                <li>
-                  <a href="/regulum/character-life/">Character Life</a>
-                </li>
-                <li>
-                  <a href="/regulum/combat/">Combat</a>
-                </li>
-                <li>
-                  <a href="/regulum/adventures/">Adventures</a>
-                </li>
-                <li>
-                  <a href="/downloads/Genesis-RPG-Original-Rulebook.pdf" download>
-                    Print-Ready Rulebook (PDF, 18 MB)
-                  </a>
-                </li>
-              </ul>
-            </div>
-
-            {/* Caudex Centia */}
-            <div className="footer-nav-col">
-              <h3 className="footer-nav-heading">
-                <a href="/centia/">Caudex Centia</a>
-              </h3>
-              <ul className="footer-nav-list">
-                <li>
-                  <a href="/centia/history/">History</a>
-                </li>
-                <li>
-                  <a href="/centia/races/">All Races</a>
-                </li>
-                <li>
-                  <a href="/centia/player-races/">Player Races</a>
-                </li>
-                <li>
-                  <a href="/centia/non-player-races/">Non-Player Races</a>
-                </li>
-                <li>
-                  <a href="/centia/politics/">Politics &amp; Military</a>
-                </li>
-                <li>
-                  <a href="/centia/economics/">Economics &amp; Commerce</a>
-                </li>
-                <li>
-                  <a href="/centia/star-systems/">Star Travel</a>
-                </li>
-                <li>
-                  <a href="/centia/technology/">Technology</a>
-                </li>
-              </ul>
-            </div>
-
-            {/* Caudex Universum */}
-            <div className="footer-nav-col">
-              <h3 className="footer-nav-heading">
-                <a href="/universum/">Caudex Universum</a>
-              </h3>
-              <ul className="footer-nav-list">
-                <li>
-                  <a href="/universum/aninterstellarchristmas/">An Interstellar Christmas</a>
-                </li>
-                <li>
-                  <a href="/universum/writersguidetogenesis/">Writers' Guide to Genesis</a>
-                </li>
-                <li>
-                  <a href="/universum/vaughn-marie-pendleton/">Vaughn Marie Pendleton</a>
-                </li>
-                <li>
-                  <a href="/universum/welcometotalemeed/">Welcome to Talemeed</a>
-                </li>
-                <li>
-                  <a href="/universum/hellofawaytodie/">Hell of a Way to Die</a>
-                </li>
-                <li>
-                  <a href="/universum/betweentherocks/">Between the Rocks!</a>
-                </li>
-                <li>
-                  <a href="/universum/risingsun/">The Rising Sun</a>
-                </li>
-              </ul>
-            </div>
-
-            {/* Caudex Machina */}
-            <div className="footer-nav-col">
-              <h3 className="footer-nav-heading">
-                <a href="/machina/">Caudex Machina</a>
-              </h3>
-              <ul className="footer-nav-list">
-                <li>
-                  <Link to="/generator">Character Generator</Link>
-                </li>
-                <li>
-                  <Link to="/shop">Outfitter &amp; Shop</Link>
-                </li>
-                <li>
-                  <Link to="/adventure">Adventure Setup</Link>
-                </li>
-                <li>
-                  <Link to="/life">Character Life</Link>
-                </li>
-                <li>
-                  <Link to="/combat">Combat Wizard</Link>
-                </li>
-                <li className="menu-group-start">
-                  <Link to="/flight">Flight Calculator</Link>
-                </li>
-                <li>
-                  <Link to="/universe">Personalities</Link>
-                </li>
-                <li>
-                  <Link to="/teams">Squads</Link>
-                </li>
-                <li className="menu-group-start">
-                  <Link
-                    to="/dice"
-                    onClick={(e) => {
-                      if (e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
-                        e.preventDefault();
-                        openFloatingDiceTray();
-                      }
-                    }}
-                  >
-                    Dice Roller Tray
-                  </Link>
-                </li>
-                <li>
-                  <a href="/regulum/about/mcp/">MCP &amp; Agent API</a>
-                </li>
-                {onOpenTutorial && (
-                  <li>
-                    <button
-                      type="button"
-                      onClick={onOpenTutorial}
-                      className="text-left hover:underline bg-transparent border-0 p-0 cursor-pointer text-inherit font-inherit"
+                {navigation.footerHomeLinks.map((link) => (
+                  <li key={link.href}>
+                    <a
+                      href={link.href}
+                      target={link.external ? '_blank' : undefined}
+                      rel={link.external ? 'noopener' : undefined}
                     >
-                      Machina Tutorial &amp; Tour
-                    </button>
+                      {link.label}
+                    </a>
                   </li>
-                )}
+                ))}
               </ul>
             </div>
+
+            {/* 4 Caudex Columns (shared with Eleventy footer.njk via navigation.json) */}
+            {footerSections.map((section) => (
+              <div key={section.id} className="footer-nav-col">
+                <h3 className="footer-nav-heading">
+                  <a href={section.href}>{section.footerHeading}</a>
+                </h3>
+                <ul className="footer-nav-list">
+                  {section.children.map((child) => {
+                    const label = child.footerLabel || child.label;
+                    if (child.openDiceTray) {
+                      return (
+                        <li key={child.href} className={child.groupStart ? 'menu-group-start' : undefined}>
+                          <Link
+                            to="/dice"
+                            onClick={(e) => {
+                              if (e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
+                                e.preventDefault();
+                                openFloatingDiceTray();
+                              }
+                            }}
+                          >
+                            {label}
+                          </Link>
+                        </li>
+                      );
+                    }
+                    if (typeof child.spaTab === 'string') {
+                      return (
+                        <li key={child.href} className={child.groupStart ? 'menu-group-start' : undefined}>
+                          <Link to={`/${child.spaTab}`}>{label}</Link>
+                        </li>
+                      );
+                    }
+                    return (
+                      <li key={child.href} className={child.groupStart ? 'menu-group-start' : undefined}>
+                        <a href={child.href} download={child.download || undefined}>
+                          {label}
+                        </a>
+                      </li>
+                    );
+                  })}
+                  {section.id === 'machina' && onOpenTutorial && (
+                    <li>
+                      <button
+                        type="button"
+                        onClick={onOpenTutorial}
+                        className="text-left hover:underline bg-transparent border-0 p-0 cursor-pointer text-inherit font-inherit"
+                      >
+                        Machina Tutorial &amp; Tour
+                      </button>
+                    </li>
+                  )}
+                </ul>
+              </div>
+            ))}
           </div>
         </div>
       </div>

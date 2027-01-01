@@ -29,7 +29,7 @@ test.describe('Mobile Navigation Drawer & Submenus', () => {
       expect(menuDisplay).toBe('block');
 
       // 3. Verify top-level navigation links exist and are visible
-      const regulumItem = page.locator('.menu-item:has-text("Caudex Regulum")').first();
+      const regulumItem = page.locator('.menu-item:has-text("Rules")').first();
       await expect(regulumItem).toBeVisible();
 
       // Submenu should be closed initially
@@ -48,8 +48,8 @@ test.describe('Mobile Navigation Drawer & Submenus', () => {
       const introLink = regulumSubmenu.locator('a:has-text("Introduction")');
       await expect(introLink).toBeVisible();
 
-      // Verify Caudex Machina tools submenu is present
-      const machinaItem = page.locator('.menu-item:has-text("Caudex Machina")').first();
+      // Verify theEngine (Machina) tools submenu is present
+      const machinaItem = page.locator('.menu-item:has-text("theEngine")').first();
       await expect(machinaItem).toBeVisible();
 
       const machinaToggle = machinaItem.locator('.submenu-toggle');
@@ -95,8 +95,8 @@ test.describe('Mobile Navigation Drawer & Submenus', () => {
     await expect(floatingTray).not.toBeVisible();
 
     if (!isMobile) {
-      // Hover Caudex Machina menu and verify Dice Roller Tray link opens floating tray in-place
-      const machinaMenu = page.locator('.site-navigation .menu-item:has-text("Caudex Machina")').first();
+      // Hover theEngine (Machina) menu and verify Dice Roller Tray link opens floating tray in-place
+      const machinaMenu = page.locator('.site-navigation .menu-item:has-text("theEngine")').first();
       await machinaMenu.hover();
       const diceLink = machinaMenu.locator('a:has-text("Dice Roller Tray")');
       await diceLink.click();

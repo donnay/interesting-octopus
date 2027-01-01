@@ -326,8 +326,30 @@ body.palette-gold .user-menu-logout:focus {
   #menu-close,
   #menu-open,
   .submenu-toggle,
-  .menu-item .submenu-toggle {
+  .menu-item .submenu-toggle,
+  .menu-item--mobile-only {
     display: none !important;
+  }
+
+  .menu-item--accent > a {
+    display: inline-flex !important;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.28rem 0.68rem !important;
+    border-radius: 999px;
+    background: rgba(251, 191, 36, 0.14);
+    border: 1px solid rgba(251, 191, 36, 0.55);
+    color: #fcd34d !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.01em;
+    transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+  }
+
+  .menu-item--accent > a:hover,
+  .menu-item--accent > a:focus-visible {
+    background: rgba(251, 191, 36, 0.26);
+    border-color: #fbbf24;
+    color: #fef3c7 !important;
   }
 
   .site-navigation {
@@ -486,16 +508,12 @@ body.palette-gold .user-menu-logout:focus {
   width: 30px;
 }
 
-#menu-close:active,
-#menu-close:focus,
-#menu-close:hover,
-#menu-open:active,
-#menu-open:focus,
-#menu-open:hover,
-.submenu-toggle:active,
-.submenu-toggle:focus,
-.submenu-toggle:hover {
-  outline: 0;
+#menu-close:focus-visible,
+#menu-open:focus-visible,
+.submenu-toggle:focus-visible,
+.docs-submenu-toggle:focus-visible {
+  outline: 2px solid #22d3ee !important;
+  outline-offset: -2px;
 }
 
 .icon-menu,
@@ -697,8 +715,13 @@ body.palette-gold .user-menu-logout:focus {
   }
 
   .menu-item.has-children > a {
-    margin-right: 2em;
+    margin-right: 48px;
     padding-right: 0;
+  }
+
+  .menu-item--accent > a {
+    color: #fcd34d !important;
+    font-weight: 700 !important;
   }
 
   .menu-item.has-children > a:after {
@@ -716,7 +739,9 @@ body.palette-gold .user-menu-logout:focus {
 
   .menu-item .submenu-toggle {
     color: #fff !important;
-    height: 2.8125em;
+    height: 44px;
+    min-height: 44px;
+    min-width: 44px;
     position: absolute;
     right: 0;
     top: 0;
