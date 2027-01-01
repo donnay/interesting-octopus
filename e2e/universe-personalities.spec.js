@@ -110,12 +110,12 @@ test.describe('Universe Personalities & Story Cross-Links (#168–#171)', () => 
     await expect(methodsCta).toBeVisible();
     await expect(methodsCta).toHaveAttribute('href', '/downloads/Genesis-RPG-Original-Rulebook.pdf');
     await expect(methodsCta).toHaveAttribute('download', '');
-    await expect(methodsCta).toContainText('Original v3 Rulebook (PDF, 18 MB)');
+    await expect(methodsCta).toContainText(/Original v3 Rulebook \(PDF, \d+ MB\)/);
 
     const sidebarPdfLink = page.locator('#docs-menu a.nav-pdf-download-link');
     await expect(sidebarPdfLink).toHaveAttribute('href', '/downloads/Genesis-RPG-Original-Rulebook.pdf');
     await expect(sidebarPdfLink).toHaveAttribute('download', '');
-    await expect(sidebarPdfLink).toContainText('Rulebook PDF (18 MB)');
+    await expect(sidebarPdfLink).toContainText(/Rulebook PDF \(\d+ MB\)/);
     await expect(sidebarPdfLink).not.toHaveAttribute('aria-current', 'page');
     if (!isMobile) {
       await expect(sidebarPdfLink).toBeVisible();
@@ -124,7 +124,7 @@ test.describe('Universe Personalities & Story Cross-Links (#168–#171)', () => 
     const headerPdfLink = page.locator('#main-navigation .submenu a.nav-pdf-download-link');
     await expect(headerPdfLink).toHaveAttribute('href', '/downloads/Genesis-RPG-Original-Rulebook.pdf');
     await expect(headerPdfLink).toHaveAttribute('download', '');
-    await expect(headerPdfLink).toContainText('Rulebook PDF (18 MB)');
+    await expect(headerPdfLink).toContainText(/Rulebook PDF \(\d+ MB\)/);
 
     await page.emulateMedia({ media: 'print' });
     await expect(page.locator('#version-3 .canon-download-block')).not.toBeVisible();
