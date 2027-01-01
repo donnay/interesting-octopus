@@ -460,6 +460,59 @@ body.palette-gold .user-menu-logout:focus {
     background: rgba(253, 199, 28, 0.05);
   }
 
+  /* 3-Column Compact Mega-Menu for theEngine (Desktop >= 801px) */
+  .submenu.submenu--mega {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(175px, 1fr));
+    gap: 0.75rem 1rem;
+    left: auto;
+    right: 0;
+    min-width: 580px;
+    max-width: calc(100vw - 2rem);
+    padding: 0.9rem 1rem;
+  }
+
+  .mega-menu-col {
+    min-width: 0;
+  }
+
+  .mega-menu-col + .mega-menu-col {
+    border-left: 1px solid #e2e8f0;
+    padding-left: 0.95rem;
+  }
+
+  html.theme-dark .mega-menu-col + .mega-menu-col,
+  html.dark .mega-menu-col + .mega-menu-col {
+    border-left-color: #1e293b;
+  }
+
+  .mega-menu-heading {
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #64748b;
+    margin: 0 0 0.4rem 0;
+    padding-bottom: 0.25rem;
+    border-bottom: 1px solid #e2e8f0;
+  }
+
+  html.theme-dark .mega-menu-heading,
+  html.dark .mega-menu-heading {
+    color: #fbbf24;
+    border-bottom-color: #1e293b;
+  }
+
+  .mega-menu-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .submenu--mega .menu-item {
+    padding: 0;
+  }
+
   /* Dark mode overrides for desktop submenu */
   html.theme-dark .submenu,
   html.dark .submenu {
@@ -749,6 +802,25 @@ body.palette-gold .user-menu-logout:focus {
     display: flex !important;
     align-items: center;
     justify-content: center;
+  }
+
+  .submenu--mega .mega-menu-col {
+    padding: 0.2rem 0;
+  }
+
+  .submenu--mega .mega-menu-heading {
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #fcd34d;
+    padding: 0.65em 0 0.2em 0.75em;
+  }
+
+  .submenu--mega .mega-menu-list {
+    list-style: none;
+    margin: 0;
+    padding: 0 0 0 0.75em;
   }
 
   .menu-item .submenu-toggle .icon-angle-right {

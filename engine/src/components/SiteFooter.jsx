@@ -32,13 +32,22 @@ export default function SiteFooter({ onOpenTutorial }) {
             </div>
 
             {/* 4 Caudex Columns (shared with Eleventy footer.njk via navigation.json) */}
-            {footerSections.map((section) => (
+            {footerSections.map((section) => {
+              const flatChildren = Array.isArray(section.groups)
+                ? section.groups.flatMap((group, gIdx) =>
+                    group.items.map((item, iIdx) => ({
+                      ...item,
+                      groupStart: gIdx > 0 && iIdx === 0
+                    }))
+                  )
+                : section.children || [];
+              return (
               <div key={section.id} className="footer-nav-col">
                 <h3 className="footer-nav-heading">
                   <a href={section.href}>{section.footerHeading}</a>
                 </h3>
                 <ul className="footer-nav-list">
-                  {section.children.map((child) => {
+                  {flatChildren.map((child) => {
                     const label = child.footerLabel || child.label;
                     if (child.openDiceTray) {
                       return (
@@ -85,7 +94,8 @@ export default function SiteFooter({ onOpenTutorial }) {
                   )}
                 </ul>
               </div>
-            ))}
+              );
+            })}
           </div>
         </div>
       </div>

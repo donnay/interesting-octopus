@@ -498,12 +498,14 @@ export default function SiteHeader({
 
               <ul className="menu">
                 {navigation.header.map((item) => {
-                  const hasChildren = Array.isArray(item.children) && item.children.length > 0;
+                  const hasGroups = Array.isArray(item.groups) && item.groups.length > 0;
+                  const hasChildren = hasGroups || (Array.isArray(item.children) && item.children.length > 0);
                   const isMachina = item.id === 'machina';
                   const isExpanded = Boolean(activeSubmenus[item.id]);
                   const itemClasses = [
                     'menu-item',
                     hasChildren ? 'has-children' : '',
+                    hasGroups ? 'has-mega-menu' : '',
                     item.mobileOnly ? 'menu-item--mobile-only' : '',
                     item.accent ? 'menu-item--accent' : '',
                     isMachina ? 'current' : '',
@@ -515,6 +517,53 @@ export default function SiteHeader({
                       e.preventDefault();
                       handleEngineTabClick(item.spaTab);
                     }
+                  };
+
+                  const renderChildLink = (child) => {
+                    const isChildCurrent = Array.isArray(child.activeTabs) && child.activeTabs.includes(activeTab);
+                    const childClasses = [
+                      'menu-item',
+                      child.groupStart ? 'menu-group-start' : '',
+                      isChildCurrent ? 'current' : ''
+                    ].filter(Boolean).join(' ');
+
+                    const handleChildClick = (e) => {
+                      if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                      if (child.openDiceTray) {
+                        e.preventDefault();
+                        setMobileMenuOpen(false);
+                        setActiveSubmenus({});
+                        openFloatingDiceTray();
+                      } else if (typeof child.spaTab === 'string') {
+                        e.preventDefault();
+                        handleEngineTabClick(child.spaTab);
+                      }
+                    };
+
+                    return (
+                      <li key={`${item.id}-${child.href}`} className={childClasses}>
+                        <a
+                          href={child.href}
+                          className={child.download ? 'nav-pdf-download-link' : undefined}
+                          download={child.download || undefined}
+                          aria-current={isChildCurrent ? 'page' : undefined}
+                          onClick={(child.openDiceTray || typeof child.spaTab === 'string') ? handleChildClick : undefined}
+                        >
+                          {child.download ? (
+                            <>
+                              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                <polyline points="7 10 12 15 17 10"></polyline>
+                                <line x1="12" y1="15" x2="12" y2="3"></line>
+                              </svg>
+                              <span>{child.label}</span>
+                            </>
+                          ) : (
+                            child.label
+                          )}
+                        </a>
+                      </li>
+                    );
                   };
 
                   return (
@@ -541,54 +590,22 @@ export default function SiteHeader({
                             <span className="icon-angle-right" aria-hidden="true"></span>
                             <span className="screen-reader-text">Toggle {item.label} submenu</span>
                           </button>
-                          <ul className="submenu">
-                            {item.children.map((child) => {
-                              const isChildCurrent = Array.isArray(child.activeTabs) && child.activeTabs.includes(activeTab);
-                              const childClasses = [
-                                'menu-item',
-                                child.groupStart ? 'menu-group-start' : '',
-                                isChildCurrent ? 'current' : ''
-                              ].filter(Boolean).join(' ');
-
-                              const handleChildClick = (e) => {
-                                if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-                                if (child.openDiceTray) {
-                                  e.preventDefault();
-                                  setMobileMenuOpen(false);
-                                  setActiveSubmenus({});
-                                  openFloatingDiceTray();
-                                } else if (typeof child.spaTab === 'string') {
-                                  e.preventDefault();
-                                  handleEngineTabClick(child.spaTab);
-                                }
-                              };
-
-                              return (
-                                <li key={`${item.id}-${child.href}`} className={childClasses}>
-                                  <a
-                                    href={child.href}
-                                    className={child.download ? 'nav-pdf-download-link' : undefined}
-                                    download={child.download || undefined}
-                                    aria-current={isChildCurrent ? 'page' : undefined}
-                                    onClick={(child.openDiceTray || typeof child.spaTab === 'string') ? handleChildClick : undefined}
-                                  >
-                                    {child.download ? (
-                                      <>
-                                        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                                          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                                          <polyline points="7 10 12 15 17 10"></polyline>
-                                          <line x1="12" y1="15" x2="12" y2="3"></line>
-                                        </svg>
-                                        <span>{child.label}</span>
-                                      </>
-                                    ) : (
-                                      child.label
-                                    )}
-                                  </a>
-                                </li>
-                              );
-                            })}
-                          </ul>
+                          {hasGroups ? (
+                            <div className="submenu submenu--mega" role="group" aria-label={`${item.label} tools`}>
+                              {item.groups.map((group) => (
+                                <div key={group.id} className="mega-menu-col">
+                                  <div className="mega-menu-heading">{group.heading}</div>
+                                  <ul className="mega-menu-list">
+                                    {group.items.map(renderChildLink)}
+                                  </ul>
+                                </div>
+                              ))}
+                            </div>
+                          ) : (
+                            <ul className="submenu">
+                              {item.children.map(renderChildLink)}
+                            </ul>
+                          )}
                         </>
                       )}
                     </li>

@@ -15,11 +15,22 @@
         <div class="footer-nav-col">
           <h3 class="footer-nav-heading"><a href="{{ section.href }}">{{ section.footerHeading }}</a></h3>
           <ul class="footer-nav-list">
+            {% if section.groups %}
+            {% for group in section.groups %}
+            {% set isLaterGroup = not loop.first %}
+            {% for child in group.items %}
+            <li{% if isLaterGroup and loop.first %} class="menu-group-start"{% endif %}>
+              <a href="{{ child.href }}"{% if child.download %} download{% endif %}>{{ child.footerLabel or child.label }}</a>
+            </li>
+            {% endfor %}
+            {% endfor %}
+            {% else %}
             {% for child in section.children %}
             <li{% if child.groupStart %} class="menu-group-start"{% endif %}>
               <a href="{{ child.href }}"{% if child.download %} download{% endif %}>{{ child.footerLabel or child.label }}</a>
             </li>
             {% endfor %}
+            {% endif %}
           </ul>
         </div>
         {% endif %}

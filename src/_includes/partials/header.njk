@@ -146,12 +146,29 @@
                     </button>
                     <ul class="menu">
                       {% for item in navigation.header %}
-                      {% set hasChildren = item.children and item.children.length > 0 %}
+                      {% set hasGroups = item.groups and item.groups.length > 0 %}
+                      {% set hasChildren = hasGroups or (item.children and item.children.length > 0) %}
                       {% set isCurrent = page.url == item.href or (item.href != '/' and page.url and page.url.startsWith(item.href)) %}
-                      <li class="menu-item{% if hasChildren %} has-children{% endif %}{% if item.mobileOnly %} menu-item--mobile-only{% endif %}{% if item.accent %} menu-item--accent{% endif %}{% if isCurrent %} current{% endif %}">
+                      <li class="menu-item{% if hasChildren %} has-children{% endif %}{% if hasGroups %} has-mega-menu{% endif %}{% if item.mobileOnly %} menu-item--mobile-only{% endif %}{% if item.accent %} menu-item--accent{% endif %}{% if isCurrent %} current{% endif %}">
                         <a href="{{ item.href }}"{% if item.title %} title="{{ item.title }}"{% endif %}{% if page.url == item.href %} aria-current="page"{% endif %}>{% if item.accent %}<span class="nav-play-icon" aria-hidden="true">&#9654;</span> {% endif %}{{ item.label }}{% if item.hint %} <span class="nav-caudex-hint">({{ item.hint }})</span>{% endif %}</a>{% if hasChildren %}<button type="button" class="submenu-toggle" aria-expanded="false" aria-label="Toggle {{ item.label }} submenu">
                           <span class="icon-angle-right" aria-hidden="true"></span><span class="screen-reader-text">Toggle {{ item.label }} submenu</span>
                         </button>
+                        {% if hasGroups %}
+                        <div class="submenu submenu--mega" role="group" aria-label="{{ item.label }} tools">
+                          {% for group in item.groups %}
+                          <div class="mega-menu-col">
+                            <div class="mega-menu-heading">{{ group.heading }}</div>
+                            <ul class="mega-menu-list">
+                              {% for child in group.items %}
+                              <li class="menu-item{% if page.url == child.href %} current{% endif %}">
+                                <a href="{{ child.href }}"{% if page.url == child.href %} aria-current="page"{% endif %}>{{ child.label }}</a>
+                              </li>
+                              {% endfor %}
+                            </ul>
+                          </div>
+                          {% endfor %}
+                        </div>
+                        {% else %}
                         <ul class="submenu">
                           {% for child in item.children %}
                           <li class="menu-item{% if child.groupStart %} menu-group-start{% endif %}{% if page.url == child.href %} current{% endif %}">
@@ -160,7 +177,8 @@
                             </a>
                           </li>
                           {% endfor %}
-                        </ul>{% endif %}
+                        </ul>
+                        {% endif %}{% endif %}
                       </li>
                       {% endfor %}
                     </ul>
