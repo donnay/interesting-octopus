@@ -3409,12 +3409,49 @@ article.psf-patch-card footer a:hover {
 }
 
 /* =========================================================================
-   Homepage Secondary Link & MCP Page Live Sandbox / Accessible Tabs
+   Homepage Hero CTAs, Secondary Link & MCP Page Live Sandbox / Accessible Tabs
    ========================================================================= */
+html:not(.theme-dark) #hero.block-hero .button:not(.button-secondary) {
+  background: #0f172a !important;
+  color: #fef08a !important;
+  border: 2px solid #0f172a;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.28);
+  font-weight: 700;
+}
+
+html:not(.theme-dark) #hero.block-hero .button:not(.button-secondary):hover,
+html:not(.theme-dark) #hero.block-hero .button:not(.button-secondary):focus-visible {
+  background: #1e293b !important;
+  color: #ffffff !important;
+  border-color: #0f172a;
+  opacity: 1;
+}
+
+html:not(.theme-dark) #hero.block-hero .button.button-secondary {
+  background: rgba(255, 255, 255, 0.94) !important;
+  color: #0f172a !important;
+  box-shadow: inset 0 0 0 2px #0f172a, 0 4px 12px rgba(15, 23, 42, 0.18);
+  font-weight: 700;
+}
+
+html:not(.theme-dark) #hero.block-hero .button.button-secondary:hover,
+html:not(.theme-dark) #hero.block-hero .button.button-secondary:focus-visible {
+  background: #ffffff !important;
+  color: #0f172a !important;
+  box-shadow: inset 0 0 0 2.5px #0f172a, 0 6px 16px rgba(15, 23, 42, 0.25);
+  opacity: 1;
+}
+
 .hero-secondary-link {
-  margin: 0.9rem 0 0;
+  display: inline-block;
+  margin: 1rem auto 0;
+  padding: 0.42rem 0.95rem;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.86);
+  border: 1px solid rgba(253, 230, 138, 0.35);
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.28);
   font-size: 0.92rem;
-  color: rgba(248, 250, 252, 0.92);
+  color: #f8fafc !important;
 }
 
 .hero-secondary-link a {
@@ -3423,7 +3460,8 @@ article.psf-patch-card footer a:hover {
   text-underline-offset: 3px;
 }
 
-.hero-secondary-link a:hover {
+.hero-secondary-link a:hover,
+.hero-secondary-link a:focus-visible {
   color: #ffffff !important;
 }
 
