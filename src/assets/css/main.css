@@ -486,12 +486,120 @@ html.theme-dark #docs-section-items .docs-item-link:hover {
 .methods-intro {
   font-size: 1.05rem;
   line-height: 1.6;
-  margin-bottom: 2.5rem;
+  margin-bottom: 1.75rem;
   color: #475569;
 }
 
 html.theme-dark .methods-intro {
   color: #94a3b8;
+}
+
+/* Canonical vs. Non-Canonical Content Summary Box */
+.canon-methods-box {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-left: 4px solid #0284c7;
+  border-radius: 12px;
+  padding: 1.5rem 1.75rem;
+  margin: 0 0 2.5rem 0;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+}
+
+html.theme-dark .canon-methods-box,
+html.dark .canon-methods-box {
+  background: #111827;
+  border-color: #1e293b;
+  border-left-color: #38bdf8;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
+}
+
+.canon-methods-title {
+  margin: 0 0 0.75rem 0 !important;
+  font-size: 1.35rem !important;
+  font-weight: 700;
+  color: #0f172a;
+  line-height: 1.3;
+}
+
+html.theme-dark .canon-methods-title,
+html.dark .canon-methods-title {
+  color: #f8fafc;
+}
+
+.canon-methods-box > p {
+  margin: 0 0 0.9rem 0;
+  line-height: 1.6;
+}
+
+.canon-methods-specimen {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0 1rem 0 !important;
+  padding: 0.55rem 0.8rem;
+  border-radius: 8px;
+  border: 1px dashed rgba(2, 132, 199, 0.4);
+  background: rgba(224, 242, 254, 0.35);
+}
+
+html.theme-dark .canon-methods-specimen,
+html.dark .canon-methods-specimen {
+  border-color: rgba(56, 189, 248, 0.4);
+  background: rgba(12, 74, 110, 0.2);
+}
+
+.canon-methods-specimen-label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #334155;
+}
+
+html.theme-dark .canon-methods-specimen-label,
+html.dark .canon-methods-specimen-label {
+  color: #cbd5e1;
+}
+
+.canon-methods-list {
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+.canon-methods-list li {
+  margin-bottom: 0.6rem;
+  line-height: 1.55;
+}
+
+.canon-methods-list li:last-child {
+  margin-bottom: 0;
+}
+
+@media only screen and (max-width: 640px) {
+  .canon-methods-box {
+    padding: 1.25rem 1rem;
+  }
+
+  .canon-methods-specimen .regulum-plus-badge {
+    font-size: 0.66rem;
+    padding: 0.2rem 0.5rem;
+    border-radius: 8px;
+  }
+}
+
+@media print {
+  .canon-methods-box {
+    background: #ffffff !important;
+    border: 1pt solid #475569 !important;
+    border-left: 3pt solid #0f172a !important;
+    box-shadow: none !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .canon-methods-specimen {
+    background: #f8fafc !important;
+    border-color: #475569 !important;
+  }
 }
 
 .version-timeline {
