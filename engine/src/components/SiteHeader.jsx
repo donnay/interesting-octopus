@@ -638,10 +638,23 @@ export default function SiteHeader({
             {isSearchOpen && searchResults.length > 0 && (
               <div id="search-results" style={{ display: 'block' }}>
                 <div className="search-results-list list-none m-0 p-0">
-                  {searchResults.map((item, idx) => (
+                  {searchResults.map((item, idx) => {
+                    const baseHref = item.url.startsWith('http') ? item.url : `https://genesisrpg.com${item.url}`;
+                    let targetHref = baseHref;
+                    const trimmedQ = searchQuery.trim();
+                    if (trimmedQ.length >= 2) {
+                      try {
+                        const u = new URL(baseHref);
+                        u.searchParams.set('hl', trimmedQ.slice(0, 80));
+                        targetHref = u.href;
+                      } catch {
+                        // Keep baseHref
+                      }
+                    }
+                    return (
                     <a
                       key={idx}
-                      href={item.url.startsWith('http') ? item.url : `https://genesisrpg.com${item.url}`}
+                      href={targetHref}
                       className="search-result-item"
                       target="_blank"
                       rel="noreferrer"
@@ -662,7 +675,8 @@ export default function SiteHeader({
                         </div>
                       )}
                     </a>
-                  ))}
+                    );
+                  })}
                 </div>
               </div>
             )}

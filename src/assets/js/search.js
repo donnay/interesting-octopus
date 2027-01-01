@@ -141,7 +141,7 @@
         }
 
         if (latestQuery !== query) return;
-        renderResults(results, resultsContainer);
+        renderResults(results, resultsContainer, query);
 
         searchAnalyticsTimer = setTimeout(() => {
           if (typeof window.gtag === 'function' && query.length >= 2) {
@@ -217,12 +217,26 @@
     });
   }
 
-  function renderResults(results, container) {
+  function appendHighlightParam(rawUrl, query) {
+    const cleanUrl = sanitizeUrl(rawUrl);
+    if (!query || cleanUrl === '#') return cleanUrl;
+    try {
+      const parsed = new URL(cleanUrl, window.location.origin);
+      parsed.searchParams.set('hl', query.slice(0, 80));
+      return parsed.origin === window.location.origin
+        ? `${parsed.pathname}${parsed.search}${parsed.hash}`
+        : parsed.href;
+    } catch {
+      return cleanUrl;
+    }
+  }
+
+  function renderResults(results, container, query) {
     if (results.length === 0) {
       container.innerHTML = '<div class="search-no-results">No matches found in the archives.</div>';
     } else {
       container.innerHTML = results.map((res) => {
-        const safeUrl = escapeHtml(sanitizeUrl(res && res.url));
+        const safeUrl = escapeHtml(appendHighlightParam(res && res.url, query));
         const safeTitle = escapeHtml(res && res.title ? res.title : 'Untitled Entry');
         const snippetRaw =
           (res && typeof res.description === 'string' && res.description) ||
@@ -240,9 +254,176 @@
     container.style.display = 'block';
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initSearch);
-  } else {
+  function initSearchParamHighlight() {
+    let rawTerm;
+    try {
+      rawTerm = (new URLSearchParams(window.location.search).get('hl') || '').trim();
+    } catch {
+      return;
+    }
+    if (rawTerm.length < 2) return;
+
+    const root =
+      document.querySelector('.type-docs .post-content') ||
+      document.querySelector('main article') ||
+      document.querySelector('main') ||
+      document.body;
+    if (!root) return;
+
+    const SKIP_TAGS = new Set(['SCRIPT', 'STYLE', 'NOSCRIPT', 'TEXTAREA', 'INPUT', 'SELECT', 'SVG', 'DIALOG']);
+    const treeWalker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+      acceptNode(node) {
+        if (!node.nodeValue || !node.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
+        const parent = node.parentElement;
+        if (!parent) return NodeFilter.FILTER_REJECT;
+        if (SKIP_TAGS.has(parent.tagName)) return NodeFilter.FILTER_REJECT;
+        if (parent.closest('nav, footer, .docs-nav, .binder-pager, .search-hl-bar, [aria-hidden="true"]')) {
+          return NodeFilter.FILTER_REJECT;
+        }
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    });
+
+    const allTextNodes = [];
+    let currentNode = treeWalker.nextNode();
+    while (currentNode) {
+      allTextNodes.push(currentNode);
+      currentNode = treeWalker.nextNode();
+    }
+
+    const lowerTerm = rawTerm.toLowerCase();
+    const supportsCustomHighlight = typeof window.CSS !== 'undefined' && Boolean(window.CSS.highlights) && typeof window.Highlight === 'function';
+    const matches = [];
+    const fallbackMarks = [];
+
+    if (supportsCustomHighlight) {
+      for (const textNode of allTextNodes) {
+        const lowerText = textNode.nodeValue.toLowerCase();
+        let pos = lowerText.indexOf(lowerTerm);
+        while (pos !== -1) {
+          const range = new Range();
+          range.setStart(textNode, pos);
+          range.setEnd(textNode, pos + rawTerm.length);
+          matches.push(range);
+          pos = lowerText.indexOf(lowerTerm, pos + rawTerm.length);
+        }
+      }
+    } else {
+      for (const textNode of allTextNodes) {
+        const text = textNode.nodeValue;
+        const lowerText = text.toLowerCase();
+        let pos = lowerText.indexOf(lowerTerm);
+        if (pos === -1) continue;
+
+        const frag = document.createDocumentFragment();
+        let last = 0;
+        while (pos !== -1) {
+          if (pos > last) frag.append(text.slice(last, pos));
+          const mark = document.createElement('mark');
+          mark.className = 'search-hl-fallback';
+          mark.textContent = text.slice(pos, pos + rawTerm.length);
+          frag.append(mark);
+          fallbackMarks.push(mark);
+          matches.push(mark);
+          last = pos + rawTerm.length;
+          pos = lowerText.indexOf(lowerTerm, last);
+        }
+        if (last < text.length) frag.append(text.slice(last));
+        textNode.replaceWith(frag);
+      }
+    }
+
+    if (matches.length === 0) return;
+
+    let activeIndex = 0;
+
+    function applyHighlights() {
+      if (supportsCustomHighlight) {
+        window.CSS.highlights.clear();
+        const allHighlight = new window.Highlight(...matches);
+        allHighlight.priority = 0;
+        const activeHighlight = new window.Highlight(matches[activeIndex]);
+        activeHighlight.priority = 1;
+        window.CSS.highlights.set('search-results', allHighlight);
+        window.CSS.highlights.set('search-results-active', activeHighlight);
+      } else {
+        fallbackMarks.forEach((m, i) => {
+          m.classList.toggle('is-active', i === activeIndex);
+        });
+      }
+    }
+
+    function scrollToMatch(index) {
+      activeIndex = (index + matches.length) % matches.length;
+      applyHighlights();
+      const target = matches[activeIndex];
+      try {
+        const rect = target.getBoundingClientRect();
+        const targetTop = rect.top + window.scrollY - Math.round(window.innerHeight * 0.32);
+        window.scrollTo({ top: Math.max(0, targetTop), behavior: 'smooth' });
+      } catch {
+        const el = target instanceof Element ? target : target.startContainer && target.startContainer.parentElement;
+        if (el && typeof el.scrollIntoView === 'function') {
+          el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      }
+      if (countEl) {
+        countEl.textContent = `${activeIndex + 1} / ${matches.length}`;
+      }
+    }
+
+    function clearHighlights() {
+      if (supportsCustomHighlight) {
+        window.CSS.highlights.delete('search-results');
+        window.CSS.highlights.delete('search-results-active');
+      } else {
+        for (const mark of fallbackMarks) {
+          if (mark.parentNode) {
+            mark.replaceWith(document.createTextNode(mark.textContent || ''));
+          }
+        }
+      }
+      if (bar && bar.parentNode) bar.remove();
+      try {
+        const clean = new URL(window.location.href);
+        clean.searchParams.delete('hl');
+        window.history.replaceState(null, '', `${clean.pathname}${clean.search}${clean.hash}`);
+      } catch {}
+    }
+
+    const bar = document.createElement('aside');
+    bar.className = 'search-hl-bar';
+    bar.setAttribute('aria-label', 'Search match navigation');
+    bar.innerHTML = `
+      <span class="search-hl-label">Match <strong class="search-hl-count">1 / ${matches.length}</strong> for &ldquo;<span class="search-hl-term">${escapeHtml(rawTerm)}</span>&rdquo;</span>
+      <div class="search-hl-actions">
+        <button type="button" class="search-hl-btn" data-hl-nav="-1" aria-label="Previous match">&uarr;</button>
+        <button type="button" class="search-hl-btn" data-hl-nav="1" aria-label="Next match">&darr;</button>
+        <button type="button" class="search-hl-btn search-hl-close" aria-label="Clear search highlights">&times;</button>
+      </div>
+    `;
+    document.body.appendChild(bar);
+
+    const countEl = bar.querySelector('.search-hl-count');
+    bar.querySelectorAll('[data-hl-nav]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        scrollToMatch(activeIndex + Number(btn.getAttribute('data-hl-nav')));
+      });
+    });
+    const closeBtn = bar.querySelector('.search-hl-close');
+    if (closeBtn) closeBtn.addEventListener('click', clearHighlights);
+
+    scrollToMatch(0);
+  }
+
+  function boot() {
     initSearch();
+    initSearchParamHighlight();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot);
+  } else {
+    boot();
   }
 })();

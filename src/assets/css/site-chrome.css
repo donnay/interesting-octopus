@@ -2008,6 +2008,101 @@ html.light .canon-pdf-link:hover {
   text-decoration: none;
 }
 
+/* ==========================================================================
+   Search Result Term Highlighting (CSS Custom Highlight API + <mark> fallback)
+   ========================================================================== */
+::highlight(search-results) {
+  background-color: #fde047;
+  color: #0f172a;
+}
+
+::highlight(search-results-active) {
+  background-color: #f59e0b;
+  color: #0f172a;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+}
+
+mark.search-hl-fallback {
+  background-color: #fde047;
+  color: #0f172a;
+  padding: 0 2px;
+  border-radius: 2px;
+}
+
+mark.search-hl-fallback.is-active {
+  background-color: #f59e0b;
+  color: #0f172a;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+}
+
+.search-hl-bar {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 950;
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  max-width: calc(100vw - 2rem);
+  padding: 0.5rem 0.75rem;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.96);
+  color: #f8fafc;
+  border: 1px solid rgba(251, 191, 36, 0.55);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.42);
+  font-family: 'Lato', Helvetica, Arial, sans-serif;
+  font-size: 0.82rem;
+}
+
+.search-hl-label {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 240px;
+}
+
+.search-hl-count {
+  color: #fde047;
+}
+
+.search-hl-term {
+  color: #e2e8f0;
+  font-weight: 700;
+}
+
+.search-hl-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  flex-shrink: 0;
+}
+
+.search-hl-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 0.4rem;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  background: rgba(30, 41, 59, 0.9);
+  color: #f8fafc;
+  font-size: 0.85rem;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.search-hl-btn:hover,
+.search-hl-btn:focus-visible {
+  border-color: #fbbf24;
+  background: rgba(251, 191, 36, 0.2);
+  outline: none;
+}
+
 .canon-download-block {
   margin: 1.25rem 0 1.5rem;
 }
@@ -2326,6 +2421,7 @@ html.dark #docs-menu .docs-menu-item.docs-menu-group-start {
   .canon-download-block,
   .v2-binder-archive,
   .v2-binder-lightbox,
+  .search-hl-bar,
   .machina-callout,
   .dramatis-personae,
   .universe-dossier-section,
